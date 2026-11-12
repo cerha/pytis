@@ -2709,6 +2709,10 @@ class NestedRows(object):
     `PresentedRow.nested` gives access to the nested rows allowing also adding
     and removing them.
 
+    When prefilling the field value (such as in the `prefill` argument of
+    `PresentedRow` or forms), the sequence of nested rows may also contain
+    dictionaries of field values, each creating a new nested row.
+
     """
 
     def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,

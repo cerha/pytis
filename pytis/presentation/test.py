@@ -1176,6 +1176,17 @@ class TestNestedRows:
         assert [item['price'].value() for item in value] == [100, 200, 50]
         assert value.export() == ''
 
+    def test_prefill_dicts(self):
+        row = self._row(pp.NestedRows('OrderedItems', 'invoice_id', position='position'),
+                        new=True, prefill=dict(items=(dict(price=10), dict(price=20))))
+        assert self._prices(row) == [10, 20]
+        assert [i['label'].value() for i in row['items']] == ['Item 1', 'Item 2']
+        assert all(item.new() for item in row['items'])
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10),
+                        prefill=dict(items=[row['items'][0], dict(price=30)]))
+        assert self._prices(row) == [10, 30]
+        assert all(item.new() for item in row['items'])
+
 
 class TestViewerContent:
 

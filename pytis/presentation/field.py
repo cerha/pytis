@@ -601,14 +601,17 @@ class PresentedRow(object):
             dirty = False
             if prefill and key in prefill:
                 val = prefill.pop(key)
-                if isinstance(val, pytis.data.Value):
+                if column.nested_rows:
+                    # Prefilled nested rows are processed on demand as well.  The prefill
+                    # may also contain dictionaries of new rows, which can't form a Value.
+                    if isinstance(val, pytis.data.Value):
+                        val = val.value()
+                    self._nested_prefill[key] = tuple(val or ())
+                    value = column.type.default_value()
+                elif isinstance(val, pytis.data.Value):
                     value = val.retype(column.type)
                 else:
                     value = pytis.data.Value(column.type, val)
-                if column.nested_rows:
-                    # Prefilled nested rows are processed on demand as well.
-                    self._nested_prefill[key] = value.value()
-                    value = column.type.default_value()
             elif column.nested_rows:
                 # Nested rows are loaded (or initialized) on demand.
                 value = column.type.default_value()
@@ -781,19 +784,22 @@ class PresentedRow(object):
                             on_change=lambda: self._nested_row_changed(column))
 
     def _prefilled_nested_rows(self, column, rows):
-        # Return the nested rows of given column initialized from given prefilled rows.
-        if self._new:
-            # The prefilled rows (such as when copying a record) are always inserted
-            # as new rows.  The existing rows are copied without their key.
-            def new_row(r):
-                if r.new():
-                    return r
+        # Return the nested rows of given column initialized from given prefilled rows
+        # (PresentedRow instances or dictionaries of prefill values of new rows).
+        def nested_row(r, position):
+            if isinstance(r, dict):
+                return self._new_nested_row(column, prefill=r, position=position)
+            elif self._new and not r.new():
+                # The prefilled rows (such as when copying a record) are always inserted
+                # as new rows.  The existing rows are copied without their key.
                 key_ids = [c.id() for c in r.data().key()]
                 return self._new_nested_row(column, prefill={
                     k: v for k, v in r.row().items() if k not in key_ids
                 })
-            rows = tuple(new_row(r) for r in rows)
-        return rows
+            else:
+                return r
+        position = column.nested_rows.position()
+        return tuple(nested_row(r, i + 1 if position else None) for i, r in enumerate(rows))
 
     def _load_nested_rows(self, column):
         # Load (or initialize) the nested rows of given column on first access.

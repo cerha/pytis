@@ -389,6 +389,20 @@ hodnotu políčka v záznamu, stejně jako přiřazení nové n-tice řádků do
 >>> record['total'].value()
 15
 
+Předvyplněná hodnota políčka s vnořenými řádky (např. argument 'prefill'
+záznamu nebo formuláře) může obsahovat i slovníky hodnot políček, z nichž
+každý vytvoří nový vnořený řádek.
+
+>>> record = Record(
+...     Field('id', type=pd.Integer()),
+...     Field('items', nested_rows=NestedRows(fields=(
+...         Field('item_id', type=pd.Integer()),
+...         Field('price', type=pd.Integer()),
+...     ))),
+...     new=True, prefill={'items': [{'price': 1}, {'price': 2}]})
+>>> [i['price'].value() for i in record['items']]
+[1, 2]
+
 Argument 'position' určuje celočíselné políčko vnořených řádků, které je
 automaticky nastavováno na pořadí řádku (od 1) po každém načtení, přidání nebo
 odebrání řádků.  Na pořadí tak mohou záviset dopočítávaná políčka vnořených
