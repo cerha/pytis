@@ -16,6 +16,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the main record.  Fields of the main record, such as totals, may be placed
   in a row below the grid (`footer` argument of
   [`NestedRows`](pytis/presentation/spec.py)).
+- Fixed starting wx applications on macOS, where pygobject is not installed.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such

@@ -31,7 +31,6 @@ from builtins import range
 
 import copy
 import decimal
-import gi
 import io
 import lcg
 import os.path
@@ -153,13 +152,15 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         pytis.remote.write_python_version()
         wx.Log.SetActiveTarget(wx.LogStderr())
 
-        # Ensure menu icons are always displayed.  Without this, the icons are
-        # not displayed under certain conditions (sometimes within an x2go session,
-        # sometimes on certain installations).
-        gi.require_version('Gtk', '3.0')
-        from gi.repository import Gtk as gtk
-        settings = gtk.Settings.get_default()
-        settings.set_property('gtk-menu-images', True)
+        if sys.platform.startswith('linux'):
+            # Ensure menu icons are always displayed.  Without this, the icons are
+            # not displayed under certain conditions (sometimes within an x2go
+            # session, sometimes on certain installations).  Only relevant to GTK,
+            # where pygobject is installed (see pyproject.toml).
+            import gi
+            gi.require_version('Gtk', '3.0')
+            from gi.repository import Gtk as gtk
+            gtk.Settings.get_default().set_property('gtk-menu-images', True)
 
         # Create the main application frame. The title is set later.
         frame = self._frame = wx.Frame(None, -1, '', style=wx.DEFAULT_FRAME_STYLE)
