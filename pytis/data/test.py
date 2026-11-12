@@ -101,6 +101,29 @@ class TestValue:
         assert pd.sval('a') == pd.sval('a')
         assert pd.sval('a') != pd.sval('b')
 
+    def test_subscription(self):
+        t = pd.Array(inner_type=pd.Integer())
+        value = pd.Value(t, tuple(pd.ival(x) for x in (1, 2, 3)))
+        assert value[0] == pd.ival(1)
+        assert value[-1] == pd.ival(3)
+        assert [v.value() for v in value] == [1, 2, 3]
+        with pytest.raises(IndexError):
+            value[3]
+        t = pd.IntegerRange()
+        value = pd.Value(t, t.Range(1, 5))
+        assert value[0] == 1
+        assert value[1] == 5
+        assert list(value) == [1, 5]
+
+    def test_non_subscriptable(self):
+        for value in (pd.sval('abc'), pd.ival(1), pd.ival(None)):
+            with pytest.raises(TypeError):
+                value[0]
+            with pytest.raises(TypeError):
+                list(value)
+            with pytest.raises(TypeError):
+                'a' in value
+
 
 class _TestType(object):
 

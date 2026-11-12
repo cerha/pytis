@@ -11,6 +11,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   browser (such as `WebContent` side forms), broken since 1.3.0.
 
 ### Common
+- Values of array and range types may be indexed and iterated directly, such
+  as `row['period'][0]` instead of `row['period'].value()[0]`
+  ([`Subscriptable`](pytis/data/types_.py)).
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

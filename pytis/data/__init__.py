@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2001-2013 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -37,6 +37,7 @@ from __future__ import print_function
 # without maintaining a separate __all__ list.
 from .types_ import (
     Type as Type, Number as Number, Big as Big, Large as Large, Limited as Limited,
+    Subscriptable as Subscriptable,
     Range as Range, Integer as Integer, IntegerRange as IntegerRange,
     SmallInteger as SmallInteger, LargeInteger as LargeInteger,
     LargeIntegerRange as LargeIntegerRange,

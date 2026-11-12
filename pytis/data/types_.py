@@ -590,6 +590,18 @@ class Large(Big):
     """
 
 
+class Subscriptable(object):
+    """Mixin class for types whose values may be indexed and iterated.
+
+    Indexing and iteration of a `Value` instance of a type derived from this
+    class are delegated to its internal value, so `value[0]` is the same as
+    `value.value()[0]` and `for x in value` is the same as `for x in
+    value.value()`.  Values of other types raise `TypeError` on indexing or
+    iteration.
+
+    """
+
+
 class Limited(Type):
     """Mixin class for types with possibly limited maximal and/or minimal length.
 
@@ -666,7 +678,7 @@ class Limited(Type):
                                       dict(maxlen=self._format_length(self._maxlen)))
 
 
-class Range(Type):
+class Range(Type, Subscriptable):
     """Representation of range types.
 
     Those types are available in PostgreSQL >= 9.2.
@@ -3221,7 +3233,7 @@ class LTree(Type):
         return pytis.data.gensqlalchemy.LTreeType()
 
 
-class Array(Limited):
+class Array(Limited, Subscriptable):
     """Sequence of values of some other type.
 
     The `inner_type` constructor argument (mandatory) determines the pytis type
@@ -3922,6 +3934,20 @@ class Value(_Value):
 
     def __hash__(self):
         return hash(self._type) ^ hash(self._value)
+
+    def __getitem__(self, key):
+        """Return the item of the internal value for types derived from `Subscriptable`."""
+        if not isinstance(self._type, Subscriptable):
+            raise TypeError("Value of type '%s' is not subscriptable" %
+                            self._type.__class__.__name__)
+        return self.value()[key]
+
+    def __iter__(self):
+        """Iterate over the internal value for types derived from `Subscriptable`."""
+        if not isinstance(self._type, Subscriptable):
+            raise TypeError("Value of type '%s' is not iterable" %
+                            self._type.__class__.__name__)
+        return iter(self.value())
 
     def export(self, *args, **kwargs):  # type: (*Any, **Any) -> str
         """Vrať stringovou reprezentaci hodnoty schopnou validace.
