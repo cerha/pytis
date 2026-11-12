@@ -2694,6 +2694,91 @@ class Binding(object):
         return self._content
 
 
+class NestedRows(object):
+    """Specification of rows of another view edited within a record.
+
+    Used as the `nested_rows` argument of `Field` to make the field value a
+    sequence of nested rows (`PresentedRow` instances) edited together with
+    the main record, such as invoice items within an invoice.  The nested rows
+    are either rows of another specification related to the main record
+    through a binding column (when `name` is given) or virtual rows of given
+    `fields` (in virtual forms, where nothing is saved).
+
+    The field value (`row[key]`) is a tuple of the nested rows (`PresentedRow`
+    instances), which may also be indexed and iterated directly.  The method
+    `PresentedRow.nested` gives access to the nested rows allowing also adding
+    and removing them.
+
+    """
+
+    def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,
+                 prefill=None, sorting=None):
+        """Initialize the instance.
+
+        Arguments:
+          name (str): Name of the specification of the nested rows.  Its data
+            object is used to load the nested rows of an existing record and to
+            save the changes.  Exclusive with `fields`.
+          binding_column (str): Identifier of the column of the nested rows
+            specification referring to the key of the main record (1:N
+            relation).  Mandatory when `name` is given.  Nested rows of an
+            existing record are those where this column equals the main record
+            key.  The column is set to the main record key on insertion.
+          fields (tuple): Sequence of `Field` instances defining virtual nested
+            rows not bound to any specification.  Exclusive with `name`.  The
+            first non-virtual field is the key.
+          columns (tuple): Identifiers of the fields of the nested rows displayed
+            in the form.  If None, the form decides which fields to display.
+          rows (int): Initial number of (empty) nested rows of a new record.
+          prefill: Function of one argument (the main record as a
+            `PresentedRow` instance) returning a dictionary of values to prefill
+            in new nested rows.  The dictionary keys are field identifiers and
+            values are `pytis.data.Value` instances or internal Python values.
+          sorting (tuple): Sorting of the nested rows of an existing record in
+            the same format as the `sorting` argument of `pytis.data.Data.select`.
+            If None, the sorting of the data object is used.
+
+        """
+        assert (name is None) != (fields is None), "Exactly one of 'name', 'fields' required."
+        assert name is None or isinstance(name, basestring), name
+        assert (binding_column is None) == (name is None), binding_column
+        assert binding_column is None or isinstance(binding_column, basestring), binding_column
+        assert fields is None or (isinstance(fields, (tuple, list)) and
+                                  all(isinstance(f, Field) for f in fields)), fields
+        assert columns is None or isinstance(columns, (tuple, list)), columns
+        assert isinstance(rows, int) and rows >= 0, rows
+        assert prefill is None or callable(prefill), prefill
+        assert sorting is None or isinstance(sorting, (tuple, list)), sorting
+        self._name = name
+        self._binding_column = binding_column
+        self._fields = tuple(fields) if fields is not None else None
+        self._columns = tuple(columns) if columns is not None else None
+        self._rows = rows
+        self._prefill = prefill
+        self._sorting = sorting
+
+    def name(self):
+        return self._name
+
+    def binding_column(self):
+        return self._binding_column
+
+    def fields(self):
+        return self._fields
+
+    def columns(self):
+        return self._columns
+
+    def rows(self):
+        return self._rows
+
+    def prefill(self):
+        return self._prefill
+
+    def sorting(self):
+        return self._sorting
+
+
 class Editable(object):
     """Definition of available constants for field editability specification."""
     ALWAYS = 'ALWAYS'
@@ -3706,6 +3791,12 @@ class Field(object):
             database.  Encrypting empty values hides the presence of secret
             data, but setting this to False may be useful when allowing
             unauthorized users to insert records with empty protected fields.
+          nested_rows (NestedRows): Makes the field value a sequence of nested
+            rows of another view edited within this record (see `NestedRows`).
+            Such field is always virtual and its type is determined
+            automatically.  The `minlen` and `maxlen` type arguments may be used
+            to limit the number of nested rows (`minlen=1` requires at least
+            one row).
           **kwargs: Remaining keyword arguments are passed to the field data
             type constructor, overriding automatically determined values. It is
             preferred to overriding the type completely by passing a
@@ -3736,7 +3827,7 @@ class Field(object):
               text_format=TextFormat.PLAIN, attachment_storage=None, printable=False,
               slider=False, enumerator=None, value_column=None, validity_column=None,
               validity_condition=None, check=None, crypto_name=None, encrypt_empty=True,
-              **kwargs):
+              nested_rows=None, **kwargs):
         def err(msg, *args):
             """Return assertion error message."""
             return "Field '%s': " % id + msg % args
@@ -3803,6 +3894,11 @@ class Field(object):
         assert isinstance(printable, bool), printable
         assert crypto_name is None or isinstance(crypto_name, basestring), crypto_name
         assert encrypt_empty is None or isinstance(encrypt_empty, bool), encrypt_empty
+        assert nested_rows is None or isinstance(nested_rows, NestedRows), nested_rows
+        if nested_rows is not None:
+            assert type is None, err("'type' can't be used together with 'nested_rows'.")
+            assert 'not_null' not in kwargs, err("Use 'minlen' with 'nested_rows'.")
+            virtual = True
         if enumerator is None:
             enumerator = codebook
         elif isinstance(enumerator, (list, tuple)):
@@ -3940,6 +4036,7 @@ class Field(object):
         self._check = globals()['computer'](check)
         self._crypto_name = crypto_name
         self._encrypt_empty = encrypt_empty
+        self._nested_rows = nested_rows
 
     def __str__(self):
         properties = self._kwargs
@@ -4171,6 +4268,9 @@ class Field(object):
 
     def encrypt_empty(self):
         return self._encrypt_empty
+
+    def nested_rows(self):
+        return self._nested_rows
 
     def completer(self):
         """Return field completer as a `pytis.data.Enumerator` instance."""

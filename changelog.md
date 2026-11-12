@@ -14,6 +14,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Values of array and range types may be indexed and iterated directly, such
   as `row['period'][0]` instead of `row['period'].value()[0]`
   ([`Subscriptable`](pytis/data/types_.py)).
+- New field specification argument `nested_rows` making the field value a
+  sequence of rows of another view edited within the record, such as invoice
+  items within an invoice ([`NestedRows`](pytis/presentation/spec.py),
+  [`PresentedRow.nested()`](pytis/presentation/field.py)).  Not yet
+  supported by the forms.
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

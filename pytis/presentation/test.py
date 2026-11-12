@@ -928,6 +928,202 @@ class TestPresentedRow:
             ), new=True)
 
 
+class TestNestedRows:
+
+    class Items(pp.Specification):
+        fields = (
+            pp.Field('item_id', type=pd.Integer()),
+            pp.Field('invoice_id', type=pd.Integer()),
+            pp.Field('description', type=pd.String()),
+            pp.Field('price', type=pd.Integer()),
+        )
+        data_cls = pd.MemData
+        data = ((1, 10, 'A', 100), (2, 10, 'B', 200), (3, 11, 'C', 300), (4, 10, 'D', 50))
+
+    @pytest.fixture(autouse=True)
+    def resolver(self):
+        items = self.Items
+
+        class TestResolver(pytis.util.Resolver):
+            def _get_object_by_name(self, name):
+                if name == 'Items':
+                    return items
+                return super(TestResolver, self)._get_object_by_name(name)
+        resolver = pytis.config.resolver
+        pytis.config.resolver = TestResolver()
+        yield
+        pytis.config.resolver = resolver
+
+    def _row(self, nested_rows, row=None, minlen=None, **kwargs):
+        class Invoices(pp.Specification):
+            fields = (
+                pp.Field('invoice_id', type=pd.Integer()),
+                pp.Field('items', nested_rows=nested_rows, minlen=minlen),
+                pp.Field('total', type=pd.Integer(), virtual=True,
+                         computer=pp.computer(lambda r, items: sum(i['price'].value() or 0
+                                                                   for i in items))),
+            )
+            data_cls = pd.MemData
+        spec = Invoices()
+        if isinstance(row, dict):
+            row = pd.Row([(k, pd.ival(v)) for k, v in row.items()])
+        return pp.PresentedRow(spec.view_spec().fields(), spec.data_spec().create(), row,
+                               **kwargs)
+
+    def _prices(self, row):
+        return [item['price'].value() for item in row['items']]
+
+    def test_new_row(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=2,
+                                      prefill=lambda r: dict(price=5)), new=True)
+        assert str(row) == '<PresentedRow: invoice_id=None, items=<not loaded>, total=10>'
+        assert type(row['items']) is pd.Value
+        assert len(row['items'].value()) == 2
+        assert len(row.nested('items')) == 2
+        assert row['items'][0]['price'].value() == 5
+        assert all(item.new() for item in row['items'])
+        assert self._prices(row) == [5, 5]
+        assert not row.changed()
+        assert not row.field_changed('items')
+
+    def test_no_rows(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=0), new=True)
+        assert row['items'].value() == ()
+        assert row['total'].value() == 0
+        row = self._row(pp.NestedRows('Items', 'invoice_id'))
+        assert row['items'].value() == ()
+
+    def test_existing_rows(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', prefill=lambda r: dict(price=5)),
+                        row=dict(invoice_id=10))
+        assert self._prices(row) == [100, 200, 50]
+        assert [item.new() for item in row['items']] == [False, False, False]
+        assert row['total'].value() == 350
+        assert not row.changed()
+        assert not row.field_changed('items')
+
+    def test_modification(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=1), new=True)
+        changes = []
+        row.register_callback(row.CALL_CHANGE, 'items', lambda: changes.append('items'))
+        row.register_callback(row.CALL_CHANGE, 'total', lambda: changes.append('total'))
+        row['items'][0]['price'] = 10
+        assert row['total'].value() == 10
+        assert changes == ['total']
+        item = row.nested('items').append(price=20)
+        assert item['price'].value() == 20
+        assert self._prices(row) == [10, 20]
+        assert row['total'].value() == 30
+        assert changes == ['total', 'total', 'items']
+        row.nested('items').insert(0, price=30)
+        assert self._prices(row) == [30, 10, 20]
+        row.nested('items').remove(item)
+        assert self._prices(row) == [30, 10]
+        del row.nested('items')[0]
+        assert self._prices(row) == [10]
+        assert row['total'].value() == 10
+        with pytest.raises(ValueError):
+            row.nested('items').remove(item)
+        row['items'] = ()
+        assert row['items'].value() == ()
+        assert row['total'].value() == 0
+
+    def test_nested(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=1), new=True)
+        items = row.nested('items')
+        value = row['items']
+        item = items.append()
+        assert len(items) == 2
+        assert items[1] is item
+        assert list(items) == list(row['items'].value())
+        # The value is a snapshot, the nested rows instance reflects the changes.
+        assert len(value.value()) == 1
+        with pytest.raises(TypeError):
+            row.nested('total')
+
+    def test_changed(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        row['items'][0]['price'] = 10
+        assert row.changed()
+        assert row.field_changed('items')
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        del row.nested('items')[0]
+        assert row.changed()
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        row.nested('items').append()
+        assert row.changed()
+        row.set_row(pd.Row([('invoice_id', pd.ival(11))]), reset=True)
+        assert not row.changed()
+        assert self._prices(row) == [300]
+
+    def test_operations(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        items = row['items'].value()
+        row.nested('items').remove(items[0])
+        items[1]['price'] = 20
+        row.nested('items').append(item_id=5, description='E', price=60)
+        row['invoice_id'] = 12  # Only to test that the current key is used for insertion.
+        operations = [(method.__name__, args) for method, args in row.nested('items').operations()]
+        assert [(name, len(args)) for name, args in operations] == [
+            ('delete', 1), ('update', 2), ('insert', 1),
+        ]
+        assert operations[0][1][0][0].value() == 1
+        assert operations[1][1][0][0].value() == 2
+        assert [(k, v.value()) for k, v in operations[1][1][1].items()] == [('price', 20)]
+        assert sorted((k, v.value()) for k, v in operations[2][1][0].items()) == [
+            ('description', 'E'), ('invoice_id', 12), ('item_id', 5), ('price', 60),
+        ]
+        data = items[0].data()
+        for method, args in row.nested('items').operations():
+            method(*args)
+        assert data.select_map(lambda r: (r['item_id'].value(), r['invoice_id'].value())) == [
+            (2, 10), (3, 11), (4, 10), (5, 12),
+        ]
+
+    def test_new_row_operations(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=2), new=True)
+        row['invoice_id'] = 20
+        operations = row.nested('items').operations()
+        assert [method.__name__ for method, args in operations] == ['insert', 'insert']
+        assert [args[0]['invoice_id'].value() for method, args in operations] == [20, 20]
+        # The empty values are not inserted (to apply the database defaults).
+        assert [list(args[0].keys()) for method, args in operations] == [['invoice_id']] * 2
+
+    def test_copy(self):
+        nested_rows = pp.NestedRows('Items', 'invoice_id')
+        row = self._row(nested_rows, row=dict(invoice_id=10))
+        copy = self._row(nested_rows, new=True, prefill=dict(items=row['items']))
+        assert self._prices(copy) == [100, 200, 50]
+        assert all(item.new() for item in copy['items'])
+        assert [item['item_id'].value() for item in copy['items']] == [None, None, None]
+        assert not any(a is b for a, b in zip(row['items'], copy['items']))
+
+    def test_virtual(self):
+        row = self._row(pp.NestedRows(fields=(
+            pp.Field('id', type=pd.Integer()),
+            pp.Field('price', type=pd.Integer()),
+        ), rows=2), new=True)
+        row['items'][0]['price'] = 5
+        row['items'][1]['price'] = 7
+        assert row['total'].value() == 12
+        assert row.nested('items').operations() == []
+        assert not row.changed()
+
+    def test_minlen(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=0), new=True, minlen=1)
+        assert row.type('items').check_constraints(row['items'].value()) is not None
+        row.nested('items').append()
+        assert row.type('items').check_constraints(row['items'].value()) is None
+
+    def test_value(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        value = row['items']
+        assert value == pd.Value(row.type('items'), value.value())
+        assert value[0]['price'].value() == 100
+        assert [item['price'].value() for item in value] == [100, 200, 50]
+        assert value.export() == ''
+
+
 class TestViewerContent:
 
     def test_conversion(self):

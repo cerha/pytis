@@ -35,7 +35,7 @@ from pytis.util import (
     remove_duplicates, translations, format_byte_size,
 )
 
-from .spec import CbComputer, CodebookSpec, Computer
+from .spec import CbComputer, CodebookSpec, Computer, Specification
 from .types_ import PrettyType
 
 try:
@@ -48,6 +48,27 @@ except ImportError:
 _ = translations('pytis-data')
 
 unistr = type(u'')  # Python 2/3 transition hack.
+
+
+class NestedRowsType(pytis.data.Limited, pytis.data.Subscriptable):
+    """Type of fields with `pytis.presentation.NestedRows` specification.
+
+    The internal value is a tuple of nested rows as `PresentedRow` instances.
+    The empty value is an empty tuple (never None).  The `minlen` and `maxlen`
+    constructor arguments limit the number of nested rows.
+
+    """
+
+    def adjust_value(self, value):
+        if value is None:
+            return ()
+        if not isinstance(value, (tuple, list)):
+            raise TypeError("Value not a sequence", value)
+        assert all(isinstance(r, PresentedRow) for r in value), value
+        return tuple(value)
+
+    def _export(self, value, **kwargs):
+        return ''
 
 
 @python_2_unicode_compatible
@@ -107,6 +128,162 @@ class PresentedRow(object):
     class ProtectionError(Exception):
         """Exception raised on column protection violations."""
 
+    class NestedRows(object):
+        """Nested rows of a field of the row (returned by `PresentedRow.nested`).
+
+        Gives access to the nested rows of a field with
+        `pytis.presentation.NestedRows` specification and allows adding and
+        removing them.  The instance is bound to the row and always reflects its
+        current nested rows.  It may be indexed and iterated to get the nested
+        rows as `PresentedRow` instances and `len` returns their number.
+
+        The methods `append`, `insert`, `remove` and item deletion (`del
+        row.nested('items')[0]`) replace the field value in the row by the
+        new tuple of nested rows, exactly as assigning it to `row['items']`
+        would, so they invoke the computers and callbacks depending on the
+        field.
+
+        """
+
+        def __init__(self, row, key, create_row, original, binding_column):
+            """Initialize the instance.
+
+            Arguments:
+              row (PresentedRow): The main row containing the field.
+              key (str): Identifier of the field within the main row.
+              create_row: Function of one argument (dictionary of prefill
+                values) returning a new nested row as a `PresentedRow` instance.
+              original: Function of no arguments returning the tuple of nested
+                rows as they were loaded or initialized (used to determine the
+                changes to be saved).
+              binding_column (str): Identifier of the binding column of the
+                nested rows or None for virtual nested rows (not saved).
+
+            """
+            self._row = row
+            self._key = key
+            self._create_row = create_row
+            self._original = original
+            self._binding_column = binding_column
+
+        def _rows(self):
+            return self._row[self._key].value()
+
+        def __len__(self):
+            return len(self._rows())
+
+        def __getitem__(self, index):
+            return self._rows()[index]
+
+        def __iter__(self):
+            return iter(self._rows())
+
+        def __delitem__(self, index):
+            """Remove the nested row(s) at given index (or slice)."""
+            rows = list(self._rows())
+            del rows[index]
+            self._row[self._key] = tuple(rows)
+
+        def append(self, **prefill):
+            """Add a new nested row at the end and return it.
+
+            Arguments:
+              prefill: Values of the new row's fields as `pytis.data.Value`
+                instances or internal Python values.  They take precedence over
+                the `prefill` of the `pytis.presentation.NestedRows`
+                specification.
+
+            Returns:
+              The new nested row as a `PresentedRow` instance.
+
+            """
+            return self.insert(len(self), **prefill)
+
+        def insert(self, index, **prefill):
+            """Insert a new nested row before given index and return it.
+
+            Arguments:
+              index (int): Position of the new row as in `list.insert`.
+              prefill: The same as in `append`.
+
+            Returns:
+              The new nested row as a `PresentedRow` instance.
+
+            """
+            new_row = self._create_row(prefill)
+            rows = list(self._rows())
+            rows.insert(index, new_row)
+            self._row[self._key] = tuple(rows)
+            return new_row
+
+        def remove(self, row):
+            """Remove given nested row.
+
+            Arguments:
+              row (PresentedRow): One of the nested rows.
+
+            Raises:
+              `ValueError`: If the row is not one of the nested rows.
+
+            """
+            rows = self._rows()
+            if not any(r is row for r in rows):
+                raise ValueError("Not a nested row of '%s'" % self._key, row)
+            self._row[self._key] = tuple(r for r in rows if r is not row)
+
+        def changed(self):
+            """Return true if the nested rows were added, removed or changed."""
+            rows = self._rows()
+            original = self._original()
+            return (len(rows) != len(original) or
+                    any(r is not o for r, o in zip(rows, original)) or
+                    any(r.changed() for r in rows))
+
+        def operations(self):
+            """Return the data operations needed to save the nested rows.
+
+            The nested rows which were removed are deleted, the changed ones are
+            updated and the new ones are inserted with the binding column set to
+            the key of the main row.  Thus the main row must already contain its
+            key (after its insertion) when this method is called.  The empty
+            values of the new rows are not inserted, so that the database
+            defaults apply to them, such as for the generated keys of the nested
+            rows.
+
+            Returns:
+              A list of pairs (METHOD, ARGS), where METHOD is the bound method
+              of the nested rows data object (`insert`, `update` or `delete`)
+              and ARGS is a tuple of its positional arguments.  The
+              `transaction` keyword argument is to be passed by the caller.
+              Deletions come first, then updates and insertions, in the order of
+              the nested rows.  The list is empty for virtual nested rows (with
+              no binding column).
+
+            """
+            if self._binding_column is None:
+                return []
+            rows = self._rows()
+            operations = []
+            for r in self._original():
+                if not r.new() and not any(x is r for x in rows):
+                    operations.append((r.data().delete, (r.key(),)))
+            for r in rows:
+                if not r.new() and r.changed():
+                    original = r.original_row(initialized=False)
+                    rdata = [(k, v) for k, v in r.row().items()
+                             if original[k].value() != v.value()]
+                    operations.append((r.data().update, (r.key(), pytis.data.Row(rdata))))
+            key = self._row.key()[0]
+            for r in rows:
+                if r.new():
+                    data = r.data()
+                    binding_value = key.retype(data.find_column(self._binding_column).type())
+                    rdata = [(k, v) for k, v in r.row().items()
+                             if k != self._binding_column and v.value() is not None]
+                    rdata.append((self._binding_column, binding_value))
+                    operations.append((data.insert, (pytis.data.Row(rdata),)))
+            return operations
+
     @python_2_unicode_compatible
     class _Column(object):
 
@@ -127,8 +304,12 @@ class PresentedRow(object):
         def __init__(self, fspec, data, resolver):
             self.id = fspec.id()
             self.data_column = data.find_column(self.id)
+            self.nested_rows = fspec.nested_rows()
+            self.nested_context = None  # Initialized on demand by _nested_context().
             computer = fspec.computer()
-            if self.data_column:
+            if self.nested_rows:
+                ctype = NestedRowsType(**fspec.type_kwargs())
+            elif self.data_column:
                 # Actually, the type taken from the data object always takes precedence, since it
                 # should already respect type and its arguments from field specification -- they are
                 # passed to column binding constructors when the data object is created.
@@ -204,7 +385,7 @@ class PresentedRow(object):
             return "<_Column id='%s' type='%s' virtual='%s'>" % (self.id, self.type, self.virtual)
 
     def __init__(self, fields, data, row, prefill=None, singleline=False, new=False,
-                 resolver=None, transaction=None):
+                 resolver=None, transaction=None, on_change=None):
         """Initialize the instance.
 
         Initial field values are determined depending on the argument row, which
@@ -242,6 +423,9 @@ class PresentedRow(object):
             retrieval.  If not used, the global resolver from
             pytis.config.resolver will be used.
           transaction: Current transaction for data operations.
+          on_change: Function of no arguments called after any field value
+            changes by assignment or validation.  Used internally to notify the
+            main row about changes of its nested rows.
 
         """
         def add_secret(column):
@@ -256,6 +440,7 @@ class PresentedRow(object):
         assert isinstance(singleline, bool)
         assert isinstance(new, bool)
         assert resolver is None or isinstance(resolver, Resolver)
+        assert on_change is None or callable(on_change), on_change
         assert data.key()[0].id() in [f.id() for f in fields]
         self._fields = fields
         self._data = data
@@ -263,6 +448,7 @@ class PresentedRow(object):
         self._new = new
         self._transaction = transaction
         self._resolver = resolver or pytis.config.resolver
+        self._on_change = on_change
         self._callbacks = {}
         self._computed = {}
         self._formatted_value_cache = {}
@@ -302,6 +488,12 @@ class PresentedRow(object):
             def strval(column):
                 if isinstance(column.type, pytis.data.Password):
                     return "***"
+                elif column.nested_rows:
+                    if column.id in self._nested_original:
+                        return '<%d rows>' % len(self._virtual[column.id].value())
+                    else:
+                        return '<not loaded>'
+
                 elif (isinstance(column.type, pytis.data.Big) and
                       self[column.id].value() is not None):
                     return '<%s %s>' % (column.type.__class__.__name__,
@@ -326,6 +518,9 @@ class PresentedRow(object):
         column = self._coldict[key]
         if self._protected and self._secret_column(column):
             raise self.ProtectionError(key)
+        if column.nested_rows and key not in self._nested_original:
+            # Nested rows are loaded (or initialized) on first access.
+            self._load_nested_rows(column)
         if key in self._row:
             row = self._row
         else:
@@ -359,6 +554,9 @@ class PresentedRow(object):
         """
         column = self._coldict[key]
         ctype = column.type
+        if column.nested_rows and key not in self._nested_original:
+            # Load (or initialize) the nested rows first to know the original rows.
+            self._load_nested_rows(column)
         if not isinstance(value, pytis.data.Value):
             value = pytis.data.Value(ctype, value)
         elif value.type() != ctype:
@@ -379,6 +577,8 @@ class PresentedRow(object):
             self._run_dependency_callbacks(column.dependent)
             if run_callback:
                 self._run_callback(self.CALL_CHANGE, key)
+            if self._on_change:
+                self._on_change()
 
     def __contains__(self, key):
         """Return true if a field of given key is contained within the row."""
@@ -386,6 +586,8 @@ class PresentedRow(object):
 
     def _set_row(self, row, reset=False, prefill=None):
         self._virtual = {}
+        self._nested_original = {}
+        self._nested_prefill = {}
         row_data = []
         computed_values = []
         prefill = copy.copy(prefill)
@@ -398,6 +600,13 @@ class PresentedRow(object):
                     value = val.retype(column.type)
                 else:
                     value = pytis.data.Value(column.type, val)
+                if column.nested_rows:
+                    # Prefilled nested rows are processed on demand as well.
+                    self._nested_prefill[key] = value.value()
+                    value = column.type.default_value()
+            elif column.nested_rows:
+                # Nested rows are loaded (or initialized) on demand.
+                value = column.type.default_value()
             elif row and key in row:
                 value = row[key].retype(column.type)
             elif self._new and column.default is not None:
@@ -525,6 +734,87 @@ class PresentedRow(object):
             callback = callbacks.get(key)
             if callback:
                 callback()
+
+    def _nested_context(self, column):
+        # Return the pair (fields, data) for creation of nested rows of given column.
+        if column.nested_context is None:
+            spec = column.nested_rows
+            if spec.name():
+                fields = self._resolver.get(spec.name(), 'view_spec').fields()
+                data = pytis.util.data_object(self._resolver.get(spec.name(), 'data_spec'))
+            else:
+                specification = Specification.create_from_kwargs(
+                    self._resolver, data_cls=pytis.data.MemData, fields=spec.fields(),
+                )
+                fields = specification.view_spec().fields()
+                data = specification.data_spec().create()
+            column.nested_context = (fields, data)
+        return column.nested_context
+
+    def _nested_row_changed(self, column):
+        # Called when a value in one of the nested rows of given column changes.
+        self._formatted_value_cache = {}
+        for cval in column.dependent:
+            cval.dirty = True
+        self._run_dependency_callbacks(column.dependent)
+        if self._on_change:
+            self._on_change()
+
+    def _new_nested_row(self, column, prefill=None, row=None):
+        fields, data = self._nested_context(column)
+        spec_prefill = column.nested_rows.prefill()
+        if spec_prefill and row is None:
+            prefill = dict(spec_prefill(self), **(prefill or {}))
+        return PresentedRow(fields, data, row, prefill=prefill, new=row is None,
+                            resolver=self._resolver, transaction=self._transaction,
+                            on_change=lambda: self._nested_row_changed(column))
+
+    def _prefilled_nested_rows(self, column, rows):
+        # Return the nested rows of given column initialized from given prefilled rows.
+        if self._new:
+            # The prefilled rows (such as when copying a record) are always inserted
+            # as new rows.  The existing rows are copied without their key.
+            def new_row(r):
+                if r.new():
+                    return r
+                key_ids = [c.id() for c in r.data().key()]
+                return self._new_nested_row(column, prefill={
+                    k: v for k, v in r.row().items() if k not in key_ids
+                })
+            rows = tuple(new_row(r) for r in rows)
+        return rows
+
+    def _load_nested_rows(self, column):
+        # Load (or initialize) the nested rows of given column on first access.
+        spec = column.nested_rows
+        if column.id in self._nested_prefill:
+            rows = self._prefilled_nested_rows(column, self._nested_prefill.pop(column.id))
+        elif self._new:
+            rows = tuple(self._new_nested_row(column) for i in range(spec.rows()))
+        else:
+            key = self._row[self._data.key()[0].id()]
+            if spec.name() and key.value() is not None:
+                fields, data = self._nested_context(column)
+                binding_column = spec.binding_column()
+                value = key.retype(data.find_column(binding_column).type())
+                rows = tuple(data.select_map(
+                    lambda r: self._new_nested_row(column, row=r),
+                    condition=pytis.data.EQ(binding_column, value),
+                    sort=spec.sorting() or (),
+                    transaction=self._transaction,
+                ))
+            else:
+                rows = ()
+        self._virtual[column.id] = pytis.data.Value(column.type, rows)
+        self._nested_original[column.id] = rows
+
+    def _original_nested_rows(self, column):
+        if column.id not in self._nested_original:
+            self._load_nested_rows(column)
+        return self._nested_original[column.id]
+
+    def _nested_rows_changed(self, column):
+        return column.id in self._nested_original and self.nested(column.id).changed()
 
     def _secret_column(self, column):
         if column.virtual:
@@ -661,6 +951,31 @@ class PresentedRow(object):
         else:
             return default
 
+    def nested(self, key):
+        """Return the nested rows of given field as a `PresentedRow.NestedRows` instance.
+
+        The returned instance gives access to the nested rows of the field and
+        allows adding and removing them, such as `row.nested('items').append()`
+        or `row.nested('items')[0]['price'].value()`.  The field value itself
+        (`row['items']`) is a tuple of the nested rows.
+
+        Arguments:
+          key (str): Identifier of a field with `pytis.presentation.NestedRows`
+            specification.
+
+        Raises:
+          `KeyError`: If the field is not present.
+          `TypeError`: If the field has no nested rows.
+
+        """
+        column = self._coldict[key]
+        if not column.nested_rows:
+            raise TypeError("Field '%s' has no nested rows" % key)
+        return self.NestedRows(self, key,
+                               lambda prefill: self._new_nested_row(column, prefill=prefill),
+                               lambda: self._original_nested_rows(column),
+                               column.nested_rows.binding_column())
+
     def cb_value(self, key, column):
         """Return the value of another column in given field's enumerator.
 
@@ -703,8 +1018,11 @@ class PresentedRow(object):
         return self._transaction
 
     def set_transaction(self, transaction):
-        """Set the current transaction for data operations."""
+        """Set the current transaction for data operations (also in loaded nested rows)."""
         self._transaction = transaction
+        for key, original in self._nested_original.items():
+            for r in set(original + self._virtual[key].value()):
+                r.set_transaction(transaction)
 
     def resolver(self):
         """Return the resolver passed to the constructor."""
@@ -867,11 +1185,18 @@ class PresentedRow(object):
         The row is considered changed if the underlying data row is not equal to
         the original row passed to (or created in) the constructor in the sense
         of the `=' operator.  Changes in the virtual fields (not present in the
-        underlying data row) are ignored.
+        underlying data row) are ignored, except for fields with nested rows
+        bound to a specification (`pytis.presentation.NestedRows` with `name`),
+        which are considered changed when nested rows were added, removed or
+        changed.
 
         """
         for key in self._row.keys():
             if self.field_changed(key):
+                return True
+        for column in self._columns:
+            if column.nested_rows and column.nested_rows.name() and \
+               self._nested_rows_changed(column):
                 return True
         return False
 
@@ -879,10 +1204,15 @@ class PresentedRow(object):
         """Return true if given field was changed compared to its original value.
 
         Warning: True is always returned for virtual fields (with no underlying
-        data column).  For all computed fields the result may not be accurate
-        because the recomputation may not have happened yet.
+        data column), except for fields with nested rows, where the result says
+        whether nested rows were added, removed or changed.  For all computed
+        fields the result may not be accurate because the recomputation may not
+        have happened yet.
 
         """
+        column = self._coldict[key]
+        if column.nested_rows:
+            return self._nested_rows_changed(column)
         if key not in self._row:
             return True
         if self._row[key].value() != self._initialized_original_row[key].value():

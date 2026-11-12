@@ -324,6 +324,83 @@ omezeními příslušných políček.
 (2, 4, 6)
 
 
+== Vnořené řádky (nested_rows) ==
+
+Políčko se specifikací 'nested_rows' umožňuje editovat spolu se záznamem i
+sadu navázaných záznamů jiného náhledu -- typicky položky faktury spolu s
+fakturou.  Hodnotou parametru je instance třídy
+'pytis.presentation.NestedRows'.  Navázané záznamy jsou buďto řádky jiné
+specifikace navázané na hlavní záznam přes vazební sloupec (argumenty 'name' a
+'binding_column'), nebo virtuální řádky zadané přímo seznamem políček
+(argument 'fields') pro virtuální formuláře, kde se nic neukládá.  Políčko je
+vždy virtuální a jeho typ je určen automaticky.
+
+Hodnotou políčka je n-tice vnořených řádků (instancí 'PresentedRow').  Prázdná
+hodnota je prázdná n-tice (nikdy None).  Hodnotu lze přímo indexovat a
+iterovat.  Nový záznam dostane počet prázdných vnořených řádků daný argumentem
+'rows' (výchozí je 1).
+
+>>> from pytis.presentation import NestedRows
+>>> record = Record(
+...     Field('id', type=pd.Integer()),
+...     Field('items', nested_rows=NestedRows(fields=(
+...         Field('item_id', type=pd.Integer()),
+...         Field('price', type=pd.Integer()),
+...     ), rows=2, prefill=lambda r: {'price': 10})),
+...     Field('total', type=pd.Integer(),
+...           computer=computer(lambda r, items: sum(i['price'].value() for i in items))),
+...     new=True)
+>>> len(record['items'].value())
+2
+>>> record['items'][0]['price'].value()
+10
+>>> record['total'].value()
+20
+
+Změna hodnoty ve vnořeném řádku se projeví v hlavním záznamu stejně jako
+změna hodnoty políčka 'items' samotného -- přepočítají se políčka, která na
+něm závisí.
+
+>>> record['items'][0]['price'] = 15
+>>> record['total'].value()
+25
+
+K vnořeným řádkům políčka dává přístup metoda 'nested()' záznamu.  Vrácený
+objekt ('PresentedRow.NestedRows') vždy odráží aktuální vnořené řádky
+záznamu, lze jej indexovat a iterovat, funkce 'len()' vrací počet řádků.
+Vnořené řádky lze přidávat jeho metodami 'append' a 'insert' (které vrací
+nově vytvořený řádek a jejichž klíčové argumenty jsou hodnoty jeho políček) a
+odebírat metodou 'remove' nebo příkazem 'del'.  Tyto operace nahrazují
+hodnotu políčka v záznamu, stejně jako přiřazení nové n-tice řádků do
+'record['items']'.
+
+>>> items = record.nested('items')
+>>> item = items.append(price=30)
+>>> [i['price'].value() for i in items]
+[15, 10, 30]
+>>> items.insert(0, price=5)['price'].value()
+5
+>>> del items[1]
+>>> items.remove(item)
+>>> [i['price'].value() for i in items]
+[5, 10]
+>>> len(items)
+2
+>>> record['total'].value()
+15
+
+Počet vnořených řádků lze omezit argumenty typu 'minlen' a 'maxlen'
+(např. 'minlen=1' vyžaduje alespoň jeden řádek).
+
+U vnořených řádků navázaných na specifikaci ('name' a 'binding_column') jsou
+řádky existujícího záznamu načteny z navázané tabulky až při prvním přístupu k
+hodnotě políčka.  Metoda 'changed()' hlavního záznamu pak zohledňuje i
+přidání, odebrání a změny vnořených řádků a metoda 'operations()' objektu
+vráceného metodou 'nested()' vrací datové operace potřebné k jejich uložení
+(smazání, aktualizace a vložení s vazebním sloupcem nastaveným na klíč hlavního
+záznamu).
+
+
 == Formátování čísel a locales ==
 
 Čísla typu Float (a odvozených typů) podléhají formátování závislému na
