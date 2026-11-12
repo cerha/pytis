@@ -633,6 +633,22 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         """Return the field label as a `wx.StaticText` instance."""
         return self._label
 
+    def destroy(self):
+        """Destroy the field widgets and unregister the field from its row.
+
+        Used when the field is removed from a form which goes on, such as when
+        a nested row is removed from the grid of nested rows.
+
+        """
+        for kind in (self._row.CALL_CHANGE, self._row.CALL_EDITABILITY_CHANGE,
+                     self._row.CALL_CHECK):
+            self._row.unregister_callback(kind, self._id)
+        for item in (self._widget, self._label):
+            if isinstance(item, wx.Sizer):
+                item.Clear(delete_windows=True)
+            elif item:
+                item.Destroy()
+
     def validate(self, interactive=True):
         """Validate and propagate current user input to the underlying `pytis.presentation.PresentedRow`.
 
@@ -1173,6 +1189,10 @@ class GenericEnumerationField(InputField):
         self._enumeration_changed = False
         self._row.register_callback(self._row.CALL_ENUMERATION_CHANGE, self._id,
                                     self._on_enumeration_change)
+
+    def destroy(self):
+        self._row.unregister_callback(self._row.CALL_ENUMERATION_CHANGE, self._id)
+        super(GenericEnumerationField, self).destroy()
 
     def _on_enumeration_change(self):
         # The callback may be invoked even when the UI list is already dead.
@@ -2955,14 +2975,6 @@ class NestedRowsField(InputField):
                 label.Hide()
         return fields
 
-    def _destroy_nested_fields(self, fields):
-        for field in fields:
-            for item in (field.widget(), field.label()):
-                if isinstance(item, wx.Sizer):
-                    item.Clear(delete_windows=True)
-                elif item:
-                    item.Destroy()
-
     def _update_grid(self):
         # (Re)build the grid according to the current nested rows.  Input fields
         # of the rows already present are reused (their callbacks are registered
@@ -2980,7 +2992,8 @@ class NestedRowsField(InputField):
                 panel.Sizer.Detach(self._add_button)
         for row, fields in existing:
             if not any(r is row for r in rows):
-                self._destroy_nested_fields(fields)
+                for field in fields:
+                    field.destroy()
         for control in self._row_status_icons + self._remove_buttons:
             control.Destroy()
         if self._footer_status_icon:

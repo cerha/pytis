@@ -19,6 +19,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed starting wx applications on macOS, where pygobject is not installed.
 - Fixed form colors in the dark mode of the system when the `darkdetect`
   package was not installed.  It is now a dependency of the `wx` extra.
+- When the `cleanup` function of a specification fails with an exception
+  after saving a record in an edit form, the saving is rolled back and the
+  form stays in the state before saving, so that it may be saved again.
+  Previously the form stayed inconsistent, with the record saved in the
+  uncommitted transaction and nested rows lost.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such
@@ -37,6 +42,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   of [`NestedRows`](pytis/presentation/spec.py)).
 - Nested rows may be prefilled also by dictionaries of field values of new
   rows, such as `prefill={'items': [{'price': 10}]}`.
+- The state of a row may be saved and restored later, including the original
+  values and nested rows ([`PresentedRow.save_state()`](pytis/presentation/field.py)).
+- [`PresentedRow.set_row()`](pytis/presentation/field.py) may change the flag
+  of a new record (`new` argument).
+- Callbacks registered in a row may be unregistered
+  ([`PresentedRow.unregister_callback()`](pytis/presentation/field.py)).
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

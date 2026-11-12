@@ -436,6 +436,20 @@ class TestPresentedRow:
         assert 'total' in changed
         assert 'half_total' in changed
 
+    def test_unregister_callback(self):
+        row = self._mega_row(new=True, b=3)
+        changed = []
+        row.register_callback(row.CALL_CHANGE, 'c', lambda: changed.append(1))
+        row['c'] = 100
+        assert changed == [1]
+        row.unregister_callback(row.CALL_CHANGE, 'c')
+        row.unregister_callback(row.CALL_CHANGE, 'c')
+        row['c'] = 200
+        assert changed == [1]
+        row.register_callback(row.CALL_CHANGE, 'c', lambda: changed.append(2))
+        row['c'] = 300
+        assert changed == [1, 2]
+
     def test_editability_callbacks(self):
         enabled = [None]  # we need a mutable object...
         row = self._mega_row(a=6)
@@ -514,8 +528,11 @@ class TestPresentedRow:
         assert row.computed('x') == -1
         row['n'] = 4
         assert row.computed('x') == 8
+        state = row.save_state()
         row['n'] = 5
         assert computed == [8, 10]
+        row.restore_state(state)
+        assert computed == [8, 10, 8]
 
     def test_runtime_filter(self):
         def enum(row, key):
@@ -1186,6 +1203,52 @@ class TestNestedRows:
                         prefill=dict(items=[row['items'][0], dict(price=30)]))
         assert self._prices(row) == [10, 30]
         assert all(item.new() for item in row['items'])
+
+    def test_set_row_new(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', rows=1), new=True)
+        assert len(row['items'].value()) == 1
+        row.set_row(pd.Row([('invoice_id', pd.ival(10))]), reset=True)
+        assert row.new()
+        assert len(row['items'].value()) == 1
+        row.set_row(pd.Row([('invoice_id', pd.ival(10))]), reset=True, new=False)
+        assert not row.new()
+        assert self._prices(row) == [100, 200, 50]
+
+    def test_state(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), row=dict(invoice_id=10))
+        items = row['items'].value()
+        row.nested('items').remove(items[0])
+        items[1]['price'] = 20
+        row.nested('items').append(price=60)
+        state = row.save_state()
+        operations = [(m.__name__, args) for m, args in row.nested('items').operations()]
+        for i in range(2):
+            row.set_row(pd.Row([('invoice_id', pd.ival(11))]), reset=True, new=True)
+            assert self._prices(row) == [None]
+            row.restore_state(state)
+            assert not row.new()
+            assert row['invoice_id'].value() == 10
+            assert row['items'][0] is items[1]
+            assert self._prices(row) == [20, 50, 60]
+            assert row['total'].value() == 130
+            assert row.changed()
+            assert row.original_row()['invoice_id'].value() == 10
+            assert [(m.__name__, args) for m, args in row.nested('items').operations()] == \
+                operations
+        row['invoice_id'] = 12
+        assert row['invoice_id'].value() == 12
+        row.restore_state(state)
+        assert row['invoice_id'].value() == 10
+
+    def test_state_not_loaded(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id'), new=True,
+                        prefill=dict(items=(dict(price=10),)))
+        state = row.save_state()
+        row.nested('items').append(price=20)
+        row.restore_state(state)
+        assert self._prices(row) == [10]
+        assert row.new()
+        assert not row.changed()
 
     def _inheriting_row(self, inherit, **kwargs):
         class Invoices(pp.Specification):

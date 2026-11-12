@@ -3284,7 +3284,7 @@ class EditForm(RecordForm, Refreshable):
                     prefill = dict(prefill or {}, **item)
                 self._inserted_data_index = i
                 self.set_status('progress', self._batch_position())
-        self._row.set_row(row, reset=True, prefill=prefill)
+        self._row.set_row(row, reset=True, prefill=prefill, new=self._mode == self.MODE_INSERT)
         self._set_focus_field()
 
     def _commit_form(self, close=True):
@@ -3347,6 +3347,7 @@ class EditForm(RecordForm, Refreshable):
         else:
             raise ProgramError("Can't commit in this mode:", self._mode)
         # Perform the DB operation.
+        state = self._row.save_state()
         transaction = self._open_transaction()
         if transaction is not None:
             success, result = db_operation(transaction.set_point, 'commitform',
@@ -3363,46 +3364,46 @@ class EditForm(RecordForm, Refreshable):
             new_row = result[0]
             if new_row is None:
                 new_row = self._row.row()
-            original_row = copy.copy(self._row)
-            # The set_row() below is necessary to replace the original_row's
-            # data row by a new copied instance, because deepcopy doesn't work here
-            # (causes exception) and shallow copy leaves the data row instance
-            # shared by the original and the copied instance, which is exactly
-            # what we don't need.
-            original_row.set_row(
-                copy.copy(original_row.row()),
-                # Use prefill to keep the previous virtual field values.
-                prefill={k: self._row[k] for k in self._row.keys() if k not in new_row.keys()},
-            )
-            # Refresh the form values from the saved DB row (the DB operation may
-            # actually change some values (triggers, rules, views, ...) but preserve
-            # virtual fields.  We can't use set_row(), because it would reset all
-            # virtual fields to their default values.  Only virtual fields depending
-            # on changed DB values must be recomputed.
-            # Doing this carefully is particularly necessary in InputForm, where
-            # we need to preserve the values in the returned row.
-            for k in new_row.keys():
-                if self._row[k].value() != new_row[k].value():
-                    self._row[k] = new_row[k]
-            # Calling set_row() after previous cycle is needed just to mark the row
-            # as unchanged without actually changing any field values (reset=True).
-            # The saved nested rows are not preserved, but loaded again on demand.
-            self._row.set_row(
-                self._row.row(), reset=True,
-                prefill={k: self._row[k] for k in self._row.keys()
-                         if k not in new_row.keys() and k not in self._saved_nested_rows()}
-            )
-            self._signal_update()
-            if op is not None:
-                if self._mode == self.MODE_INSERT:
-                    log(ACTION, 'Record inserted')
-                else:
-                    log(ACTION, 'Record updated')
-            cleanup = self._view.cleanup()
-            if cleanup is not None:
-                cleanup(self._row, original_row)
-            if self._on_commit_record:
-                self._on_commit_record(self._row)
+            try:
+                # The copy shares the data containers with self._row, which is
+                # going to be changed below, so they must be replaced by copies.
+                original_row = copy.copy(self._row)
+                original_row.restore_state(self._row.save_state())
+                # Refresh the form values from the saved DB row (the DB operation may
+                # actually change some values (triggers, rules, views, ...) but preserve
+                # virtual fields.  We can't use set_row(), because it would reset all
+                # virtual fields to their default values.  Only virtual fields depending
+                # on changed DB values must be recomputed.
+                # Doing this carefully is particularly necessary in InputForm, where
+                # we need to preserve the values in the returned row.
+                for k in new_row.keys():
+                    if self._row[k].value() != new_row[k].value():
+                        self._row[k] = new_row[k]
+                # Calling set_row() after previous cycle is needed just to mark the row
+                # as unchanged without actually changing any field values (reset=True).
+                # The saved nested rows are not preserved, but loaded again on demand.
+                self._row.set_row(
+                    self._row.row(), reset=True, new=False,
+                    prefill={k: self._row[k] for k in self._row.keys()
+                             if k not in new_row.keys() and k not in self._saved_nested_rows()}
+                )
+                self._signal_update()
+                if op is not None:
+                    if self._mode == self.MODE_INSERT:
+                        log(ACTION, 'Record inserted')
+                    else:
+                        log(ACTION, 'Record updated')
+                cleanup = self._view.cleanup()
+                if cleanup is not None:
+                    cleanup(self._row, original_row)
+                if self._on_commit_record:
+                    self._on_commit_record(self._row)
+            except Exception:
+                # The record is not saved if the cleanup fails.  The form stays in
+                # the state before saving, so that the user can try again.
+                if self._transaction is not None:
+                    self._rollback_commit(state)
+                raise
             if close:
                 self._result = self._row
                 self.close()
@@ -3417,8 +3418,7 @@ class EditForm(RecordForm, Refreshable):
             return True
         else:
             if self._transaction is not None:
-                success, __ = db_operation(self._transaction.cut, 'commitform',
-                                           allow_retry=False, quiet=True)
+                success = self._rollback_commit(state)
             else:
                 success = True
             if success:
@@ -3430,6 +3430,15 @@ class EditForm(RecordForm, Refreshable):
                 msg = "%s\n\n%s" % (result[0], msg)
             app.error(msg)
             return False
+
+    def _rollback_commit(self, state):
+        # Roll back the database changes of an unsuccessful commit and restore the
+        # form row to the given state saved before.  Return True on success.
+        success, __ = db_operation(self._transaction.cut, 'commitform',
+                                   allow_retry=False, quiet=True)
+        if success:
+            self._row.restore_state(state)
+        return success
 
     def _insert_op_args(self, rdata):
         return self._data.insert, (rdata,)

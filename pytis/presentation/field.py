@@ -124,8 +124,8 @@ class PresentedRow(object):
     """Callback called when a value registered by `register_computed` needs to be recomputed.
 
     Invoked when the values of fields on which it depends change and when the
-    row data are set (by `set_row`).  The callback is registered for the key
-    passed to `register_computed`.
+    row data are set (by `set_row` or `restore_state`).  The callback is
+    registered for the key passed to `register_computed`.
 
     """
     class ProtectionError(Exception):
@@ -684,6 +684,11 @@ class PresentedRow(object):
         self._run_dependency_callbacks(computed_values)
         self._run_callback(self.CALL_CHANGE, None)
 
+    def _computed_values(self, column):
+        # Return all ComputedValue instances of given column (None where undefined).
+        return (column.computer, column.editable, column.visible, column.check,
+                column.runtime_filter, column.runtime_arguments, column.inherit)
+
     def _run_dependency_callbacks(self, computed_values):
         # Invoke the callbacks of given ComputedValue instances.  All of them must be
         # invalidated (marked dirty) before calling this method, otherwise the callbacks
@@ -1188,7 +1193,7 @@ class PresentedRow(object):
         self._formatted_value_cache[cache_key] = svalue
         return svalue
 
-    def set_row(self, row, reset=False, prefill=None):
+    def set_row(self, row, reset=False, prefill=None, new=None):
         """Set the current row data according to row.
 
         This method is meant to support the concept of current row in a form
@@ -1203,9 +1208,79 @@ class PresentedRow(object):
             `changed` and `original_row`.
           prefill (dict): Has the same meaning as the constructor argument of
             the same name.
+          new (bool): If not None, change the flag of the row representing a
+            new record (the constructor argument of the same name).  For example
+            after the new record was inserted, the row is not new anymore and
+            the nested rows are loaded from the database.
 
         """
+        if new is not None:
+            self._new = new
         self._set_row(row, reset=reset, prefill=prefill)
+
+    def save_state(self):
+        """Return the current state of the row to be restored by `restore_state()`.
+
+        The state includes the field values, the original values (as returned
+        by `original_row()` and considered by `changed()`), the nested rows
+        including the information about the removed ones and the flag of a new
+        record.  Unlike setting the values through `set_row()` and assignments,
+        restoring the state doesn't invoke any computers.
+
+        Returns:
+          An opaque object to be passed to `restore_state()` of this instance.
+
+        """
+        return (
+            self._new,
+            copy.copy(self._row),
+            dict(self._virtual),
+            self._original_row,
+            self._initialized_original_row,
+            dict(self._nested_original),
+            dict(self._nested_prefill),
+            tuple((column.last_validated_string, column.last_validation_error,
+                   column.check_constraints_cache,
+                   tuple((cval.dirty, cval.value) if cval else None
+                         for cval in self._computed_values(column)))
+                  for column in self._columns),
+            dict((key, (cval.dirty, cval.value)) for key, cval in self._computed.items()),
+        )
+
+    def restore_state(self, state):
+        """Restore the state of the row previously returned by `save_state()`.
+
+        The state may be restored repeatedly.  The registered callbacks are
+        invoked as after `set_row()`.
+
+        Arguments:
+          state: The object returned by `save_state()` of this instance.
+
+        """
+        (self._new, row, virtual, self._original_row, self._initialized_original_row,
+         nested_original, nested_prefill, columns, computed) = state
+        self._row = copy.copy(row)
+        self._virtual = dict(virtual)
+        self._nested_original = dict(nested_original)
+        self._nested_prefill = dict(nested_prefill)
+        self._formatted_value_cache = {}
+        computed_values = []
+        for column, (validated_string, validation_error, constraints_cache, cvals) \
+                in zip(self._columns, columns):
+            column.last_validated_string = validated_string
+            column.last_validation_error = validation_error
+            column.check_constraints_cache = constraints_cache
+            for cval, cval_state in zip(self._computed_values(column), cvals):
+                if cval:
+                    cval.dirty, cval.value = cval_state
+            computed_values += [c for c in (column.editable, column.visible, column.check,
+                                            column.runtime_filter, column.runtime_arguments) if c]
+        for key, cval in self._computed.items():
+            # Values registered after saving the state are recomputed.
+            cval.dirty, cval.value = computed.get(key, (True, None))
+            computed_values.append(cval)
+        self._run_dependency_callbacks(computed_values)
+        self._run_callback(self.CALL_CHANGE, None)
 
     def fields(self):  # type: () -> List[Field]
         """Return the list of all field specifications."""
@@ -1441,6 +1516,19 @@ class PresentedRow(object):
 
         """
         return self._computed_value(self._computed[key])
+
+    def unregister_callback(self, kind, key):
+        """Unregister the callback previously registered by `register_callback()`.
+
+        Nothing happens if no such callback is registered.
+
+        Arguments:
+          kind (str): Callback kind as passed to `register_callback()`.
+          key (str): Field identifier as passed to `register_callback()`.
+
+        """
+        assert kind[:5] == 'CALL_' and hasattr(self, kind), kind
+        self._callbacks.get(kind, {}).pop(key, None)
 
     def permitted(self, key, permission):
         """Return true if the user has permissions for given field.
