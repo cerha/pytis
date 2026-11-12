@@ -2712,7 +2712,7 @@ class NestedRows(object):
     """
 
     def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,
-                 prefill=None, sorting=None):
+                 prefill=None, sorting=None, position=None):
         """Initialize the instance.
 
         Arguments:
@@ -2736,7 +2736,15 @@ class NestedRows(object):
             values are `pytis.data.Value` instances or internal Python values.
           sorting (tuple): Sorting of the nested rows of an existing record in
             the same format as the `sorting` argument of `pytis.data.Data.select`.
-            If None, the sorting of the data object is used.
+            If None, the nested rows are sorted by the `position` column when it
+            is a data column, otherwise the sorting of the data object is used.
+          position (str): Identifier of an integer field of the nested rows
+            which is automatically set to the position of each nested row
+            (counted from 1) whenever the nested rows are loaded, added or
+            removed.  The field must be present in the fields of the nested
+            rows.  When virtual, it allows computing values depending on the row
+            position.  When it is a data column, it also saves the order of the
+            nested rows.
 
         """
         assert (name is None) != (fields is None), "Exactly one of 'name', 'fields' required."
@@ -2749,6 +2757,7 @@ class NestedRows(object):
         assert isinstance(rows, int) and rows >= 0, rows
         assert prefill is None or callable(prefill), prefill
         assert sorting is None or isinstance(sorting, (tuple, list)), sorting
+        assert position is None or isinstance(position, basestring), position
         self._name = name
         self._binding_column = binding_column
         self._fields = tuple(fields) if fields is not None else None
@@ -2756,6 +2765,7 @@ class NestedRows(object):
         self._rows = rows
         self._prefill = prefill
         self._sorting = sorting
+        self._position = position
 
     def name(self):
         return self._name
@@ -2777,6 +2787,9 @@ class NestedRows(object):
 
     def sorting(self):
         return self._sorting
+
+    def position(self):
+        return self._position
 
 
 class Editable(object):

@@ -389,6 +389,26 @@ hodnotu políčka v záznamu, stejně jako přiřazení nové n-tice řádků do
 >>> record['total'].value()
 15
 
+Argument 'position' určuje celočíselné políčko vnořených řádků, které je
+automaticky nastavováno na pořadí řádku (od 1) po každém načtení, přidání nebo
+odebrání řádků.  Na pořadí tak mohou záviset dopočítávaná políčka vnořených
+řádků.  Políčko musí být mezi políčky vnořených řádků uvedeno.  Pokud je to
+datový sloupec, ukládá se s ním i pořadí řádků.
+
+>>> record = Record(
+...     Field('id', type=pd.Integer()),
+...     Field('items', nested_rows=NestedRows(fields=(
+...         Field('item_id', type=pd.Integer()),
+...         Field('position', type=pd.Integer(), virtual=True),
+...         Field('label', computer=computer(lambda r, position: 'Platba %d' % position)),
+...     ), rows=2, position='position')),
+...     new=True)
+>>> [i['label'].value() for i in record['items']]
+['Platba 1', 'Platba 2']
+>>> new_item = record.nested('items').insert(0)
+>>> [i['label'].value() for i in record['items']]
+['Platba 1', 'Platba 2', 'Platba 3']
+
 Počet vnořených řádků lze omezit argumenty typu 'minlen' a 'maxlen'
 (např. 'minlen=1' vyžaduje alespoň jeden řádek).
 

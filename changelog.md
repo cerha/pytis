@@ -19,6 +19,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   items within an invoice ([`NestedRows`](pytis/presentation/spec.py),
   [`PresentedRow.nested()`](pytis/presentation/field.py)).  Not yet
   supported by the forms.
+- Nested rows may be automatically numbered by their position, so that their
+  computed fields may depend on it or the order may be saved
+  (`position` argument of [`NestedRows`](pytis/presentation/spec.py)).
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

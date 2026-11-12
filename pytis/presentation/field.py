@@ -151,8 +151,9 @@ class PresentedRow(object):
             Arguments:
               row (PresentedRow): The main row containing the field.
               key (str): Identifier of the field within the main row.
-              create_row: Function of one argument (dictionary of prefill
-                values) returning a new nested row as a `PresentedRow` instance.
+              create_row: Function of two arguments (dictionary of prefill
+                values and the position of the new row counted from 1)
+                returning a new nested row as a `PresentedRow` instance.
               original: Function of no arguments returning the tuple of nested
                 rows as they were loaded or initialized (used to determine the
                 changes to be saved).
@@ -210,9 +211,11 @@ class PresentedRow(object):
               The new nested row as a `PresentedRow` instance.
 
             """
-            new_row = self._create_row(prefill)
             rows = list(self._rows())
-            rows.insert(index, new_row)
+            # Normalize the index as 'list.insert()' to know the position of the new row.
+            position = min(max(index if index >= 0 else len(rows) + index, 0), len(rows)) + 1
+            new_row = self._create_row(prefill, position)
+            rows.insert(position - 1, new_row)
             self._row[self._key] = tuple(rows)
             return new_row
 
@@ -569,6 +572,8 @@ class PresentedRow(object):
         column.last_validation_error = None
         if row[key].value() != value.value():
             row[key] = value
+            if column.nested_rows:
+                self._update_nested_positions(column, value.value())
             self._formatted_value_cache = {}
             if column.computer:
                 column.computer.dirty = False
@@ -748,6 +753,9 @@ class PresentedRow(object):
                 )
                 fields = specification.view_spec().fields()
                 data = specification.data_spec().create()
+            position = spec.position()
+            if position and position not in [f.id() for f in fields]:
+                raise ProgramError("Unknown nested rows position field:", column.id, position)
             column.nested_context = (fields, data)
         return column.nested_context
 
@@ -760,11 +768,14 @@ class PresentedRow(object):
         if self._on_change:
             self._on_change()
 
-    def _new_nested_row(self, column, prefill=None, row=None):
+    def _new_nested_row(self, column, prefill=None, row=None, position=None):
         fields, data = self._nested_context(column)
         spec_prefill = column.nested_rows.prefill()
         if spec_prefill and row is None:
             prefill = dict(spec_prefill(self), **(prefill or {}))
+        if position is not None:
+            # Passed as prefill to make the initial position appear unchanged.
+            prefill = dict(prefill or {}, **{column.nested_rows.position(): position})
         return PresentedRow(fields, data, row, prefill=prefill, new=row is None,
                             resolver=self._resolver, transaction=self._transaction,
                             on_change=lambda: self._nested_row_changed(column))
@@ -787,26 +798,43 @@ class PresentedRow(object):
     def _load_nested_rows(self, column):
         # Load (or initialize) the nested rows of given column on first access.
         spec = column.nested_rows
+        position = spec.position()
         if column.id in self._nested_prefill:
             rows = self._prefilled_nested_rows(column, self._nested_prefill.pop(column.id))
         elif self._new:
-            rows = tuple(self._new_nested_row(column) for i in range(spec.rows()))
+            rows = tuple(self._new_nested_row(column, position=i + 1 if position else None)
+                         for i in range(spec.rows()))
         else:
             key = self._row[self._data.key()[0].id()]
             if spec.name() and key.value() is not None:
                 fields, data = self._nested_context(column)
                 binding_column = spec.binding_column()
                 value = key.retype(data.find_column(binding_column).type())
-                rows = tuple(data.select_map(
-                    lambda r: self._new_nested_row(column, row=r),
-                    condition=pytis.data.EQ(binding_column, value),
-                    sort=spec.sorting() or (),
-                    transaction=self._transaction,
-                ))
+                sorting = spec.sorting()
+                if sorting is None:
+                    if position and data.find_column(position):
+                        sorting = ((position, pytis.data.ASCENDENT),)
+                    else:
+                        sorting = ()
+                data_rows = data.select_map(lambda r: r,
+                                            condition=pytis.data.EQ(binding_column, value),
+                                            sort=sorting, transaction=self._transaction)
+                rows = tuple(self._new_nested_row(column, row=r,
+                                                  position=i + 1 if position else None)
+                             for i, r in enumerate(data_rows))
             else:
                 rows = ()
         self._virtual[column.id] = pytis.data.Value(column.type, rows)
         self._nested_original[column.id] = rows
+        self._update_nested_positions(column, rows)
+
+    def _update_nested_positions(self, column, rows):
+        # Set the position field of given nested rows according to their order.
+        position = column.nested_rows.position()
+        if position:
+            for i, row in enumerate(rows, 1):
+                if row[position].value() != i:
+                    row[position] = i
 
     def _original_nested_rows(self, column):
         if column.id not in self._nested_original:
@@ -972,7 +1000,10 @@ class PresentedRow(object):
         if not column.nested_rows:
             raise TypeError("Field '%s' has no nested rows" % key)
         return self.NestedRows(self, key,
-                               lambda prefill: self._new_nested_row(column, prefill=prefill),
+                               lambda prefill, position: self._new_nested_row(
+                                   column, prefill=prefill,
+                                   position=position if column.nested_rows.position() else None,
+                               ),
                                lambda: self._original_nested_rows(column),
                                column.nested_rows.binding_column())
 

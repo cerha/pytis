@@ -940,14 +940,26 @@ class TestNestedRows:
         data_cls = pd.MemData
         data = ((1, 10, 'A', 100), (2, 10, 'B', 200), (3, 11, 'C', 300), (4, 10, 'D', 50))
 
+    class OrderedItems(pp.Specification):
+        fields = (
+            pp.Field('item_id', type=pd.Integer()),
+            pp.Field('invoice_id', type=pd.Integer()),
+            pp.Field('position', type=pd.Integer()),
+            pp.Field('price', type=pd.Integer()),
+            pp.Field('label', virtual=True,
+                     computer=pp.computer(lambda r, position: 'Item %s' % position)),
+        )
+        data_cls = pd.MemData
+        data = ((1, 10, 1, 100), (2, 10, 2, 200), (3, 10, 3, 50))
+
     @pytest.fixture(autouse=True)
     def resolver(self):
-        items = self.Items
+        specifications = {'Items': self.Items, 'OrderedItems': self.OrderedItems}
 
         class TestResolver(pytis.util.Resolver):
             def _get_object_by_name(self, name):
-                if name == 'Items':
-                    return items
+                if name in specifications:
+                    return specifications[name]
                 return super(TestResolver, self)._get_object_by_name(name)
         resolver = pytis.config.resolver
         pytis.config.resolver = TestResolver()
@@ -1108,6 +1120,47 @@ class TestNestedRows:
         assert row['total'].value() == 12
         assert row.nested('items').operations() == []
         assert not row.changed()
+
+    def test_position(self):
+        row = self._row(pp.NestedRows('OrderedItems', 'invoice_id', position='position'),
+                        row=dict(invoice_id=10))
+        assert [i['label'].value() for i in row['items']] == ['Item 1', 'Item 2', 'Item 3']
+        assert not row.changed()
+        item = row.nested('items').insert(0, item_id=4, price=10)
+        assert [i['label'].value() for i in row['items']] == [
+            'Item 1', 'Item 2', 'Item 3', 'Item 4',
+        ]
+        assert [i['price'].value() for i in row['items']] == [10, 100, 200, 50]
+        del row.nested('items')[2]
+        row.nested('items').remove(item)
+        assert [(i['price'].value(), i['position'].value()) for i in row['items']] == [
+            (100, 1), (50, 2),
+        ]
+        operations = [(method.__name__, args) for method, args in row.nested('items').operations()]
+        assert [name for name, args in operations] == ['delete', 'update']
+        assert [(k, v.value()) for k, v in operations[1][1][1].items()] == [('position', 2)]
+
+    def test_virtual_position(self):
+        row = self._row(pp.NestedRows(fields=(
+            pp.Field('id', type=pd.Integer()),
+            pp.Field('position', type=pd.Integer(), virtual=True),
+            pp.Field('price', type=pd.Integer(),
+                     computer=pp.computer(lambda r, position: 10 * position)),
+        ), rows=2, position='position'), new=True)
+        assert row['total'].value() == 30
+        assert not row.changed()
+        first = row.nested('items').insert(0)
+        assert [i['price'].value() for i in row['items']] == [10, 20, 30]
+        assert row['total'].value() == 60
+        last = row.nested('items').insert(-1)
+        assert [i['position'].value() for i in row['items']] == [1, 2, 3, 4]
+        assert row['items'][0] is first
+        assert row['items'][2] is last
+
+    def test_unknown_position(self):
+        row = self._row(pp.NestedRows('Items', 'invoice_id', position='xxx'), new=True)
+        with pytest.raises(pytis.util.ProgramError):
+            row['items']
 
     def test_minlen(self):
         row = self._row(pp.NestedRows('Items', 'invoice_id', rows=0), new=True, minlen=1)
