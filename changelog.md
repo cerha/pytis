@@ -17,6 +17,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   in a row below the grid (`footer` argument of
   [`NestedRows`](pytis/presentation/spec.py)).
 - Fixed starting wx applications on macOS, where pygobject is not installed.
+- Fixed form colors in the dark mode of the system when the `darkdetect`
+  package was not installed.  It is now a dependency of the `wx` extra.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such

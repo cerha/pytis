@@ -38,6 +38,8 @@ rest = [
 ]
 wx = [
     # Dependencies for Pytis wxPython desktop applications.
+    # Used to adapt the colors of the forms to the dark mode of the system.
+    "darkdetect; python_version >= '3.0'",
     "file-magic; python_version >= '3.0'",
     "lcg-framework[all]",
     "pillow>=2.7.0",
