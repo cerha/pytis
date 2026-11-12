@@ -3044,18 +3044,32 @@ class NestedRowsField(InputField):
         self._needs_validation = True
 
     def _update_layout(self):
-        # Propagate the size change of the grid to the parent windows.
+        # Propagate the size change of the grid to the parent windows and enlarge
+        # the dialog by the space missing in the (innermost) scrolled form panel.
         window = self._panel
+        difference = None
         while window:
             if isinstance(window, wx.ScrolledWindow) and window.Sizer:
-                window.SetMinSize(window.Sizer.CalcMin())
+                size = window.Sizer.CalcMin()
+                if difference is None:
+                    # The full window size includes the space of currently displayed
+                    # scrollbars, which will not be needed after enlargement.
+                    difference = size - window.GetSize()
+                window.SetMinSize(size)
                 window.FitInside()
             window.Layout()
-            if isinstance(window, wx.Dialog):
-                size = window.GetSize()
-                size.IncTo(window.GetBestSize())
-                size.DecTo(wx.GetDisplaySize() - wx.Size(50, 80))
-                window.SetSize(size)
+            if isinstance(window, wx.Dialog) and difference is not None:
+                current = window.GetSize()
+                size = current + difference
+                size.IncTo(current)
+                maximum = wx.GetDisplaySize() - wx.Size(50, 80)
+                if size.height > maximum.height:
+                    # Make room for the vertical scrollbar to avoid horizontal scrolling.
+                    scrollbar = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+                    size.width = max(current.width, current.width + difference.width + scrollbar)
+                size.DecTo(maximum)
+                if size != current:
+                    window.SetSize(size)
             if window.IsTopLevel():
                 break
             window = window.GetParent()
