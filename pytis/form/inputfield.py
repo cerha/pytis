@@ -133,7 +133,9 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         assert isinstance(id, basestring)
         spec = find(id, row.fields(), key=lambda f: f.id())
         ftype = row.type(id)
-        if ftype.enumerator() is not None:
+        if spec.nested_rows():
+            field = NestedRowsField
+        elif ftype.enumerator() is not None:
             selection_type = spec.selection_type()
             if isinstance(ftype, pytis.data.Boolean) and selection_type is None:
                 field = CheckBoxField
@@ -206,7 +208,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
 
     # Instance methods
 
-    def __init__(self, parent, row, id, guardian=None, readonly=False):
+    def __init__(self, parent, row, id, guardian=None, readonly=False, icons=True):
         """Initialize the input field according to its specification.
 
         Arguments:
@@ -215,6 +217,8 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
           id (str): Field identifier (also used to look up the field spec).
           guardian: Parent `KeyHandler` instance.
           readonly (bool): If true, the field is read-only.
+          icons (bool): If false, the field state and help icons are not
+            displayed next to the field.
 
         This method should not be overridden by derived classes.  All field
         specific initialization should be done in `_create_widget` and
@@ -258,7 +262,9 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         self._init_ctrl(ctrl)
         label = self._create_label(parent)
         widget = self._create_widget(parent, ctrl)
-        if not spec.compact():
+        if not icons:
+            pass
+        elif not spec.compact():
             widget = self._append_icons(parent, widget)
         elif label:
             # We explicitly don't show icons for unlabeled compact fields.
@@ -535,17 +541,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             color = self.DISABLED_FIELD_LABEL_COLOR
         elif not self.valid():
             icon = 'field-invalid'
-            error = self._last_validation_error
-            if error:
-                tooltip = _("Validation error:") + ' ' + error.message()
-                # The invalid user input is not propagated to the row, so check the
-                # input string (a tuple of strings for range fields) for emptiness.
-                string = self._row.invalid_string(self._id)
-                if self._type.not_null() and (not string or (isinstance(string, tuple) and
-                                                             not any(string))):
-                    tooltip += ' (' + _("this field is mandatory") + ')'
-            else:
-                tooltip = self._last_check_result
+            tooltip = self._invalid_state_tooltip()
             color = self.INVALID_FIELD_LABEL_COLOR
         else:
             icon = 'field-ok'
@@ -559,6 +555,13 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             label = label.GetItem(0).Window  # When 'compact', the label includes icons.
         if label:
             label.SetForegroundColour(color)
+
+    def _invalid_state_tooltip(self):
+        # Return the field state icon tooltip describing why the field is invalid.
+        message = self.error_message()
+        if self._last_validation_error:
+            message = _("Validation error:") + ' ' + message
+        return message
 
     def _modified(self):
         # Returns always false for virtual fields
@@ -660,6 +663,26 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             else:
                 app.echo(errmsg, kind='error')
         return error is None
+
+    def error_message(self):
+        """Return the message describing why the current field value is invalid.
+
+        Returns the message of the last validation error or the result of the
+        per field check function or None if the field value is valid.
+
+        """
+        error = self._last_validation_error
+        if error:
+            message = error.message()
+            # The invalid user input is not propagated to the row, so check the
+            # input string (a tuple of strings for range fields) for emptiness.
+            string = self._row.invalid_string(self._id)
+            if self._type.not_null() and (not string or (isinstance(string, tuple) and
+                                                         not any(string))):
+                message += ' (' + _("this field is mandatory") + ')'
+            return message
+        else:
+            return self._last_check_result
 
     def valid(self):
         """Return True if the current field value is valid and False otherwise.
@@ -2798,6 +2821,404 @@ class StructuredTextField(TextField):
             return len(match.group('level'))
         else:
             return 0
+
+
+class NestedRowsField(InputField):
+    """Field editing nested rows (see `pytis.presentation.NestedRows`) as a grid.
+
+    The first grid row contains the labels of the fields of the nested rows
+    (with a help icon when the field has a description).  Each following grid
+    row contains the input fields of one nested row (without their own state
+    icons), the row state icon (listing the errors of the invalid fields in its
+    tooltip) and a button to remove the row.  The optional footer row contains
+    the fields of the main row given by the `footer` specification aligned with
+    the columns (with their labels in the empty cells on their left) and their
+    state icon.  The button below the grid adds a new nested row.  The state
+    icon of the whole field indicates the field invalid when any of the nested
+    rows or the footer is invalid.
+
+    """
+
+    def _init_attributes(self):
+        spec = self._spec.nested_rows()
+        if spec.name():
+            view = self._row.resolver().get(spec.name(), 'view_spec')
+            columns = spec.columns() or [c for c in view.columns()
+                                         if c != spec.binding_column()]
+            fields = [view.field(c) for c in columns]
+        else:
+            specs = dict((f.id(), f) for f in spec.fields())
+            columns = spec.columns() or [f.id() for f in spec.fields()]
+            fields = [specs[c] for c in columns]
+        self._columns = columns
+        self._column_labels = [f.column_label() for f in fields]
+        self._column_descriptions = [f.descr() for f in fields]
+        # List of pairs (nested row, list of its InputField instances).
+        self._nested_fields = []
+        # Tuples of error messages of the nested rows as last displayed.
+        self._row_errors = []
+        self._row_status_icons = []
+        self._remove_buttons = []
+        self._grid = None
+        self._add_button = None
+        self._headings = None
+        # The field's own icons (state and help) displayed in the heading row.
+        self._field_icons = []
+        # Footer cells aligned with the columns as pairs (ITEM, FLAGS) of the
+        # field widget or label and its sizer flags (or None for empty cells)
+        # and the list of the footer InputField instances.
+        self._footer_cells = []
+        self._footer_fields = []
+        self._footer_status_icon = None
+        self._footer_errors = None
+
+    def _create_ctrl(self, parent):
+        self._panel = panel = wx.Panel(parent)
+        self._headings = [self._create_heading(panel, label, descr)
+                          for label, descr in zip(self._column_labels, self._column_descriptions)]
+        if not self._readonly:
+            self._add_button = wx_button(panel, _("Add row"), icon='plus',
+                                         tooltip=_("Add a new row"),
+                                         callback=lambda e: self._add_row())
+        self._create_footer(panel)
+        self._update_grid()
+        return panel
+
+    def _create_footer(self, panel):
+        footer = self._spec.nested_rows().footer() or ()
+        assert len(footer) <= len(self._columns), footer
+        cells = [None] * len(self._columns)
+        for i, field_id in enumerate(footer):
+            if field_id is None:
+                continue
+            field = InputField.create(panel, self._row, field_id, guardian=self,
+                                      readonly=self._readonly, icons=False)
+            self._footer_fields.append(field)
+            cells[i] = (field.widget(), 0)
+            label = field.label()
+            if label:
+                if i > 0 and footer[i - 1] is None:
+                    descr = field.spec().descr()
+                    if descr:
+                        help_icon = wx.StaticBitmap(panel, bitmap=InputField.icon('info'))
+                        help_icon.SetToolTip(textwrap.fill(descr, 60))
+                        label = self._hbox((label, 0, wx.ALIGN_CENTER_VERTICAL),
+                                           (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))
+                    cells[i - 1] = (label, wx.ALIGN_RIGHT | wx.ALIGN_CENTER_VERTICAL)
+                else:
+                    # There is no room for the label.
+                    label.Hide()
+        self._footer_cells = cells
+
+    def _create_heading(self, parent, label, descr):
+        heading = wx.StaticText(parent, -1, label)
+        if descr:
+            help_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
+            help_icon.SetToolTip(textwrap.fill(descr, 60))
+            heading = self._hbox((heading, 0, wx.ALIGN_CENTER_VERTICAL),
+                                 (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))
+        return heading
+
+    def _grid_top_margin(self):
+        # Return the top margin of the grid.
+        if self._spec.compact():
+            # Separate the grid from the field label above it.
+            return 4
+        # Align the column headings (vertically centered within the heading row)
+        # with the field label displayed on the left with the top border of 2px
+        # (see 'pytis.form.EditForm._pack_fields()').
+        heights = [h.CalcMin().height if isinstance(h, wx.Sizer) else h.GetBestSize().height
+                   for h in self._headings + self._field_icons]
+        text_height = self._panel.GetTextExtent(' '.join(self._column_labels) or 'X')[1]
+        return max(0, 2 - (max(heights or [0]) - text_height) // 2)
+
+    def _append_icons(self, parent, w):
+        if self._spec.compact():
+            # The icons are appended to the label above the grid.
+            return super(NestedRowsField, self)._append_icons(parent, w)
+        # Place the icons in the heading row above the row state icons and
+        # remove buttons.
+        self._field_icons = [icon for icon, proportion, flags, border in self._icons(self._panel)]
+        self._update_grid()
+        return w
+
+    def _create_nested_fields(self, row):
+        fields = [InputField.create(self._panel, row, cid, guardian=self,
+                                    readonly=self._readonly, icons=False)
+                  for cid in self._columns]
+        for field in fields:
+            # The labels are displayed once in the grid heading.
+            label = field.label()
+            if isinstance(label, wx.Sizer):
+                label.ShowItems(False)
+            elif label:
+                label.Hide()
+        return fields
+
+    def _destroy_nested_fields(self, fields):
+        for field in fields:
+            for item in (field.widget(), field.label()):
+                if isinstance(item, wx.Sizer):
+                    item.Clear(delete_windows=True)
+                elif item:
+                    item.Destroy()
+
+    def _update_grid(self):
+        # (Re)build the grid according to the current nested rows.  Input fields
+        # of the rows already present are reused (their callbacks are registered
+        # in the nested rows and can't be registered again).
+        panel = self._panel
+        rows = self._row[self._id].value()
+        existing = self._nested_fields
+        if self._grid:
+            # Detach the reused items from the old sizers before they are destroyed.
+            for item in (self._headings + self._field_icons +
+                         [c[0] for c in self._footer_cells if c] +
+                         [f.widget() for r, fields in existing for f in fields]):
+                self._grid.Detach(item)
+            if self._add_button:
+                panel.Sizer.Detach(self._add_button)
+        for row, fields in existing:
+            if not any(r is row for r in rows):
+                self._destroy_nested_fields(fields)
+        for control in self._row_status_icons + self._remove_buttons:
+            control.Destroy()
+        if self._footer_status_icon:
+            self._footer_status_icon.Destroy()
+            self._footer_status_icon = None
+            self._footer_errors = None
+        self._row_status_icons = []
+        self._remove_buttons = []
+        self._row_errors = []
+        self._nested_fields = []
+        grid = wx.FlexGridSizer(len(self._columns) + 2, 2, 6)
+        for heading in self._headings:
+            grid.Add(heading, 0, wx.ALIGN_CENTER_VERTICAL)
+        for i in range(2):
+            if i < len(self._field_icons):
+                grid.Add(self._field_icons[i], 0, wx.ALIGN_CENTER)
+            else:
+                grid.Add((0, 0))
+        for row in rows:
+            fields = find(row, existing, key=lambda x: x[0])
+            if fields:
+                fields = fields[1]
+            else:
+                fields = self._create_nested_fields(row)
+            self._nested_fields.append((row, fields))
+            for field in fields:
+                grid.Add(field.widget())
+            if self._add_button:
+                icon = wx.StaticBitmap(panel, bitmap=InputField.icon('field-ok'))
+                self._row_status_icons.append(icon)
+                self._row_errors.append(None)  # Forces the initial icon update.
+                grid.Add(icon, 0, wx.ALIGN_CENTER_VERTICAL)
+                button = wx_button(panel, icon='delete', tooltip=_("Remove this row"),
+                                   noborder=True,
+                                   callback=lambda e, row=row: self._remove_row(row))
+                self._remove_buttons.append(button)
+                grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL)
+            else:
+                grid.Add((0, 0))
+                grid.Add((0, 0))
+        if self._footer_fields:
+            for cell in self._footer_cells:
+                if cell is None:
+                    grid.Add((0, 0))
+                else:
+                    item, flags = cell
+                    grid.Add(item, 0, flags)
+            if self._add_button:
+                self._footer_status_icon = wx.StaticBitmap(panel,
+                                                           bitmap=InputField.icon('field-ok'))
+                grid.Add(self._footer_status_icon, 0, wx.ALIGN_CENTER_VERTICAL)
+            else:
+                grid.Add((0, 0))
+            grid.Add((0, 0))
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(grid, 0, wx.TOP, self._grid_top_margin())
+        if self._add_button:
+            sizer.Add(self._add_button, 0, wx.TOP, 4)
+        panel.SetSizer(sizer)
+        self._grid = grid
+        self._needs_validation = True
+
+    def _update_layout(self):
+        # Propagate the size change of the grid to the parent windows.
+        window = self._panel
+        while window:
+            if isinstance(window, wx.ScrolledWindow) and window.Sizer:
+                window.SetMinSize(window.Sizer.CalcMin())
+                window.FitInside()
+            window.Layout()
+            if isinstance(window, wx.Dialog):
+                size = window.GetSize()
+                size.IncTo(window.GetBestSize())
+                size.DecTo(wx.GetDisplaySize() - wx.Size(50, 80))
+                window.SetSize(size)
+            if window.IsTopLevel():
+                break
+            window = window.GetParent()
+
+    def _add_row(self):
+        row = self._row.nested(self._id).append()
+        fields = find(row, self._nested_fields, key=lambda x: x[0])
+        if fields and fields[1]:
+            fields[1][0].set_focus()
+
+    def _remove_row(self, row):
+        # Postponed to avoid destroying the button within its own callback.
+        wx.CallAfter(self._row.nested(self._id).remove, row)
+
+    def _change_callback(self):
+        rows = self._row[self._id].value()
+        if ((len(rows) != len(self._nested_fields) or
+             any(r is not x[0] for r, x in zip(rows, self._nested_fields)))):
+            self._update_grid()
+            self._update_layout()
+
+    def _get_value(self):
+        return ''
+
+    def _set_value(self, value):
+        pass
+
+    def _validate(self):
+        return self._type.check_constraints(self._row[self._id].value())
+
+    def _nested_row_errors(self, row, fields, labels):
+        # Return the lines of the row state tooltip listing the errors of the
+        # invalid fields of given row (empty when the row is valid).
+        invalid = [(label, field) for label, field in zip(labels, fields)
+                   if not field.valid()]
+        errors = tuple(label + ': ' + (field.error_message() or '') for label, field in invalid)
+        if any(row.validation_error(field.id()) for label, field in invalid):
+            # The same heading as in the state icon tooltip of an ordinary field.
+            errors = (_("Validation error:"),) + errors
+        return errors
+
+    def _current_footer_errors(self):
+        fields = self._footer_fields
+        return self._nested_row_errors(self._row, fields, [f.spec().label() for f in fields])
+
+    def _update_status_icon(self, icon, errors):
+        if errors:
+            icon.SetBitmap(InputField.icon('field-invalid'))
+            icon.SetToolTip('\n'.join(errors))
+        else:
+            icon.SetBitmap(InputField.icon('field-ok'))
+            icon.SetToolTip(_("The row values are valid."))
+
+    def _update_row_states(self):
+        # Update the state icons of the rows when their validity changes.
+        row_errors = [self._nested_row_errors(row, fields, self._column_labels)
+                      for row, fields in self._nested_fields]
+        footer_errors = self._current_footer_errors() if self._footer_status_icon else None
+        if row_errors != self._row_errors or footer_errors != self._footer_errors:
+            for icon, errors, old_errors in zip(self._row_status_icons, row_errors,
+                                                self._row_errors):
+                if errors != old_errors:
+                    self._update_status_icon(icon, errors)
+            if footer_errors != self._footer_errors:
+                self._update_status_icon(self._footer_status_icon, footer_errors)
+            self._row_errors = row_errors
+            self._footer_errors = footer_errors
+            self._update_field_state()
+
+    def _on_idle(self, event):
+        super(NestedRowsField, self)._on_idle(event)
+        if self._row_status_icons or self._footer_status_icon:
+            self._update_row_states()
+
+    def _invalid_state_tooltip(self):
+        if self._last_validation_error or self._last_check_result:
+            return super(NestedRowsField, self)._invalid_state_tooltip()
+        lines = []
+        rows = [str(i) for i, errors in enumerate(self._row_errors, 1) if errors]
+        if rows:
+            lines.append(_("Invalid values in rows: %s", ', '.join(rows)))
+        if self._footer_errors:
+            lines.extend(self._footer_errors)
+        return '\n'.join(lines)
+
+    def valid(self):
+        return (super(NestedRowsField, self).valid() and
+                not any(errors for errors in self._row_errors) and
+                not self._footer_errors)
+
+    def _check_nested_row(self, row, interactive):
+        # Perform the integrity checks of the nested rows specification.
+        spec = self._spec.nested_rows()
+        if spec.name():
+            view = self._row.resolver().get(spec.name(), 'view_spec')
+            for check in view.check():
+                result = check(row)
+                if result is not None:
+                    if isinstance(result, (tuple, list)):
+                        field_id, msg = result
+                    elif result in [f.id() for f in row.fields()]:
+                        field_id, msg = result, None
+                    else:
+                        field_id, msg = None, result
+                    if msg:
+                        if interactive:
+                            app.error(msg, title=_("Integrity check failed"))
+                        else:
+                            app.echo(msg, kind='error')
+                    return field_id or self._columns[0]
+        return None
+
+    def _can_reset(self):
+        return False
+
+    def height(self):
+        # Makes the field label aligned to the top of the grid.
+        return max(2, super(NestedRowsField, self).height())
+
+    def validate(self, interactive=True):
+        for row, fields in self._nested_fields:
+            changed = row.new() or row.changed()
+            for field in fields:
+                if ((changed or row.field_changed(field.id())) and field.enabled() and
+                        not field.validate(interactive=interactive)):
+                    field.set_focus()
+                    return False
+            if changed:
+                field_id = self._check_nested_row(row, interactive)
+                if field_id:
+                    field = find(field_id, fields, key=lambda f: f.id()) or fields[0]
+                    field.set_focus()
+                    return False
+        for field in self._footer_fields:
+            if ((self._row.new() or self._row.field_changed(field.id())) and field.enabled() and
+                    not field.validate(interactive=interactive)):
+                field.set_focus()
+                return False
+        return super(NestedRowsField, self).validate(interactive=interactive)
+
+    def set_focus(self):
+        for row, fields in self._nested_fields:
+            for field in fields:
+                if field.enabled():
+                    field.set_focus()
+                    return
+        super(NestedRowsField, self).set_focus()
+
+    def tab_navigated_widgets(self):
+        widgets = ()
+        for (row, fields), button in zip(self._nested_fields,
+                                         self._remove_buttons or [None] * len(self._nested_fields)):
+            for field in fields:
+                if field.enabled():
+                    widgets += field.tab_navigated_widgets()
+            if button:
+                widgets += (button,)
+        for field in self._footer_fields:
+            if field.enabled():
+                widgets += field.tab_navigated_widgets()
+        if self._add_button:
+            widgets += (self._add_button,)
+        return widgets
 
 
 class RangeField(InputField):

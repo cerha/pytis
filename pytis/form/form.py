@@ -2930,6 +2930,14 @@ class EditForm(RecordForm, Refreshable):
             group = GroupSpec(self._layout, orientation=Orientation.VERTICAL)
         else:
             group = self._view.layout()
+        order = group.order()
+        for field_id in order:
+            nested_rows = self._view.field(field_id).nested_rows()
+            footer = [x for x in (nested_rows and nested_rows.footer() or ()) if x in order]
+            if footer:
+                # The footer fields are created by the nested rows field.
+                raise ProgramError("Nested rows footer field present also in the form layout:",
+                                   field_id, footer[0])
         if isinstance(group, TabGroup):
             window = wx.Notebook(self)
             for item in group.items():
@@ -3176,6 +3184,34 @@ class EditForm(RecordForm, Refreshable):
             success, result = True, (None, True)
         return success, result
 
+    def _saved_nested_rows(self):
+        # Return the identifiers of the fields with nested rows saved with the record.
+        return [f.id() for f in self._row.fields()
+                if f.nested_rows() and f.nested_rows().name()]
+
+    def _commit_nested_rows(self, result):
+        # Save the nested rows after the main record was successfully saved
+        # with given result of the data operation.  Return the pair (success,
+        # result) as '_commit_data()'.
+        keys = self._saved_nested_rows()
+        if not keys:
+            return True, result
+        new_row = result[0]
+        if new_row is not None:
+            # Make the key of the inserted record available to the nested rows.
+            key = self._data.key()[0].id()
+            if key in new_row and self._row[key].value() != new_row[key].value():
+                self._row[key] = new_row[key]
+        for key in keys:
+            for method, args in self._row.nested(key).operations():
+                success, nested_result = db_operation(method, *args,
+                                                      transaction=self._open_transaction())
+                if not success:
+                    return False, nested_result
+                elif isinstance(nested_result, tuple) and not nested_result[1]:
+                    return True, nested_result
+        return True, result
+
     def _do_check_record(self, row):
         # Check record integrity (the global 'check' function).
         success, field_id, msg = self._check_record(row)
@@ -3273,7 +3309,9 @@ class EditForm(RecordForm, Refreshable):
                             value = type_.default_value()
                         self._row[fid] = value
                         break
-            elif self._mode == self.MODE_INSERT or self._row.field_changed(fid):
+            elif (self._mode == self.MODE_INSERT or self._row.field_changed(fid) or
+                  # Nested rows fields validate the changed nested rows and footer fields.
+                  f.spec().nested_rows()):
                 if f.enabled() and not f.validate():
                     f.set_focus()
                     return False
@@ -3317,6 +3355,8 @@ class EditForm(RecordForm, Refreshable):
             success = True
         if success:
             success, result = self._commit_data(op, args)
+            if success and result[1]:
+                success, result = self._commit_nested_rows(result)
         else:
             result = (None, False)
         if success and result[1]:
@@ -3346,9 +3386,11 @@ class EditForm(RecordForm, Refreshable):
                     self._row[k] = new_row[k]
             # Calling set_row() after previous cycle is needed just to mark the row
             # as unchanged without actually changing any field values (reset=True).
+            # The saved nested rows are not preserved, but loaded again on demand.
             self._row.set_row(
                 self._row.row(), reset=True,
-                prefill={k: self._row[k] for k in self._row.keys() if k not in new_row.keys()}
+                prefill={k: self._row[k] for k in self._row.keys()
+                         if k not in new_row.keys() and k not in self._saved_nested_rows()}
             )
             self._signal_update()
             if op is not None:

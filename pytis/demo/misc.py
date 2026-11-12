@@ -58,6 +58,10 @@ class InputFields(Specification):
       certain set of available values from which the user selects (typically
       used to represent 1: N database relations).
 
+    4. "Nested rows", where a variable number of rows of other fields is
+      edited within the record (typically used to edit the related records of
+      1:N relations together with the main record, such as invoice items).
+
     By "enumeration" we understand the set of valid values for a particular
     field.  This set of values is provided by an "enumerator" bound to the
     field's data type.  A simple enumerator may provide a fixed set of values
@@ -110,6 +114,14 @@ class InputFields(Specification):
             ('bananas', _('Bananas')),
             ('oranges', _('Oranges')),
         )
+
+    class _VatRates(pp.Enumeration):
+        """Static enumeration of VAT rates in percents."""
+        enumeration = (
+            (15, '15 %'),
+            (21, '21 %'),
+        )
+        default = 21
 
     public = True
     title = _("Enumeration fields")
@@ -220,21 +232,63 @@ class InputFields(Specification):
             Field('daterange', _("Date range"), type=pytis.data.DateRange(),
                   editable=computer(self._editable)),
 
+            # Nested rows
+            Field('items', _("Invoice items"), minlen=1, compact=True,
+                  nested_rows=pp.NestedRows(
+                      fields=(
+                          Field('id', type=pd.Integer()),
+                          Field('position', _("No."), type=pd.Integer(),
+                                editable=Editable.NEVER, width=3),
+                          Field('description', _("Description"), type=pd.String(not_null=True),
+                                width=30),
+                          Field('vat', _("VAT rate"), type=pd.Integer(not_null=True),
+                                enumerator=self._VatRates),
+                          Field('quantity', _("Quantity"), type=pd.Integer(not_null=True),
+                                default=1, width=5),
+                          Field('price', _("Unit price"),
+                                type=pd.Float(precision=2, not_null=True), width=10),
+                          Field('total', _("Total"), type=pd.Float(precision=2),
+                                editable=Editable.NEVER, width=10,
+                                computer=computer(lambda r, quantity, price, vat:
+                                                  round(quantity * price * (100 + vat) / 100, 2),
+                                                  validate=True, fallback=None)),
+                      ),
+                      columns=('position', 'description', 'vat', 'quantity', 'price', 'total'),
+                      footer=(None, None, None, None, None, 'items_total'),
+                      rows=2,
+                      position='position',
+                  ),
+                  editable=computer(self._editable),
+                  descr=_("Nested rows are edited within the record.  The rows may be added "
+                          "and removed and their number may be limited (here at least one "
+                          "row is required).  The row numbers and row totals are computed "
+                          "fields of the nested rows, the total price in the footer row is "
+                          "a computed field of the main record depending on the nested "
+                          "rows.")),
+            Field('items_total', _("Total price"), type=pd.Float(precision=2),
+                  editable=Editable.NEVER, width=10,
+                  computer=computer(lambda r, items: sum(item['total'].value() or 0
+                                                         for item in items))),
         )
 
     def layout(self):
-        fields = self.fields
-        return HGroup(
-            FieldSet(_("Basic fields"),
-                     [f.id() for f in fields
-                      if ('enumerator' not in f.type_kwargs() and
-                          not isinstance(f.type(), (pd.Range, pd.Boolean)))]),
-            (FieldSet(_("Enumeration fields"),
-                      [f.id() for f in fields
-                       if 'enumerator' in f.type_kwargs() or
-                       isinstance(f.type(), pd.Boolean)]),
-             FieldSet(_("Range fields"),
-                      [f.id() for f in fields if isinstance(f.type(), pd.Range)])),
+        fields = [f for f in self.fields if f.id() not in ('items', 'items_total')]
+        return TabGroup(
+            (_("Field types"),
+             HGroup(
+                 FieldSet(_("Basic fields"),
+                          [f.id() for f in fields
+                           if ('enumerator' not in f.type_kwargs() and
+                               not isinstance(f.type(), (pd.Range, pd.Boolean)))]),
+                 (FieldSet(_("Enumeration fields"),
+                           [f.id() for f in fields
+                            if 'enumerator' in f.type_kwargs() or
+                            isinstance(f.type(), pd.Boolean)]),
+                  FieldSet(_("Range fields"),
+                           [f.id() for f in fields if isinstance(f.type(), pd.Range)])),
+             )),
+            (_("Nested rows"),
+             ('items',)),
         )
 
     def _editable(self, record, editable):

@@ -11,6 +11,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   browser (such as `WebContent` side forms), broken since 1.3.0.
 - Fixed the field state tooltip saying that the field is mandatory also when
   an invalid (not empty) value was entered into an empty mandatory field.
+- Fields with `nested_rows` are edited in edit forms as a grid of the nested
+  rows with buttons to add and remove rows, saved in the same transaction as
+  the main record.  Fields of the main record, such as totals, may be placed
+  in a row below the grid (`footer` argument of
+  [`NestedRows`](pytis/presentation/spec.py)).
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such
@@ -19,8 +24,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - New field specification argument `nested_rows` making the field value a
   sequence of rows of another view edited within the record, such as invoice
   items within an invoice ([`NestedRows`](pytis/presentation/spec.py),
-  [`PresentedRow.nested()`](pytis/presentation/field.py)).  Not yet
-  supported by the forms.
+  [`PresentedRow.nested()`](pytis/presentation/field.py)).
 - Nested rows may be automatically numbered by their position, so that their
   computed fields may depend on it or the order may be saved
   (`position` argument of [`NestedRows`](pytis/presentation/spec.py)).

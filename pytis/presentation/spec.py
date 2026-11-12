@@ -2712,7 +2712,7 @@ class NestedRows(object):
     """
 
     def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,
-                 prefill=None, sorting=None, position=None):
+                 prefill=None, sorting=None, position=None, footer=None):
         """Initialize the instance.
 
         Arguments:
@@ -2745,6 +2745,11 @@ class NestedRows(object):
             rows.  When virtual, it allows computing values depending on the row
             position.  When it is a data column, it also saves the order of the
             nested rows.
+          footer (tuple): Identifiers of the fields of the main record displayed
+            in a row below the nested rows, aligned with their `columns`.  None
+            items denote empty cells.  The field label is displayed in the cell
+            on the left when it is empty.  The fields must not be present
+            elsewhere in the form layout.
 
         """
         assert (name is None) != (fields is None), "Exactly one of 'name', 'fields' required."
@@ -2758,6 +2763,7 @@ class NestedRows(object):
         assert prefill is None or callable(prefill), prefill
         assert sorting is None or isinstance(sorting, (tuple, list)), sorting
         assert position is None or isinstance(position, basestring), position
+        assert footer is None or isinstance(footer, (tuple, list)), footer
         self._name = name
         self._binding_column = binding_column
         self._fields = tuple(fields) if fields is not None else None
@@ -2766,6 +2772,7 @@ class NestedRows(object):
         self._prefill = prefill
         self._sorting = sorting
         self._position = position
+        self._footer = tuple(footer) if footer is not None else None
 
     def name(self):
         return self._name
@@ -2790,6 +2797,9 @@ class NestedRows(object):
 
     def position(self):
         return self._position
+
+    def footer(self):
+        return self._footer
 
 
 class Editable(object):
