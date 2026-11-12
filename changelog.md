@@ -9,6 +9,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 ### Wx application
 - Fixed displaying a sequence of `lcg.Content` instances in the built-in
   browser (such as `WebContent` side forms), broken since 1.3.0.
+- Fixed the field state tooltip saying that the field is mandatory also when
+  an invalid (not empty) value was entered into an empty mandatory field.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such

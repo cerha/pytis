@@ -538,7 +538,11 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             error = self._last_validation_error
             if error:
                 tooltip = _("Validation error:") + ' ' + error.message()
-                if self._type.not_null() and self._row[self._id].value() is None:
+                # The invalid user input is not propagated to the row, so check the
+                # input string (a tuple of strings for range fields) for emptiness.
+                string = self._row.invalid_string(self._id)
+                if self._type.not_null() and (not string or (isinstance(string, tuple) and
+                                                             not any(string))):
                     tooltip += ' (' + _("this field is mandatory") + ')'
             else:
                 tooltip = self._last_check_result
