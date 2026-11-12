@@ -28,6 +28,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Nested rows may be automatically numbered by their position, so that their
   computed fields may depend on it or the order may be saved
   (`position` argument of [`NestedRows`](pytis/presentation/spec.py)).
+- Nested rows may inherit values of fields of the main record, which are kept
+  up to date when they change in the main record, so that the computers and
+  runtime filters of the nested rows may depend on them (`inherit` argument
+  of [`NestedRows`](pytis/presentation/spec.py)).
 - Nested rows may be prefilled also by dictionaries of field values of new
   rows, such as `prefill={'items': [{'price': 10}]}`.
 - Texts in form layout may be computed from the current record by a computer

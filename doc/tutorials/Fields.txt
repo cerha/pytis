@@ -423,6 +423,31 @@ datový sloupec, ukládá se s ním i pořadí řádků.
 >>> [i['label'].value() for i in record['items']]
 ['Platba 1', 'Platba 2', 'Platba 3']
 
+Argument 'inherit' určuje políčka vnořených řádků, která přebírají hodnoty
+políček hlavního záznamu.  Hodnoty jsou nastaveny při vytvoření vnořených
+řádků a aktualizovány při každé jejich změně v hlavním záznamu, takže na nich
+mohou záviset dopočítávaná políčka, runtime filtry apod. vnořených řádků.
+Zadává se jako slovník mapující identifikátory políček vnořených řádků na
+identifikátory políček hlavního záznamu, nebo jako výčet identifikátorů, pokud
+jsou v obou stejné.
+
+>>> record = Record(
+...     Field('id', type=pd.Integer()),
+...     Field('currency', type=pd.String()),
+...     Field('items', nested_rows=NestedRows(fields=(
+...         Field('item_id', type=pd.Integer()),
+...         Field('price', type=pd.Integer()),
+...         Field('currency', type=pd.String()),
+...         Field('label', computer=computer(lambda r, price, currency:
+...                                          '%s %s' % (price, currency))),
+...     ), inherit=('currency',))),
+...     new=True, prefill={'currency': 'CZK', 'items': [{'price': 10}, {'price': 20}]})
+>>> [i['label'].value() for i in record['items']]
+['10 CZK', '20 CZK']
+>>> record['currency'] = 'EUR'
+>>> [i['label'].value() for i in record['items']]
+['10 EUR', '20 EUR']
+
 Počet vnořených řádků lze omezit argumenty typu 'minlen' a 'maxlen'
 (např. 'minlen=1' vyžaduje alespoň jeden řádek).
 

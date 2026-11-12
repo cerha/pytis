@@ -1187,6 +1187,54 @@ class TestNestedRows:
         assert self._prices(row) == [10, 30]
         assert all(item.new() for item in row['items'])
 
+    def _inheriting_row(self, inherit, **kwargs):
+        class Invoices(pp.Specification):
+            fields = (
+                pp.Field('invoice_id', type=pd.Integer()),
+                pp.Field('customer', type=pd.String()),
+                pp.Field('currency', type=pd.String(), virtual=True,
+                         computer=pp.computer(lambda r, customer:
+                                              'EUR' if customer == 'X' else 'CZK')),
+                pp.Field('items', nested_rows=pp.NestedRows(fields=(
+                    pp.Field('id', type=pd.Integer()),
+                    pp.Field('price', type=pd.Integer()),
+                    pp.Field('currency', type=pd.String()),
+                    pp.Field('label', computer=pp.computer(lambda r, price, currency:
+                                                           '%s %s' % (price, currency))),
+                ), rows=1, inherit=inherit)),
+            )
+            data_cls = pd.MemData
+        spec = Invoices()
+        return pp.PresentedRow(spec.view_spec().fields(), spec.data_spec().create(), None,
+                               new=True, **kwargs)
+
+    def test_inherit(self):
+        row = self._inheriting_row(('currency',))
+        item = row['items'][0]
+        item['price'] = 10
+        assert item['label'].value() == '10 CZK'
+        changes = []
+        item.register_callback(item.CALL_CHANGE, 'label', lambda: changes.append('label'))
+        row['customer'] = 'X'
+        assert changes == ['label']
+        assert item['label'].value() == '10 EUR'
+        assert row.nested('items').append()['currency'].value() == 'EUR'
+        row = self._inheriting_row(('currency',),
+                                   prefill=dict(customer='X', items=[dict(price=5)]))
+        assert row['items'][0]['label'].value() == '5 EUR'
+
+    def test_inherit_mapping(self):
+        row = self._inheriting_row({'price': 'invoice_id'}, prefill=dict(invoice_id=7))
+        assert row['items'][0]['label'].value() == '7 None'
+        row['invoice_id'] = 8
+        assert row['items'][0]['price'].value() == 8
+
+    def test_unknown_inherit(self):
+        with pytest.raises(pytis.util.ProgramError):
+            self._inheriting_row(('customer',))['items']
+        with pytest.raises(pytis.util.ProgramError):
+            self._inheriting_row({'currency': 'xxx'})
+
 
 class TestViewerContent:
 

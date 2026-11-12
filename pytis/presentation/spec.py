@@ -2716,7 +2716,7 @@ class NestedRows(object):
     """
 
     def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,
-                 prefill=None, sorting=None, position=None, footer=None):
+                 prefill=None, sorting=None, position=None, footer=None, inherit=None):
         """Initialize the instance.
 
         Arguments:
@@ -2754,6 +2754,13 @@ class NestedRows(object):
             items denote empty cells.  The field label is displayed in the cell
             on the left when it is empty.  The fields must not be present
             elsewhere in the form layout.
+          inherit: Fields of the nested rows taking their values from fields
+            of the main record.  The values are set on creation of the nested
+            rows and updated whenever they change in the main record, so the
+            computers, runtime filters etc. of the nested rows may depend on
+            them.  Given as a dictionary mapping the field identifiers of the
+            nested rows to the field identifiers of the main record or as a
+            sequence of field identifiers when they are the same in both.
 
         """
         assert (name is None) != (fields is None), "Exactly one of 'name', 'fields' required."
@@ -2768,6 +2775,7 @@ class NestedRows(object):
         assert sorting is None or isinstance(sorting, (tuple, list)), sorting
         assert position is None or isinstance(position, basestring), position
         assert footer is None or isinstance(footer, (tuple, list)), footer
+        assert inherit is None or isinstance(inherit, (dict, tuple, list)), inherit
         self._name = name
         self._binding_column = binding_column
         self._fields = tuple(fields) if fields is not None else None
@@ -2777,6 +2785,11 @@ class NestedRows(object):
         self._sorting = sorting
         self._position = position
         self._footer = tuple(footer) if footer is not None else None
+        if inherit is None:
+            inherit = {}
+        elif not isinstance(inherit, dict):
+            inherit = {key: key for key in inherit}
+        self._inherit = inherit
 
     def name(self):
         return self._name
@@ -2804,6 +2817,9 @@ class NestedRows(object):
 
     def footer(self):
         return self._footer
+
+    def inherit(self):
+        return self._inherit
 
 
 class Editable(object):

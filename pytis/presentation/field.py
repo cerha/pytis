@@ -110,6 +110,9 @@ class PresentedRow(object):
     provided by data type enumarator.
 
     """
+    _CALL_INHERIT = '_CALL_INHERIT'
+    # Internal pseudo callback of inherited fields of nested rows (not registrable).
+
     CALL_CHECK = 'CALL_CHECK'
     """Callback called when the field's check function needs to be re-evaluated.
 
@@ -383,6 +386,14 @@ class PresentedRow(object):
                                        PresentedRow.CALL_ENUMERATION_CHANGE)
             self.runtime_arguments = cval(fspec.runtime_arguments(),
                                           PresentedRow.CALL_ENUMERATION_CHANGE)
+            if self.nested_rows and self.nested_rows.inherit():
+                # Invalidated when any of the main row fields inherited by the nested rows
+                # changes to update the nested rows (see _run_dependency_callbacks()).
+                self.inherit = cval(Computer(lambda r: None,
+                                             depends=tuple(self.nested_rows.inherit().values())),
+                                    PresentedRow._CALL_INHERIT)
+            else:
+                self.inherit = None
 
         def __str__(self):
             return "<_Column id='%s' type='%s' virtual='%s'>" % (self.id, self.type, self.virtual)
@@ -458,14 +469,19 @@ class PresentedRow(object):
         self._completer_cache = {}
         self._protected = False
         self._columns = columns = tuple([self._Column(f, data, self._resolver) for f in fields])
-        self._coldict = dict([(c.id, c) for c in columns])
+        self._coldict = coldict = dict([(c.id, c) for c in columns])
+        for column in columns:
+            if column.inherit:
+                for key in column.inherit.depends:
+                    if key not in coldict:
+                        raise ProgramError("Unknown nested rows inherited field:", column.id, key)
         for column in columns:
             # Remember which computed values depend on each field (this the opposite
             # direction than what is defined in specifications).  column.dependent
             # will include a list of all ComputedValue instances which depend on
             # given column's value.
             for cval in (column.computer, column.editable, column.visible, column.check,
-                         column.runtime_filter, column.runtime_arguments):
+                         column.runtime_filter, column.runtime_arguments, column.inherit):
                 self._add_dependent(cval)
         for column in columns:
             if not self.permitted(column.id, pytis.data.Permission.VIEW):
@@ -574,6 +590,7 @@ class PresentedRow(object):
             row[key] = value
             if column.nested_rows:
                 self._update_nested_positions(column, value.value())
+                self._update_nested_inherited(column, value.value())
             self._formatted_value_cache = {}
             if column.computer:
                 column.computer.dirty = False
@@ -674,7 +691,12 @@ class PresentedRow(object):
         changed_enumerations = []
         for cval in computed_values:
             callback = cval.callback
-            if callback in self._callbacks:
+            if callback == self._CALL_INHERIT:
+                column = cval.column
+                if column.id in self._nested_original:
+                    # Not loaded nested rows will get the current values on load.
+                    self._update_nested_inherited(column, self[column.id].value())
+            elif callback in self._callbacks:
                 key = cval.key
                 if callback == self.CALL_ENUMERATION_CHANGE:
                     # Avoid calling twice (shared by runtime_filter and runtime_arguments).
@@ -756,9 +778,13 @@ class PresentedRow(object):
                 )
                 fields = specification.view_spec().fields()
                 data = specification.data_spec().create()
+            keys = [f.id() for f in fields]
             position = spec.position()
-            if position and position not in [f.id() for f in fields]:
+            if position and position not in keys:
                 raise ProgramError("Unknown nested rows position field:", column.id, position)
+            for key in spec.inherit():
+                if key not in keys:
+                    raise ProgramError("Unknown nested rows inherited field:", column.id, key)
             column.nested_context = (fields, data)
         return column.nested_context
 
@@ -779,6 +805,9 @@ class PresentedRow(object):
         if position is not None:
             # Passed as prefill to make the initial position appear unchanged.
             prefill = dict(prefill or {}, **{column.nested_rows.position(): position})
+        inherited = self._nested_inherited_values(column)
+        if inherited:
+            prefill = dict(prefill or {}, **inherited)
         return PresentedRow(fields, data, row, prefill=prefill, new=row is None,
                             resolver=self._resolver, transaction=self._transaction,
                             on_change=lambda: self._nested_row_changed(column))
@@ -833,6 +862,7 @@ class PresentedRow(object):
         self._virtual[column.id] = pytis.data.Value(column.type, rows)
         self._nested_original[column.id] = rows
         self._update_nested_positions(column, rows)
+        self._update_nested_inherited(column, rows)
 
     def _update_nested_positions(self, column, rows):
         # Set the position field of given nested rows according to their order.
@@ -841,6 +871,17 @@ class PresentedRow(object):
             for i, row in enumerate(rows, 1):
                 if row[position].value() != i:
                     row[position] = i
+
+    def _nested_inherited_values(self, column):
+        # Return the dictionary of current values of the fields inherited by nested rows.
+        return {key: self[main_key].value()
+                for key, main_key in column.nested_rows.inherit().items()}
+
+    def _update_nested_inherited(self, column, rows):
+        # Set the inherited fields of given nested rows to the current values.
+        for key, value in self._nested_inherited_values(column).items():
+            for row in rows:
+                row[key] = value
 
     def _original_nested_rows(self, column):
         if column.id not in self._nested_original:
