@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-29 21:06+0200\n"
+"POT-Creation-Date: 2026-11-13 21:59+0100\n"
 "PO-Revision-Date: 2011-12-29 14:58+0100\n"
 "Last-Translator: Pawel Loba <ploba@rogers.com>\n"
 "Language-Team: Polish <wiking@lists.freebsoft.org>\n"
@@ -27,35 +27,35 @@ msgstr ""
 msgid "Access denied"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:91
+#: ../pytis/data/dbapi.py:117
 msgid "Waiting for server recovery"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:103
+#: ../pytis/data/dbapi.py:129
 msgid "Can't connect to database"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:233
+#: ../pytis/data/dbapi.py:267
 msgid "Database interface error"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:252
+#: ../pytis/data/dbapi.py:286
 msgid "Database connection timeout"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:254 ../pytis/data/dbapi.py:389
+#: ../pytis/data/dbapi.py:288 ../pytis/data/dbapi.py:423
 msgid "Database connection error"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:268
+#: ../pytis/data/dbapi.py:302
 msgid "Database operational error"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:276
+#: ../pytis/data/dbapi.py:310
 msgid "Database internal error"
 msgstr ""
 
-#: ../pytis/data/dbapi.py:280
+#: ../pytis/data/dbapi.py:314
 msgid "Database integrity violation"
 msgstr ""
 
@@ -72,12 +72,12 @@ msgstr ""
 msgid "Invalid user name or password"
 msgstr "Niewłaściwy format daty lub czasu"
 
-#: ../pytis/data/postgresql.py:436 ../pytis/data/postgresql.py:545
-#: ../pytis/data/postgresql.py:556
+#: ../pytis/data/postgresql.py:436 ../pytis/data/postgresql.py:552
+#: ../pytis/data/postgresql.py:563
 msgid "Method not implemented"
 msgstr ""
 
-#: ../pytis/data/postgresql.py:3597
+#: ../pytis/data/postgresql.py:3609
 #, fuzzy
 msgid "Invalid database counter value"
 msgstr "Niewłaściwy format daty lub czasu"
@@ -111,107 +111,107 @@ msgid "Maximal value is %(maximum)s"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:602
+#: ../pytis/data/types_.py:614
 #, fuzzy, python-format
 msgid "Minimal size %(minlen)s not satisfied"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:604
+#: ../pytis/data/types_.py:616
 #, fuzzy, python-format
 msgid "Maximal size %(maxlen)s exceeded"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
-#: ../pytis/data/types_.py:791
+#: ../pytis/data/types_.py:807
 msgid "Lower range bound higher than the upper one"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:883
+#: ../pytis/data/types_.py:899
 msgid "Not an integer"
 msgstr "To nie jest liczba całkowita"
 
-#: ../pytis/data/types_.py:1141
+#: ../pytis/data/types_.py:1157
 msgid "Invalid number"
 msgstr "Niepoprawny numer"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1309
+#: ../pytis/data/types_.py:1325
 #, fuzzy, python-format
 msgid "Minimal length %(minlen)s characters not satisfied"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1311
+#: ../pytis/data/types_.py:1327
 #, fuzzy, python-format
 msgid "Maximal length %(maxlen)s characters exceeded"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1466
+#: ../pytis/data/types_.py:1482
 msgid "Please use mix of letters and non-letters in your password"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1472
+#: ../pytis/data/types_.py:1488
 msgid "Enter the password twice to eliminate typos"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1475
+#: ../pytis/data/types_.py:1491
 msgid "Passwords don't match"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1498
+#: ../pytis/data/types_.py:1514
 #, fuzzy
 msgid "Invalid MD5 hash"
 msgstr "Niepoprawna wartość"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1512 ../pytis/data/types_.py:1569
-#: ../pytis/data/types_.py:1599 ../pytis/data/types_.py:1619
-#: ../pytis/data/types_.py:2679
+#: ../pytis/data/types_.py:1528 ../pytis/data/types_.py:1585
+#: ../pytis/data/types_.py:1615 ../pytis/data/types_.py:1635
+#: ../pytis/data/types_.py:2695
 msgid "Invalid format"
 msgstr "Niewłaściwy format"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1554
+#: ../pytis/data/types_.py:1570
 msgid "Invalid color format ('#RGB' or '#RRGGBB')"
 msgstr "Niewłaściwy format koloru ('#RGB' lub '#RRGGBB')"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1574
+#: ../pytis/data/types_.py:1590
 #, python-format
 msgid "Invalid inet address mask: %(mask)s"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1581
+#: ../pytis/data/types_.py:1597
 #, python-format
 msgid "Invalid inet address value %(addr)s"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1633
+#: ../pytis/data/types_.py:1649
 #, fuzzy
 msgid "Invalid IBAN"
 msgstr "Niepoprawny numer"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1635
+#: ../pytis/data/types_.py:1651
 msgid "Invalid IBAN checksum"
 msgstr ""
 
-#: ../pytis/data/types_.py:1924
+#: ../pytis/data/types_.py:1940
 msgid "Invalid date or time format"
 msgstr "Niewłaściwy format daty lub czasu"
 
-#: ../pytis/data/types_.py:2185
+#: ../pytis/data/types_.py:2201
 msgid "Date outside the allowed range"
 msgstr "Data poza dopuszczalnym obrębem"
 
-#: ../pytis/data/types_.py:2695
+#: ../pytis/data/types_.py:2711
 #, python-format
 msgid "%d min"
 msgid_plural "%d min"
@@ -219,7 +219,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ../pytis/data/types_.py:2697
+#: ../pytis/data/types_.py:2713
 #, python-format
 msgid "%d h"
 msgid_plural "%d h"
@@ -227,7 +227,7 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ../pytis/data/types_.py:2699
+#: ../pytis/data/types_.py:2715
 #, python-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -235,71 +235,71 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: ../pytis/data/types_.py:2701
+#: ../pytis/data/types_.py:2717
 msgid "less than 1 min"
 msgstr ""
 
-#: ../pytis/data/types_.py:2821
+#: ../pytis/data/types_.py:2837
 #, fuzzy
 msgid "Invalid boolean type input value"
 msgstr "Niewłaściwy format daty lub czasu"
 
-#: ../pytis/data/types_.py:3062
+#: ../pytis/data/types_.py:3078
 #, fuzzy
 msgid "Invalid graphics format"
 msgstr "Niewłaściwy format"
 
-#: ../pytis/data/types_.py:3133
+#: ../pytis/data/types_.py:3149
 #, fuzzy, python-format
 msgid "Minimal pixel size %(minsize)s exceeded"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
-#: ../pytis/data/types_.py:3136
+#: ../pytis/data/types_.py:3152
 #, fuzzy, python-format
 msgid "Maximal pixel size %(maxsize)s exceeded"
 msgstr "Ciąg przekracza maksymalną długość %(maxlen)d"
 
-#: ../pytis/data/types_.py:3140
+#: ../pytis/data/types_.py:3156
 #, python-format
 msgid "Unsupported format %(format)s; valid formats: %(formats)s"
 msgstr ""
 
-#: ../pytis/data/types_.py:3194
+#: ../pytis/data/types_.py:3210
 #, fuzzy
 msgid "Invalid hierarchical value format"
 msgstr "Niewłaściwy format daty lub czasu"
 
-#: ../pytis/data/types_.py:3196
+#: ../pytis/data/types_.py:3212
 #, fuzzy
 msgid "One of hierarchical value items is too long"
 msgstr "Niewłaściwy format daty lub czasu"
 
-#: ../pytis/data/types_.py:3198
+#: ../pytis/data/types_.py:3214
 msgid "One of hierarchical value items contains invalid characters"
 msgstr ""
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:3417
+#: ../pytis/data/types_.py:3433
 msgid "Not a JSON string"
 msgstr ""
 
-#: ../pytis/data/types_.py:3421
+#: ../pytis/data/types_.py:3437
 msgid "Unsupported JSON value"
 msgstr ""
 
-#: ../pytis/data/types_.py:3427
+#: ../pytis/data/types_.py:3443
 msgid "JSON value doesn't match schema definition"
 msgstr ""
 
-#: ../pytis/presentation/field.py:496
+#: ../pytis/presentation/field.py:743
 msgid "Such value already exists."
 msgstr ""
 
-#: ../pytis/presentation/field.py:772
+#: ../pytis/presentation/field.py:1176
 msgid "unlimited"
 msgstr ""
 
-#: ../pytis/presentation/spec.py:5883
+#: ../pytis/presentation/spec.py:6151
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"

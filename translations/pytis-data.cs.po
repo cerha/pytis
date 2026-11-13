@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-29 21:06+0200\n"
+"POT-Creation-Date: 2026-11-13 21:59+0100\n"
 "PO-Revision-Date: 2022-05-13 14:08+0200\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -20,41 +20,41 @@ msgstr ""
 #: ../pytis/data/access.py:381
 #, python-format
 msgid "Not permitted to update any of the given columns: %s"
-msgstr ""
+msgstr "Nemáte oprávnění měnit žádný z uvedených sloupců: %s"
 
 #: ../pytis/data/access.py:430
 msgid "Access denied"
 msgstr "Neoprávněný přístup"
 
-#: ../pytis/data/dbapi.py:91
+#: ../pytis/data/dbapi.py:117
 msgid "Waiting for server recovery"
 msgstr "Čekám na zotavení serveru"
 
-#: ../pytis/data/dbapi.py:103
+#: ../pytis/data/dbapi.py:129
 msgid "Can't connect to database"
 msgstr "Nemohu se připojit do databáze"
 
-#: ../pytis/data/dbapi.py:233
+#: ../pytis/data/dbapi.py:267
 msgid "Database interface error"
 msgstr "Chyba v databázovém rozhraní"
 
-#: ../pytis/data/dbapi.py:252
+#: ../pytis/data/dbapi.py:286
 msgid "Database connection timeout"
 msgstr "Vypršel časový limit pro navázání databázového spojení"
 
-#: ../pytis/data/dbapi.py:254 ../pytis/data/dbapi.py:389
+#: ../pytis/data/dbapi.py:288 ../pytis/data/dbapi.py:423
 msgid "Database connection error"
 msgstr "Chyba databázového spojení"
 
-#: ../pytis/data/dbapi.py:268
+#: ../pytis/data/dbapi.py:302
 msgid "Database operational error"
 msgstr "Chyba databázové operace"
 
-#: ../pytis/data/dbapi.py:276
+#: ../pytis/data/dbapi.py:310
 msgid "Database internal error"
 msgstr "Interní databázová chyba"
 
-#: ../pytis/data/dbapi.py:280
+#: ../pytis/data/dbapi.py:314
 msgid "Database integrity violation"
 msgstr "Porušení integrity dat v databázi"
 
@@ -70,12 +70,12 @@ msgstr "Databázová chyba"
 msgid "Invalid user name or password"
 msgstr "Chybné uživatelské jméno nebo heslo"
 
-#: ../pytis/data/postgresql.py:436 ../pytis/data/postgresql.py:545
-#: ../pytis/data/postgresql.py:556
+#: ../pytis/data/postgresql.py:436 ../pytis/data/postgresql.py:552
+#: ../pytis/data/postgresql.py:563
 msgid "Method not implemented"
 msgstr "Volána neimplementovaná metoda"
 
-#: ../pytis/data/postgresql.py:3597
+#: ../pytis/data/postgresql.py:3609
 msgid "Invalid database counter value"
 msgstr "Chybná hodnota čítače z databáze"
 
@@ -107,106 +107,105 @@ msgid "Maximal value is %(maximum)s"
 msgstr "Maximální hodnota je %(maximum)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:602
+#: ../pytis/data/types_.py:614
 #, python-format
 msgid "Minimal size %(minlen)s not satisfied"
 msgstr "Nedodržena minimální velikost %(minlen)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:604
+#: ../pytis/data/types_.py:616
 #, python-format
 msgid "Maximal size %(maxlen)s exceeded"
 msgstr "Maximální velikost %(maxlen)s překročena"
 
-#: ../pytis/data/types_.py:791
+#: ../pytis/data/types_.py:807
 msgid "Lower range bound higher than the upper one"
 msgstr "Dolní hranice rozsahu je vyšší než horní"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:883
+#: ../pytis/data/types_.py:899
 msgid "Not an integer"
 msgstr "Není to celé číslo"
 
-#: ../pytis/data/types_.py:1141
+#: ../pytis/data/types_.py:1157
 msgid "Invalid number"
 msgstr "Není to povolené číslo"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1309
+#: ../pytis/data/types_.py:1325
 #, python-format
 msgid "Minimal length %(minlen)s characters not satisfied"
 msgstr "Nedodržena minimální délka %(minlen)s znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1311
+#: ../pytis/data/types_.py:1327
 #, python-format
 msgid "Maximal length %(maxlen)s characters exceeded"
 msgstr "Řetězec přesahuje maximální délku %(maxlen)s znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1466
+#: ../pytis/data/types_.py:1482
 msgid "Please use mix of letters and non-letters in your password"
 msgstr "Použijte ve svém hesle kombinaci písmenných a nepísmenných znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1472
+#: ../pytis/data/types_.py:1488
 msgid "Enter the password twice to eliminate typos"
 msgstr "Zadejte heslo dvakrát pro eliminování překlepů"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1475
+#: ../pytis/data/types_.py:1491
 msgid "Passwords don't match"
 msgstr "Kontrolní zadání hesla neodpovídá"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1498
+#: ../pytis/data/types_.py:1514
 msgid "Invalid MD5 hash"
 msgstr "Neplatná MD5 suma"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1512 ../pytis/data/types_.py:1569
-#: ../pytis/data/types_.py:1599 ../pytis/data/types_.py:1619
-#: ../pytis/data/types_.py:2679
+#: ../pytis/data/types_.py:1528 ../pytis/data/types_.py:1585
+#: ../pytis/data/types_.py:1615 ../pytis/data/types_.py:1635
+#: ../pytis/data/types_.py:2695
 msgid "Invalid format"
 msgstr "Neplatný formát"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1554
+#: ../pytis/data/types_.py:1570
 msgid "Invalid color format ('#RGB' or '#RRGGBB')"
 msgstr "Formát barvy neodpovídá ('#RGB' nebo '#RRGGBB')"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1574
+#: ../pytis/data/types_.py:1590
 #, python-format
 msgid "Invalid inet address mask: %(mask)s"
 msgstr "Neplatná maska inet adresy: %(mask)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1581
+#: ../pytis/data/types_.py:1597
 #, python-format
 msgid "Invalid inet address value %(addr)s"
 msgstr "Neplatná hodnota inet adresy: %(addr)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1633
-#, fuzzy
+#: ../pytis/data/types_.py:1649
 msgid "Invalid IBAN"
-msgstr "Neplatná hodnota"
+msgstr "Neplatný IBAN"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1635
+#: ../pytis/data/types_.py:1651
 msgid "Invalid IBAN checksum"
-msgstr ""
+msgstr "Neplatný kontrolní součet IBAN"
 
-#: ../pytis/data/types_.py:1924
+#: ../pytis/data/types_.py:1940
 msgid "Invalid date or time format"
 msgstr "Chybný formát data nebo času"
 
-#: ../pytis/data/types_.py:2185
+#: ../pytis/data/types_.py:2201
 msgid "Date outside the allowed range"
 msgstr "Datum mimo povolený rozsah"
 
-#: ../pytis/data/types_.py:2695
+#: ../pytis/data/types_.py:2711
 #, python-format
 msgid "%d min"
 msgid_plural "%d min"
@@ -214,7 +213,7 @@ msgstr[0] "%d min"
 msgstr[1] "%d min"
 msgstr[2] "%d min"
 
-#: ../pytis/data/types_.py:2697
+#: ../pytis/data/types_.py:2713
 #, python-format
 msgid "%d h"
 msgid_plural "%d h"
@@ -222,7 +221,7 @@ msgstr[0] "%d hod"
 msgstr[1] "%d hod"
 msgstr[2] "%d hod"
 
-#: ../pytis/data/types_.py:2699
+#: ../pytis/data/types_.py:2715
 #, python-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -230,67 +229,67 @@ msgstr[0] "%d den"
 msgstr[1] "%d dny"
 msgstr[2] "%d dní"
 
-#: ../pytis/data/types_.py:2701
+#: ../pytis/data/types_.py:2717
 msgid "less than 1 min"
 msgstr "méně než 1 min"
 
-#: ../pytis/data/types_.py:2821
+#: ../pytis/data/types_.py:2837
 msgid "Invalid boolean type input value"
 msgstr "Neplatná vstupní hodnota typu boolean"
 
-#: ../pytis/data/types_.py:3062
+#: ../pytis/data/types_.py:3078
 msgid "Invalid graphics format"
 msgstr "Neplatný grafický formát"
 
-#: ../pytis/data/types_.py:3133
+#: ../pytis/data/types_.py:3149
 #, python-format
 msgid "Minimal pixel size %(minsize)s exceeded"
 msgstr "Minimální rozměr %(minsize)s pixelů nedodržen"
 
-#: ../pytis/data/types_.py:3136
+#: ../pytis/data/types_.py:3152
 #, python-format
 msgid "Maximal pixel size %(maxsize)s exceeded"
 msgstr "Maximální rozměr %(maxsize)s pixelů překročen"
 
-#: ../pytis/data/types_.py:3140
+#: ../pytis/data/types_.py:3156
 #, python-format
 msgid "Unsupported format %(format)s; valid formats: %(formats)s"
 msgstr "Nepodporovaný formát %(format)s; platné formáty: %(formats)s"
 
-#: ../pytis/data/types_.py:3194
+#: ../pytis/data/types_.py:3210
 msgid "Invalid hierarchical value format"
 msgstr "Chybný formát hierarchické hodnoty"
 
-#: ../pytis/data/types_.py:3196
+#: ../pytis/data/types_.py:3212
 msgid "One of hierarchical value items is too long"
 msgstr "Jedna z položek hierarchické hodnoty je příliš dlouhá"
 
-#: ../pytis/data/types_.py:3198
+#: ../pytis/data/types_.py:3214
 msgid "One of hierarchical value items contains invalid characters"
 msgstr "Jedna z položek hierarchické hodnoty obsahuje neplatné znaky"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:3417
+#: ../pytis/data/types_.py:3433
 msgid "Not a JSON string"
 msgstr "Není JSON řetězec"
 
-#: ../pytis/data/types_.py:3421
+#: ../pytis/data/types_.py:3437
 msgid "Unsupported JSON value"
 msgstr "Nepodporovaná JSON hodnota"
 
-#: ../pytis/data/types_.py:3427
+#: ../pytis/data/types_.py:3443
 msgid "JSON value doesn't match schema definition"
 msgstr "JSON hodnota neodpovídá definici schematu"
 
-#: ../pytis/presentation/field.py:496
+#: ../pytis/presentation/field.py:743
 msgid "Such value already exists."
 msgstr "Taková hodnota již existuje"
 
-#: ../pytis/presentation/field.py:772
+#: ../pytis/presentation/field.py:1176
 msgid "unlimited"
 msgstr "neomezeno"
 
-#: ../pytis/presentation/spec.py:5883
+#: ../pytis/presentation/spec.py:6151
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"

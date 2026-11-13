@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-16 21:58+0200\n"
+"POT-Creation-Date: 2026-11-13 22:02+0100\n"
 "PO-Revision-Date: 2026-02-13 16:23+0100\n"
 "Last-Translator: Tomáš Cerha <t.cerha@gmail.com>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -16,321 +16,487 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
 
-#: ../pytis/demo/application.py:50
+#: ../pytis/dbdefs/demo.py:394 ../pytis/dbdefs/demo.py:503
+#: ../pytis/dbdefs/demo.py:552 ../pytis/dbdefs/demo.py:603
+#: ../pytis/dbdefs/demo.py:722 ../pytis/dbdefs/demo.py:858
+#: ../pytis/demo/misc.py:879 ../pytis/demo/misc.py:906
+msgid "ID"
+msgstr "ID"
+
+#: ../pytis/dbdefs/demo.py:395
+msgid "Value"
+msgstr "Hodnota"
+
+#: ../pytis/dbdefs/demo.py:504 ../pytis/dbdefs/demo.py:749
+#: ../pytis/demo/misc.py:881 ../pytis/demo/misc.py:906
+msgid "Name"
+msgstr "Název"
+
+#: ../pytis/dbdefs/demo.py:505 ../pytis/demo/misc.py:584
+msgid "Address"
+msgstr "Adresa"
+
+#: ../pytis/dbdefs/demo.py:507 ../pytis/demo/misc.py:346
+#: ../pytis/demo/web.py:143
+msgid "Country"
+msgstr "Země"
+
+#: ../pytis/dbdefs/demo.py:508
+msgid "VAT ID"
+msgstr "DIČ"
+
+#: ../pytis/dbdefs/demo.py:509 ../pytis/demo/web.py:159
+msgid "E-mail"
+msgstr "E-mail"
+
+#: ../pytis/dbdefs/demo.py:553 ../pytis/demo/misc.py:153
+msgid "Number"
+msgstr "Číslo"
+
+#: ../pytis/dbdefs/demo.py:554 ../pytis/demo/misc.py:525
+#: ../pytis/demo/misc.py:589 ../pytis/demo/misc.py:700
+#: ../pytis/demo/output/Invoices.py:76 ../pytis/demo/output/Invoices.py:111
+#: ../pytis/demo/web.py:152
+msgid "Customer"
+msgstr "Odběratel"
+
+#: ../pytis/dbdefs/demo.py:556 ../pytis/demo/misc.py:701
+#: ../pytis/demo/output/Invoices.py:77
+msgid "Issued"
+msgstr "Vystaveno"
+
+#: ../pytis/dbdefs/demo.py:557
+msgid "Tax date"
+msgstr "Datum zdanitelného plnění"
+
+#: ../pytis/dbdefs/demo.py:558 ../pytis/demo/misc.py:702
+#: ../pytis/demo/output/Invoices.py:78
+msgid "Due date"
+msgstr "Datum splatnosti"
+
+#: ../pytis/dbdefs/demo.py:559 ../pytis/demo/misc.py:546
+msgid "Paid"
+msgstr "Zaplaceno"
+
+#: ../pytis/dbdefs/demo.py:560 ../pytis/demo/misc.py:548
+msgid "Canceled"
+msgstr "Stornováno"
+
+#: ../pytis/dbdefs/demo.py:562 ../pytis/demo/misc.py:531
+#: ../pytis/demo/misc.py:714
+msgid "Notes"
+msgstr "Poznámky"
+
+#: ../pytis/dbdefs/demo.py:604 ../pytis/demo/misc.py:506
+#: ../pytis/demo/misc.py:524 ../pytis/demo/misc.py:527
+#: ../pytis/demo/misc.py:725
+msgid "Invoice"
+msgstr "Faktura"
+
+#: ../pytis/dbdefs/demo.py:606
+msgid "Position"
+msgstr "Pořadí"
+
+#: ../pytis/dbdefs/demo.py:607 ../pytis/dbdefs/demo.py:768
+#: ../pytis/dbdefs/demo.py:789 ../pytis/demo/misc.py:243
+#: ../pytis/demo/misc.py:694 ../pytis/demo/misc.py:883
+#: ../pytis/demo/misc.py:907 ../pytis/demo/output/Invoices.py:63
+msgid "Description"
+msgstr "Popis"
+
+#: ../pytis/dbdefs/demo.py:608 ../pytis/demo/misc.py:247
+#: ../pytis/demo/misc.py:695 ../pytis/demo/output/Invoices.py:64
+msgid "Quantity"
+msgstr "Množství"
+
+#: ../pytis/dbdefs/demo.py:609
+msgid "Unit"
+msgstr "Jednotka"
+
+#: ../pytis/dbdefs/demo.py:611 ../pytis/demo/misc.py:249
+#: ../pytis/demo/misc.py:695 ../pytis/demo/output/Invoices.py:65
+msgid "Unit price"
+msgstr "Jednotková cena"
+
+#: ../pytis/dbdefs/demo.py:612 ../pytis/demo/misc.py:245
+#: ../pytis/demo/misc.py:696 ../pytis/demo/output/Invoices.py:66
+msgid "VAT rate"
+msgstr "Sazba DPH"
+
+#: ../pytis/dbdefs/demo.py:723 ../pytis/demo/misc.py:162
+msgid "Date"
+msgstr "Datum"
+
+#: ../pytis/dbdefs/demo.py:724
+msgid "DateTime"
+msgstr "Datum a čas"
+
+#: ../pytis/dbdefs/demo.py:725
+msgid "Integer"
+msgstr "Celé číslo"
+
+#: ../pytis/dbdefs/demo.py:750 ../pytis/demo/misc.py:148
+msgid "Password"
+msgstr "Heslo"
+
+#: ../pytis/dbdefs/demo.py:766 ../pytis/dbdefs/demo.py:785
+#: ../pytis/dbdefs/demo.py:874
+msgid "Id"
+msgstr "Id"
+
+#: ../pytis/dbdefs/demo.py:767 ../pytis/dbdefs/demo.py:859
+#: ../pytis/demo/application.py:257 ../pytis/demo/misc.py:169
+msgid "File"
+msgstr "Soubor"
+
+#: ../pytis/dbdefs/demo.py:769
+msgid "File name"
+msgstr "Název souboru"
+
+#: ../pytis/dbdefs/demo.py:786 ../pytis/demo/misc.py:171
+msgid "Image"
+msgstr "Obrázek"
+
+#: ../pytis/dbdefs/demo.py:787
+msgid "Filename"
+msgstr "Název souboru"
+
+#: ../pytis/dbdefs/demo.py:788 ../pytis/demo/cb.py:203
+msgid "Title"
+msgstr "Název"
+
+#: ../pytis/dbdefs/demo.py:790
+msgid "Size"
+msgstr "Velikost"
+
+#: ../pytis/dbdefs/demo.py:860
+msgid "URL"
+msgstr "URL"
+
+#: ../pytis/dbdefs/demo.py:875
+msgid "Random Number"
+msgstr "Náhodné číslo"
+
+#: ../pytis/demo/application.py:51
 msgid "&System"
 msgstr "&Systém"
 
-#: ../pytis/demo/application.py:51
+#: ../pytis/demo/application.py:52
 msgid "User interface settings"
 msgstr "Nastavení uživatelského rozhraní"
 
-#: ../pytis/demo/application.py:53
+#: ../pytis/demo/application.py:54
 msgid "Export settings"
 msgstr "Nastavení exportu"
 
-#: ../pytis/demo/application.py:55
+#: ../pytis/demo/application.py:56
 msgid "&Run form"
 msgstr "Spustit fo&rmulář"
 
-#: ../pytis/demo/application.py:58
+#: ../pytis/demo/application.py:59
 msgid "&Check specification files"
 msgstr "Zkontrolovat specifikační soubory"
 
-#: ../pytis/demo/application.py:60
+#: ../pytis/demo/application.py:61
 msgid "Management of menus and user roles"
 msgstr "Správa rolí a přístupových práv"
 
-#: ../pytis/demo/application.py:61
+#: ../pytis/demo/application.py:62
 msgid "Roles"
 msgstr "Role"
 
-#: ../pytis/demo/application.py:62
+#: ../pytis/demo/application.py:63
 msgid "Menu"
 msgstr "Menu"
 
-#: ../pytis/demo/application.py:63
+#: ../pytis/demo/application.py:64
 msgid "Menu Rights"
 msgstr "Práva menu"
 
-#: ../pytis/demo/application.py:65
+#: ../pytis/demo/application.py:66
 msgid "Form statistics"
 msgstr "Statistiky formulářů"
 
-#: ../pytis/demo/application.py:66
+#: ../pytis/demo/application.py:67
 msgid "Short statistics"
 msgstr "Stručné statistiky"
 
-#: ../pytis/demo/application.py:68
+#: ../pytis/demo/application.py:69
 msgid "Full statistics"
 msgstr "Kompletní statistiky"
 
-#: ../pytis/demo/application.py:70
+#: ../pytis/demo/application.py:71
 msgid "Users"
 msgstr "Uživatelé"
 
-#: ../pytis/demo/application.py:73
+#: ../pytis/demo/application.py:74
 msgid "User printing templates"
 msgstr "Uživatelské tiskové sestavy"
 
-#: ../pytis/demo/application.py:75
+#: ../pytis/demo/application.py:76
 msgid "Global printing templates"
 msgstr "Globální tiskové sestavy"
 
-#: ../pytis/demo/application.py:77
+#: ../pytis/demo/application.py:78
 msgid "Crypto users"
 msgstr "Uživatelé šifrování"
 
-#: ../pytis/demo/application.py:80
+#: ../pytis/demo/application.py:81
 msgid "Recently opened forms"
 msgstr "Nedávno otevřené formuláře"
 
-#: ../pytis/demo/application.py:82
+#: ../pytis/demo/application.py:83
 msgid "E&xit"
 msgstr "Ukončit"
 
-#: ../pytis/demo/application.py:84
+#: ../pytis/demo/application.py:85
 msgid "&Demo"
 msgstr "&Demo"
 
-#: ../pytis/demo/application.py:85
+#: ../pytis/demo/application.py:86
 msgid "&Input fields"
 msgstr "Vstupní políčka"
 
-#: ../pytis/demo/application.py:87
+#: ../pytis/demo/application.py:88
 msgid "&Dialogs"
 msgstr "Dialo&gová okna"
 
-#: ../pytis/demo/application.py:89
+#: ../pytis/demo/application.py:90
 msgid "Runtime &filters"
 msgstr "Runtime filtry"
 
-#: ../pytis/demo/application.py:91
+#: ../pytis/demo/application.py:92
 msgid "&Query Fields"
 msgstr "&Políčka dotazu"
 
-#: ../pytis/demo/application.py:93 ../pytis/demo/cb.py:55
+#: ../pytis/demo/application.py:94 ../pytis/demo/cb.py:54
 msgid "Continents"
 msgstr "Světadíly"
 
-#: ../pytis/demo/application.py:95 ../pytis/demo/cb.py:101
+#: ../pytis/demo/application.py:96 ../pytis/demo/cb.py:105
 msgid "Countries"
 msgstr "Země"
 
-#: ../pytis/demo/application.py:97 ../pytis/demo/misc.py:345
-msgid "Products"
-msgstr "Zboží"
+#: ../pytis/demo/application.py:98 ../pytis/demo/misc.py:431
+#: ../pytis/demo/misc.py:505
+msgid "Invoices"
+msgstr "Faktury"
 
-#: ../pytis/demo/application.py:99
+#: ../pytis/demo/application.py:100 ../pytis/demo/misc.py:399
+msgid "Customers"
+msgstr "Odběratelé"
+
+#: ../pytis/demo/application.py:102
 msgid "Insurance (table function)"
 msgstr "Pojištění (tabulková funkce)"
 
-#: ../pytis/demo/application.py:101
+#: ../pytis/demo/application.py:104
 msgid "Working with files"
 msgstr "Práce se soubory"
 
-#: ../pytis/demo/application.py:102
+#: ../pytis/demo/application.py:105
 msgid "Storing &binary data"
 msgstr "Obecná &binární data"
 
-#: ../pytis/demo/application.py:104
+#: ../pytis/demo/application.py:107
 msgid "Storing &images"
 msgstr "Ukládání obrázků"
 
-#: ../pytis/demo/application.py:106
+#: ../pytis/demo/application.py:109
 msgid "Opening &file names and URLs"
 msgstr "Otevírání názvů souborů a URL"
 
-#: ../pytis/demo/application.py:109
+#: ../pytis/demo/application.py:112
 msgid "Password fields"
 msgstr "Políčka pro zadání hesla"
 
-#: ../pytis/demo/application.py:111
+#: ../pytis/demo/application.py:114
 msgid "Tree Order"
 msgstr "Stromové řazení"
 
-#: ../pytis/demo/application.py:113 ../pytis/demo/misc.py:581
+#: ../pytis/demo/application.py:116 ../pytis/demo/misc.py:898
 msgid "Foldable Tree"
 msgstr "Sbalovací strom"
 
-#: ../pytis/demo/application.py:115 ../pytis/demo/misc.py:599
+#: ../pytis/demo/application.py:118 ../pytis/demo/misc.py:916
 msgid "Long Table"
 msgstr "Dlouhá tabulka"
 
-#: ../pytis/demo/application.py:117 ../pytis/demo/misc.py:626
+#: ../pytis/demo/application.py:120 ../pytis/demo/misc.py:943
 msgid "Slow Long Table"
 msgstr "Pomalá dlouhá tabulka"
 
-#: ../pytis/demo/application.py:119 ../pytis/demo/misc.py:642
+#: ../pytis/demo/application.py:122 ../pytis/demo/misc.py:959
 msgid "Fast Long Table"
 msgstr "Rychlá dlouhá tabulka"
 
-#: ../pytis/demo/application.py:121
+#: ../pytis/demo/application.py:124
 msgid "Range Types"
 msgstr "Rozsahové typy"
 
-#: ../pytis/demo/application.py:123
+#: ../pytis/demo/application.py:126
 msgid "Web View"
 msgstr "Webový náhled"
 
-#: ../pytis/demo/application.py:127
+#: ../pytis/demo/application.py:130
 msgid "Insufficient access rights"
 msgstr "Nedostatečná přístupová práva"
 
-#: ../pytis/demo/application.py:129
+#: ../pytis/demo/application.py:132
 msgid "Inexistent specification"
 msgstr "Neexistující specifikace"
 
-#: ../pytis/demo/application.py:151 ../pytis/demo/application.py:153
+#: ../pytis/demo/application.py:154 ../pytis/demo/application.py:156
 #, python-format
 msgid "Counter value: %d"
 msgstr "Hodnota čítače: %d"
 
-#: ../pytis/demo/application.py:158
+#: ../pytis/demo/application.py:161
 msgid "Counter"
 msgstr "Čítač"
 
-#: ../pytis/demo/application.py:183
+#: ../pytis/demo/application.py:186
 msgid "The returned value:"
 msgstr "Vrácená hodnota:"
 
-#: ../pytis/demo/application.py:184
+#: ../pytis/demo/application.py:187
 msgid "Repeat"
 msgstr "Opakovat"
 
-#: ../pytis/demo/application.py:185
+#: ../pytis/demo/application.py:188
 msgid "Run the same dialog again."
 msgstr "Spustit stejný dialog znovu."
 
-#: ../pytis/demo/application.py:186
+#: ../pytis/demo/application.py:189
 msgid "Done"
 msgstr "Hotovo"
 
-#: ../pytis/demo/application.py:187
+#: ../pytis/demo/application.py:190
 msgid "Back to dialog test control panel."
 msgstr "Zpět na řídicí panel testu dialogů."
 
-#: ../pytis/demo/application.py:204
+#: ../pytis/demo/application.py:207
 msgid "Dialog test"
 msgstr "Test dialogů"
 
-#: ../pytis/demo/application.py:205
+#: ../pytis/demo/application.py:208
 msgid "Simple announcements"
 msgstr "Jednoduchá oznámení"
 
-#: ../pytis/demo/application.py:206
+#: ../pytis/demo/application.py:209
 msgid "Message"
 msgstr "Oznámení"
 
-#: ../pytis/demo/application.py:206
+#: ../pytis/demo/application.py:209
 msgid "Informational message."
 msgstr "Informační zpráva."
 
-#: ../pytis/demo/application.py:207
+#: ../pytis/demo/application.py:210
 msgid "Warning"
 msgstr "Varování"
 
-#: ../pytis/demo/application.py:207
+#: ../pytis/demo/application.py:210
 msgid "Something is dangerous."
 msgstr "Něco je nebezpečné."
 
-#: ../pytis/demo/application.py:208
+#: ../pytis/demo/application.py:211
 msgid "Error"
 msgstr "Chyba"
 
-#: ../pytis/demo/application.py:208
+#: ../pytis/demo/application.py:211
 msgid "Something failed."
 msgstr "Něco se porouchalo."
 
-#: ../pytis/demo/application.py:210
+#: ../pytis/demo/application.py:213
 msgid "Announcements with additional content"
 msgstr "Oznámení s dodatečným obsahem"
 
-#: ../pytis/demo/application.py:211
+#: ../pytis/demo/application.py:214
 msgid "Message with plain text"
 msgstr "Zpráva s prostým textem"
 
-#: ../pytis/demo/application.py:212
+#: ../pytis/demo/application.py:215
 msgid "This is the HTML source code:"
 msgstr "Toto je HTML zdrojový kód:"
 
-#: ../pytis/demo/application.py:213
+#: ../pytis/demo/application.py:216
 msgid "HTML content without message"
 msgstr "HTML obsah bez zprávy"
 
-#: ../pytis/demo/application.py:215
+#: ../pytis/demo/application.py:218
 msgid "LCG content"
 msgstr "LCG obsah"
 
-#: ../pytis/demo/application.py:218
+#: ../pytis/demo/application.py:221
 msgid "Progress dialogs"
 msgstr "Dialogy s průběhem operace"
 
-#: ../pytis/demo/application.py:219 ../pytis/demo/application.py:282
+#: ../pytis/demo/application.py:222 ../pytis/demo/application.py:295
 msgid "Operation with time measures"
 msgstr "Operace s měřením času"
 
-#: ../pytis/demo/application.py:220
+#: ../pytis/demo/application.py:223
 msgid "Expanding progress dialog"
 msgstr "Expandující průběhový dialog"
 
-#: ../pytis/demo/application.py:221
+#: ../pytis/demo/application.py:224
 msgid "Indeterminate mode"
 msgstr "Neurčitý režim"
 
-#: ../pytis/demo/application.py:222
+#: ../pytis/demo/application.py:225
 msgid "Without progress indication"
 msgstr "Bez zobrazení průběhu"
 
-#: ../pytis/demo/application.py:225
+#: ../pytis/demo/application.py:228
 msgid "Question dialogs"
 msgstr "Dotazovací dialogy"
 
-#: ../pytis/demo/application.py:226
+#: ../pytis/demo/application.py:229
 msgid "Yes/No Question (default No)"
 msgstr "Otázka Ano/Ne (výchozí Ne)"
 
-#: ../pytis/demo/application.py:227 ../pytis/demo/application.py:230
+#: ../pytis/demo/application.py:230 ../pytis/demo/application.py:233
 #, python-format
 msgid "Question with the default answer set to '%s'."
 msgstr "Otázka s výchozí odpovědí „%s”."
 
-#: ../pytis/demo/application.py:227
+#: ../pytis/demo/application.py:230
 msgid "No"
 msgstr "Ne"
 
-#: ../pytis/demo/application.py:229
+#: ../pytis/demo/application.py:232
 msgid "Yes/No Question (default Yes)"
 msgstr "Otázka Ano/Ne (výchozí Ano)"
 
-#: ../pytis/demo/application.py:230
+#: ../pytis/demo/application.py:233
 msgid "Yes"
 msgstr "Ano"
 
-#: ../pytis/demo/application.py:232
+#: ../pytis/demo/application.py:235
 msgid "Question with answers"
 msgstr "Otázka s výběrem odpovědí"
 
-#: ../pytis/demo/application.py:233
+#: ../pytis/demo/application.py:236
 msgid "Question with multiple answers defined just by labels."
 msgstr "Otázka s více možnými odpověďmi definovanými pouze popisky."
 
-#: ../pytis/demo/application.py:234 ../pytis/demo/application.py:239
+#: ../pytis/demo/application.py:237 ../pytis/demo/application.py:242
 msgid "Next"
 msgstr "Další"
 
-#: ../pytis/demo/application.py:234 ../pytis/demo/application.py:241
+#: ../pytis/demo/application.py:237 ../pytis/demo/application.py:244
 msgid "Previous"
 msgstr "Předchozí"
 
-#: ../pytis/demo/application.py:234 ../pytis/demo/application.py:243
+#: ../pytis/demo/application.py:237 ../pytis/demo/application.py:246
 msgid "Cancel"
 msgstr "Zrušit"
 
-#: ../pytis/demo/application.py:235
+#: ../pytis/demo/application.py:238
 msgid "Answers with values and icons"
 msgstr "Odpovědi s hodnotami a ikonami"
 
-#: ../pytis/demo/application.py:236
+#: ../pytis/demo/application.py:239
 msgid ""
 "Question with multiple answers, where each answer\n"
 "has a given label, return value, icon and tooltip."
@@ -338,21 +504,25 @@ msgstr ""
 "Otázka s více odpověďmi, kde má každá odpověď\n"
 "popisek, návratovou hodnotu, ikonu a nápovědu."
 
-#: ../pytis/demo/application.py:240
+#: ../pytis/demo/application.py:243
 msgid "Proceed to the next item."
 msgstr "Pokračovat k následující položce."
 
-#: ../pytis/demo/application.py:242
+#: ../pytis/demo/application.py:245
 msgid "Return to the previous item."
 msgstr "Vrátit se k předchozí položce."
 
-#: ../pytis/demo/application.py:244
+#: ../pytis/demo/application.py:247
 msgid "Get back to the current item."
 msgstr "Vrátit se zpět k aktuální položce."
 
-#: ../pytis/demo/application.py:247
-msgid "Internal dialogs"
-msgstr "Interní dialogy"
+#: ../pytis/demo/application.py:249
+msgid "Check list"
+msgstr "Seznam k zaškrtnutí"
+
+#: ../pytis/demo/application.py:250
+msgid "Select the items to be processed:"
+msgstr "Vyberte položky ke zpracování:"
 
 #: ../pytis/demo/application.py:251
 msgid "Checked item"
@@ -366,146 +536,183 @@ msgstr "Nezaškrtnutá položka"
 msgid "Another unchecked item"
 msgstr "Další nezaškrtnutá položka"
 
-#: ../pytis/demo/application.py:276
+#: ../pytis/demo/application.py:254
+msgid "Check list with columns"
+msgstr "Seznam k zaškrtnutí se sloupci"
+
+#: ../pytis/demo/application.py:255
+msgid "Select the statements to be imported:"
+msgstr "Vyberte výpisy k importu:"
+
+#: ../pytis/demo/application.py:256
+msgid "Import statements"
+msgstr "Import výpisů"
+
+#: ../pytis/demo/application.py:257
+msgid "Period"
+msgstr "Období"
+
+#: ../pytis/demo/application.py:257 ../pytis/demo/misc.py:618
+#: ../pytis/demo/misc.py:684
+msgid "Items"
+msgstr "Položky"
+
+#: ../pytis/demo/application.py:257
+msgid "Note"
+msgstr "Poznámka"
+
+#: ../pytis/demo/application.py:260
+msgid "Already imported"
+msgstr "Již importováno"
+
+#: ../pytis/demo/application.py:262
+msgid "Unknown format"
+msgstr "Neznámý formát"
+
+#: ../pytis/demo/application.py:264
+msgid "Internal dialogs"
+msgstr "Interní dialogy"
+
+#: ../pytis/demo/application.py:289
 #, python-format
 msgid "Processing: %d/%d"
 msgstr "Zpracovávám: %d/%d"
 
-#: ../pytis/demo/application.py:289
+#: ../pytis/demo/application.py:302
 #, python-format
 msgid "Processing: %s"
 msgstr "Zpracovávám: %s"
 
-#: ../pytis/demo/application.py:305
+#: ../pytis/demo/application.py:318
 msgid "Operation with dialog growing on longer messages"
 msgstr "Operace se zvětšujícím se dialogem při delších zprávách"
 
-#: ../pytis/demo/application.py:313
+#: ../pytis/demo/application.py:326
 msgid "Indeterminate mode operation"
 msgstr "Operace v neurčitém režimu"
 
-#: ../pytis/demo/application.py:316
+#: ../pytis/demo/application.py:329
 msgid "Operation with no progress indication"
 msgstr "Operace bez zobrazení průběhu"
 
-#: ../pytis/demo/application.py:317
+#: ../pytis/demo/application.py:330
 msgid "Please wait for the operation to finish."
 msgstr "Vyčkejte prosím na dokončení operace."
 
-#: ../pytis/demo/binary.py:70
+#: ../pytis/demo/binary.py:69
 msgid "Encrypt and upload"
 msgstr "Zašifrovat a odeslat"
 
-#: ../pytis/demo/binary.py:71
+#: ../pytis/demo/binary.py:70
 msgid "Download and decrypt"
 msgstr "Stáhnout a rozšifrovat"
 
-#: ../pytis/demo/binary.py:75
+#: ../pytis/demo/binary.py:74
 msgid "Viewer"
 msgstr "Prohlížeč"
 
-#: ../pytis/demo/binary.py:88
+#: ../pytis/demo/binary.py:85
 msgid "Select recipient keys"
 msgstr "Vyberte klíče příjemců"
 
-#: ../pytis/demo/binary.py:89 ../pytis/demo/misc.py:300
+#: ../pytis/demo/binary.py:86 ../pytis/demo/misc.py:354
 msgid "User"
 msgstr "Uživatel"
 
-#: ../pytis/demo/binary.py:89
+#: ../pytis/demo/binary.py:86
 msgid "Area"
 msgstr "Oblast"
 
-#: ../pytis/demo/binary.py:105 ../pytis/demo/binary.py:146
+#: ../pytis/demo/binary.py:103 ../pytis/demo/binary.py:144
 msgid "Remote connection not available."
 msgstr "Vzdálené spojení není dostupné."
 
-#: ../pytis/demo/binary.py:110
+#: ../pytis/demo/binary.py:108
 msgid "No key selected."
 msgstr "Nebyl vybrán žádný klíč."
 
-#: ../pytis/demo/binary.py:114
+#: ../pytis/demo/binary.py:112
 msgid "No file selected."
 msgstr "Nebyl vybrán žádný soubor."
 
-#: ../pytis/demo/binary.py:125
+#: ../pytis/demo/binary.py:123
 msgid "Encryption error."
 msgstr "Chyba šifrování."
 
-#: ../pytis/demo/binary.py:138
+#: ../pytis/demo/binary.py:136
 msgid "Error reading file:"
 msgstr "Chyba čtení souboru:"
 
-#: ../pytis/demo/binary.py:150
+#: ../pytis/demo/binary.py:148
 #, python-format
 msgid "No data in this row. %s"
 msgstr "Žádná data v tomto řádku. %s"
 
-#: ../pytis/demo/binary.py:180
+#: ../pytis/demo/binary.py:178
 msgid "Images"
 msgstr "Obrázky"
 
-#: ../pytis/demo/cb.py:65
+#: ../pytis/demo/cb.py:69
 msgid "All Countries"
 msgstr "Všechny země"
 
-#: ../pytis/demo/cb.py:67
+#: ../pytis/demo/cb.py:71
 msgid "Islands"
 msgstr "Ostrovy"
 
-#: ../pytis/demo/cb.py:69
+#: ../pytis/demo/cb.py:73
 msgid "Disabled Countries"
 msgstr "Zakázané země"
 
-#: ../pytis/demo/cb.py:71
+#: ../pytis/demo/cb.py:75
 msgid "Random numbers"
 msgstr "Náhodná čísla"
 
-#: ../pytis/demo/cb.py:75
+#: ../pytis/demo/cb.py:79
 msgid "Default"
 msgstr "Výchozí"
 
-#: ../pytis/demo/cb.py:76
+#: ../pytis/demo/cb.py:80
 msgid "Countries of the current continent"
 msgstr "Země aktuálního světadílu"
 
-#: ../pytis/demo/cb.py:78
+#: ../pytis/demo/cb.py:82
 msgid "Countries of the current continent (as PrintAction)"
 msgstr "Země aktuálního světadílu (jako PrintAction)"
 
-#: ../pytis/demo/cb.py:81
+#: ../pytis/demo/cb.py:85
 msgid "PDF LayoutError"
 msgstr "PDF LayoutError"
 
-#: ../pytis/demo/cb.py:83
+#: ../pytis/demo/cb.py:87
 msgid "Template based"
 msgstr "S šablonou"
 
-#: ../pytis/demo/cb.py:84
+#: ../pytis/demo/cb.py:88
 msgid "Database template"
 msgstr "Databázová šablona"
 
-#: ../pytis/demo/cb.py:85
+#: ../pytis/demo/cb.py:89
 msgid "Iterated table"
 msgstr "Iterace nad tabulkou"
 
-#: ../pytis/demo/cb.py:110
+#: ../pytis/demo/cb.py:115
 msgid "Continent name"
 msgstr "Název kontinentu"
 
-#: ../pytis/demo/cb.py:122
+#: ../pytis/demo/cb.py:127
 msgid "Continent details"
 msgstr "Podrobnosti o kontinentu"
 
-#: ../pytis/demo/cb.py:124
+#: ../pytis/demo/cb.py:129
 msgid "Shows the details of the currently selected main table record."
 msgstr "Zobrazuje detaily aktuálně vybraného řádku hlavního formuláře."
 
-#: ../pytis/demo/cb.py:125
+#: ../pytis/demo/cb.py:130
 msgid "Other countries of the same continent"
 msgstr "Ostatní země stejného kontinentu"
 
-#: ../pytis/demo/cb.py:128
+#: ../pytis/demo/cb.py:133
 msgid ""
 "Displays a table of all countries from the same continent as the currently "
 "selected main form country."
@@ -514,132 +721,64 @@ msgstr ""
 "v\n"
 "hlavním formuláři."
 
-#: ../pytis/demo/cb.py:130
+#: ../pytis/demo/cb.py:135
 msgid "Wikipedia"
 msgstr "Wikipedie"
 
-#: ../pytis/demo/cb.py:131
+#: ../pytis/demo/cb.py:136
 msgid "Shows Wikipedia information about the currently selected country."
 msgstr "Zobrazuje informace o aktuálně vybrané zemi z Wikipedie."
 
-#: ../pytis/demo/cb.py:169
+#: ../pytis/demo/cb.py:174
 msgid "Function Table"
 msgstr "Tabulka nad DB funkcí"
 
-#: ../pytis/demo/cb.py:184
+#: ../pytis/demo/cb.py:189
 msgid "Fees"
 msgstr "Poplatky"
 
-#: ../pytis/demo/cb.py:195
+#: ../pytis/demo/cb.py:200
 msgid "Really print?"
 msgstr "Opravdu tisknout?"
 
-#: ../pytis/demo/cb.py:197
+#: ../pytis/demo/cb.py:202
 msgid "Document title"
 msgstr "Název dokumentu"
 
-#: ../pytis/demo/cb.py:198
-msgid "Title"
-msgstr "Název"
-
-#: ../pytis/demo/cb.py:208 ../pytis/demo/cb.py:292
+#: ../pytis/demo/cb.py:213 ../pytis/demo/cb.py:297
 msgid "Printed!"
 msgstr "Vytištěno!"
 
-#: ../pytis/demo/demoweb.py:58
+#: ../pytis/demo/demoweb.py:58 ../pytis/demo/misc.py:998
+#: ../pytis/demo/output/Invoices.py:50 ../pytis/demo/web.py:57
 msgid "Pytis Demo"
 msgstr "Pytis Demo"
 
-#: ../pytis/demo/demoweb.py:99
-msgid "Product prices in different countries"
-msgstr "Ceny produktu v různých zemích"
-
-#: ../pytis/demo/demoweb.py:104
-msgid "Continent"
-msgstr "Kontinent"
-
-#: ../pytis/demo/demoweb.py:106
-msgid "Select continent to limit country selection below to given continent."
-msgstr "Zvolte kontinent pro omezení výběru zemí na země daného kontinentu."
-
-#: ../pytis/demo/demoweb.py:108 ../pytis/demo/misc.py:292
-msgid "Country"
-msgstr "Země"
-
-#: ../pytis/demo/demoweb.py:112
-msgid ""
-"Select the country. Use the radio buttons above to limit the available "
-"options to countries of given continent."
-msgstr ""
-"Vyberte zemi. Pomocí přepínačů výše můžete omezit dostupné možnosti na země "
-"zvoleného kontinentu."
-
-#: ../pytis/demo/demoweb.py:114
-msgid "Product filter"
-msgstr "Filtr produktů"
-
-#: ../pytis/demo/demoweb.py:115
-msgid ""
-"Enter a wildcard expression to filter only matching products in the codebook "
-"field below."
-msgstr ""
-"Zadejte výraz se zástupnými znaky pro filtrování pouze odpovídajících "
-"produktů v číselníkovém poli níže."
-
-#: ../pytis/demo/demoweb.py:117
-msgid "Marked products only"
-msgstr "Pouze označené produkty"
-
-#: ../pytis/demo/demoweb.py:118
-msgid ""
-"Check this checkbox if you want to filter the products in the list below to "
-"contain only marked products."
-msgstr ""
-"Zaškrtněte toto políčko, pokud chcete omezit seznam produktů níže pouze na "
-"označené produkty."
-
-#: ../pytis/demo/demoweb.py:120 ../pytis/demo/misc.py:346
-msgid "Product"
-msgstr "Produkt"
-
-#: ../pytis/demo/demoweb.py:123
-msgid "Select the product to set the price for."
-msgstr "Vyberte produkt, pro který chcete nastavit cenu."
-
-#: ../pytis/demo/demoweb.py:124 ../pytis/demo/misc.py:412
-#: ../pytis/demo/output/Products.py:50
-msgid "Price"
-msgstr "Cena"
-
-#: ../pytis/demo/demoweb.py:126
-msgid "Expense"
-msgstr "Náklady"
-
-#: ../pytis/demo/misc.py:110
+#: ../pytis/demo/misc.py:114
 msgid "Apples"
 msgstr "Jablka"
 
-#: ../pytis/demo/misc.py:111
+#: ../pytis/demo/misc.py:115
 msgid "Bananas"
 msgstr "Banány"
 
-#: ../pytis/demo/misc.py:112
+#: ../pytis/demo/misc.py:116
 msgid "Oranges"
 msgstr "Pomeranče"
 
-#: ../pytis/demo/misc.py:116 ../pytis/demo/misc.py:233
+#: ../pytis/demo/misc.py:128 ../pytis/demo/misc.py:284
 msgid "Enumeration fields"
 msgstr "Výčtová políčka"
 
-#: ../pytis/demo/misc.py:122
+#: ../pytis/demo/misc.py:134
 msgid "Text"
 msgstr "Text"
 
-#: ../pytis/demo/misc.py:124
+#: ../pytis/demo/misc.py:136
 msgid "Completion"
 msgstr "Doplňování"
 
-#: ../pytis/demo/misc.py:129
+#: ../pytis/demo/misc.py:141
 msgid ""
 "Text entry with autocompletion.  The 'completer' provides available "
 "completions.  As opposed to enumerator (which also provides autocompletion "
@@ -651,15 +790,11 @@ msgstr ""
 "pro doplňování) nemá completer žádný vliv na validaci. Můžete definovat "
 "statický (jako zde), dynamický nebo databází napojený seznam doplnění."
 
-#: ../pytis/demo/misc.py:134
+#: ../pytis/demo/misc.py:146
 msgid "Multiline"
 msgstr "Víceřádkové"
 
-#: ../pytis/demo/misc.py:136
-msgid "Password"
-msgstr "Heslo"
-
-#: ../pytis/demo/misc.py:138
+#: ../pytis/demo/misc.py:150
 msgid ""
 "Password field doesn't display the current value.  If 'verify' is set to "
 "True in field's type, the field requires the value to be entered twice and "
@@ -669,55 +804,39 @@ msgstr ""
 "„verify” na True, vyžaduje pole zadání hodnoty dvakrát a validace ověří, že "
 "se obě hodnoty shodují."
 
-#: ../pytis/demo/misc.py:141
-msgid "Number"
-msgstr "Číslo"
-
-#: ../pytis/demo/misc.py:143 ../pytis/demo/misc.py:147
+#: ../pytis/demo/misc.py:155 ../pytis/demo/misc.py:159
 msgid "A simple numeric field."
 msgstr "Jednoduché číselné políčko."
 
-#: ../pytis/demo/misc.py:144
+#: ../pytis/demo/misc.py:156
 msgid "Slider"
 msgstr "Posuvník"
 
-#: ../pytis/demo/misc.py:148
+#: ../pytis/demo/misc.py:160
 msgid "Decimal"
 msgstr "Desetinné"
 
-#: ../pytis/demo/misc.py:150
-msgid "Date"
-msgstr "Datum"
-
-#: ../pytis/demo/misc.py:152
+#: ../pytis/demo/misc.py:164
 msgid "Date entry field with a calendar control and a default value."
 msgstr "Datumové políčko s kalendářovým výběrem a výchozí hodnotou."
 
-#: ../pytis/demo/misc.py:153
+#: ../pytis/demo/misc.py:165
 msgid "Time"
 msgstr "Čas"
 
-#: ../pytis/demo/misc.py:155
+#: ../pytis/demo/misc.py:167
 msgid "Date and time"
 msgstr "Datum a čas"
 
-#: ../pytis/demo/misc.py:157
-msgid "File"
-msgstr "Soubor"
-
-#: ../pytis/demo/misc.py:159
-msgid "Image"
-msgstr "Obrázek"
-
-#: ../pytis/demo/misc.py:161
+#: ../pytis/demo/misc.py:173
 msgid "Color"
 msgstr "Barva"
 
-#: ../pytis/demo/misc.py:165
+#: ../pytis/demo/misc.py:177
 msgid "Check box"
 msgstr "Zaškrtávátko"
 
-#: ../pytis/demo/misc.py:166
+#: ../pytis/demo/misc.py:178
 msgid ""
 "Check/uncheck this checkbox to enable/disable all other form fields.  This "
 "field demonstrates a simple boolean checkbox field.  It also demonstrates "
@@ -733,30 +852,30 @@ msgstr ""
 "ve specifikaci pole). Nakonec ukazuje, jak jednotlivé typy polí vypadají v "
 "editovatelném a needitovatelném stavu."
 
-#: ../pytis/demo/misc.py:174
+#: ../pytis/demo/misc.py:186
 msgid "Choice"
 msgstr "Výběr"
 
-#: ../pytis/demo/misc.py:178
+#: ../pytis/demo/misc.py:190
 msgid "Simple pull-down menu selection."
 msgstr "Jednoduchý výběr z rozbalovací nabídky."
 
-#: ../pytis/demo/misc.py:179
+#: ../pytis/demo/misc.py:191
 msgid "Radio box"
 msgstr "Přepínač"
 
-#: ../pytis/demo/misc.py:183
+#: ../pytis/demo/misc.py:195
 msgid ""
 "Radio box selection.  The enumeration is defined statically by an "
 "Enumeration class."
 msgstr ""
 "Výběr pomocí přepínačů. Výčet je definován staticky třídou Enumeration."
 
-#: ../pytis/demo/misc.py:185
+#: ../pytis/demo/misc.py:197
 msgid "List box"
 msgstr "Seznam"
 
-#: ../pytis/demo/misc.py:189
+#: ../pytis/demo/misc.py:201
 msgid ""
 "List selection which becomes scrollable when the number of items exceeds its "
 "height."
@@ -764,11 +883,11 @@ msgstr ""
 "Výběr ze seznamu, který začne být rolovatelný, když počet položek překročí "
 "jeho výšku."
 
-#: ../pytis/demo/misc.py:191
+#: ../pytis/demo/misc.py:203
 msgid "Codebook"
 msgstr "Číselník"
 
-#: ../pytis/demo/misc.py:197
+#: ../pytis/demo/misc.py:209
 msgid ""
 "This field provides a text entry for writing down the code directly.  It "
 "most convenient when the codebook contains a relatively large number of "
@@ -794,42 +913,84 @@ msgstr ""
 "při změně hodnoty. Pokud je zadaný kód neplatný (není obsažen v číselníku), "
 "pole je prázdné. Pole se aktualizuje při každé změně hodnoty."
 
-#: ../pytis/demo/misc.py:211
+#: ../pytis/demo/misc.py:223
 msgid "List Field"
 msgstr "Seznamové pole"
 
-#: ../pytis/demo/misc.py:215
+#: ../pytis/demo/misc.py:227
 msgid ""
 "This field also allows direct codebook manipulations through the row context "
 "menu."
 msgstr ""
 "Toto pole umožňuje také přímé úpravy číselníku přes kontextové menu řádku."
 
-#: ../pytis/demo/misc.py:219
+#: ../pytis/demo/misc.py:231
 msgid "Numeric range"
 msgstr "Číselný rozsah"
 
-#: ../pytis/demo/misc.py:221
+#: ../pytis/demo/misc.py:233
 msgid "Date range"
 msgstr "Datumový rozsah"
 
-#: ../pytis/demo/misc.py:229
+#: ../pytis/demo/misc.py:237
+msgid "Invoice items"
+msgstr "Položky faktury"
+
+#: ../pytis/demo/misc.py:241 ../pytis/demo/misc.py:462
+#: ../pytis/demo/misc.py:694 ../pytis/demo/output/Invoices.py:62
+msgid "No."
+msgstr "Č."
+
+#: ../pytis/demo/misc.py:251 ../pytis/demo/misc.py:478
+#: ../pytis/demo/misc.py:630 ../pytis/demo/misc.py:696
+#: ../pytis/demo/misc.py:703 ../pytis/demo/output/Invoices.py:67
+#: ../pytis/demo/output/Invoices.py:112
+msgid "Total"
+msgstr "Celkem"
+
+#: ../pytis/demo/misc.py:263
+msgid ""
+"Nested rows are edited within the record.  The rows may be added and removed "
+"and their number may be limited (here at least one row is required).  The "
+"row numbers and row totals are computed fields of the nested rows, the total "
+"price in the footer row is a computed field of the main record depending on "
+"the nested rows."
+msgstr ""
+"Navázané řádky se upravují přímo v záznamu.  Řádky lze přidávat a odebírat a "
+"jejich počet může být omezen (zde je vyžadován alespoň jeden řádek).  Čísla "
+"řádků a součty řádků jsou počítaná políčka navázaných řádků, celková cena v "
+"řádku pod nimi je počítané políčko hlavního záznamu závislé na navázaných "
+"řádcích."
+
+#: ../pytis/demo/misc.py:269
+msgid "Total price"
+msgstr "Celková cena"
+
+#: ../pytis/demo/misc.py:278
+msgid "Field types"
+msgstr "Typy políček"
+
+#: ../pytis/demo/misc.py:280
 msgid "Basic fields"
 msgstr "Základní políčka"
 
-#: ../pytis/demo/misc.py:237
+#: ../pytis/demo/misc.py:288
 msgid "Range fields"
 msgstr "Rozsahová políčka"
 
-#: ../pytis/demo/misc.py:261
+#: ../pytis/demo/misc.py:291
+msgid "Nested rows"
+msgstr "Navázané řádky"
+
+#: ../pytis/demo/misc.py:315
 msgid "Codebook runtime filter demo"
 msgstr "Ukázka průběžného filtrování číselníku"
 
-#: ../pytis/demo/misc.py:285
+#: ../pytis/demo/misc.py:339
 msgid "Country name filter"
 msgstr "Filtr názvu země"
 
-#: ../pytis/demo/misc.py:286
+#: ../pytis/demo/misc.py:340
 msgid ""
 "Enter a wildcard expression to filter only matching countries in the "
 "codebook field below."
@@ -837,11 +998,11 @@ msgstr ""
 "Zadejte výraz se zástupnými znaky pro filtrování pouze odpovídajících zemí v "
 "číselníkovém poli níže."
 
-#: ../pytis/demo/misc.py:288
+#: ../pytis/demo/misc.py:342
 msgid "Show only european countries"
 msgstr "Zobrazovat pouze evropské země"
 
-#: ../pytis/demo/misc.py:290
+#: ../pytis/demo/misc.py:344
 msgid ""
 "Check/uncheck this checkbox to enable/disable non-european countries in the "
 "codebook field below."
@@ -849,201 +1010,636 @@ msgstr ""
 "Zaškrtnutím/odškrtnutím tohoto políčka povolíte/zakážete mimoevropské země v "
 "číselníkovém poli níže."
 
-#: ../pytis/demo/misc.py:296
+#: ../pytis/demo/misc.py:350
 msgid "Lists countries filtered by the above two fields."
 msgstr "Zobrazuje seznam zemí filtrovaných podle políček výše."
 
-#: ../pytis/demo/misc.py:297
+#: ../pytis/demo/misc.py:351
 msgid "Group"
 msgstr "Skupina"
 
-#: ../pytis/demo/misc.py:299
+#: ../pytis/demo/misc.py:353
 msgid "Lists system user groups."
 msgstr "Zobrazuje seznam systémových uživatelských skupin."
 
-#: ../pytis/demo/misc.py:303
+#: ../pytis/demo/misc.py:357
 msgid "Lists users of the above selected group."
 msgstr "Zobrazuje uživatele výše vybrané skupiny."
 
-#: ../pytis/demo/misc.py:348 ../pytis/demo/misc.py:415
-msgid "Notes"
-msgstr "Poznámky"
+#: ../pytis/demo/misc.py:400
+msgid ""
+"A simple codebook of customers used by the invoices.  The side form shows "
+"the invoices of the current customer (see the binding below the form)."
+msgstr ""
+"Jednoduchý číselník odběratelů používaný fakturami.  Vedlejší formulář "
+"zobrazuje faktury aktuálního odběratele (viz vazba pod formulářem)."
 
-#: ../pytis/demo/misc.py:351
+#: ../pytis/demo/misc.py:414
+msgid ""
+"The postal address of the customer printed on the invoices.  The field has "
+"multiple lines (see the argument 'height' of 'Field')."
+msgstr ""
+"Poštovní adresa odběratele tištěná na fakturách.  Políčko má více řádků (viz "
+"argument 'height' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:418
+msgid ""
+"Select the country from the codebook of countries (see the arguments "
+"'codebook' and 'selection_type' of 'Field')."
+msgstr ""
+"Vyberte zemi z číselníku zemí (viz argumenty 'codebook' a 'selection_type' "
+"třídy 'Field')."
+
+#: ../pytis/demo/misc.py:422
+msgid ""
+"Only letters and digits may be entered and the value is converted to upper "
+"case (see the arguments 'filter' and 'post_process' of 'Field')."
+msgstr ""
+"Lze zadat jen písmena a číslice a hodnota se převádí na velká písmena (viz "
+"argumenty 'filter' a 'post_process' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:426
+msgid ""
+"The value must be a valid e-mail address (see the data type "
+"'pytis.data.Email')."
+msgstr ""
+"Hodnota musí být platná e-mailová adresa (viz datový typ 'pytis.data.Email')."
+
+#: ../pytis/demo/misc.py:432
+msgid ""
+"Invoices of the current customer displayed in a side form (see 'Binding')."
+msgstr ""
+"Faktury aktuálního odběratele zobrazené ve vedlejším formuláři (viz "
+"'Binding')."
+
+#: ../pytis/demo/misc.py:440
+msgid "Invoice Items"
+msgstr "Položky faktur"
+
+#: ../pytis/demo/misc.py:455
+msgid "pcs"
+msgstr "ks"
+
+#: ../pytis/demo/misc.py:456
+msgid "hours"
+msgstr "hodin"
+
+#: ../pytis/demo/misc.py:463
+msgid ""
+"The number of the item.  The items are numbered automatically as they are "
+"inserted, moved and removed (see the argument 'position' of 'NestedRows')."
+msgstr ""
+"Číslo položky.  Položky se číslují automaticky při vkládání, přesouvání a "
+"odebírání (viz argument 'position' třídy 'NestedRows')."
+
+#: ../pytis/demo/misc.py:470
+msgid ""
+"Select the VAT rate from a fixed list of rates (see the argument "
+"'enumerator' of 'Field' and the class 'Enumeration')."
+msgstr ""
+"Vyberte sazbu DPH z pevného seznamu sazeb (viz argument 'enumerator' třídy "
+"'Field' a třídu 'Enumeration')."
+
+#: ../pytis/demo/misc.py:481
+msgid ""
+"The total price of the item including VAT.  It is computed from the "
+"quantity, price and VAT rate and not stored in the database (see the "
+"arguments 'virtual' and 'computer' of 'Field')."
+msgstr ""
+"Celková cena položky včetně DPH.  Počítá se z množství, ceny a sazby DPH a "
+"neukládá se do databáze (viz argumenty 'virtual' a 'computer' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:507
+msgid ""
+"The invoices demonstrate the typical features of database forms: the invoice "
+"items edited as nested rows within the invoice form, computed fields and "
+"default values, a codebook field filtered by a search field, profiles "
+"(predefined filters), query fields controlling the row highlighting, row and "
+"field styles, actions on the current row and on selected rows, a user "
+"transaction, print specifications and bindings displaying related records or "
+"generated content.  See the descriptions of the fields and actions for the "
+"details.  The overdue invoices are highlighted, the canceled invoices are "
+"displayed in gray with a strikethrough number."
+msgstr ""
+"Faktury předvádějí typické vlastnosti databázových formulářů: položky "
+"faktury upravované jako navázané řádky přímo ve formuláři faktury, počítaná "
+"políčka a výchozí hodnoty, číselníkové políčko filtrované vyhledávacím "
+"políčkem, profily (předdefinované filtry), dotazová políčka řídící "
+"zvýraznění řádků, styly řádků a políček, akce nad aktuálním řádkem a nad "
+"vybranými řádky, uživatelskou transakci, tiskové sestavy a vazby zobrazující "
+"související záznamy nebo generovaný obsah.  Podrobnosti najdete v popisech "
+"políček a akcí.  Faktury po splatnosti jsou zvýrazněny, stornované faktury "
+"jsou zobrazeny šedě s přeškrtnutým číslem."
+
+#: ../pytis/demo/misc.py:534
 msgid "Year"
 msgstr "Rok"
 
-#: ../pytis/demo/misc.py:352
+#: ../pytis/demo/misc.py:535
 msgid "Month"
 msgstr "Měsíc"
 
-#: ../pytis/demo/misc.py:355
-msgid "Marked"
-msgstr "Označeno"
+#: ../pytis/demo/misc.py:538
+msgid "Unpaid"
+msgstr "Nezaplaceno"
 
-#: ../pytis/demo/misc.py:356
-msgid "Unmarked"
-msgstr "Neoznačeno"
+#: ../pytis/demo/misc.py:541
+msgid ""
+"Invoices which were not paid yet, except for the canceled ones (see "
+"'Profile')."
+msgstr ""
+"Faktury, které ještě nebyly zaplaceny, kromě stornovaných (viz 'Profile')."
 
-#: ../pytis/demo/misc.py:369 ../pytis/demo/misc.py:513
-msgid "Date when the product was first included."
-msgstr "Datum prvního přidání produktu."
-
-#: ../pytis/demo/misc.py:371 ../pytis/demo/misc.py:514
-msgid "Arbitrary internal notes about given product."
-msgstr "Libovolné interní poznámky o produktu."
-
-#: ../pytis/demo/misc.py:376
-msgid "Product Page"
-msgstr "Stránka produktu"
-
-#: ../pytis/demo/misc.py:378 ../pytis/demo/misc.py:425
-msgid "Product Info"
-msgstr "Informace o produktu"
-
-#: ../pytis/demo/misc.py:413
-msgid "Available since"
-msgstr "Dostupné od"
-
-#: ../pytis/demo/misc.py:426
-msgid "Shows web page generated from LCG structured text."
-msgstr "Zobrazuje webovou stránku vygenerovanou z LCG strukturovaného textu."
-
-#: ../pytis/demo/misc.py:431
-msgid "Mark/unmark"
-msgstr "Označit/zrušit označení"
-
-#: ../pytis/demo/misc.py:432
-msgid "Mark all"
-msgstr "Označit všechny"
-
-#: ../pytis/demo/misc.py:433
-msgid "Unmark all"
-msgstr "Zrušit označení všech"
-
-#: ../pytis/demo/misc.py:435
-msgid "Mark selected"
-msgstr "Označit vybrané"
-
-#: ../pytis/demo/misc.py:437
-msgid "Unmark selected"
-msgstr "Zrušit označení vybraných"
-
-#: ../pytis/demo/misc.py:439
-msgid "Edit marked products"
-msgstr "Upravit označené produkty"
-
-#: ../pytis/demo/misc.py:440
-msgid "Print price"
-msgstr "Tisknout cenu"
-
-#: ../pytis/demo/misc.py:452
-msgid "Highlight low count"
-msgstr "Zvýraznit nízký stav"
-
-#: ../pytis/demo/misc.py:496
-msgid "XProducts"
-msgstr "XProducts"
-
-#: ../pytis/demo/misc.py:500
-msgid "Price with VAT"
-msgstr "Cena vč. DPH"
+#: ../pytis/demo/misc.py:543 ../pytis/demo/misc.py:636
+msgid "Overdue"
+msgstr "Po splatnosti"
 
 #: ../pytis/demo/misc.py:544
-#, python-format
-msgid "Marked %d rows"
-msgstr "Označeno %d řádků"
+msgid ""
+"Unpaid invoices after the due date.  The filter uses the column 'overdue' "
+"computed in the database view."
+msgstr ""
+"Nezaplacené faktury po datu splatnosti.  Filtr používá sloupec 'overdue' "
+"počítaný v databázovém náhledu."
 
-#: ../pytis/demo/misc.py:546
-#, python-format
-msgid "Unmarked %d rows"
-msgstr "Zrušeno označení %d řádků"
+#: ../pytis/demo/misc.py:547
+msgid "Invoices which were paid."
+msgstr "Faktury, které byly zaplaceny."
 
-#: ../pytis/demo/misc.py:559
+#: ../pytis/demo/misc.py:549
+msgid "Canceled invoices."
+msgstr "Stornované faktury."
+
+#: ../pytis/demo/misc.py:552
+msgid "Highlight unpaid due before"
+msgstr "Zvýraznit nezaplacené splatné před"
+
+#: ../pytis/demo/misc.py:554
+msgid ""
+"The unpaid invoices due before this date are highlighted in the list.  "
+"Change the date to see more or less of them (see 'QueryFields' and the "
+"method 'row_style()' of the specification)."
+msgstr ""
+"Nezaplacené faktury splatné před tímto datem jsou v seznamu zvýrazněny.  "
+"Změnou data jich uvidíte více nebo méně (viz 'QueryFields' a metodu "
+"'row_style()' specifikace)."
+
+#: ../pytis/demo/misc.py:568
+msgid ""
+"The next free number in the year of issue is assigned automatically.  It may "
+"be changed when inserting a new invoice, but not later (see the arguments "
+"'computer' and 'editable' of 'Field'). The computer calls a database "
+"function (see 'pytis.data.dbfunction()')."
+msgstr ""
+"Další volné číslo v roce vystavení se přiřadí automaticky.  Při vkládání "
+"nové faktury ho lze změnit, později už ne (viz argumenty 'computer' a "
+"'editable' třídy 'Field').  Počítací funkce volá databázovou funkci (viz "
+"'pytis.data.dbfunction()')."
+
+#: ../pytis/demo/misc.py:573
+msgid "Search"
+msgstr "Hledat"
+
+#: ../pytis/demo/misc.py:574
+msgid ""
+"Type a part of the name, address, VAT ID or e-mail of the customer to filter "
+"the list below.  This is a virtual field used in the runtime filter of the "
+"customer field (see the argument 'runtime_filter' of 'Field')."
+msgstr ""
+"Napište část názvu, adresy, DIČ nebo e-mailu odběratele pro filtrování "
+"seznamu níže.  Jde o virtuální políčko použité v průběžném filtru políčka "
+"odběratele (viz argument 'runtime_filter' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:581
+msgid ""
+"Select the customer from the list filtered by the search field above (see "
+"the arguments 'codebook', 'selection_type' and 'runtime_filter' of 'Field')."
+msgstr ""
+"Vyberte odběratele ze seznamu filtrovaného vyhledávacím políčkem výše (viz "
+"argumenty 'codebook', 'selection_type' a 'runtime_filter' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:587
+msgid ""
+"The address of the selected customer taken from the codebook (see "
+"'CbComputer')."
+msgstr "Adresa vybraného odběratele převzatá z číselníku (viz 'CbComputer')."
+
+#: ../pytis/demo/misc.py:591
+msgid ""
+"The current date is the default (see the argument 'default' of 'Field')."
+msgstr ""
+"Výchozí hodnotou je aktuální datum (viz argument 'default' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:595
+msgid ""
+"The date of issue is used by default, but you may change it.  The value is "
+"computed from the date of issue only when the date of issue changes (see the "
+"argument 'computer' of 'Field')."
+msgstr ""
+"Výchozí hodnotou je datum vystavení, ale můžete ji změnit.  Hodnota se z "
+"data vystavení počítá jen při jeho změně (viz argument 'computer' třídy "
+"'Field')."
+
+#: ../pytis/demo/misc.py:601
+msgid ""
+"14 days after the date of issue by default.  Displayed in red when the "
+"invoice is overdue (see the argument 'style' of 'Field')."
+msgstr ""
+"Výchozí hodnotou je 14 dní po datu vystavení.  Je-li faktura po splatnosti, "
+"zobrazí se červeně (viz argument 'style' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:605
+msgid ""
+"The date of payment, empty for unpaid invoices.  Use the action 'Mark as "
+"paid' to set it (see 'Action')."
+msgstr ""
+"Datum zaplacení, u nezaplacených faktur prázdné.  Nastavíte ho akcí 'Označit "
+"jako zaplacenou/nezaplacenou' (viz 'Action')."
+
+#: ../pytis/demo/misc.py:608
+msgid ""
+"Canceled invoices are displayed in gray with a strikethrough number and "
+"their items can't be edited.  The items inherit the value from the invoice "
+"(see the argument 'inherit' of 'NestedRows') and their editability depends "
+"on it (see the argument 'editable' of 'Field')."
+msgstr ""
+"Stornované faktury jsou zobrazeny šedě s přeškrtnutým číslem a jejich "
+"položky nelze upravovat.  Položky přebírají hodnotu z faktury (viz argument "
+"'inherit' třídy 'NestedRows') a závisí na ní jejich editovatelnost (viz "
+"argument 'editable' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:615
+msgid ""
+"Internal notes formatted as structured text.  They are displayed in the "
+"invoice preview (see the argument 'text_format' of 'Field')."
+msgstr ""
+"Interní poznámky formátované jako strukturovaný text.  Zobrazují se v "
+"náhledu faktury (viz argument 'text_format' třídy 'Field')."
+
+#: ../pytis/demo/misc.py:625
+msgid ""
+"The items of the invoice.  Use the button on the right of each row to "
+"insert, move or remove items.  The items are saved together with the invoice "
+"and the total price below them is updated as they change (see the argument "
+"'nested_rows' of 'Field' and the class 'NestedRows', namely its arguments "
+"'position', 'footer' and 'inherit')."
+msgstr ""
+"Položky faktury.  Tlačítkem vpravo u každého řádku lze položky vkládat, "
+"přesouvat a odebírat.  Položky se ukládají spolu s fakturou a celková cena "
+"pod nimi se při jejich změnách aktualizuje (viz argument 'nested_rows' třídy "
+"'Field' a třídu 'NestedRows', zejména její argumenty 'position', 'footer' a "
+"'inherit')."
+
+#: ../pytis/demo/misc.py:632
+msgid ""
+"The total price of the invoice including VAT.  It is computed in the "
+"database view for the list of invoices (to allow sorting and filtering) and "
+"by a computer in the form to be updated as the items change (see the "
+"argument 'computer' of 'Field')."
+msgstr ""
+"Celková cena faktury včetně DPH.  Pro seznam faktur se počítá v databázovém "
+"náhledu (aby šlo podle ní řadit a filtrovat) a ve formuláři počítací funkcí, "
+"aby se aktualizovala při změnách položek (viz argument 'computer' třídy "
+"'Field')."
+
+#: ../pytis/demo/misc.py:685
+msgid ""
+"The items of the current invoice displayed in a side form (see 'Binding')."
+msgstr ""
+"Položky aktuální faktury zobrazené ve vedlejším formuláři (viz 'Binding')."
+
+#: ../pytis/demo/misc.py:687
+msgid "Preview"
+msgstr "Náhled"
+
+#: ../pytis/demo/misc.py:688
+msgid ""
+"The invoice displayed as a web page generated by LCG (see the argument "
+"'content' of 'Binding')."
+msgstr ""
+"Faktura zobrazená jako webová stránka generovaná pomocí LCG (viz argument "
+"'content' třídy 'Binding')."
+
+#: ../pytis/demo/misc.py:717 ../pytis/demo/output/Invoices.py:73
+#, python-format
+msgid "Invoice %s"
+msgstr "Faktura %s"
+
+#: ../pytis/demo/misc.py:727
+msgid "Invoice summary in two languages"
+msgstr "Souhrn faktury ve dvou jazycích"
+
+#: ../pytis/demo/misc.py:760
+msgid "Mark as paid/unpaid"
+msgstr "Označit jako zaplacenou/nezaplacenou"
+
+#: ../pytis/demo/misc.py:762
+msgid ""
+"Set the payment date of the current invoice to today or clear it.  The "
+"action calls a function, which updates the data and may be also called from "
+"a standalone script (see 'mark_paid()' and 'demo/script.py')."
+msgstr ""
+"Nastavit datum zaplacení aktuální faktury na dnešek nebo ho vymazat.  Akce "
+"volá funkci, která aktualizuje data a lze ji volat i ze samostatného skriptu "
+"(viz 'mark_paid()' a 'demo/script.py')."
+
+#: ../pytis/demo/misc.py:766
+msgid "Mark selected as paid"
+msgstr "Označit vybrané jako zaplacené"
+
+#: ../pytis/demo/misc.py:768
+msgid ""
+"Mark all selected invoices as paid today (see the argument 'context' of "
+"'Action')."
+msgstr ""
+"Označit všechny vybrané faktury jako dnes zaplacené (viz argument 'context' "
+"třídy 'Action')."
+
+#: ../pytis/demo/misc.py:770
+msgid "Mark selected as unpaid"
+msgstr "Označit vybrané jako nezaplacené"
+
+#: ../pytis/demo/misc.py:772
+msgid ""
+"Clear the payment date of all selected invoices (see the argument 'context' "
+"of 'Action')."
+msgstr ""
+"Vymazat datum zaplacení všech vybraných faktur (viz argument 'context' třídy "
+"'Action')."
+
+#: ../pytis/demo/misc.py:774
+msgid "Edit unpaid invoices"
+msgstr "Upravit nezaplacené faktury"
+
+#: ../pytis/demo/misc.py:775
+msgid ""
+"Edit all unpaid invoices one by one.  All the changes are saved at the end "
+"or discarded when you cancel editing of any of them, as the forms run in a "
+"common user transaction (see the argument 'transaction' of "
+"'app.edit_record()')."
+msgstr ""
+"Upravit postupně všechny nezaplacené faktury.  Všechny změny se uloží na "
+"konci, nebo zahodí, pokud úpravu kterékoli z nich zrušíte, protože formuláře "
+"běží ve společné uživatelské transakci (viz argument 'transaction' funkce "
+"'app.edit_record()')."
+
+#: ../pytis/demo/misc.py:779
+msgid "Print payment reminder"
+msgstr "Tisknout upomínku"
+
+#: ../pytis/demo/misc.py:780
+msgid ""
+"Print the payment reminder of the current invoice (see 'app.printout()')."
+msgstr "Vytisknout upomínku k aktuální faktuře (viz 'app.printout()')."
+
+#: ../pytis/demo/misc.py:816
+msgid "XInvoices"
+msgstr "XFaktury"
+
+#: ../pytis/demo/misc.py:820
+msgid "Total without VAT"
+msgstr "Celkem bez DPH"
+
+#: ../pytis/demo/misc.py:861
+#, python-format
+msgid "Marked %d invoices as paid"
+msgstr "Počet faktur označených jako zaplacené: %d"
+
+#: ../pytis/demo/misc.py:863
+#, python-format
+msgid "Marked %d invoices as unpaid"
+msgstr "Počet faktur označených jako nezaplacené: %d"
+
+#: ../pytis/demo/misc.py:876
 msgid "Tree"
 msgstr "Strom"
 
-#: ../pytis/demo/misc.py:562 ../pytis/demo/misc.py:589
-msgid "ID"
-msgstr "ID"
-
-#: ../pytis/demo/misc.py:563
+#: ../pytis/demo/misc.py:880
 msgid "Tree ID"
 msgstr "ID stromu"
 
-#: ../pytis/demo/misc.py:564 ../pytis/demo/misc.py:589
-#: ../pytis/demo/output/Products.py:49
-msgid "Name"
-msgstr "Název"
-
-#: ../pytis/demo/misc.py:565 ../pytis/demo/misc.py:589
+#: ../pytis/demo/misc.py:882 ../pytis/demo/misc.py:906
 msgid "Amount"
 msgstr "Množství"
 
-#: ../pytis/demo/misc.py:566 ../pytis/demo/misc.py:590
-msgid "Description"
-msgstr "Popis"
-
-#: ../pytis/demo/misc.py:609
+#: ../pytis/demo/misc.py:926
 msgid "Process selection"
 msgstr "Zpracovat výběr"
 
-#: ../pytis/demo/misc.py:615
+#: ../pytis/demo/misc.py:932
 msgid "Processing row {}: {}"
 msgstr "Zpracovávám řádek {}: {}"
 
-#: ../pytis/demo/misc.py:650
+#: ../pytis/demo/misc.py:967
 msgid "Files and URLs"
 msgstr "Soubory a URL adresy"
 
-#: ../pytis/demo/misc.py:658
+#: ../pytis/demo/misc.py:975
 msgid "Open file"
 msgstr "Otevřít soubor"
 
-#: ../pytis/demo/misc.py:659
+#: ../pytis/demo/misc.py:976
 msgid "Open URL"
 msgstr "Otevřít URL"
 
-#: ../pytis/demo/misc.py:699
+#: ../pytis/demo/misc.py:995
+msgid "Payment Reminder"
+msgstr "Upomínka"
+
+#: ../pytis/demo/misc.py:1009
+#, python-format
+msgid "Invoice %(number)s of %(total)s was due on %(due_date)s."
+msgstr "Faktura %(number)s na částku %(total)s byla splatná %(due_date)s."
+
+#: ../pytis/demo/misc.py:1023
 msgid "Random numbers controlled by query fields"
 msgstr "Náhodná čísla ovládaná políčky dotazu"
 
-#: ../pytis/demo/misc.py:702
+#: ../pytis/demo/misc.py:1026
 msgid "Row Count"
 msgstr "Počet řádků"
 
-#: ../pytis/demo/misc.py:703
+#: ../pytis/demo/misc.py:1027
 msgid "Min"
 msgstr "Minimum"
 
-#: ../pytis/demo/misc.py:704
+#: ../pytis/demo/misc.py:1028
 msgid "Max"
 msgstr "Maximum"
 
-#: ../pytis/demo/misc.py:705
+#: ../pytis/demo/misc.py:1029
 msgid "Max must be greater than Min!"
 msgstr "Maximum musí být vyšší než minimum!"
 
-#: ../pytis/demo/misc.py:717
+#: ../pytis/demo/misc.py:1041
 msgid "RangeTypes"
 msgstr "Rozsahové typy"
 
-#: ../pytis/demo/output/Products.py:48
-msgid "Product ID"
-msgstr "ID produktu"
+#: ../pytis/demo/output/Invoices.py:83
+#, python-format
+msgid "Total: %s"
+msgstr "Celkem: %s"
 
-#: ../pytis/demo/output/Products.py:54
+#: ../pytis/demo/output/Invoices.py:110
+msgid "Invoice number"
+msgstr "Číslo faktury"
+
+#: ../pytis/demo/output/Invoices.py:116
 msgid "Print Specification Demo"
 msgstr "Ukázka tiskové specifikace"
 
-#: ../pytis/demo/output/Products.py:61
+#: ../pytis/demo/output/Invoices.py:123
 #, python-format
 msgid "Language: %s"
 msgstr "Jazyk: %s"
 
-#: ../pytis/demo/output/Products.py:81
-msgid "-"
-msgstr "-"
+#: ../pytis/demo/web.py:134
+msgid "Runtime filters"
+msgstr "Průběžné filtry"
+
+#: ../pytis/demo/web.py:139
+msgid "Continent"
+msgstr "Kontinent"
+
+#: ../pytis/demo/web.py:141
+msgid "Select continent to limit country selection below to given continent."
+msgstr "Zvolte kontinent pro omezení výběru zemí na země daného kontinentu."
+
+#: ../pytis/demo/web.py:147
+msgid ""
+"Select the country. Use the radio buttons above to limit the available "
+"options to countries of given continent."
+msgstr ""
+"Vyberte zemi. Pomocí přepínačů výše můžete omezit dostupné možnosti na země "
+"zvoleného kontinentu."
+
+#: ../pytis/demo/web.py:149
+msgid "Customer filter"
+msgstr "Filtr odběratelů"
+
+#: ../pytis/demo/web.py:150
+msgid ""
+"Enter a wildcard expression to filter only matching customers in the "
+"codebook field below."
+msgstr ""
+"Zadejte výraz se zástupnými znaky pro filtrování pouze odpovídajících "
+"odběratelů v číselníkovém políčku níže."
+
+#: ../pytis/demo/web.py:155
+msgid ""
+"Select the customer.  Only the customers of the selected country matching "
+"the filter above are available.  The sample customers are only from some "
+"countries, so the list is empty for the other countries."
+msgstr ""
+"Vyberte odběratele.  K dispozici jsou jen odběratelé z vybrané země "
+"odpovídající filtru výše.  Ukázkoví odběratelé jsou jen z některých zemí, "
+"takže u ostatních zemí je seznam prázdný."
+
+#: ../pytis/demo/web.py:161
+msgid "Customer kind"
+msgstr "Druh odběratele"
+
+#: ../pytis/demo/web.py:164
+msgid "Company with VAT ID"
+msgstr "Firma s DIČ"
+
+#: ../pytis/demo/web.py:165
+msgid "Person"
+msgstr "Osoba"
+
+#~ msgid "Products"
+#~ msgstr "Zboží"
+
+#~ msgid "Product prices in different countries"
+#~ msgstr "Ceny produktu v různých zemích"
+
+#~ msgid "Product filter"
+#~ msgstr "Filtr produktů"
+
+#~ msgid ""
+#~ "Enter a wildcard expression to filter only matching products in the "
+#~ "codebook field below."
+#~ msgstr ""
+#~ "Zadejte výraz se zástupnými znaky pro filtrování pouze odpovídajících "
+#~ "produktů v číselníkovém poli níže."
+
+#~ msgid "Marked products only"
+#~ msgstr "Pouze označené produkty"
+
+#~ msgid ""
+#~ "Check this checkbox if you want to filter the products in the list below "
+#~ "to contain only marked products."
+#~ msgstr ""
+#~ "Zaškrtněte toto políčko, pokud chcete omezit seznam produktů níže pouze "
+#~ "na označené produkty."
+
+#~ msgid "Product"
+#~ msgstr "Produkt"
+
+#~ msgid "Price"
+#~ msgstr "Cena"
+
+#~ msgid "Expense"
+#~ msgstr "Náklady"
+
+#~ msgid "Marked"
+#~ msgstr "Označeno"
+
+#~ msgid "Unmarked"
+#~ msgstr "Neoznačeno"
+
+#~ msgid "Date when the product was first included."
+#~ msgstr "Datum prvního přidání produktu."
+
+#~ msgid "Arbitrary internal notes about given product."
+#~ msgstr "Libovolné interní poznámky o produktu."
+
+#~ msgid "Product Page"
+#~ msgstr "Stránka produktu"
+
+#~ msgid "Product Info"
+#~ msgstr "Informace o produktu"
+
+#~ msgid "Available since"
+#~ msgstr "Dostupné od"
+
+#~ msgid "Shows web page generated from LCG structured text."
+#~ msgstr ""
+#~ "Zobrazuje webovou stránku vygenerovanou z LCG strukturovaného textu."
+
+#~ msgid "Mark/unmark"
+#~ msgstr "Označit/zrušit označení"
+
+#~ msgid "Mark all"
+#~ msgstr "Označit všechny"
+
+#~ msgid "Unmark all"
+#~ msgstr "Zrušit označení všech"
+
+#~ msgid "Unmark selected"
+#~ msgstr "Zrušit označení vybraných"
+
+#~ msgid "Edit marked products"
+#~ msgstr "Upravit označené produkty"
+
+#~ msgid "Highlight low count"
+#~ msgstr "Zvýraznit nízký stav"
+
+#~ msgid "XProducts"
+#~ msgstr "XProducts"
+
+#~ msgid "Price with VAT"
+#~ msgstr "Cena vč. DPH"
+
+#, python-format
+#~ msgid "Unmarked %d rows"
+#~ msgstr "Zrušeno označení %d řádků"
+
+#~ msgid "Product ID"
+#~ msgstr "ID produktu"
+
+#~ msgid "-"
+#~ msgstr "-"
 
 #~ msgid "&CMS"
 #~ msgstr "&CMS"
@@ -1091,9 +1687,6 @@ msgstr "-"
 
 #~ msgid "Python values corresponding to your answers were:"
 #~ msgstr "Pythonové hodnoty odpovídající odpovědím byly:"
-
-#~ msgid "Field Types"
-#~ msgstr "Typy políček"
 
 #~ msgid "&Misc"
 #~ msgstr "Různé"

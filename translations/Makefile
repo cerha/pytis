@@ -37,9 +37,9 @@ pytis-web.pot:  $(shell find ../pytis/web -name "*.py") \
 		$(shell find ../javascript -name "*.js")
 pytis-wx.pot:   $(foreach dir, form util extensions output help remote, \
 	   	  $(shell find ../pytis/$(dir) -name "*.py"))
-pytis-demo.pot: $(shell find ../pytis/demo -name "*.py")
+pytis-demo.pot: $(shell find ../pytis/demo -name "*.py") ../pytis/dbdefs/demo.py
 $(pot_files):
-	pybabel extract -F babel.cfg --add-comments=Translators: $(keywords) -s $(sort $(dir $^)) -o $@
+	pybabel extract -F babel.cfg --add-comments=Translators: $(keywords) -s $(sort $^) -o $@
 
 $(wildcard pytis-data.*.po): pytis-data.%.po: pytis-data.pot
 $(wildcard pytis-defs.*.po): pytis-defs.%.po: pytis-defs.pot
