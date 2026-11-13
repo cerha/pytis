@@ -2940,6 +2940,8 @@ class EditForm(RecordForm, Refreshable):
                                    field_id, footer[0])
         if isinstance(group, TabGroup):
             window = wx.Notebook(self)
+            wx_callback(wx.EVT_CHILD_FOCUS, window,
+                        lambda e, notebook=window: self._on_notebook_child_focus(e, notebook))
             for item in group.items():
                 if len(item.items()) == 1 and isinstance(item.items()[0], GroupSpec):
                     group = item.items()[0]
@@ -2951,6 +2953,18 @@ class EditForm(RecordForm, Refreshable):
         else:
             window = self._create_group_panel(self, group)
         return window
+
+    def _on_notebook_child_focus(self, event, notebook):
+        # Switch to the page containing the focused window, which would be focused
+        # invisibly otherwise (such as when moved there by keyboard navigation).
+        page = event.Window
+        while page is not None and page.Parent != notebook:
+            page = page.Parent
+        if page is not None:
+            index = notebook.FindPage(page)
+            if notebook.GetSelection() != index:
+                notebook.SetSelection(index)
+        event.Skip()
 
     def _create_group_panel(self, parent, group, growable=False):
         if growable:

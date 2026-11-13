@@ -26,6 +26,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   uncommitted transaction and nested rows lost.
 - Fixed the Tab key not moving the focus out of a non-editable field in edit
   forms.
+- Fixed moving the focus by the Tab key to fields on another tab of an edit
+  form with tabs (notebook), which remained hidden.  The tab is switched now.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such
