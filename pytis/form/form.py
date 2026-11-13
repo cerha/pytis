@@ -2940,8 +2940,7 @@ class EditForm(RecordForm, Refreshable):
                                    field_id, footer[0])
         if isinstance(group, TabGroup):
             window = wx.Notebook(self)
-            wx_callback(wx.EVT_CHILD_FOCUS, window,
-                        lambda e, notebook=window: self._on_notebook_child_focus(e, notebook))
+            wx_callback(wx.EVT_CHILD_FOCUS, window, self._on_notebook_child_focus)
             for item in group.items():
                 if len(item.items()) == 1 and isinstance(item.items()[0], GroupSpec):
                     group = item.items()[0]
@@ -2954,16 +2953,20 @@ class EditForm(RecordForm, Refreshable):
             window = self._create_group_panel(self, group)
         return window
 
-    def _on_notebook_child_focus(self, event, notebook):
+    def _select_notebook_page(self, window):
+        # Select the notebook pages containing given window (if any).
+        while window is not None and window is not self:
+            parent = window.Parent
+            if isinstance(parent, wx.Notebook):
+                index = parent.FindPage(window)
+                if parent.GetSelection() != index:
+                    parent.SetSelection(index)
+            window = parent
+
+    def _on_notebook_child_focus(self, event):
         # Switch to the page containing the focused window, which would be focused
-        # invisibly otherwise (such as when moved there by keyboard navigation).
-        page = event.Window
-        while page is not None and page.Parent != notebook:
-            page = page.Parent
-        if page is not None:
-            index = notebook.FindPage(page)
-            if notebook.GetSelection() != index:
-                notebook.SetSelection(index)
+        # invisibly otherwise (such as when moved there by the native navigation).
+        self._select_notebook_page(event.Window)
         event.Skip()
 
     def _create_group_panel(self, parent, group, growable=False):
@@ -3542,6 +3545,8 @@ class EditForm(RecordForm, Refreshable):
         if current in order:
             i = (order.index(current) + (-1 if back else 1)) % len(order)
             target = order[i]
+            # Select the tab first, the widgets of hidden tabs can't get the focus.
+            self._select_notebook_page(target)
             target.SetFocus()
         elif current:
             # The focus is out of the navigated widgets, such as in a non-editable
