@@ -52,6 +52,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   of a new record (`new` argument).
 - Callbacks registered in a row may be unregistered
   ([`PresentedRow.unregister_callback()`](pytis/presentation/field.py)).
+- Binary values (bytes) may be used in `init_values` of database
+  specifications ([`gensqlalchemy`](pytis/data/gensqlalchemy.py)).
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

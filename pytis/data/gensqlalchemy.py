@@ -73,6 +73,7 @@ try:
 except ImportError:
     alembic = None
 
+import binascii
 import codecs
 import collections
 from contextlib import contextmanager
@@ -1062,6 +1063,9 @@ def _sql_value_escape(value):
         result = 'NULL'
     elif isinstance(value, (int, long, float)):
         result = value
+    elif isinstance(value, bytes) and bytes is not str:
+        # Binary values are only distinguished from strings in Python 3.
+        result = "decode('%s', 'hex')" % (binascii.hexlify(value).decode('ascii'),)
     elif isinstance(value, basestring):
         result = "'%s'" % (value.replace('\\', '\\\\').replace("'", "''"),)
     else:
