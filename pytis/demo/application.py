@@ -95,8 +95,10 @@ class Application(pytis.presentation.Application):
                          Command(app.run_form, 'cb.Continents', binding='islands')),
                 MenuItem(_("Countries"),
                          Command(app.run_form, 'cb.Countries')),
-                MenuItem(_('Products'),
-                         Command(app.run_form, 'misc.Products')),
+                MenuItem(_('Invoices'),
+                         Command(app.run_form, 'misc.Invoices')),
+                MenuItem(_('Customers'),
+                         Command(app.run_form, 'misc.Customers')),
                 MenuItem(_('Insurance (table function)'),
                          Command(app.run_form, 'cb.Insurance')),
                 Menu(_("Working with files"), (

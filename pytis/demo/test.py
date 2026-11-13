@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019-2023, 2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2012 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -193,14 +193,14 @@ class TestMenu(_DMPTestBase):
 
     def test_add(self):
         pytis.extensions.dmp_add_action(self._parameters, False,
-                                        'form/pytis.form.BrowseForm/misc.YProducts//',
+                                        'form/pytis.form.BrowseForm/misc.YInvoices//',
                                         "2.1111", None)
         self._check_no_change()
         pytis.extensions.dmp_add_action(self._parameters, False,
-                                        'form/pytis.form.BrowseForm/misc.XProducts//',
+                                        'form/pytis.form.BrowseForm/misc.XInvoices//',
                                         "2.1112", None)
         pytis.extensions.dmp_add_action(self._parameters, False,
-                                        'form/pytis.form.BrowseForm/misc.XProducts//',
+                                        'form/pytis.form.BrowseForm/misc.XInvoices//',
                                         '2.1112.11235', None)
         changes = self._compare_menu(self._orig_menu, self._read_menu())
         assert not changes[0]
@@ -210,7 +210,7 @@ class TestMenu(_DMPTestBase):
         pytis.extensions.dmp_delete_menu(self._parameters, False, '99999')
         self._check_no_change()
         pytis.extensions.dmp_add_action(self._parameters, False,
-                                        'form/pytis.form.BrowseForm/misc.XProducts//',
+                                        'form/pytis.form.BrowseForm/misc.XInvoices//',
                                         "2.1112", None)
         pytis.extensions.dmp_delete_menu(self._parameters, False, '2.1112')
         changes = self._compare_menu(self._orig_menu, self._read_menu())
@@ -227,25 +227,25 @@ class TestRights(_DMPTestBase):
     def test_reset(self):
         dbuser = pytis.config.dbuser
         pytis.extensions.dmp_change_rights(self._parameters, False,
-                                           (('form/misc.Products', dbuser, 'update',
+                                           (('form/misc.Invoices', dbuser, 'update',
                                              False, None, False,),
                                             ('form/cb.Countries', dbuser, 'view',
                                              False, None, False,),))
         pytis.extensions.dmp_commit(self._parameters, False)
         self._read_rights()
-        self._check_rights((('form/misc.Products', pytis.data.Permission.UPDATE, None, False),
+        self._check_rights((('form/misc.Invoices', pytis.data.Permission.UPDATE, None, False),
                             ('form/cb.Countries', pytis.data.Permission.VIEW, None, False),))
-        pytis.extensions.dmp_reset_rights(self._parameters, False, 'form/misc.Products')
+        pytis.extensions.dmp_reset_rights(self._parameters, False, 'form/misc.Invoices')
         pytis.extensions.dmp_reset_rights(self._parameters, False, 'form/cb.Countries')
         self._check_no_change()
 
     def test_system(self):
-        pytis.extensions.dmp_convert_system_rights(self._parameters, False, 'form/misc.Products')
+        pytis.extensions.dmp_convert_system_rights(self._parameters, False, 'form/misc.Invoices')
         self._check_no_change()
         assert self._query("select count(*) from e_pytis_action_rights "
-                           "where system and shortname='form/misc.Products'")[0][0] == 0
+                           "where system and shortname='form/misc.Invoices'")[0][0] == 0
         assert self._query("select count(*) from e_pytis_action_rights "
-                           "where not system and shortname='form/misc.Products'")[0][0] > 0
+                           "where not system and shortname='form/misc.Invoices'")[0][0] > 0
 
 
 class TestMix(_DMPTestBase):

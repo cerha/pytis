@@ -897,7 +897,7 @@ class TestAppWriteSelectedFile:
 class TestFormState:
     """Tests of the persistent form settings (stored in the database)."""
 
-    _SPEC_NAME = 'misc.Products'
+    _SPEC_NAME = 'misc.InvoiceItems'
 
     @pytest.fixture
     def manager(self, initconfig, initdb):
@@ -939,10 +939,10 @@ class TestFormState:
     def test_saving_merges_with_the_stored_settings(self, state, form_name):
         # Simulate another instance of the application changing another option.
         pf.FormSettingsManager(username='test').save(self._SPEC_NAME, form_name,
-                                                     {'binding': 'products'})
+                                                     {'binding': 'items'})
         state.sash_position = 240
-        assert self.stored(form_name) == {'binding': 'products', 'sash_position': 240}
-        assert state.binding == 'products'
+        assert self.stored(form_name) == {'binding': 'items', 'sash_position': 240}
+        assert state.binding == 'items'
 
     def test_virtual_form_settings_are_not_stored(self, manager, form_name):
         state = pf.VirtualFormState()
@@ -954,7 +954,7 @@ class TestFormState:
 class TestFormProfiles:
     """Tests of the persistent form profiles (stored in the database)."""
 
-    _SPEC_NAME = 'misc.Products'
+    _SPEC_NAME = 'misc.InvoiceItems'
 
     @pytest.fixture
     def manager(self, initconfig, initdb, request, monkeypatch):
@@ -984,11 +984,11 @@ class TestFormProfiles:
                 if p.id().startswith(pf.FormProfileManager.USER_PROFILE_PREFIX)]
 
     def test_profile_referring_to_another_profile(self, accessor):
-        cheap = accessor.insert_profile('Cheap', filter=pd.LT('price', pd.fval(10.0)))
+        cheap = accessor.insert_profile('Cheap', filter=pd.LT('unit_price', pd.fval(10.0)))
         not_cheap = accessor.insert_profile('Not cheap', filter=pd.NOT(
-            pf.make_in_operator('product_id', self._SPEC_NAME, 'product_id', cheap.id()),
+            pf.make_in_operator('item_id', self._SPEC_NAME, 'item_id', cheap.id()),
         ))
-        many = accessor.insert_profile('Many', filter=pd.GT('count', pd.ival(100)))
+        many = accessor.insert_profile('Many', filter=pd.GT('quantity', pd.ival(100)))
         assert [(p.id(), p.title(), p.errors()) for p in self.user_profiles(accessor)] == [
             (cheap.id(), 'Cheap', ()),
             (not_cheap.id(), 'Not cheap', ()),
@@ -996,13 +996,13 @@ class TestFormProfiles:
         ]
 
     def test_new_profile_identifier_matches_the_row_key(self, accessor, execute, request):
-        profile = accessor.insert_profile('Cheap', sorting=(('price', pd.ASCENDENT),))
+        profile = accessor.insert_profile('Cheap', sorting=(('unit_price', pd.ASCENDENT),))
         (key,), = execute("select id from e_pytis_form_profile_base "
                           "where username = '%s'" % request.node.name)
         assert profile.id() == pf.FormProfileManager.USER_PROFILE_PREFIX + str(key)
         loaded, = self.user_profiles(accessor)
         assert loaded.id() == profile.id()
-        assert loaded.sorting() == (('price', pd.ASCENDENT),)
+        assert loaded.sorting() == (('unit_price', pd.ASCENDENT),)
 
     def test_identifier_not_reused_after_deletion(self, accessor):
         accessor.insert_profile('Cheap')
@@ -1018,16 +1018,16 @@ class TestFormProfiles:
         assert [p.title() for p in self.user_profiles(accessor)] == ['Cheap', 'Many']
 
     def test_imported_profiles(self, accessor):
-        cheap = accessor.insert_profile('Cheap', filter=pd.LT('price', pd.fval(10.0)),
-                                          columns=('product', 'price'))
+        cheap = accessor.insert_profile('Cheap', filter=pd.LT('unit_price', pd.fval(10.0)),
+                                          columns=('description', 'unit_price'))
         error, imported = accessor.import_profiles(accessor.export_profiles([cheap]))
         assert error is None
         copy = accessor.insert_profile(**imported[0])
         assert copy.id() != cheap.id()
         loaded = self.user_profiles(accessor)
         assert [(p.title(), p.columns()) for p in loaded] == [
-            ('Cheap', ('product', 'price')),
-            ('Cheap', ('product', 'price')),
+            ('Cheap', ('description', 'unit_price')),
+            ('Cheap', ('description', 'unit_price')),
         ]
         assert loaded[0].filter() == loaded[1].filter()
 
@@ -1041,12 +1041,14 @@ class TestFormProfiles:
         assert self.user_profiles(accessor) == []
 
     def test_update_in_another_form_type(self, accessor, manager):
-        profile = accessor.insert_profile('Cheap', columns=('product', 'price'))
+        profile = accessor.insert_profile('Cheap', columns=('description', 'unit_price'))
         # The form parameters of another form type are not stored yet.
         main_form = self._accessor(manager, 'pytis.form.MainForm')
-        main_form.update_profile(pp.Profile(profile.id(), 'Cheap', columns=('price',)))
-        assert [p.columns() for p in self.user_profiles(main_form)] == [('price',)]
-        assert [p.columns() for p in self.user_profiles(accessor)] == [('product', 'price')]
+        main_form.update_profile(pp.Profile(profile.id(), 'Cheap', columns=('unit_price',)))
+        assert [p.columns() for p in self.user_profiles(main_form)] == [('unit_price',)]
+        assert [p.columns() for p in self.user_profiles(accessor)] == [
+            ('description', 'unit_price'),
+        ]
 
     def test_failed_update_raises(self, accessor, execute):
         profile = accessor.insert_profile('Cheap')
@@ -1087,7 +1089,7 @@ class TestAppDB:
     def test_data_object_by_specification_name(self, initconfig, initdb):
         for spec_name, key in (
                 ('UserParams', 'id'),
-                ('misc.Products', 'product_id'),
+                ('misc.InvoiceItems', 'item_id'),
                 ('misc.Tree', 'id'),
         ):
             data = pytis.util.data_object(spec_name)
@@ -1098,7 +1100,7 @@ class TestAppDB:
         import pytis.dbdefs.demo
         for data_spec, key in (
                 (user_params, 'id'),
-                (pytis.dbdefs.demo.Products, 'product_id'),
+                (pytis.dbdefs.demo.InvoiceItems, 'item_id'),
                 (pytis.dbdefs.demo.Tree, 'id'),
         ):
             data = pytis.util.data_object(data_spec)

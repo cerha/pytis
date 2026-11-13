@@ -3,8 +3,10 @@
 from __future__ import unicode_literals
 from __future__ import print_function
 
+import datetime
+import sqlalchemy
 import pytis.data.gensqlalchemy as sql
-from pytis.data.dbdefs import ival, sval
+from pytis.data.dbdefs import ival, sval, ftype, btype
 from pytis.util import translations
 import pytis.data
 
@@ -470,30 +472,247 @@ class Insurance(sql.SQLTable):
     )
 
 
-class Products(sql.SQLTable):
-    name = 'products'
-    fields = (
-        sql.PrimaryColumn('product_id', pytis.data.Serial(), _("ID")),
-        sql.Column('product', pytis.data.String(not_null=True), _("Product")),
-        sql.Column('count', pytis.data.Integer(not_null=True), _("Count")),
-        sql.Column('price', pytis.data.Float(precision=2, not_null=True), _("Price")),
-        sql.Column('since', pytis.data.DateTime(not_null=True), _("Available since")),
-        sql.Column('marked', pytis.data.Boolean(not_null=True), _("Marked"), default=False),
-        sql.Column('notes', pytis.data.String(not_null=False), _("Notes")),
-    )
-    depends_on = ()
-    access_rights = (('all', 'pytis-demo'), ('select', 'www-data'))
+def _date(days):
+    # Return the date relative to the day of database creation as a string, so
+    # that the sample invoices are always in the same relation to the current
+    # date (some overdue, some due in the future etc.).
+    return (datetime.date.today() + datetime.timedelta(days=days)).isoformat()
 
-    init_columns = ('product', 'count', 'price', 'marked', 'since', 'notes')
-    init_values = (
-        ('HP LaserJet 5L', 0, 399.99, False, '1994-08-18', None),
-        ('HP LaserJet 3050', 32, 299.99, True, '2004-04-08 10:55:20', 'Free standard shipping'),
-        ('HP Photosmart C7180', 8, 399.99, True, '2006-10-11 16:32:41', None),
-        ('HP LaserJet 1020', 5, 179.99, False, '2005-12-01 08:52:22', 'Free standard shipping'),
-        ('HP DeskJet 640s', 2, 188.00, True, '2007-10-11 10:21:00', None),
-        ('HP DeskJet 347A', 6, 219.99, True, '2007-10-11 11:07:00', None),
-        ('HP DeskJet 24D', 9, 249.99, True, '2007-10-11 11:07:00', None),
+
+def _invoice_values(*invoices):
+    # Return the init values of given invoices in chronological order (their
+    # ids are referred by the items).  The dates are given as the numbers of
+    # days relative to the database creation and the invoice numbers are
+    # assigned by the order of the invoices within the years of issue.
+    counters = {}
+    values = []
+    for customer_id, issued, tax_date, due, paid, canceled, notes in invoices:
+        year = (datetime.date.today() + datetime.timedelta(days=issued)).year
+        counters[year] = counters.get(year, 0) + 1
+        values.append(('%d-%03d' % (year, counters[year]), customer_id, _date(issued),
+                       _date(tax_date), _date(due), paid is not None and _date(paid) or None,
+                       canceled, notes))
+    return tuple(values)
+
+
+class Customers(sql.SQLTable):
+    """Customers of the sample invoices (see 'misc.Customers')."""
+    name = 'customers'
+    fields = (
+        sql.PrimaryColumn('customer_id', pytis.data.Serial(), _("ID")),
+        sql.Column('name', pytis.data.String(not_null=True), _("Name"), unique=True),
+        sql.Column('address', pytis.data.String(), _("Address")),
+        sql.Column('country', pytis.data.String(minlen=2, maxlen=2, not_null=True),
+                   _("Country"), references=sql.r.Countries),
+        sql.Column('vat_id', pytis.data.String(), _("VAT ID")),
+        sql.Column('email', pytis.data.String(), _("E-mail")),
     )
+    depends_on = (Countries,)
+    access_rights = (('all', 'pytis-demo'), ('all', 'www-data'))
+
+    init_columns = ('name', 'address', 'country', 'vat_id', 'email')
+    init_values = (
+        ('Acme Corporation', '1200 Market Street\nSan Francisco, CA 94102', 'US', None,
+         'billing@acme.example.com'),
+        ('Bohemia Print s.r.o.', 'Vinohradská 12\n120 00 Praha 2', 'CZ', 'CZ12345678',
+         'faktury@bohemiaprint.example.cz'),
+        ('Moravian Office Supplies a.s.', 'Masarykova 45\n602 00 Brno', 'CZ', 'CZ87654321',
+         'office@mos.example.cz'),
+        ('Tatra Software s.r.o.', 'Hlavná 8\n040 01 Košice', 'SK', 'SK2020123456',
+         'info@tatrasoft.example.sk'),
+        ('Berliner Druckhaus GmbH', 'Friedrichstraße 100\n10117 Berlin', 'DE', 'DE123456789',
+         'rechnung@druckhaus.example.de'),
+        ('Wiener Papier AG', 'Mariahilfer Straße 30\n1070 Wien', 'AT', 'ATU12345678',
+         None),
+        ('Jan Novák', 'Lipová 3\n370 01 České Budějovice', 'CZ', None,
+         'jan.novak@example.cz'),
+        # Customers without invoices from other countries and continents.
+        ('Imprimerie Lumière SARL', '12 rue de Rivoli\n75004 Paris', 'FR', 'FR12345678901',
+         'factures@lumiere.example.fr'),
+        ('Drukarnia Wisła Sp. z o.o.', 'ul. Marszałkowska 10\n00-590 Warszawa', 'PL',
+         'PL1234567890', 'faktury@wisla.example.pl'),
+        ('London Stationery Ltd.', '221 Baker Street\nLondon NW1 6XE', 'GB', 'GB123456789',
+         'accounts@stationery.example.co.uk'),
+        ('Sakura Printing Co.', '1-1 Marunouchi, Chiyoda-ku\nTokyo 100-0005', 'JP', None,
+         'billing@sakura.example.jp'),
+        ('Papelaria Rio Ltda.', 'Avenida Atlântica 1500\nRio de Janeiro', 'BR', None,
+         'financeiro@papelaria.example.br'),
+        ('Sydney Paper Pty Ltd', '1 Macquarie Street\nSydney NSW 2000', 'AU', None,
+         'accounts@sydneypaper.example.au'),
+        ('Cape Office Supplies', '10 Long Street\nCape Town 8001', 'ZA', None,
+         'billing@capeoffice.example.za'),
+    )
+
+
+class Invoices(sql.SQLTable):
+    """Sample invoices (see 'misc.Invoices')."""
+    name = 'invoices'
+    fields = (
+        sql.PrimaryColumn('invoice_id', pytis.data.Serial(), _("ID")),
+        sql.Column('number', pytis.data.String(not_null=True), _("Number"), unique=True),
+        sql.Column('customer_id', pytis.data.Integer(not_null=True), _("Customer"),
+                   references=sql.r.Customers),
+        sql.Column('date_issued', pytis.data.Date(not_null=True), _("Issued")),
+        sql.Column('tax_date', pytis.data.Date(not_null=True), _("Tax date")),
+        sql.Column('due_date', pytis.data.Date(not_null=True), _("Due date")),
+        sql.Column('paid', pytis.data.Date(), _("Paid")),
+        sql.Column('canceled', pytis.data.Boolean(not_null=True), _("Canceled"),
+                   default=False),
+        sql.Column('notes', pytis.data.String(), _("Notes")),
+    )
+    depends_on = (Customers,)
+    access_rights = (('all', 'pytis-demo'), ('all', 'www-data'))
+
+    init_columns = ('number', 'customer_id', 'date_issued', 'tax_date', 'due_date', 'paid',
+                    'canceled', 'notes')
+
+    init_values = _invoice_values(
+        # 1, 2: Paid in time.
+        (1, -400, -400, -386, -390, False, None),
+        (2, -370, -371, -356, -358, False, None),
+        # 3: Canceled (and never paid).
+        (3, -340, -340, -326, None, True,
+         'Canceled at the request of the customer.  Replaced by the next invoice.'),
+        # 4: Paid late.
+        (3, -339, -340, -325, -300, False, 'Paid *25 days* after the due date.'),
+        # 5: Many items to test the forms with a large number of nested rows.
+        (5, -200, -200, -186, -190, False,
+         'Annual supply of spare parts for the printing machines.'),
+        # 6: Paid in time.
+        (4, -70, -70, -56, -50, False, None),
+        # 7: Overdue (unpaid after the due date).
+        (5, -45, -45, -31, None, False,
+         'Reminder sent:\n\n * first reminder by e-mail\n * second reminder by phone'),
+        # 8: More items (paid).
+        (4, -30, -30, -16, -20, False, 'Equipment of the new office.'),
+        # 9: Overdue.
+        (1, -20, -21, -6, None, False, None),
+        # 10: Due today.
+        (6, -14, -14, 0, None, False, None),
+        # 11, 12: Not due yet.
+        (7, -5, -5, 9, None, False, None),
+        (2, -1, -1, 13, None, False, 'Advance payment agreed for the next order.'),
+    )
+
+
+class InvoiceItems(sql.SQLTable):
+    """Items of the sample invoices edited as nested rows (see 'misc.InvoiceItems')."""
+    name = 'invoice_items'
+    fields = (
+        sql.PrimaryColumn('item_id', pytis.data.Serial(), _("ID")),
+        sql.Column('invoice_id', pytis.data.Integer(not_null=True), _("Invoice"),
+                   references=sql.a(sql.r.Invoices, ondelete='CASCADE')),
+        sql.Column('position', pytis.data.Integer(not_null=True), _("Position")),
+        sql.Column('description', pytis.data.String(not_null=True), _("Description")),
+        sql.Column('quantity', pytis.data.Integer(not_null=True), _("Quantity"), default=1),
+        sql.Column('unit', pytis.data.String(not_null=True), _("Unit"), default='pcs'),
+        sql.Column('unit_price', pytis.data.Float(precision=2, not_null=True),
+                   _("Unit price")),
+        sql.Column('vat_rate', pytis.data.Integer(not_null=True), _("VAT rate"), default=21),
+    )
+    depends_on = (Invoices,)
+    access_rights = (('all', 'pytis-demo'), ('all', 'www-data'))
+
+    init_columns = ('invoice_id', 'position', 'description', 'quantity', 'unit',
+                    'unit_price', 'vat_rate')
+    init_values = (
+        (1, 1, 'HP LaserJet 3050', 1, 'pcs', 299.99, 21),
+        (1, 2, 'Toner cartridge', 2, 'pcs', 49.90, 21),
+        (2, 1, 'Printing of leaflets', 5000, 'pcs', 0.80, 21),
+        (2, 2, 'Graphic design', 6, 'h', 45.00, 21),
+        (3, 1, 'Office chairs', 4, 'pcs', 189.00, 21),
+        (4, 1, 'Office chairs', 3, 'pcs', 189.00, 21),
+        (4, 2, 'Desk lamps', 3, 'pcs', 35.50, 21),
+    ) + tuple(
+        (5, i, 'Spare part no. %03d' % i, i % 7 + 1, 'pcs', 1.50 + i * 0.25,
+         15 if i % 10 == 0 else 21)
+        for i in range(1, 101)
+    ) + (
+        (6, 1, 'Software maintenance', 12, 'h', 60.00, 21),
+        (7, 1, 'Printing of catalogues', 800, 'pcs', 3.20, 21),
+        (7, 2, 'Delivery', 1, 'pcs', 120.00, 21),
+    ) + tuple(
+        (8, i + 1, description, quantity, 'pcs', price, 21)
+        for i, (description, quantity, price) in enumerate((
+            ('Office desk', 4, 245.00),
+            ('Office chair', 4, 189.00),
+            ('Bookcase', 2, 132.50),
+            ('Filing cabinet', 2, 98.00),
+            ('Desk lamp', 4, 35.50),
+            ('Whiteboard', 1, 89.90),
+            ('Coat rack', 1, 42.00),
+            ('Waste bin', 4, 9.90),
+            ('Wall clock', 1, 24.50),
+            ('Door mat', 1, 18.00),
+        ))
+    ) + (
+        (9, 1, 'HP DeskJet 640s', 2, 'pcs', 188.00, 21),
+        (9, 2, 'Printing manual', 2, 'pcs', 15.00, 15),
+        (10, 1, 'Recycled paper A4', 40, 'pcs', 6.90, 21),
+        (11, 1, 'Children\'s books', 10, 'pcs', 12.50, 15),
+        (11, 2, 'Bookmarks', 10, 'pcs', 1.20, 21),
+        (12, 1, 'Consulting', 3, 'h', 80.00, 21),
+    )
+
+
+class InvoicesView(sql.SQLView):
+    """Invoices with the related values of customers and items for the list views.
+
+    The total of the invoice is computed from the items here to be available
+    for sorting, filtering and aggregation in the list of invoices (computing
+    it in the application would require loading the items of each invoice).
+    The total is not stored, so it can never get inconsistent with the items.
+
+    """
+    name = 'invoices_view'
+
+    @classmethod
+    def query(cls):
+        invoices = sql.t.Invoices.alias('i')
+        customers = sql.t.Customers.alias('c')
+        items = sql.t.InvoiceItems.alias('items')
+        totals = sql.select(
+            items.c.invoice_id,
+            # Casting to numeric(15,2) rounds the price of each item as in the form.
+            sqlalchemy.func.sum(ftype(
+                items.c.quantity * items.c.unit_price * (100 + items.c.vat_rate) / 100,
+                precision=15, scale=2,
+            )).label('total'),
+        ).select_from(items).group_by(items.c.invoice_id).alias('totals')
+        return sql.select(
+            invoices,
+            customers.c.name.label('customer_name'),
+            ftype(totals.c.total, precision=15, scale=2).label('total'),
+            btype(sqlalchemy.and_(invoices.c.paid.is_(None), sqlalchemy.not_(invoices.c.canceled),
+                                  invoices.c.due_date < sqlalchemy.func.current_date())
+                  ).label('overdue'),
+        ).select_from(
+            invoices
+            .join(customers, customers.c.customer_id == invoices.c.customer_id)
+            .outerjoin(totals, totals.c.invoice_id == invoices.c.invoice_id)
+        )
+
+    insert_order = (Invoices,)
+    update_order = (Invoices,)
+    delete_order = (Invoices,)
+    no_insert_columns = ('customer_name', 'total', 'overdue')
+    no_update_columns = ('customer_name', 'total', 'overdue')
+    depends_on = (Invoices, Customers, InvoiceItems)
+    access_rights = (('all', 'pytis-demo'), ('all', 'www-data'))
+
+
+class LastInvoiceNumber(sql.SQLFunction):
+    """Return the last invoice number of given year (used through 'pytis.data.dbfunction')."""
+    name = 'last_invoice_number'
+    arguments = (sql.Column('year', pytis.data.Integer()),)
+    result_type = pytis.data.String()
+    multirow = False
+    stability = 'VOLATILE'
+    depends_on = (Invoices,)
+    access_rights = (('all', 'pytis-demo'), ('all', 'www-data'))
+
+    def body(self):
+        return "SELECT max(number) FROM invoices WHERE number LIKE $1 || '-%'"
 
 
 class RangeTypes(sql.SQLTable):
@@ -512,7 +731,7 @@ class RuntimeFilterDemo(sql.SQLTable):
     name = 'runtime_filter_demo'
     fields = (
         sql.PrimaryColumn('id', pytis.data.Serial()),
-        sql.Column('product_id', pytis.data.Integer(not_null=True), references=sql.r.Products),
+        sql.Column('customer_id', pytis.data.Integer(not_null=True), references=sql.r.Customers),
         sql.Column('country', pytis.data.String(minlen=2, maxlen=2, not_null=True),
                    references=sql.r.Countries),
         sql.Column('continent', pytis.data.String(minlen=2, maxlen=2, not_null=True),

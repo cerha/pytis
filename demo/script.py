@@ -13,9 +13,9 @@ The path to pytis configuration file must be set in environment variable
 from __future__ import print_function
 
 import pytis
-from pytis.demo.misc import mark_products
+from pytis.demo.misc import mark_paid
 
 # Disable the pytis notification thread.
 pytis.config.dblisten = False
 
-count = mark_products(mark=False)
+count = mark_paid()

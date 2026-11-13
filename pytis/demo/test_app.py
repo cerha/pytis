@@ -47,9 +47,9 @@ class TestApp:
 
     def test_api_form(self):
         assert app.form is None
-        app.run_form('misc.Products')
+        app.run_form('misc.Invoices')
         assert app.form is not None
-        assert app.form.name == 'misc.Products'
+        assert app.form.name == 'misc.Invoices'
 
     def test_query_fields_api(self):
         app.run_form('misc.RandomNumbers')

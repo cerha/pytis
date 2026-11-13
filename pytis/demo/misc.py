@@ -21,6 +21,7 @@ from __future__ import unicode_literals
 from __future__ import print_function
 
 import datetime
+import decimal
 import io
 
 import pytis.data
@@ -34,7 +35,7 @@ from pytis.api import app
 from pytis.util import nextval, translations
 from pytis.presentation import (
     Specification, Field, FieldSet, HGroup, PostProcess,
-    Editable, TabGroup, Binding, computer, procedure,
+    Editable, TabGroup, Binding, CbComputer, computer, procedure,
     SelectionType, Action, QueryFields, PrintAction
 )
 from pytis.output import PrintSpecification
@@ -392,43 +393,339 @@ class Passwords(Specification):
                       disable_column=True),
 
 
-class Products(Specification):
+class Customers(Specification):
+    """Customers of the invoices (see 'Invoices')."""
     public = True
-    table = dbdefs.Products
-    title = _("Products")
-    layout = TabGroup((_("Product"),
-                       ('product_id', 'product', 'count', 'price', 'marked')),
-                      (_("Notes"),
-                       ('since', 'notes')))
+    title = _("Customers")
+    help = _("A simple codebook of customers used by the invoices.  The side form shows "
+             "the invoices of the current customer (see the binding below the form).")
+    table = dbdefs.Customers
+    columns = ('name', 'country', 'vat_id', 'email')
+    layout = ('name', 'address', 'country', 'vat_id', 'email')
+    sorting = (('name', pd.ASCENDENT),)
+    cb = pp.CodebookSpec(display='name', columns=('name', 'country', 'vat_id'))
+    _countries = 'cb.Countries'  # To be overridden in the web demo.
+    _invoices = 'misc.Invoices'  # To be overridden in the web demo.
+
+    def _customize_fields(self, fields):
+        fields.modify('customer_id', editable=Editable.NEVER)
+        fields.set_property('width', name=30, address=30, vat_id=14, email=30)
+        fields.modify('address', height=3,
+                      descr=_("The postal address of the customer printed on the invoices.  "
+                              "The field has multiple lines (see the argument 'height' of "
+                              "'Field')."))
+        fields.modify('country', codebook=self._countries, selection_type=SelectionType.CHOICE,
+                      descr=_("Select the country from the codebook of countries (see the "
+                              "arguments 'codebook' and 'selection_type' of 'Field')."))
+        fields.modify('vat_id', post_process=PostProcess.UPPER,
+                      filter=pp.TextFilter.ALPHANUMERIC,
+                      descr=_("Only letters and digits may be entered and the value is "
+                              "converted to upper case (see the arguments 'filter' and "
+                              "'post_process' of 'Field')."))
+        fields.modify('email', type=pd.Email(),
+                      descr=_("The value must be a valid e-mail address (see the data type "
+                              "'pytis.data.Email')."))
+
+    def bindings(self):
+        return (
+            Binding('invoices', _("Invoices"), self._invoices, 'customer_id',
+                    descr=_("Invoices of the current customer displayed in a side form (see "
+                            "'Binding').")),
+        )
+
+
+class InvoiceItems(Specification):
+    """Items of invoices edited as nested rows within the invoice (see 'Invoices')."""
+    public = True
+    title = _("Invoice Items")
+    table = dbdefs.InvoiceItems
+    columns = ('position', 'description', 'quantity', 'unit', 'unit_price', 'vat_rate', 'total')
+    sorting = (('invoice_id', pd.ASCENDENT), ('position', pd.ASCENDENT),)
+    _invoices = 'misc.Invoices'  # To be overridden in the web demo.
+
+    class _VatRates(pp.Enumeration):
+        enumeration = (
+            (15, '15 %'),
+            (21, '21 %'),
+        )
+        default = 21
+
+    class _Units(pp.Enumeration):
+        enumeration = (
+            ('pcs', _("pcs")),
+            ('h', _("hours")),
+        )
+        default = 'pcs'
+
+    def _customize_fields(self, fields):
+        fields.modify('invoice_id', codebook=self._invoices)
+        fields.modify('position', label=_("No."), editable=Editable.NEVER, width=3,
+                      descr=_("The number of the item.  The items are numbered automatically "
+                              "as they are inserted, moved and removed (see the argument "
+                              "'position' of 'NestedRows')."))
+        fields.set_property('width', description=30, quantity=5, unit_price=10)
+        fields.modify('unit_price', type=pd.Monetary(not_null=True))
+        fields.modify('unit', enumerator=self._Units)
+        fields.modify('vat_rate', enumerator=self._VatRates,
+                      descr=_("Select the VAT rate from a fixed list of rates (see the "
+                              "argument 'enumerator' of 'Field' and the class 'Enumeration')."))
+        # The values inherited from the invoice (see 'NestedRows(inherit=...)' in
+        # 'Invoices').  They are only virtual, they are not stored with the items.
+        fields.append(Field('invoice_canceled', type=pd.Boolean(), virtual=True,
+                            default=False))
+        for key in ('description', 'quantity', 'unit', 'unit_price', 'vat_rate'):
+            fields.modify(key, editable=computer(self._editable))
+        fields.append(Field('total', _("Total"), type=pd.Monetary(), virtual=True,
+                            editable=Editable.NEVER, width=10,
+                            computer=computer(self._total, validate=True, fallback=None),
+                            descr=_("The total price of the item including VAT.  It is "
+                                    "computed from the quantity, price and VAT rate and not "
+                                    "stored in the database (see the arguments 'virtual' and "
+                                    "'computer' of 'Field').")))
+
+    def _editable(self, row, invoice_canceled):
+        # The items of canceled invoices can't be edited.
+        return not invoice_canceled
+
+    def _total(self, row, quantity, unit_price, vat_rate):
+        # Rounded the same way as in the database view (see 'dbdefs.InvoicesView').
+        total = decimal.Decimal(str(unit_price)) * quantity * (100 + vat_rate) / 100
+        return total.quantize(decimal.Decimal('0.01'), rounding=decimal.ROUND_HALF_UP)
+
+
+class Invoices(Specification):
+    """Invoices -- the showcase of a typical database form.
+
+    Most of the demonstrated features are described in the descriptions of
+    the fields, actions, profiles etc., so that they are visible also in the
+    user interface (tooltips, help).
+
+    """
+    public = True
+    title = _("Invoices")
+    singular = _("Invoice")
+    help = _(
+        "The invoices demonstrate the typical features of database forms: the "
+        "invoice items edited as nested rows within the invoice form, computed "
+        "fields and default values, a codebook field filtered by a search field, "
+        "profiles (predefined filters), query fields controlling the row "
+        "highlighting, row and field styles, actions on the current row and on "
+        "selected rows, a user transaction, print specifications and bindings "
+        "displaying related records or generated content.  See the descriptions "
+        "of the fields and actions for the details.  The overdue invoices are "
+        "highlighted, the canceled invoices are displayed in gray with a "
+        "strikethrough number."
+    )
+    table = dbdefs.InvoicesView
+    columns = ('number', 'customer_name', 'date_issued', 'due_date', 'paid', 'total')
+    sorting = (('number', pd.DESCENDANT),)
+    cb = pp.CodebookSpec(display='number', columns=('number', 'customer_name', 'total'))
+    layout = TabGroup(
+        (_("Invoice"), (
+            HGroup(FieldSet(_("Customer"), ('customer_search', 'customer_id',
+                                             'customer_address')),
+                   FieldSet(_("Invoice"), ('number', 'date_issued', 'tax_date', 'due_date',
+                                           'paid', 'canceled'))),
+            'items',
+        )),
+        (_("Notes"), ('notes',)),
+    )
     grouping_functions = (
         ('f_date_year', _("Year"), pd.DateTime, pd.Integer()),
         ('f_date_month', _("Month"), pd.DateTime, pd.Integer()),
     )
     profiles = (
-        pp.Profile('marked', _("Marked"), filter=pd.EQ('marked', pd.bval(True))),
-        pp.Profile('unmarked', _("Unmarked"), filter=pd.EQ('marked', pd.bval(False))),
+        pp.Profile('unpaid', _("Unpaid"),
+                   filter=pd.AND(pd.EQ('paid', pd.Value(pd.Date(), None)),
+                                 pd.EQ('canceled', pd.bval(False))),
+                   descr=_("Invoices which were not paid yet, except for the canceled ones "
+                           "(see 'Profile').")),
+        pp.Profile('overdue', _("Overdue"), filter=pd.EQ('overdue', pd.bval(True)),
+                   descr=_("Unpaid invoices after the due date.  The filter uses the column "
+                           "'overdue' computed in the database view.")),
+        pp.Profile('paid', _("Paid"), filter=pd.NE('paid', pd.Value(pd.Date(), None)),
+                   descr=_("Invoices which were paid.")),
+        pp.Profile('canceled', _("Canceled"), filter=pd.EQ('canceled', pd.bval(True)),
+                   descr=_("Canceled invoices.")),
     )
+    query_fields = QueryFields(
+        (Field('due_limit', _("Highlight unpaid due before"), type=pd.Date(not_null=True),
+               default=datetime.date.today,
+               descr=_("The unpaid invoices due before this date are highlighted in the list.  "
+                       "Change the date to see more or less of them (see 'QueryFields' and the "
+                       "method 'row_style()' of the specification).")),),
+        autoinit=True,
+    )
+    _customers = 'misc.Customers'  # To be overridden in the web demo.
+    _items = 'misc.InvoiceItems'  # To be overridden in the web demo.
 
     def _customize_fields(self, fields):
-        fields.set_property('width', product_id=3, product=30, count=12, price=12, notes=50)
-        fields.modify('product_id', column_width=6, fixed=True, editable=Editable.ALWAYS)
-        fields.modify('product', style=lambda r: (pp.Style(overstrike=True)
-                                                  if r['count'].value() == 0
-                                                  else None))
-        fields.modify('count', style=lambda r: (pp.Style(foreground='#f00')
-                                                if r['count'].value() <= 5
-                                                else None))
-        fields.modify('price', type=pd.Monetary(not_null=True))
-        fields.modify('since', descr=_("Date when the product was first included."),
-                      default=pd.DateTime.datetime)
-        fields.modify('notes', descr=_("Arbitrary internal notes about given product."),
-                      height=3, text_format=pp.TextFormat.LCG)
+        fields.modify('invoice_id', editable=Editable.NEVER)
+        fields.set_property('width', number=10, customer_name=30)
+        fields.modify('number', editable=Editable.ONCE, nocopy=True,
+                      computer=computer(self._number),
+                      style=lambda r: pp.Style(overstrike=True) if r['canceled'].value() else None,
+                      descr=_("The next free number in the year of issue is assigned "
+                              "automatically.  It may be changed when inserting a new invoice, "
+                              "but not later (see the arguments 'computer' and 'editable' of "
+                              "'Field'). The computer calls a database function (see "
+                              "'pytis.data.dbfunction()')."))
+        fields.append(Field('customer_search', _("Search"), virtual=True, width=30,
+                            descr=_("Type a part of the name, address, VAT ID or e-mail of the "
+                                    "customer to filter the list below.  This is a virtual "
+                                    "field used in the runtime filter of the customer field "
+                                    "(see the argument 'runtime_filter' of 'Field').")))
+        fields.modify('customer_id', codebook=self._customers, width=40, height=5,
+                      selection_type=SelectionType.LIST,
+                      runtime_filter=computer(self._customer_filter),
+                      descr=_("Select the customer from the list filtered by the search field "
+                              "above (see the arguments 'codebook', 'selection_type' and "
+                              "'runtime_filter' of 'Field')."))
+        fields.append(Field('customer_address', _("Address"), virtual=True, height=3,
+                            width=30, editable=Editable.NEVER,
+                            computer=CbComputer('customer_id', 'address'),
+                            descr=_("The address of the selected customer taken from the "
+                                    "codebook (see 'CbComputer').")))
+        fields.modify('customer_name', label=_("Customer"))
+        fields.modify('date_issued', default=datetime.date.today, nocopy=True,
+                      descr=_("The current date is the default (see the argument 'default' of "
+                              "'Field')."))
+        fields.modify('tax_date', nocopy=True, computer=computer(lambda r, date_issued:
+                                                                 date_issued),
+                      descr=_("The date of issue is used by default, but you may change it.  "
+                              "The value is computed from the date of issue only when the date "
+                              "of issue changes (see the argument 'computer' of 'Field')."))
+        fields.modify('due_date', nocopy=True, computer=computer(self._due_date),
+                      style=lambda r: (pp.Style(foreground='#d00', bold=True)
+                                       if self._overdue(r) else None),
+                      descr=_("14 days after the date of issue by default.  Displayed in red "
+                              "when the invoice is overdue (see the argument 'style' of "
+                              "'Field')."))
+        fields.modify('paid', nocopy=True,
+                      descr=_("The date of payment, empty for unpaid invoices.  Use the action "
+                              "'Mark as paid' to set it (see 'Action')."))
+        fields.modify('canceled', nocopy=True,
+                      descr=_("Canceled invoices are displayed in gray with a strikethrough "
+                              "number and their items can't be edited.  The items inherit the "
+                              "value from the invoice (see the argument 'inherit' of "
+                              "'NestedRows') and their editability depends on it (see the "
+                              "argument 'editable' of 'Field')."))
+        fields.modify('notes', height=6, width=60, compact=True,
+                      text_format=pp.TextFormat.LCG,
+                      descr=_("Internal notes formatted as structured text.  They are "
+                              "displayed in the invoice preview (see the argument "
+                              "'text_format' of 'Field')."))
+        fields.append(Field('items', _("Items"), minlen=1, compact=True, nested_rows=pp.NestedRows(
+            name=self._items, binding_column='invoice_id',
+            columns=('position', 'description', 'quantity', 'unit', 'unit_price', 'vat_rate',
+                     'total'),
+            footer=(None, None, None, None, None, None, 'total'),
+            position='position',
+            inherit={'invoice_canceled': 'canceled'},
+        ), descr=_("The items of the invoice.  Use the button on the right of each row to "
+                   "insert, move or remove items.  The items are saved together with the "
+                   "invoice and the total price below them is updated as they change (see the "
+                   "argument 'nested_rows' of 'Field' and the class 'NestedRows', namely its "
+                   "arguments 'position', 'footer' and 'inherit').")))
+        fields.modify('total', label=_("Total"), type=pd.Monetary(), editable=Editable.NEVER,
+                      width=10, computer=computer(self._total),
+                      descr=_("The total price of the invoice including VAT.  It is computed "
+                              "in the database view for the list of invoices (to allow sorting "
+                              "and filtering) and by a computer in the form to be updated as "
+                              "the items change (see the argument 'computer' of 'Field')."))
+        fields.modify('overdue', label=_("Overdue"))
+
+    def _number(self, row, date_issued):
+        if date_issued is None:
+            return None
+        last = pd.dbfunction(dbdefs.LastInvoiceNumber, year=date_issued.year)
+        return '%d-%03d' % (date_issued.year, int(last.split('-')[1]) + 1 if last else 1)
+
+    def _customer_filter(self, row, customer_search, customer_id):
+        if not customer_search:
+            return None
+        condition = pd.AND(*[pd.OR(*[pd.WM(c, pd.WMValue(pd.String(), '*%s*' % word),
+                                           ignore_case=True)
+                                     for c in ('name', 'address', 'vat_id', 'email')])
+                             for word in customer_search.split()])
+        # Keep the current customer in the list.
+        if customer_id is not None:
+            condition = pd.OR(condition, pd.EQ('customer_id', pd.ival(customer_id)))
+        return condition
+
+    def _due_date(self, row, date_issued):
+        if date_issued is None:
+            return None
+        return date_issued + datetime.timedelta(days=14)
+
+    def _total(self, row, items):
+        return sum(item['total'].value() or 0 for item in items)
+
+    def _overdue(self, row, limit=None):
+        due_date = row['due_date'].value()
+        return (row['paid'].value() is None and not row['canceled'].value() and
+                due_date is not None and due_date < (limit or datetime.date.today()))
+
+    def row_style(self, row):
+        # The limit is taken from the query fields (only available in wx forms).
+        try:
+            limit = row.form.query_fields.row['due_limit'].value()
+        except AttributeError:
+            limit = None
+        if row['canceled'].value():
+            return pp.Style(foreground='#888')
+        elif self._overdue(row, limit):
+            return pp.Style(background='#fdd')
+        else:
+            return None
+
+    def bindings(self):
+        return (
+            Binding('items', _("Items"), self._items, 'invoice_id',
+                    descr=_("The items of the current invoice displayed in a side form (see "
+                            "'Binding').")),
+            Binding('preview', _("Preview"), content=self._preview,
+                    descr=_("The invoice displayed as a web page generated by LCG (see the "
+                            "argument 'content' of 'Binding').")),
+        )
+
+    def _preview(self, row):
+        items = row['items'].value()
+        columns = (('position', _("No.")), ('description', _("Description")),
+                   ('quantity', _("Quantity")), ('unit_price', _("Unit price")),
+                   ('vat_rate', _("VAT rate")), ('total', _("Total")))
+        return pytis.util.lcg_node(
+            (
+                lcg.fieldset((
+                    (_("Customer"), row['customer_name'].value() or ''),
+                    (_("Issued"), lcg.LocalizableDateTime(row['date_issued'].value())),
+                    (_("Due date"), lcg.LocalizableDateTime(row['due_date'].value())),
+                    (_("Total"), row['total'].export()),
+                )),
+                lcg.Table(
+                    [lcg.TableRow([lcg.TableHeading(lcg.coerce(label))
+                                   for key, label in columns])] +
+                    [lcg.TableRow([lcg.TableCell(lcg.coerce(item[key].export()),
+                                                 align=None if key == 'description' else
+                                                 lcg.TableCell.RIGHT)
+                                   for key, label in columns])
+                     for item in items]
+                ),
+                lcg.sec(_("Notes"), lcg.Parser().parse(row['notes'].value()), name='notes')
+                if row['notes'].value() else lcg.Content(),
+            ),
+            title=_("Invoice %s", row['number'].value()),
+            resources=('pytis-demo-invoice.css',),
+        )
 
     def prints(self):
         return (
-            PrintAction('product-page', _("Product Page"), 'Products.ProductPage',
-                        handler=self._print_handler),
-            PrintAction('product-info', _("Product Info"), 'Products.ProductInfo'),
+            # Print specification accessing the current row (including the nested
+            # rows) through the parameter P_ROW (see 'output/Invoices.py').
+            PrintAction('invoice', _("Invoice"), 'Invoices.Invoice'),
+            # Print with a handler, which merges the outputs of two printouts.
+            PrintAction('invoice-languages', _("Invoice summary in two languages"),
+                        'Invoices.InvoiceSummary', handler=self._print_handler),
         )
 
     def _print_handler(self, row):
@@ -447,9 +744,9 @@ class Products(Specification):
         for lang in ('cs', 'en'):
             output = io.BytesIO()
             app.printout(
-                'Products', 'Products.ProductPage',
+                'Invoices', 'Invoices.InvoiceSummary',
                 parameters=dict([(k, row[k].export())
-                                 for k in ('product_id', 'product', 'price')],
+                                 for k in ('number', 'customer_name', 'total')],
                                 language=lang),
                 language=lang, output_file=output,
             )
@@ -458,76 +755,48 @@ class Products(Specification):
         merger.write(result)
         app.launch_file(data=result.getvalue(), suffix='.pdf')
 
-    def _content(self, record):
-        return pytis.util.lcg_node(
-            (
-                lcg.fieldset((
-                    (_("Price"), record['price'].export()),
-                    (_("Available since"), lcg.LocalizableDateTime(record['since'].value())),
-                )),
-                lcg.sec(_("Notes"), lcg.Parser().parse(record['notes'].value()), name='notes')
-                if record['notes'].value() else lcg.Content(),
-            ),
-            title=record['product'].value(),
-            resources=('pytis-demo-product.css',),
-        )
-
-    def bindings(self):
-        return (
-            Binding('webform', _("Product Info"), content=self._content,
-                    descr=_("Shows web page generated from LCG structured text.")),
-        )
-
     def actions(self):
         return (
-            Action('toggle', _("Mark/unmark"), self._mark, hotkey='m'),
-            Action('mark_all', _("Mark all"), self._mark, hotkey='a', mark_all=True),
-            Action('unmark_all', _("Unmark all"), self._mark, hotkey='u', mark_all=True,
-                   mark=False),
-            Action('mark_selected', _("Mark selected"), self._mark_selected,
-                   context=pp.ActionContext.SELECTION),
-            Action('unmark_selected', _("Unmark selected"), self._unmark_selected,
-                   context=pp.ActionContext.SELECTION),
-            Action('edit_marked', _("Edit marked products"), self._edit_marked, hotkey='e'),
-            Action('print', _("Print price"), self._print),
+            Action('toggle_paid', _("Mark as paid/unpaid"), self._toggle_paid, hotkey='m',
+                   enabled=lambda r: not r['canceled'].value(),
+                   descr=_("Set the payment date of the current invoice to today or clear it.  "
+                           "The action calls a function, which updates the data and may be "
+                           "also called from a standalone script (see 'mark_paid()' and "
+                           "'demo/script.py').")),
+            Action('mark_selected_paid', _("Mark selected as paid"), self._mark_selected,
+                   context=pp.ActionContext.SELECTION,
+                   descr=_("Mark all selected invoices as paid today (see the argument "
+                           "'context' of 'Action').")),
+            Action('mark_selected_unpaid', _("Mark selected as unpaid"), self._mark_selected,
+                   context=pp.ActionContext.SELECTION, paid=False,
+                   descr=_("Clear the payment date of all selected invoices (see the argument "
+                           "'context' of 'Action').")),
+            Action('edit_unpaid', _("Edit unpaid invoices"), self._edit_unpaid, hotkey='e',
+                   descr=_("Edit all unpaid invoices one by one.  All the changes are saved at "
+                           "the end or discarded when you cancel editing of any of them, as "
+                           "the forms run in a common user transaction (see the argument "
+                           "'transaction' of 'app.edit_record()').")),
+            Action('reminder', _("Print payment reminder"), self._print_reminder,
+                   descr=_("Print the payment reminder of the current invoice (see "
+                           "'app.printout()').")),
         )
 
-    def row_style(self, row):
-        if row['count'].value() <= row.form.query_fields.row['min_count'].value():
-            return pp.Style(background='#fdd')
-        elif row['marked'].value():
-            return pp.Style(background='#ffd')
-        else:
-            return None
+    def _toggle_paid(self, row):
+        mark_paid(row['invoice_id'].value(), paid=row['paid'].value() is None)
 
-    query_fields = QueryFields(
-        (Field('min_count', _("Highlight low count"),
-               type=pytis.data.Integer(not_null=True), default=10),),
-        autoinit=True,
-    )
+    def _mark_selected(self, rows, paid=True):
+        mark_paid([r['invoice_id'].value() for r in rows], paid=paid)
 
-    def _mark(self, row, mark_all=False, mark=True):
-        if mark_all:
-            product_id = None
-        else:
-            product_id = row["product_id"].value()
-            mark = not row["marked"].value()
-        mark_products(product_id=product_id, mark=mark)
-
-    def _mark_selected(self, rows, mark=True):
-        mark_products(product_id=[r['product_id'].value() for r in rows], mark=mark)
-
-    def _unmark_selected(self, rows):
-        self._mark_selected(rows, mark=False)
-
-    def _edit_marked(self, row):
+    def _edit_unpaid(self, row):
         # Serves for testing user transactions.
         data = row.data()
         transaction = pd.transaction()
         try:
-            for product_id in data.select_map(lambda r: r['product_id'],
-                                              condition=pd.EQ('marked', pd.bval(True))):
-                if not app.edit_record(self, product_id, transaction=transaction):
+            for invoice_id in data.select_map(lambda r: r['invoice_id'],
+                                              condition=pd.AND(
+                                                  pd.EQ('paid', pd.Value(pd.Date(), None)),
+                                                  pd.EQ('canceled', pd.bval(False)))):
+                if not app.edit_record(self, invoice_id, transaction=transaction):
                     app.warning("Transaction aborted")
                     transaction.rollback()
                     return
@@ -537,40 +806,27 @@ class Products(Specification):
         else:
             transaction.commit()
 
-    def _print(self, row):
-        app.printout('misc.Products', 'misc.StandalonePrint', row=row)
+    def _print_reminder(self, row):
+        app.printout('misc.Invoices', 'misc.StandalonePrint', row=row)
 
 
-
-class XProducts(Specification):
+class XInvoices(Specification):
     # Just for DMP testing
     public = True
-    title = _("XProducts")
-    table = dbdefs.Products
+    title = _("XInvoices")
+    table = dbdefs.InvoicesView
 
     def _customize_fields(self, fields):
-        fields.append(Field('price2', _("Price with VAT"), virtual=True,
+        fields.append(Field('total2', _("Total without VAT"), virtual=True,
                             type=pd.Float(precision=2),
-                            computer=computer(lambda r, price: price and price * 1.21)))
-        fields.set_property('width', product_id=3, product=30, count=12, price=12, price2=12,
-                            notes=50)
-        fields.modify('product_id', column_width=6, fixed=True)
-        fields.modify('product', style=lambda r: (pp.Style(overstrike=True)
-                                                  if r['count'].value() == 0
-                                                  else None))
-        fields.modify('count', style=lambda r: (pp.Style(foreground='#f00')
-                                                if r['count'].value() <= 5
-                                                else None))
-        fields.modify('price', type=pd.Monetary(not_null=True))
-        fields.modify('since', descr=_("Date when the product was first included."))
-        fields.modify('notes', descr=_("Arbitrary internal notes about given product."),
-                      height=3, text_format=pp.TextFormat.LCG)
+                            computer=computer(lambda r, total: total and total / 1.21)))
+        fields.set_property('width', number=10, customer_name=30)
+        fields.modify('number', style=lambda r: (pp.Style(overstrike=True)
+                                                 if r['canceled'].value() else None))
 
 
-
-
-def mark_products(product_id=None, mark=True):
-    """Mark/unmark selected/all products.
+def mark_paid(invoice_id=None, paid=True):
+    """Mark given invoices as paid today or unpaid.
 
     Demonstrates a function working with application data which can be called
     from within application code (above) or from a standalone script (see
@@ -580,22 +836,31 @@ def mark_products(product_id=None, mark=True):
     functions.  More exactly these are the API methods and properties defined by
     `pytis.application.BaseApplication`.
 
+    Arguments:
+      invoice_id (int or sequence): Invoice id or a sequence of invoice ids.  If
+        None, all overdue invoices are affected.
+      paid (bool): Mark the invoices as paid today when true, as unpaid when false.
+
+    Returns:
+      The number of updated invoices.
+
     """
-    assert isinstance(mark, bool)
-    assert product_id is None or isinstance(product_id, (int, tuple, list))
-    row = pd.Row((('marked', pd.bval(mark)),))
-    if product_id is None:
-        condition = pd.EQ('marked', pd.bval(not mark))
-    elif isinstance(product_id, (list, tuple)):
-        condition = pd.OR(*[pd.EQ('product_id', pd.ival(x)) for x in product_id])
+    assert isinstance(paid, bool)
+    assert invoice_id is None or isinstance(invoice_id, (int, tuple, list))
+    row = pd.Row((('paid', pd.Value(pd.Date(), datetime.date.today() if paid else None)),))
+    if invoice_id is None:
+        condition = pd.EQ('overdue', pd.bval(True))
+    elif isinstance(invoice_id, (list, tuple)):
+        condition = pd.OR(*[pd.EQ('invoice_id', pd.ival(x)) for x in invoice_id])
     else:
-        condition = pd.EQ('product_id', pd.ival(product_id))
+        condition = pd.EQ('invoice_id', pd.ival(invoice_id))
     import pytis.extensions
-    count = pytis.extensions.dbupdate_many('misc.Products', condition=condition, update_row=row)
-    if mark:
-        message = _("Marked %d rows")
+    count = pytis.extensions.dbupdate_many('misc.Invoices', condition=condition,
+                                           update_row=row)
+    if paid:
+        message = _("Marked %d invoices as paid")
     else:
-        message = _("Unmarked %d rows")
+        message = _("Marked %d invoices as unpaid")
     app.echo(message % count)
     return count
 
@@ -719,12 +984,18 @@ class Files(Specification):
 
 
 class StandalonePrint(pytis.output.PrintSpecification):
+    """Payment reminder of an invoice (see the action 'reminder' in 'Invoices').
+
+    Demonstrates a print specification defined in code (not in the 'output'
+    directory) with a page background image, printed through 'app.printout()'.
+
+    """
 
     def page_header(self):
-        return lcg.coerce('Header Text')
+        return lcg.coerce(_("Payment Reminder"))
 
     def page_footer(self):
-        return lcg.coerce('Footer Text')
+        return lcg.coerce(_("Pytis Demo"))
 
     def page_background(self):
         return pytis.output.Image('bg.tiff', standalone=False)
@@ -732,9 +1003,10 @@ class StandalonePrint(pytis.output.PrintSpecification):
     def body(self):
         spec = self._parameter(pytis.output.P_NAME)
         row = self._parameter((spec, pytis.output.P_ROW,))
-        p = pytis.output.Paragraph(u"Price of %s is %s." %
-                                   (row['product'].value(),
-                                    row['price'].value(),))
+        p = pytis.output.Paragraph(_("Invoice %(number)s of %(total)s was due on %(due_date)s.",
+                                     number=row['number'].export(),
+                                     total=row['total'].export(),
+                                     due_date=row['due_date'].export()))
         presentation = lcg.Presentation()
         presentation.noindent = True
         doc = pytis.output.Document(pytis.output.Group(pytis.output.VSpace(10), p, vertical=True),
