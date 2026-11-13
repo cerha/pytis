@@ -3263,6 +3263,15 @@ class NestedRowsField(InputField):
         return not self._readonly
 
     def _change_callback(self):
+        # The grid is rebuilt immediately whenever the nested rows are replaced
+        # by other instances.  Note, that this also happens temporarily when
+        # the form row is reset after saving the record (the nested rows are
+        # reloaded) and then restored to its previous state if the cleanup
+        # fails (see 'EditForm._commit_form()').  It is harmless now, as no
+        # events are processed in the meantime, but it would cause flicker
+        # (and unnecessary work with many rows) if the cleanup processed events
+        # (such as by displaying a dialog).  Postponing the grid update to idle
+        # time would avoid it, as the rows are the same again by then.
         rows = self._row[self._id].value()
         if ((len(rows) != len(self._nested_fields) or
              any(r is not x[0] for r, x in zip(rows, self._nested_fields)))):
