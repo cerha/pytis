@@ -2860,13 +2860,20 @@ class NestedRowsField(InputField):
     row contains the input fields of one nested row (without their own state
     icons), the row state icon (listing the errors of the invalid fields in its
     tooltip) and a button opening a menu of actions with the row (inserting a
-    new row above or below, moving the row and removing it).  The button below
-    the grid adds a new row when there are no rows.  The optional footer row
-    contains the fields of the main row
-    given by the `footer` specification aligned with the columns (with their
-    labels in the empty cells on their left) and their state icon.  The state
-    icon of the whole field indicates the field invalid when any of the nested
-    rows or the footer is invalid.
+    new row above or below, moving the row and removing it).  The optional
+    footer row contains the fields of the main row given by the `footer`
+    specification aligned with the columns (with their labels in the empty
+    cells on their left) and their state icon.  The button adding a new row at
+    the end is in the last column of the footer row (or of an extra row when
+    there is no footer).  The state icon of the whole field indicates the field
+    invalid when any of the nested rows or the footer is invalid.
+
+    """
+    _THEMED_BUTTONS = wx.Platform == '__WXGTK__'
+    """Draw the buttons of the grid by wxPython (see the `themed` argument of `wx_button()`).
+
+    GTK clips the bitmaps of native buttons smaller than their natural size, but
+    the native buttons look better elsewhere.
 
     """
 
@@ -2909,31 +2916,56 @@ class NestedRowsField(InputField):
         self._headings = [self._create_heading(panel, label, descr)
                           for label, descr in zip(self._column_labels, self._column_descriptions)]
         self._menu_bitmap = self._create_menu_bitmap(panel)
-        if not self._readonly:
-            self._add_button = wx_button(panel, _("Add row"), icon='plus',
-                                         tooltip=_("Add a new row"),
-                                         callback=lambda e: self.insert_row(0))
+        self._add_bitmap = self._create_add_bitmap(panel)
         self._create_footer(panel)
         self._update_grid()
         return panel
 
-    def _create_menu_bitmap(self, parent):
-        # Return the bitmap of the row menu buttons: three round dots in a column
-        # in the color of the button text (to work in the dark mode too).
+    def _create_bitmap(self, parent, draw):
+        # Return a small bitmap for the buttons of the grid drawn by given
+        # function in the color of the button text (to work in the dark mode
+        # too).  The function is called with the graphics context, the bitmap
+        # size and the scale factor of the display (the size is in physical
+        # pixels).  The size is odd (15x15 logical pixels), so that a symbol
+        # with odd pixel dimensions may be exactly centered in it and also in
+        # the button (the visible bezel of the button has odd dimensions too).
         scale = parent.GetContentScaleFactor()
-        size = int(16 * scale)
+        size = round(15 * scale)
         bitmap = wx.Bitmap.FromRGBA(size, size)
         dc = wx.MemoryDC(bitmap)
         gc = wx.GraphicsContext.Create(dc)
         gc.SetPen(wx.TRANSPARENT_PEN)
         gc.SetBrush(wx.Brush(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BTNTEXT)))
-        radius = 1.2 * scale
-        for y in (4, 8, 12):
-            gc.DrawEllipse(8 * scale - radius, y * scale - radius, 2 * radius, 2 * radius)
+        draw(gc, size, scale)
         del gc
         dc.SelectObject(wx.NullBitmap)
         bitmap.SetScaleFactor(scale)
         return bitmap
+
+    def _symmetric_length(self, size, scale, length):
+        # Return given length in whole physical pixels of the same parity as
+        # the bitmap size to keep the symbols centered in the bitmap and sharp.
+        length = round(length * scale)
+        return length + (size - length) % 2
+
+    def _create_menu_bitmap(self, parent):
+        # Return the bitmap of the row menu buttons: three round dots in a column.
+        def draw(gc, size, scale):
+            diameter = self._symmetric_length(size, scale, 3)
+            for y in (-4, 0, 4):
+                gc.DrawEllipse((size - diameter) // 2, (size - diameter) // 2 + round(y * scale),
+                               diameter, diameter)
+        return self._create_bitmap(parent, draw)
+
+    def _create_add_bitmap(self, parent):
+        # Return the bitmap of the button adding a new row: a plus sign
+        # (smaller than the plus icon, which doesn't fit into the button).
+        def draw(gc, size, scale):
+            width = self._symmetric_length(size, scale, 2)
+            length = self._symmetric_length(size, scale, 10)
+            gc.DrawRectangle((size - width) // 2, (size - length) // 2, width, length)
+            gc.DrawRectangle((size - length) // 2, (size - width) // 2, length, width)
+        return self._create_bitmap(parent, draw)
 
     def _create_footer(self, panel):
         footer = self._spec.nested_rows().footer() or ()
@@ -3020,14 +3052,15 @@ class NestedRowsField(InputField):
                          [c[0] for c in self._footer_cells if c] +
                          [f.widget() for r, fields in existing for f in fields]):
                 self._grid.Detach(item)
-            if self._add_button:
-                panel.Sizer.Detach(self._add_button)
         for row, fields in existing:
             if not any(r is row for r in rows):
                 for field in fields:
                     field.destroy()
         for control in self._row_status_icons + self._menu_buttons:
             control.Destroy()
+        if self._add_button:
+            self._add_button.Destroy()
+            self._add_button = None
         if self._footer_status_icon:
             self._footer_status_icon.Destroy()
             self._footer_status_icon = None
@@ -3072,6 +3105,7 @@ class NestedRowsField(InputField):
                 # Square button as high as the fields (not to make the rows higher).
                 size = field_size(panel, 1, 1)[1]
                 button = wx_button(panel, bitmap=self._menu_bitmap, width=size, height=size,
+                                   themed=self._THEMED_BUTTONS,
                                    tooltip=_("Insert, move or remove rows"),
                                    callback=lambda e, row=row: self._row_menu(row,
                                                                               e.GetEventObject()))
@@ -3081,6 +3115,18 @@ class NestedRowsField(InputField):
                 grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL)
             else:
                 grid.Add((0, 0))
+        # The button adding a new row at the end is in the column of the row menu
+        # buttons in the footer row (or in an extra row when there is no footer).
+        if editable:
+            # Square button as high as the fields (as the row menu buttons).
+            size = field_size(panel, 1, 1)[1]
+            self._add_button = wx_button(panel, bitmap=self._add_bitmap, width=size, height=size,
+                                         themed=self._THEMED_BUTTONS,
+                                         tooltip=_("Add a new row at the end"),
+                                         callback=lambda e: self.insert_row(
+                                             len(self._row[self._id].value())))
+            # Pass the keys to the form to navigate by Tab in the form's order.
+            self._handle_keys(self._add_button)
         if self._footer_fields:
             for cell in self._footer_cells:
                 if cell is None:
@@ -3092,15 +3138,15 @@ class NestedRowsField(InputField):
                 self._footer_status_icon = wx.StaticBitmap(panel,
                                                            bitmap=InputField.icon('field-ok'))
                 grid.Add(self._footer_status_icon)
-            grid.Add((0, 0))
+                grid.Add(self._add_button, 0, wx.ALIGN_CENTER_VERTICAL)
+            else:
+                grid.Add((0, 0))
+        elif editable:
+            for i in range(len(self._columns) + 1):
+                grid.Add((0, 0))
+            grid.Add(self._add_button, 0, wx.ALIGN_CENTER_VERTICAL)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(grid, 0, wx.TOP, self._grid_top_margin())
-        if self._add_button:
-            # Only needed when there are no rows (otherwise rows are inserted through
-            # the row menu).
-            self._add_button.Show(not rows)
-            if not rows:
-                sizer.Add(self._add_button, 0, wx.TOP, 4)
         panel.SetSizer(sizer)
         self._grid = grid
         self._needs_validation = True
@@ -3360,7 +3406,7 @@ class NestedRowsField(InputField):
         for field in self._footer_fields:
             if field.enabled():
                 widgets += field.tab_navigated_widgets()
-        if self._add_button and self._add_button.IsShown():
+        if self._add_button:
             widgets += (self._add_button,)
         return widgets
 

@@ -45,6 +45,7 @@ except ImportError:
 import wx
 import wx.html2
 import wx.lib.agw.supertooltip as supertooltip
+import wx.lib.buttons
 import wx.lib.pdfviewer
 
 import lcg
@@ -2648,7 +2649,7 @@ def _init_wx_ctrl(ctrl, tooltip=None, update=False, enabled=True, width=None, he
 
 def wx_button(parent, label=None, icon=None, bitmap=None, id=-1, noborder=False,
               command=None, callback=None, enabled=True, update=False, tooltip=None,
-              size=None, width=None, height=None):
+              size=None, width=None, height=None, themed=False):
     """Create and setup a button.
 
     This is a convenience helper to allow simple button creation and setup in
@@ -2681,9 +2682,15 @@ def wx_button(parent, label=None, icon=None, bitmap=None, id=-1, noborder=False,
       size: Button size in pixels as a two-tuple (width, height).
       width: Width in pixels, overrides the width given by `size`.
       height: Height in pixels, overrides the height given by `size`.
+      themed: If true, the bitmap button is drawn by wxPython using the native
+        renderer ('wx.lib.buttons.ThemedGenBitmapButton') instead of being a
+        native widget.  Useful for small bitmap buttons, as GTK clips the
+        bitmap when the button is smaller than its natural size (including
+        GTK's padding).  Only applies to buttons with a bitmap and no label.
 
     Returns:
-      A `wx.Button` or `wx.BitmapButton` instance.
+      A `wx.Button`, `wx.BitmapButton` or
+      `wx.lib.buttons.ThemedGenBitmapButton` instance.
 
     """
     if not bitmap and icon:
@@ -2715,7 +2722,12 @@ def wx_button(parent, label=None, icon=None, bitmap=None, id=-1, noborder=False,
             dc.DrawText(label, hmargin + bitmap.Size.width + gap, (total_height - label_size.height) // 2)
             del dc
             bitmap = bitmap_with_label
-        button = wx.BitmapButton(parent, id, bitmap, **kwargs)
+        if themed and not label:
+            # The button draws its bezel itself, so the window border is not wanted.
+            button = wx.lib.buttons.ThemedGenBitmapButton(parent, id, bitmap, size=size,
+                                                          style=style | wx.BORDER_NONE)
+        else:
+            button = wx.BitmapButton(parent, id, bitmap, **kwargs)
     else:
         button = wx.Button(parent, id, label=label or '', **kwargs)
     if command:
