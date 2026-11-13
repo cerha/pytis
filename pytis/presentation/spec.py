@@ -2713,6 +2713,11 @@ class NestedRows(object):
     `PresentedRow` or forms), the sequence of nested rows may also contain
     dictionaries of field values, each creating a new nested row.
 
+    Forms display the nested rows as a table (grid) of nested fields.  The
+    field should typically be `compact` (see `Field`), so that the table may
+    use the full width of the form and the field label with its icons is
+    displayed above it.
+
     """
 
     def __init__(self, name=None, binding_column=None, fields=None, columns=None, rows=1,
