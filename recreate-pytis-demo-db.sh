@@ -29,6 +29,6 @@ sudo -u $user psql pytis-demo -c "insert into cms_users (login, passwd, fullname
 sudo -u $user psql pytis-demo -c "insert into cms_languages (lang) values ('en');"
 
 # Reinicializace DMP:
-tools/dmp --config=pytis-demo-config.py --database=pytis-demo import
-tools/dmp --config=pytis-demo-config.py --database=pytis-demo add-member $USER admin
-tools/dmp --config=pytis-demo-config.py --database=pytis-demo commit
+tools/dmp --config=config.py --database=pytis-demo import
+tools/dmp --config=config.py --database=pytis-demo add-member $USER admin
+tools/dmp --config=config.py --database=pytis-demo commit
