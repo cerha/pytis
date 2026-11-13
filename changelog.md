@@ -12,8 +12,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed the field state tooltip saying that the field is mandatory also when
   an invalid (not empty) value was entered into an empty mandatory field.
 - Fields with `nested_rows` are edited in edit forms as a grid of the nested
-  rows with buttons to add and remove rows, saved in the same transaction as
-  the main record.  Fields of the main record, such as totals, may be placed
+  rows with a menu of each row to insert, move and remove rows, saved in the
+  same transaction as the main record.  Fields of the main record, such as totals, may be placed
   in a row below the grid (`footer` argument of
   [`NestedRows`](pytis/presentation/spec.py)).
 - Fixed starting wx applications on macOS, where pygobject is not installed.

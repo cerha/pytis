@@ -2859,10 +2859,12 @@ class NestedRowsField(InputField):
     (with a help icon when the field has a description).  Each following grid
     row contains the input fields of one nested row (without their own state
     icons), the row state icon (listing the errors of the invalid fields in its
-    tooltip) and a button to remove the row.  The optional footer row contains
-    the fields of the main row given by the `footer` specification aligned with
-    the columns (with their labels in the empty cells on their left) and their
-    state icon.  The button below the grid adds a new nested row.  The state
+    tooltip) and a button opening a menu of actions with the row (inserting a
+    new row above or below, moving the row and removing it).  The button below
+    the grid adds a new row when there are no rows.  The optional footer row
+    contains the fields of the main row
+    given by the `footer` specification aligned with the columns (with their
+    labels in the empty cells on their left) and their state icon.  The state
     icon of the whole field indicates the field invalid when any of the nested
     rows or the footer is invalid.
 
@@ -2887,11 +2889,12 @@ class NestedRowsField(InputField):
         # Tuples of error messages of the nested rows as last displayed.
         self._row_errors = []
         self._row_status_icons = []
-        self._remove_buttons = []
+        self._menu_buttons = []
         self._grid = None
         self._add_button = None
         self._headings = None
-        # The field's own icons (state and help) displayed in the heading row.
+        # The field's own icons (state and help) displayed in the heading row
+        # (empty in compact layout, where they follow the label).
         self._field_icons = []
         # Footer cells aligned with the columns as pairs (ITEM, FLAGS) of the
         # field widget or label and its sizer flags (or None for empty cells)
@@ -2905,13 +2908,32 @@ class NestedRowsField(InputField):
         self._panel = panel = wx.Panel(parent)
         self._headings = [self._create_heading(panel, label, descr)
                           for label, descr in zip(self._column_labels, self._column_descriptions)]
+        self._menu_bitmap = self._create_menu_bitmap(panel)
         if not self._readonly:
             self._add_button = wx_button(panel, _("Add row"), icon='plus',
                                          tooltip=_("Add a new row"),
-                                         callback=lambda e: self._add_row())
+                                         callback=lambda e: self.insert_row(0))
         self._create_footer(panel)
         self._update_grid()
         return panel
+
+    def _create_menu_bitmap(self, parent):
+        # Return the bitmap of the row menu buttons: three round dots in a column
+        # in the color of the button text (to work in the dark mode too).
+        scale = parent.GetContentScaleFactor()
+        size = int(16 * scale)
+        bitmap = wx.Bitmap.FromRGBA(size, size)
+        dc = wx.MemoryDC(bitmap)
+        gc = wx.GraphicsContext.Create(dc)
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        gc.SetBrush(wx.Brush(wx.SystemSettings.GetColour(wx.SYS_COLOUR_BTNTEXT)))
+        radius = 1.2 * scale
+        for y in (4, 8, 12):
+            gc.DrawEllipse(8 * scale - radius, y * scale - radius, 2 * radius, 2 * radius)
+        del gc
+        dc.SelectObject(wx.NullBitmap)
+        bitmap.SetScaleFactor(scale)
+        return bitmap
 
     def _create_footer(self, panel):
         footer = self._spec.nested_rows().footer() or ()
@@ -2965,8 +2987,9 @@ class NestedRowsField(InputField):
         if self._spec.compact():
             # The icons are appended to the label above the grid.
             return super(NestedRowsField, self)._append_icons(parent, w)
-        # Place the icons in the heading row above the row state icons and
-        # remove buttons.
+        # Place the icons in the heading row: the state icon above the row
+        # state icons and the help icon above the row menu buttons (not to
+        # make the columns wider).
         self._field_icons = [icon for icon, proportion, flags, border in self._icons(self._panel)]
         self._update_grid()
         return w
@@ -3003,24 +3026,34 @@ class NestedRowsField(InputField):
             if not any(r is row for r in rows):
                 for field in fields:
                     field.destroy()
-        for control in self._row_status_icons + self._remove_buttons:
+        for control in self._row_status_icons + self._menu_buttons:
             control.Destroy()
         if self._footer_status_icon:
             self._footer_status_icon.Destroy()
             self._footer_status_icon = None
             self._footer_errors = None
         self._row_status_icons = []
-        self._remove_buttons = []
+        self._menu_buttons = []
         self._row_errors = []
         self._nested_fields = []
-        grid = wx.FlexGridSizer(len(self._columns) + 2, 2, 3)
+        editable = not self._readonly
+        # The columns of the fields followed by the column of the state icons and
+        # the column of the row menu buttons (only when editable).
+        grid = wx.FlexGridSizer(len(self._columns) + (2 if editable else 1), 2, 3)
         for heading in self._headings:
             grid.Add(heading, 0, wx.ALIGN_CENTER_VERTICAL)
-        for i in range(2):
-            if i < len(self._field_icons):
-                grid.Add(self._field_icons[i], 0, wx.ALIGN_CENTER)
-            else:
+        icons = list(self._field_icons)
+        if editable:
+            for icon in icons[:2]:
+                grid.Add(icon, 0, wx.ALIGN_RIGHT | wx.ALIGN_CENTER_VERTICAL)
+            for i in range(2 - len(icons[:2])):
                 grid.Add((0, 0))
+        elif icons:
+            # There is only one column for the icons when not editable.
+            grid.Add(self._hbox(*[(icon, 0, wx.ALIGN_CENTER_VERTICAL) for icon in icons]),
+                     0, wx.ALIGN_CENTER_VERTICAL)
+        else:
+            grid.Add((0, 0))
         for row in rows:
             fields = find(row, existing, key=lambda x: x[0])
             if fields:
@@ -3030,19 +3063,23 @@ class NestedRowsField(InputField):
             self._nested_fields.append((row, fields))
             for field in fields:
                 grid.Add(field.widget(), 0, wx.ALIGN_CENTER_VERTICAL)
-            if self._add_button:
+            if editable:
                 icon = wx.StaticBitmap(panel, bitmap=InputField.icon('field-ok'))
                 self._row_status_icons.append(icon)
                 self._row_errors.append(None)  # Forces the initial icon update.
                 # Aligned to the top as the status icons of ordinary fields.
                 grid.Add(icon)
-                button = wx_button(panel, icon='delete', tooltip=_("Remove this row"),
-                                   noborder=True,
-                                   callback=lambda e, row=row: self._remove_row(row))
-                self._remove_buttons.append(button)
-                grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 8)
+                # Square button as high as the fields (not to make the rows higher).
+                size = field_size(panel, 1, 1)[1]
+                button = wx_button(panel, bitmap=self._menu_bitmap, width=size, height=size,
+                                   tooltip=_("Insert, move or remove rows"),
+                                   callback=lambda e, row=row: self._row_menu(row,
+                                                                              e.GetEventObject()))
+                # Pass the keys to the form to navigate by Tab in the form's order.
+                self._handle_keys(button)
+                self._menu_buttons.append(button)
+                grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL)
             else:
-                grid.Add((0, 0))
                 grid.Add((0, 0))
         if self._footer_fields:
             for cell in self._footer_cells:
@@ -3051,17 +3088,19 @@ class NestedRowsField(InputField):
                 else:
                     item, flags = cell
                     grid.Add(item, 0, flags)
-            if self._add_button:
+            if editable:
                 self._footer_status_icon = wx.StaticBitmap(panel,
                                                            bitmap=InputField.icon('field-ok'))
                 grid.Add(self._footer_status_icon)
-            else:
-                grid.Add((0, 0))
             grid.Add((0, 0))
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(grid, 0, wx.TOP, self._grid_top_margin())
         if self._add_button:
-            sizer.Add(self._add_button, 0, wx.TOP, 4)
+            # Only needed when there are no rows (otherwise rows are inserted through
+            # the row menu).
+            self._add_button.Show(not rows)
+            if not rows:
+                sizer.Add(self._add_button, 0, wx.TOP, 4)
         panel.SetSizer(sizer)
         self._grid = grid
         self._needs_validation = True
@@ -3097,15 +3136,85 @@ class NestedRowsField(InputField):
                 break
             window = window.GetParent()
 
-    def _add_row(self):
-        row = self._row.nested(self._id).append()
+    def _row_index(self, row):
+        # Return the index of given nested row in the current nested rows.
+        return [r for r in self._row[self._id].value()].index(row)
+
+    def _focus_row(self, row):
+        # Focus the first editable field of given nested row.
         fields = find(row, self._nested_fields, key=lambda x: x[0])
-        if fields and fields[1]:
-            fields[1][0].set_focus()
+        for field in (fields[1] if fields else ()):
+            if field.enabled():
+                field.set_focus()
+                return
+
+    def _row_menu(self, row, button):
+        index = self._row_index(row)
+        items = (
+            MenuItem(_("Insert row above"), icon='insert-line-before',
+                     command=Command(self.insert_row, index=index)),
+            MenuItem(_("Insert row below"), icon='insert-line',
+                     command=Command(self.insert_row, index=index + 1)),
+            MenuSeparator(),
+            MenuItem(_("Move up"), icon='move-up',
+                     command=Command(self.move_row, row=row, offset=-1)),
+            MenuItem(_("Move down"), icon='move-down',
+                     command=Command(self.move_row, row=row, offset=1)),
+            MenuSeparator(),
+            MenuItem(_("Remove row"), icon='delete',
+                     command=Command(self.remove_row, row=row)),
+        )
+        if button.GetScreenRect().Contains(wx.GetMousePosition()):
+            position = None  # Under the mouse pointer.
+        else:
+            # Invoked from the keyboard.
+            position = button.GetPosition() + (0, button.GetSize().height)
+        pytis.form.app.popup_menu(self._panel, items, position=position)
+
+    def _insert_row(self, index):
+        self._focus_row(self._row.nested(self._id).insert(index))
+
+    @Command.define
+    def insert_row(self, index):
+        # Postponed to avoid rebuilding the grid within a callback of its own widgets.
+        wx.CallAfter(self._insert_row, index)
+
+    def _can_insert_row(self, index):
+        return not self._readonly
+
+    def _move_row(self, row, offset):
+        rows = list(self._row[self._id].value())
+        index = self._row_index(row)
+        rows.insert(index + offset, rows.pop(index))
+        self._row[self._id] = tuple(rows)
+        self._focus_row(row)
+
+    @Command.define
+    def move_row(self, row, offset):
+        # Postponed to avoid rebuilding the grid within a callback of its own widgets.
+        wx.CallAfter(self._move_row, row, offset)
+
+    def _can_move_row(self, row, offset):
+        return (not self._readonly and
+                0 <= self._row_index(row) + offset < len(self._row[self._id].value()))
 
     def _remove_row(self, row):
-        # Postponed to avoid destroying the button within its own callback.
-        wx.CallAfter(self._row.nested(self._id).remove, row)
+        index = self._row_index(row)
+        self._row.nested(self._id).remove(row)
+        rows = self._row[self._id].value()
+        if rows:
+            # Focus the row which took the place of the removed one (or the last).
+            self._focus_row(rows[min(index, len(rows) - 1)])
+        elif self._add_button:
+            self._add_button.SetFocus()
+
+    @Command.define
+    def remove_row(self, row):
+        # Postponed to avoid rebuilding the grid within a callback of its own widgets.
+        wx.CallAfter(self._remove_row, row)
+
+    def _can_remove_row(self, row):
+        return not self._readonly
 
     def _change_callback(self):
         rows = self._row[self._id].value()
@@ -3243,17 +3352,15 @@ class NestedRowsField(InputField):
 
     def tab_navigated_widgets(self):
         widgets = ()
-        for (row, fields), button in zip(self._nested_fields,
-                                         self._remove_buttons or [None] * len(self._nested_fields)):
+        for i, (row, fields) in enumerate(self._nested_fields):
             for field in fields:
                 if field.enabled():
                     widgets += field.tab_navigated_widgets()
-            if button:
-                widgets += (button,)
+            widgets += tuple(self._menu_buttons[i:i + 1])
         for field in self._footer_fields:
             if field.enabled():
                 widgets += field.tab_navigated_widgets()
-        if self._add_button:
+        if self._add_button and self._add_button.IsShown():
             widgets += (self._add_button,)
         return widgets
 
