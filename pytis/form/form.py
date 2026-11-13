@@ -3529,6 +3529,11 @@ class EditForm(RecordForm, Refreshable):
             i = (order.index(current) + (-1 if back else 1)) % len(order)
             target = order[i]
             target.SetFocus()
+        elif current:
+            # The focus is out of the navigated widgets, such as in a non-editable
+            # field.  Use the native navigation to get back to them.
+            current.Navigate(wx.NavigationKeyEvent.IsBackward if back
+                             else wx.NavigationKeyEvent.IsForward)
 
     def _can_navigate(self, back=False):
         return self._mode != self.MODE_VIEW

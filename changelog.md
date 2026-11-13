@@ -13,8 +13,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   an invalid (not empty) value was entered into an empty mandatory field.
 - Fields with `nested_rows` are edited in edit forms as a grid of the nested
   rows with a menu of each row to insert, move and remove rows, saved in the
-  same transaction as the main record.  Fields of the main record, such as totals, may be placed
-  in a row below the grid (`footer` argument of
+  same transaction as the main record.  Fields of the main record, such as
+  totals, may be placed in a row below the grid (`footer` argument of
   [`NestedRows`](pytis/presentation/spec.py)).
 - Fixed starting wx applications on macOS, where pygobject is not installed.
 - Fixed form colors in the dark mode of the system when the `darkdetect`
@@ -24,6 +24,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   form stays in the state before saving, so that it may be saved again.
   Previously the form stayed inconsistent, with the record saved in the
   uncommitted transaction and nested rows lost.
+- Fixed the Tab key not moving the focus out of a non-editable field in edit
+  forms.
 
 ### Common
 - Values of array and range types may be indexed and iterated directly, such
