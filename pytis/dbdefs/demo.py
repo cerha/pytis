@@ -4,6 +4,7 @@ from __future__ import unicode_literals
 from __future__ import print_function
 
 import datetime
+import os
 import sqlalchemy
 import pytis.data.gensqlalchemy as sql
 from pytis.data.dbdefs import ival, sval, ftype, btype
@@ -752,6 +753,13 @@ class Passwords(sql.SQLTable):
     access_rights = (('all', 'pytis-demo'), ('select', 'www-data'))
 
 
+def _file(*path):
+    # Return the content of given file of the Pytis source tree as bytes.
+    directory = os.path.join(os.path.dirname(__file__), '..', '..')
+    with open(os.path.join(directory, *path), 'rb') as f:
+        return f.read()
+
+
 class BinaryData(sql.SQLTable):
     name = 'binary_data'
     fields = (
@@ -762,6 +770,13 @@ class BinaryData(sql.SQLTable):
     )
     depends_on = ()
     access_rights = (('all', 'pytis-demo'), ('select', 'www-data'))
+
+    init_columns = ('data', 'descr', 'filename')
+    init_values = (
+        (_file('readme.md'), 'Pytis readme (Markdown text)', 'readme.md'),
+        (_file('COPYING'), 'GNU General Public License (plain text)', 'COPYING'),
+        (_file('icons', 'pytis.png'), 'Pytis logo (PNG image)', 'pytis.png'),
+    )
 
 
 class Images(sql.SQLTable):
@@ -776,6 +791,17 @@ class Images(sql.SQLTable):
     )
     depends_on = ()
     access_rights = (('all', 'pytis-demo'), ('select', 'www-data'))
+
+    init_columns = ('filename', 'data', 'title', 'descr', 'size')
+    init_values = (
+        ('pytis.png', _file('icons', 'pytis.png'), 'Pytis', 'The logo of Pytis.', '32x32'),
+        ('information.png', _file('icons', '48x48', 'information.png'), 'Information',
+         'The icon of information dialogs.', '48x48'),
+        ('question.png', _file('icons', '48x48', 'question.png'), 'Question',
+         'The icon of question dialogs.', '48x48'),
+        ('warning.png', _file('icons', '48x48', 'warning.png'), 'Warning',
+         'The icon of warning dialogs.', '48x48'),
+    )
 
 
 class XTree(sql.SQLTable):
@@ -833,8 +859,11 @@ class Files(sql.SQLTable):
         sql.Column('file', pytis.data.String(not_null=False), _("File")),
         sql.Column('url', pytis.data.String(not_null=False), _("URL")),
     )
-    init_columns = ('id', 'file', 'url')
-    init_values = ((0, '/Python26/README.txt', 'http://www.python.org',),)
+    init_columns = ('file', 'url')
+    init_values = (
+        ('/etc/hosts', 'https://www.python.org'),
+        ('/etc/passwd', 'https://github.com/cerha/pytis'),
+    )
     depends_on = ()
     access_rights = (('all', 'pytis-demo'), ('select', 'www-data'))
 
