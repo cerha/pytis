@@ -1353,10 +1353,19 @@ class ChoiceField(EnumerationField):
         return control
 
     def _update_size(self, ctrl, initial=False):
-        ctrl.SetSize((ctrl.GetBestSize().width, 30))
+        if isinstance(self._guardian, NestedRowsField):
+            # The height matches the text fields in the grid of nested rows.  The minimal
+            # size is respected by the sizers (unlike the best size, which is higher than
+            # the text field on GTK due to the theme's padding).
+            size = (ctrl.GetBestSize().width, field_size(ctrl, 1, 1)[1])
+            ctrl.SetSize(size)
+            ctrl.SetMinSize(size)
+        else:
+            ctrl.SetSize((ctrl.GetBestSize().width, 30))
+            if not initial:
+                # Necessary to move the help icon properly when the control size changes.
+                ctrl.SetMinSize(ctrl.Size)
         if not initial:
-            # Necessary to move the help icon properly when the control size changes.
-            ctrl.SetMinSize(ctrl.Size)
             ctrl.Parent.Sizer.Layout()
 
 
@@ -3004,7 +3013,7 @@ class NestedRowsField(InputField):
         self._remove_buttons = []
         self._row_errors = []
         self._nested_fields = []
-        grid = wx.FlexGridSizer(len(self._columns) + 2, 2, 6)
+        grid = wx.FlexGridSizer(len(self._columns) + 2, 2, 3)
         for heading in self._headings:
             grid.Add(heading, 0, wx.ALIGN_CENTER_VERTICAL)
         for i in range(2):
@@ -3020,17 +3029,18 @@ class NestedRowsField(InputField):
                 fields = self._create_nested_fields(row)
             self._nested_fields.append((row, fields))
             for field in fields:
-                grid.Add(field.widget())
+                grid.Add(field.widget(), 0, wx.ALIGN_CENTER_VERTICAL)
             if self._add_button:
                 icon = wx.StaticBitmap(panel, bitmap=InputField.icon('field-ok'))
                 self._row_status_icons.append(icon)
                 self._row_errors.append(None)  # Forces the initial icon update.
-                grid.Add(icon, 0, wx.ALIGN_CENTER_VERTICAL)
+                # Aligned to the top as the status icons of ordinary fields.
+                grid.Add(icon)
                 button = wx_button(panel, icon='delete', tooltip=_("Remove this row"),
                                    noborder=True,
                                    callback=lambda e, row=row: self._remove_row(row))
                 self._remove_buttons.append(button)
-                grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL)
+                grid.Add(button, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 8)
             else:
                 grid.Add((0, 0))
                 grid.Add((0, 0))
@@ -3044,7 +3054,7 @@ class NestedRowsField(InputField):
             if self._add_button:
                 self._footer_status_icon = wx.StaticBitmap(panel,
                                                            bitmap=InputField.icon('field-ok'))
-                grid.Add(self._footer_status_icon, 0, wx.ALIGN_CENTER_VERTICAL)
+                grid.Add(self._footer_status_icon)
             else:
                 grid.Add((0, 0))
             grid.Add((0, 0))
