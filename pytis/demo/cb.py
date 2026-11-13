@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2007-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -22,7 +22,6 @@ from __future__ import print_function
 import lcg
 import pytis.data as pd
 import pytis.output
-import pytis.form
 
 from pytis.api import app
 from pytis.presentation import (
