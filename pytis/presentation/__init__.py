@@ -67,7 +67,7 @@ from .spec import (
 )
 
 
-from .field import PresentedRow as PresentedRow
+from .field import PresentedRow as PresentedRow, NestedRowsType as NestedRowsType
 
 from .types_ import (
     PrettyType as PrettyType, PrettyTreeOrder as PrettyTreeOrder,

@@ -939,7 +939,7 @@ pytis.EditForm = class extends pytis.Form {
         if (values != this._last_request_data) {
             this._last_request_data = values
             let states = {}
-            for (let [id, f] of this._fields) {
+            for (let f of this._all_fields()) {
                 if (f.state()) {
                     states[f.id()] = f.state()
                 }
@@ -964,8 +964,9 @@ pytis.EditForm = class extends pytis.Form {
             // coming in wrong order (earlier request may be processed longer
             // than a later one).
             if (response_number === this._last_request_number) {
+                let fields = new Map(Array.from(this._all_fields(), f => [f.id(), f]))
                 for (let [key, cdata] of Object.entries(data.fields)) {
-                    let field = this._fields.get(key)
+                    let field = fields.get(key)
                     if (field) {
                         if (cdata.enumeration !== undefined) {
                             let original_value = field.value()
@@ -985,11 +986,20 @@ pytis.EditForm = class extends pytis.Form {
                         if (cdata.state !== undefined) {
                             field.set_state(cdata.state)
                         }
+                        field.set_error(cdata.error)
                     }
                 }
             }
         } else {
             console.log("Empty AJAX response")
+        }
+    }
+
+    * _all_fields() {
+        // Iterate over all form fields including the fields of nested rows.
+        for (let field of this._fields.values()) {
+            yield field
+            yield* field.nested_fields()
         }
     }
 
@@ -1043,6 +1053,11 @@ pytis.Field = class extends lcg.Widget {
         return this._id
     }
 
+    nested_fields() {
+        // Return the fields of nested rows (see 'pytis.NestedRowsField').
+        return []
+    }
+
     state() {
         // Return the last runtime filter/arguments state string representation.
         return this._state
@@ -1062,7 +1077,7 @@ pytis.Field = class extends lcg.Widget {
 
     set_editability(value) {
         // Disable/enable field editability.
-        let label = $('.field-label.id-' + this._id).first()
+        let label = $('.field-label.id-' + $.escapeSelector(this._id)).first()
         if (label.length) {
             if (value && label.hasClass('disabled')) {
                 label.removeClass('disabled')
@@ -1077,6 +1092,21 @@ pytis.Field = class extends lcg.Widget {
     set_state(value) {
         // Set runtime filter/arguments state string representation.
         this._state = value
+    }
+
+    set_error(message) {
+        // Indicate the field as invalid with given error message (undefined if valid).
+        // Empty fields are not indicated, such as required fields not filled yet.
+        let value = this.value()
+        let invalid = message !== undefined && value !== '' && value !== null
+        this._ctrl.toggleClass('invalid', invalid)
+        if (invalid) {
+            this._ctrl.attr('aria-invalid', 'true')
+            this._ctrl.attr('title', message)
+        } else {
+            this._ctrl.removeAttr('aria-invalid')
+            this._ctrl.removeAttr('title')
+        }
     }
 
     _set_editability(value) {
@@ -1125,6 +1155,270 @@ pytis.RadioField = class extends pytis.Field {
 }
 
 pytis.PasswordField = class extends pytis.Field {
+
+}
+
+pytis.NestedRowsField = class extends pytis.Field {
+    /* Field editing nested rows as a table (see the Python class 'NestedRowsField').
+     *
+     * The rows are inserted (from the template row), moved and removed in the
+     * browser.  The fields of the rows are handled by the field instances
+     * created for each row, which are updated by the parent form as any other
+     * form fields (see 'nested_fields()').
+     */
+
+    constructor(form_id, field_id, id, state, active, required, template_token, columns, footer) {
+        /* template_token ... the token of the template row in the names and
+         *    ids of its form controls, replaced by the token of each row.
+         * columns ... array of pairs (CLASS, ARGS), where CLASS is the name of
+         *    the field class and ARGS is the array of its constructor arguments
+         *    for each column of the template row.
+         * footer ... array of pairs (CLASS, ARGS) as above for the footer fields.
+         * See the parent class for the remaining arguments.
+         */
+        super(form_id, field_id, id, state, active, required)
+        this._template_token = template_token
+        this._columns = columns
+        this._callback = null
+        this._tbody = this.element.children('table').children('tbody')
+        this._template = this.element.children('template')
+        this._add_button = this.element.children('table').children('tfoot').find('button.add-row')
+        // The menu element is moved elsewhere in the DOM when popped up.
+        this._menu_element = this.element.children('.popup-menu-widget')
+        this._rows = new Map() // Field instances of the rows keyed by row tokens.
+        this._last_token = 0
+        for (let tr of this._tbody.children('tr')) {
+            this._init_row($(tr))
+        }
+        this._footer = footer.map(([cls, args]) => this._create_field(cls, args))
+        this._tbody.on('click', 'button.row-menu', this._popup_menu.bind(this))
+        this._add_button.on('click', () => this._insert_row(null))
+        // The scroll driven animation fading out the edges of the scrollable
+        // grid (see 'scroll-fade' in CSS) keeps its last state when the grid
+        // shrinks to fit (when the scroll timeline becomes inactive), at least
+        // in Chrome, so restart it whenever the grid size changes.
+        let element = this.element.get(0)
+        new ResizeObserver(() => element.getAnimations().forEach(a => { a.cancel(); a.play() }))
+            .observe(this.element.children('table').get(0))
+    }
+
+    static row_action(event, element, action) {
+        // Callback of the row menu items.  Postponed after the menu is closed, as
+        // closing the menu returns the focus to the menu button.
+        let tr = $(element).closest('tr')
+        let field = lcg.widget_instance(tr.closest('.nested-rows'))
+        setTimeout(() => field.row_action(tr, action), 0)
+    }
+
+    _create_field(cls, args, token) {
+        if (token !== undefined) {
+            args = args.map(arg => (typeof arg === 'string'
+                                    ? arg.replaceAll(this._template_token, token)
+                                    : arg))
+        }
+        let constructor = cls.split('.').reduce((namespace, name) => namespace[name], window)
+        return new constructor(...args)
+    }
+
+    _init_row(tr) {
+        let token = String(tr.data('token'))
+        this._last_token = Math.max(this._last_token, parseInt(token.substring(1), 10))
+        let fields = this._columns.map(([cls, args]) => this._create_field(cls, args, token))
+        if (this._callback) {
+            for (let field of fields) {
+                field.observe(this._callback)
+            }
+        }
+        this._rows.set(token, fields)
+    }
+
+    _popup_menu(event) {
+        let menu = lcg.widget_instance(this._menu_element)
+        menu.popup(event, $(event.currentTarget))
+    }
+
+    _focus_row(tr) {
+        // Focus the first editable control of given row.
+        tr.find('input:not([type="hidden"]):not([readonly]), select:not([disabled]), ' +
+                'textarea:not([readonly])').first().focus()
+    }
+
+    _changed() {
+        // Update the form after the rows changed.
+        if (this._callback) {
+            this._callback(this, this._ctrl, null)
+            // The rows created from the template are only marked in the first
+            // request (see 'NestedRowsField.nested_update_data()' in Python).
+            this._tbody.find('input[name$="/_new"]').remove()
+        }
+    }
+
+    static _ANIMATION_DURATION = 250 // Of moving, inserting and removing rows (ms).
+
+    _animated() {
+        return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    }
+
+    _after_animation(callback) {
+        // Call given function after the animation (not waiting for the end of the
+        // animation itself, which doesn't run at all in a hidden document).
+        setTimeout(callback, this._animated() ? pytis.NestedRowsField._ANIMATION_DURATION : 0)
+    }
+
+    _reveal(elements, show) {
+        // Fade given elements in or out and clip their bottom part to the gap
+        // opened or closed by the rows sliding below them (see '_animate()'),
+        // so that they don't overlap.
+        if (this._animated()) {
+            let keyframes = [{opacity: 0, clipPath: 'inset(0 0 100% 0)'},
+                             {opacity: 1, clipPath: 'inset(0 0 0 0)'}]
+            if (!show) {
+                keyframes.reverse()
+            }
+            for (let element of elements) {
+                element.animate(keyframes, {duration: pytis.NestedRowsField._ANIMATION_DURATION,
+                                            easing: 'ease-out',
+                                            fill: show ? 'none' : 'forwards'})
+            }
+        }
+    }
+
+    _ghost(tr) {
+        // Return a copy of given row absolutely positioned over it (not affecting
+        // the layout and with no form controls names to not affect the form data).
+        let container = this.element.get(0)
+        let origin = container.getBoundingClientRect()
+        let rect = tr.get(0).getBoundingClientRect()
+        let row = tr.clone()
+        row.find('[name]').removeAttr('name')
+        row.find('[id]').removeAttr('id')
+        let cells = tr.children('td').toArray()
+        row.children('td').each((i, td) => {
+            $(td).css({width: cells[i].getBoundingClientRect().width + 'px',
+                       boxSizing: 'border-box'})
+        })
+        let ghost = $('<table class="nested-rows-table" aria-hidden="true" inert>')
+            .append($('<tbody>').append(row))
+            .css({position: 'absolute', tableLayout: 'fixed', pointerEvents: 'none',
+                  width: rect.width + 'px',
+                  left: rect.left - origin.left + container.scrollLeft + 'px',
+                  top: rect.top - origin.top + container.scrollTop + 'px'})
+        this.element.append(ghost)
+        return ghost
+    }
+
+    _animate(change) {
+        // Perform given function changing the rows and slide the rows which
+        // changed their positions (including the footer) from their original
+        // positions to the new ones (the new rows fade in).  The height of the
+        // whole field changes gradually too, so that the content below doesn't
+        // jump.
+        let duration = pytis.NestedRowsField._ANIMATION_DURATION
+        let container = this.element.get(0)
+        let rows = () => this.element.children('table').children('tbody, tfoot').children('tr')
+        let positions = new Map(rows().toArray().map(tr => [tr, tr.getBoundingClientRect().top]))
+        let height = container.offsetHeight
+        change()
+        if (!this._animated()) {
+            return
+        }
+        for (let tr of rows()) {
+            if (!positions.has(tr)) {
+                // Clip the cells, as clipping doesn't apply to table rows.
+                this._reveal($(tr).children('td').toArray(), true)
+            } else {
+                let offset = positions.get(tr) - tr.getBoundingClientRect().top
+                if (offset) {
+                    tr.animate([{transform: `translateY(${offset}px)`}, {transform: 'none'}],
+                               {duration: duration, easing: 'ease-out'})
+                }
+            }
+        }
+        let new_height = container.offsetHeight
+        if (new_height !== height) {
+            // Hide the vertical overflow while the height changes (the grid
+            // is scrollable horizontally, so a vertical scroll bar would appear).
+            container.style.overflowY = 'hidden'
+            container.animate([{height: height + 'px'}, {height: new_height + 'px'}],
+                              {duration: duration, easing: 'ease-out'})
+            this._after_animation(() => { container.style.overflowY = '' })
+        }
+    }
+
+    _insert_row(tr, above) {
+        // Insert a new row above or below given row (or at the end if tr is null).
+        let token = 'r' + (this._last_token + 1)
+        let template = this._template.prop('content').querySelector('tr').outerHTML
+        let row = $(template.replaceAll(this._template_token, token))
+        this._animate(() => {
+            if (tr === null) {
+                this._tbody.append(row)
+            } else if (above) {
+                row.insertBefore(tr)
+            } else {
+                row.insertAfter(tr)
+            }
+        })
+        this._init_row(row)
+        this._changed()
+        this._focus_row(row)
+    }
+
+    row_action(tr, action) {
+        if (action === 'insert-above' || action === 'insert-below') {
+            this._insert_row(tr, action === 'insert-above')
+        } else if (action === 'move-up' || action === 'move-down') {
+            let up = action === 'move-up'
+            let sibling = up ? tr.prev() : tr.next()
+            if (sibling.length) {
+                this._animate(() => {
+                    if (up) {
+                        tr.insertBefore(sibling)
+                    } else {
+                        tr.insertAfter(sibling)
+                    }
+                })
+                this._changed()
+                tr.find('button.row-menu').focus()
+            }
+        } else if (action === 'remove') {
+            let next = tr.next().length ? tr.next() : tr.prev()
+            this._rows.delete(String(tr.data('token')))
+            if (this._animated()) {
+                // The row is removed at once (the following rows slide up) and
+                // its copy fades out in its place.
+                let ghost = this._ghost(tr)
+                this._reveal(ghost.toArray(), false)
+                this._after_animation(() => ghost.remove())
+            }
+            this._animate(() => tr.remove())
+            this._changed()
+            if (next.length) {
+                this._focus_row(next)
+            } else {
+                this._add_button.focus()
+            }
+        }
+    }
+
+    observe(callback) {
+        this._callback = callback
+        for (let field of this.nested_fields()) {
+            field.observe(callback)
+        }
+    }
+
+    nested_fields() {
+        return [...Array.from(this._rows.values()).flat(), ...this._footer]
+    }
+
+    _set_editability(value) {
+        // The editability of the fields of the rows is updated individually.
+    }
+
+    set_error(message) {
+        // The errors of the fields of the rows are indicated individually.
+    }
 
 }
 

@@ -83,6 +83,9 @@ class Request:
     def param(self, name, default=None):
         return self._params.get(name, default)
 
+    def has_param(self, name):
+        return name in self._params
+
 
 def export_context(lang):
     exporter = lcg.Html5Exporter(sorted_attributes=True)
@@ -220,3 +223,87 @@ def test_password_autofill():
     assert 'autocomplete="current-password"' in result
     result = field_editor(pp.Field('x', type=pd.Password(verify=True), autofill='off'))
     assert result.count('autocomplete="off"') == 2
+
+
+class TestNestedRows:
+
+    class Invoices(pp.Specification):
+        fields = (
+            pp.Field('invoice_id', type=pd.Integer()),
+            pp.Field('items', 'Items', minlen=1, nested_rows=pp.NestedRows(
+                fields=(
+                    pp.Field('id', type=pd.Integer()),
+                    pp.Field('position', 'No.', type=pd.Integer(),
+                             editable=pp.Editable.NEVER),
+                    pp.Field('price', 'Price', type=pd.Integer(not_null=True)),
+                    pp.Field('double', 'Double', type=pd.Integer(),
+                             editable=pp.Editable.NEVER,
+                             computer=pp.computer(lambda r, price: price and 2 * price)),
+                ),
+                columns=('position', 'price', 'double'),
+                footer=(None, None, 'total'),
+                rows=2,
+                position='position',
+            )),
+            pp.Field('total', 'Total', type=pd.Integer(), virtual=True,
+                     editable=pp.Editable.NEVER, computer=pp.computer(lambda r, items: sum(i['price'].value() or 0
+                                                               for i in items))),
+        )
+        data_cls = pd.MemData
+
+    def _field(self):
+        spec = self.Invoices()
+        row = pp.PresentedRow(spec.view_spec().fields(), spec.data_spec().create(), None,
+                              new=True)
+        fspec = [f for f in row.fields() if f.id() == 'items'][0]
+        return row, pw.Field.create(row, fspec, None, None)
+
+    def _validate(self, field, **params):
+        req = Request(dict((k.replace('__', '/'), v) for k, v in params.items()))
+        return req, field.validate(req, lcg.Localizer('en').locale_data())
+
+    def test_editor(self):
+        row, field = self._field()
+        html = field.editor(export_context('en'))
+        assert 'name="items/r1/price"' in html
+        assert 'name="items/r2/price"' in html
+        assert 'name="items/__row__/price"' in html
+        assert '<input name="items" type="hidden" value="r2"/>' in html
+        assert 'name="total"' in html
+
+    def test_validate(self):
+        row, field = self._field()
+        # The row r2 moved before r1, the new row r3 inserted between them.
+        req, error = self._validate(field, items=('', 'r2', 'r3', 'r1'), items__r1__price='1',
+                                    items__r2__price='2', items__r3__price='3')
+        assert error is None
+        assert [(r['position'].value(), r['price'].value(), r['double'].value())
+                for r in row['items']] == [(1, 2, 4), (2, 3, 6), (3, 1, 2)]
+        assert row['total'].value() == 6
+        # Rows removed.
+        req, error = self._validate(field, items=('', 'r3'), items__r3__price='3')
+        assert [r['price'].value() for r in row['items']] == [3]
+
+    def test_validation_errors(self):
+        row, field = self._field()
+        req, error = self._validate(field, items=('', 'r1', 'r2'), items__r1__price='x',
+                                    items__r2__price='2')
+        assert lcg.Localizer('en').localize(error.message()) == 'Row 1: Price: Not an integer'
+        req, error = self._validate(field, items='')
+        assert error is not None
+        assert row['items'].value() == ()
+
+    def test_update_data(self):
+        row, field = self._field()
+        req, error = self._validate(field, items=('', 'r1', 'r2'), items__r1__price='5',
+                                    items__r1__position='1', items__r2__price='7',
+                                    items__r2__position='1', items__r2___new='1')
+        data = field.nested_update_data(req, lcg.Localizer('en').localize, {})
+        assert data['items/r1/double'] == dict(editable=False, value='10', localized_value='10')
+        # The position was not updated in the request.
+        assert data['items/r2/position']['value'] == '2'
+        # The values of editable fields are only sent for new rows when they differ.
+        assert 'value' not in data['items/r1/price']
+        assert 'value' not in data['items/r2/price']
+        assert data['total']['value'] == '12'
+

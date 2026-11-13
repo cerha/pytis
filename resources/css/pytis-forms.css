@@ -685,6 +685,47 @@
     color: #444;
     margin-bottom: 0.4em;
 }
+
+/* Fields with nested rows (see 'pytis.web.field.NestedRowsField'). */
+.pytis-form .nested-rows {
+    /* Scroll the grid when it doesn't fit (narrow screens) and fade out the
+       edges behind which it continues (see 'scroll-fade' in LCG's default.css). */
+    overflow-x: auto;
+    position: relative; /* For the rows animated by JavaScript. */
+    mask-image: linear-gradient(to right, transparent,
+                                #000 var(--scroll-fade-start),
+                                #000 calc(100% - var(--scroll-fade-end)),
+                                transparent);
+    animation: scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+}
+.pytis-form table.nested-rows-table {
+    border-collapse: collapse;
+}
+.pytis-form table.nested-rows-table th {
+    text-align: left;
+    font-weight: normal;
+    padding: 0 0.3em 0.2em 0;
+}
+.pytis-form table.nested-rows-table td {
+    padding: 0 0.3em 0.2em 0;
+}
+.pytis-form table.nested-rows-table tfoot td.label {
+    text-align: right;
+}
+.pytis-form table.nested-rows-table td.row-menu {
+    padding-left: 0.4em;
+}
+.pytis-form .nested-rows button.row-menu,
+.pytis-form .nested-rows button.add-row {
+    width: 2em;
+    padding-left: 0;
+    padding-right: 0;
+    /* Center the icon exactly (not aligned to the text baseline). */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 .pytis-form input.text-search-field,
 .pytis-form.edit-form input.text-field,
 .pytis-form.edit-form textarea,
@@ -696,6 +737,12 @@
 .pytis-form.edit-form textarea:disabled,
 .pytis-form.edit-form select:disabled {
     background-color: #e8e8e8;
+}
+.pytis-form.edit-form input.invalid,
+.pytis-form.edit-form textarea.invalid,
+.pytis-form.edit-form select.invalid {
+    border-color: #d00;
+    background-color: #fff4f4;
 }
 .pytis-form input.fullsize,
 .pytis-form textarea.fullsize {
@@ -742,9 +789,6 @@
     margin-top: 1.2em;
     border-top: 1px solid #ddd;
 }
-/*.pytis-form .invalid {
-    background-color: #fdb;
-}*/
 
 .actions {
     margin: 1em 0;

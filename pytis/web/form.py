@@ -46,7 +46,8 @@ from pytis.presentation import (
 import pytis.util
 
 from .field import (
-    Field as FormField, DateTimeField, RadioField, UriType, Link, localizable_export,
+    Field as FormField, DateTimeField, RadioField, NestedRowsField, UriType, Link,
+    localizable_export,
 )
 
 _ = pytis.util.translations('pytis-web')
@@ -937,9 +938,10 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
             changed_field = str(req.param('_pytis_form_changed_field'))
             order = self._field_order()
             # Validate the changed field last to invoke computers correctly.
-            if changed_field:
-                if changed_field in order:
-                    order.remove(changed_field)
+            # (The changed field may also be a field of nested rows, which is
+            # validated together with its parent field).
+            if changed_field in order:
+                order.remove(changed_field)
                 order.append(changed_field)
             state = req.param('_pytis_form_state')
             if state:
@@ -970,42 +972,11 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
                         fdata['error'] = localize(error.message())
             # Compute field state after all fields are validated.
             for fid in order:
+                field = self._fields[fid]
                 if fid != changed_field:
-                    field = self._fields[fid]
-                    fdata = fields[fid]
-                    fdata['editable'] = row.editable(fid)
-                    if ((field.spec.computer() and row.invalid_string(fid) is None
-                         and not isinstance(field.type, pd.Binary))):
-                        exported_value = row[fid].export()
-                        localized_value = localize(localizable_export(row[fid]))
-                        # Values of disabled fields are not in the request, so send them always...
-                        if ((not req.has_param(fid) or
-                             req.param(fid) not in (exported_value, localized_value))):
-                            fdata['value'] = exported_value
-                            fdata['localized_value'] = localized_value
-                        # lcg.log('-', fid, localized_value, req.param(fid), field.value());
-                    if fid in field_states:
-                        old_state = field_states[fid]
-                        new_state = field.state()
-                        if new_state != old_state:
-                            enumeration = [(value, localize(label))
-                                           for value, label in row.enumerate(fid)]
-                            fdata['state'] = new_state
-                            fdata['enumeration'] = enumeration
-                            if isinstance(field.type, pd.Array):
-                                func = self._uri_provider(row, UriType.LINK, fid)
-
-                                def link(value):
-                                    lnk = func(value)
-                                    if isinstance(lnk, Link):
-                                        return dict(href=lnk.uri(),
-                                                    title=localize(lnk.title()),
-                                                    target=lnk.target())
-                                    else:
-                                        return dict(href=lnk)
-                                if func:
-                                    fdata['links'] = dict([(value, link(value))
-                                                           for (value, display) in enumeration])
+                    fields[fid].update(field.update_data(req, localize, field_states.get(fid)))
+                if isinstance(field, NestedRowsField) and row.editable(fid):
+                    fields.update(field.nested_update_data(req, localize, field_states))
             for fid, error in self._check():
                 if fid in fields:
                     fields[fid]['error'] = localize(error)

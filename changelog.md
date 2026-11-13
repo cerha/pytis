@@ -63,6 +63,16 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `runtime_filter` and `runtime_arguments` being returned instead of the
   computed result once all validated input fields were valid.
 
+### Web
+- Fields with `nested_rows` are edited in edit forms as a table of the nested
+  rows with a menu of each row to insert, move and remove rows and a button
+  to add a row at the end.  The values of computed fields of the rows and of
+  the footer are updated as the rows change.
+- Invalid field values are indicated (by a red frame and the error message
+  in the tooltip) already while editing the form.  The invalid fields are
+  also indicated after the form submission, which previously only reported
+  the errors above the form.
+
 ## 1.3.4 (2026-11-12)
 
 ### Wx application
