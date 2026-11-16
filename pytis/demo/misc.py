@@ -404,8 +404,6 @@ class Customers(Specification):
     layout = ('name', 'address', 'country', 'vat_id', 'email')
     sorting = (('name', pd.ASCENDENT),)
     cb = pp.CodebookSpec(display='name', columns=('name', 'country', 'vat_id'))
-    _countries = 'cb.Countries'  # To be overridden in the web demo.
-    _invoices = 'misc.Invoices'  # To be overridden in the web demo.
 
     def _customize_fields(self, fields):
         fields.modify('customer_id', editable=Editable.NEVER)
@@ -414,7 +412,7 @@ class Customers(Specification):
                       descr=_("The postal address of the customer printed on the invoices.  "
                               "The field has multiple lines (see the argument 'height' of "
                               "'Field')."))
-        fields.modify('country', codebook=self._countries, selection_type=SelectionType.CHOICE,
+        fields.modify('country', codebook='cb.Countries', selection_type=SelectionType.CHOICE,
                       descr=_("Select the country from the codebook of countries (see the "
                               "arguments 'codebook' and 'selection_type' of 'Field')."))
         fields.modify('vat_id', post_process=PostProcess.UPPER,
@@ -428,7 +426,7 @@ class Customers(Specification):
 
     def bindings(self):
         return (
-            Binding('invoices', _("Invoices"), self._invoices, 'customer_id',
+            Binding('invoices', _("Invoices"), 'misc.Invoices', 'customer_id',
                     descr=_("Invoices of the current customer displayed in a side form (see "
                             "'Binding').")),
         )
@@ -441,7 +439,6 @@ class InvoiceItems(Specification):
     table = dbdefs.InvoiceItems
     columns = ('position', 'description', 'quantity', 'unit', 'unit_price', 'vat_rate', 'total')
     sorting = (('invoice_id', pd.ASCENDENT), ('position', pd.ASCENDENT),)
-    _invoices = 'misc.Invoices'  # To be overridden in the web demo.
 
     class _VatRates(pp.Enumeration):
         enumeration = (
@@ -458,7 +455,7 @@ class InvoiceItems(Specification):
         default = 'pcs'
 
     def _customize_fields(self, fields):
-        fields.modify('invoice_id', codebook=self._invoices)
+        fields.modify('invoice_id', codebook='misc.Invoices')
         fields.modify('position', label=_("No."), editable=Editable.NEVER, width=3,
                       descr=_("The number of the item.  The items are numbered automatically "
                               "as they are inserted, moved and removed (see the argument "
@@ -556,8 +553,6 @@ class Invoices(Specification):
                        "method 'row_style()' of the specification).")),),
         autoinit=True,
     )
-    _customers = 'misc.Customers'  # To be overridden in the web demo.
-    _items = 'misc.InvoiceItems'  # To be overridden in the web demo.
 
     def _customize_fields(self, fields):
         fields.modify('invoice_id', editable=Editable.NEVER)
@@ -575,7 +570,7 @@ class Invoices(Specification):
                                     "customer to filter the list below.  This is a virtual "
                                     "field used in the runtime filter of the customer field "
                                     "(see the argument 'runtime_filter' of 'Field').")))
-        fields.modify('customer_id', codebook=self._customers, width=40, height=5,
+        fields.modify('customer_id', codebook='misc.Customers', width=40, height=5,
                       selection_type=SelectionType.LIST,
                       runtime_filter=computer(self._customer_filter),
                       descr=_("Select the customer from the list filtered by the search field "
@@ -616,7 +611,7 @@ class Invoices(Specification):
                               "displayed in the invoice preview (see the argument "
                               "'text_format' of 'Field')."))
         fields.append(Field('items', _("Items"), minlen=1, compact=True, nested_rows=pp.NestedRows(
-            name=self._items, binding_column='invoice_id',
+            name='misc.InvoiceItems', binding_column='invoice_id',
             columns=('position', 'description', 'quantity', 'unit', 'unit_price', 'vat_rate',
                      'total'),
             footer=(None, None, None, None, None, None, 'total'),
@@ -681,7 +676,7 @@ class Invoices(Specification):
 
     def bindings(self):
         return (
-            Binding('items', _("Items"), self._items, 'invoice_id',
+            Binding('items', _("Items"), 'misc.InvoiceItems', 'invoice_id',
                     descr=_("The items of the current invoice displayed in a side form (see "
                             "'Binding').")),
             Binding('preview', _("Preview"), content=pp.WebContent(self._preview, inline=True),

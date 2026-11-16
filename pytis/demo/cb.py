@@ -54,21 +54,20 @@ class Continents(Specification):
     title = _("Continents")
     table = dbdefs.Continents
     cb = CodebookSpec(display='name')
-    _countries = 'cb.Countries'  # To be overridden in the web demo.
 
     def fields(self):
         return (
             Field('id', width=3, column_width=6, fixed=True,
                   filter=TextFilter.ALPHANUMERIC, post_process=PostProcess.UPPER),
             Field('name', width=40),
-            Field('smallest', codebook=self._countries),
+            Field('smallest', codebook='cb.Countries'),
         )
 
     def bindings(self):
         return (
-            Binding('all-countries', _("All Countries"), self._countries, 'continent',
+            Binding('all-countries', _("All Countries"), 'cb.Countries', 'continent',
                     search=lambda r: r['id'].value() == 'EU' and pd.sval('CZ') or None),
-            Binding('islands', _("Islands"), self._countries, 'continent',
+            Binding('islands', _("Islands"), 'cb.Countries', 'continent',
                     condition=lambda r: pd.WM('name', pd.WMValue(pd.String(), '*island*'))),
             Binding('disabled-countries', _("Disabled Countries"),
                     'cb.DisabledCountries', 'continent'),
@@ -104,11 +103,10 @@ class Countries(Specification):
     public = True
     title = _("Countries")
     table = dbdefs.Countries
-    _continents = 'cb.Continents'  # To be overridden in the web demo.
 
     def _customize_fields(self, fields):
         fields.modify_many(('id', 'id3', 'num', 'continent',), column_width=6)
-        fields.modify('continent', codebook=self._continents)
+        fields.modify('continent', codebook='cb.Continents')
         fields.modify_many(('id', 'id3', 'num',), fixed=True)
         fields.modify_many(('id', 'id3',), filter=TextFilter.ALPHANUMERIC,
                            post_process=PostProcess.UPPER)
@@ -124,7 +122,7 @@ class Countries(Specification):
 
     def bindings(self):
         return (
-            Binding('continent-details', _("Continent details"), self._continents, 'continent',
+            Binding('continent-details', _("Continent details"), 'cb.Continents', 'continent',
                     single=True,
                     descr=_("Shows the details of the currently selected main table record.")),
             Binding('other-countries', _("Other countries of the same continent"), 'cb.Countries',

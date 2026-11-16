@@ -17,39 +17,43 @@
 
 """Web version of Pytis Demo (a Wiking application).
 
-The Wiking modules defined here use the same specifications as the wx
-application (from 'pytis.demo.misc' and 'pytis.demo.cb'), so the web forms
-may be compared with the wx forms.  The specifications only refer to the
-related specifications (codebooks, bindings, nested rows) by the names of
-the Wiking modules instead of the names of the wx specifications (see the
-class attributes, such as '_customers', overridden below).
+The specifications of the wx application (from `pytis.demo.misc` and
+`pytis.demo.cb`) are published on the web without any changes, so the web
+forms may be compared with the wx forms.  Wiking creates the modules for them
+automatically (see `wiking.DefaultModule`), because `pytis.demo` is named in
+`search_modules`.  The modules have the same names as the specifications,
+such as 'misc.Invoices', so the references between the specifications
+(codebooks, bindings, nested rows) work on the web just as in the wx
+application.  This module only defines the application (its menu and URI
+mapping), the default behavior of the automatically created modules and the
+modules which only exist on the web.
 
 The database is the database of the wx Pytis Demo.  To run the application,
 configure a Wiking site with the following options:
 
     dbname = 'pytis-demo'
-    modules = ('pytis.demo.web', 'wiking')
+    search_modules = ('pytis.demo.web', 'pytis.demo', 'wiking')
 
 """
 
 import wiking
 import pytis.data as pd
-import pytis.demo.cb
-import pytis.demo.misc
+import pytis.dbdefs.demo
 from pytis.presentation import Field, computer, Editable, SelectionType, CbComputer
 from pytis.util import translations
 
 _ = translations('pytis-demo')
 
 
+@wiking.overrides(wiking.Application)
 class Application(wiking.Application):
 
     _MAPPING = dict(
         wiking.Application._MAPPING,
-        invoices='Invoices',
-        customers='Customers',
-        countries='Countries',
-        continents='Continents',
+        invoices='misc.Invoices',
+        customers='misc.Customers',
+        countries='cb.Countries',
+        continents='cb.Continents',
         **{'runtime-filters': 'RuntimeFilterDemo'}
     )
 
@@ -65,56 +69,15 @@ class Application(wiking.Application):
                 if not uri.startswith('_') and '.' not in uri]
 
 
-class DemoModule(wiking.PytisModule):
+@wiking.overrides(wiking.DefaultModule)
+class DefaultModule(wiking.DefaultModule):
     """Base class of the demo modules (everything is allowed to everyone)."""
 
     def _authorized(self, req, action, **kwargs):
         return True
 
 
-class Continents(DemoModule):
-
-    class Spec(wiking.Specification, pytis.demo.cb.Continents):
-        _countries = 'Countries'
-
-        def bindings(self):
-            # Only the bindings to the modules available on the web.
-            return [b for b in super().bindings() if b.name() == 'Countries']
-
-
-class Countries(DemoModule):
-
-    class Spec(wiking.Specification, pytis.demo.cb.Countries):
-        _continents = 'Continents'
-
-
-class Customers(DemoModule):
-
-    class Spec(wiking.Specification, pytis.demo.misc.Customers):
-        _countries = 'Countries'
-        _invoices = 'Invoices'
-
-
-class Invoices(DemoModule):
-    """Invoices with their items edited as nested rows (see 'misc.Invoices')."""
-
-    class Spec(wiking.Specification, pytis.demo.misc.Invoices):
-        _customers = 'Customers'
-        _items = 'InvoiceItems'
-
-        def _customize_fields(self, fields):
-            super()._customize_fields(fields)
-            # The list selection is not supported by web forms.
-            fields.modify('customer_id', selection_type=SelectionType.CHOICE)
-
-
-class InvoiceItems(DemoModule):
-
-    class Spec(wiking.Specification, pytis.demo.misc.InvoiceItems):
-        _invoices = 'Invoices'
-
-
-class RuntimeFilterDemo(DemoModule):
+class RuntimeFilterDemo(DefaultModule):
     """Demonstration of runtime filters and few other AJAX form features.
 
     This module serves as an example of dynamic form features on the web
@@ -128,33 +91,35 @@ class RuntimeFilterDemo(DemoModule):
     """
     class Spec(wiking.Specification):
         title = _("Runtime filters")
+        table = pytis.dbdefs.demo.RuntimeFilterDemo
 
         def fields(self):
             return (
                 Field('id'),
-                Field('continent', _("Continent"), width=3, codebook='Continents',
+                Field('continent', _("Continent"), width=3, codebook='cb.Continents',
                       selection_type=SelectionType.RADIO, not_null=True,
                       descr=_("Select continent to limit country selection below to "
                               "given continent.")),
                 Field('country', _("Country"),
-                      codebook='Countries', selection_type=SelectionType.CHOICE,
+                      codebook='cb.Countries', selection_type=SelectionType.CHOICE,
                       runtime_filter=computer(self._country_filter), not_null=True,
                       editable=computer(lambda r, continent: continent is not None),
                       descr=_("Select the country. Use the radio buttons above to limit the "
                               "available options to countries of given continent.")),
-                Field('filter', _("Customer filter"), default='*', virtual=True,
+                Field('filter', _("Customer filter"), type=pd.String(), default='*', virtual=True,
                       descr=_("Enter a wildcard expression to filter only matching customers "
                               "in the codebook field below.")),
                 Field('customer_id', _("Customer"),
-                      codebook='Customers', display='name', not_null=True,
+                      codebook='misc.Customers', display='name', not_null=True,
                       runtime_filter=computer(self._customer_filter),
                       descr=_("Select the customer.  Only the customers of the selected "
                               "country matching the filter above are available.  The sample "
                               "customers are only from some countries, so the list is empty "
                               "for the other countries.")),
-                Field('email', _("E-mail"), editable=Editable.NEVER, virtual=True,
-                      computer=CbComputer('customer_id', 'email')),
-                Field('kind', _("Customer kind"), editable=Editable.NEVER, virtual=True,
+                Field('email', _("E-mail"), type=pd.String(), editable=Editable.NEVER,
+                      virtual=True, computer=CbComputer('customer_id', 'email')),
+                Field('kind', _("Customer kind"), type=pd.String(), editable=Editable.NEVER,
+                      virtual=True,
                       computer=computer(self._kind),
                       enumerator=pd.FixedEnumerator(('company', 'person')), not_null=True,
                       display=lambda x: {'company': _("Company with VAT ID"),
