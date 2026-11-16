@@ -179,7 +179,7 @@ class Form(lcg.Content):
                    action=uri)
             for action, enabled in self._visible_actions(context, record)]
         if buttons:
-            return [g.div(buttons, cls='actions module-actions-' + self._name)]
+            return [g.div(buttons, cls='actions module-actions-' + self._name.replace('.', '-'))]
         else:
             return []
 
@@ -229,11 +229,20 @@ class Form(lcg.Content):
         """Return the form row as a `pytis.presentation.PresentedRow` instance."""
         return self._row
 
+    def _css_name(self):
+        # type: () -> str
+        # Return the form name converted to a lowercase identifier usable as
+        # a CSS class or element id, such as 'invoice-items' for
+        # 'InvoiceItems'.  The name may contain dots (Wiking module names,
+        # such as 'billing.InvoiceItems'), which are replaced by dashes.
+        return '-'.join(pytis.util.camel_case_to_lower(part[:1].upper() + part[1:], '-')
+                        for part in self._name.split('.'))
+
     def export(self, context):
         g = context.generator()
         cls = 'pytis-form ' + self._CSS_CLS
         if self._name:
-            cls += ' ' + pytis.util.camel_case_to_lower(self._name, '-')
+            cls += ' ' + self._css_name()
         self._form_id = form_id = context.unique_id()
         javascript = self._export_javascript(context)
         if javascript:
@@ -2138,7 +2147,7 @@ class BrowseForm(LayoutForm):
 
         """
         if self._name:
-            return '%s-%s%s' % (pytis.util.camel_case_to_lower(self._name, '-'), name,
+            return '%s-%s%s' % (self._css_name(), name,
                                 '-bottom' if bottom else '')
         else:
             return None
@@ -2508,7 +2517,7 @@ class ListView(BrowseForm):
             self._image = list_layout.image() and self._field(list_layout.image())
             anchor = list_layout.anchor()
             if not anchor and list_layout.allow_index():
-                anchor = pytis.util.camel_case_to_lower(self._name, '-') + '-%s'
+                anchor = self._css_name() + '-%s'
             if anchor:
                 anchor = anchor.replace('%s', '%%(%s)s' % self._key)
             self._anchor = anchor

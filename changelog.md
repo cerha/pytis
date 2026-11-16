@@ -84,6 +84,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Codebook fields with the selection type `CODEBOOK` or `LIST` are displayed
   as a choice (a select box) in web forms until the codebook field is fully
   implemented ([`Field`](pytis/web/field.py)).
+- Form names may contain dots, such as the names of Wiking modules created for
+  Pytis specifications (`billing.Invoices`).  They are converted to dashes in
+  the CSS classes and identifiers derived from them
+  ([`Form`](pytis/web/form.py)).
 
 ## 1.3.4 (2026-11-12)
 

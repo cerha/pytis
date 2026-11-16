@@ -879,7 +879,7 @@ pytis.EditableBrowseForm = class extends pytis.BrowseForm {
         }, (response, status, xhr) => {
             let tbody = this.element.find('table.data-table tbody')
             tbody.append(response)
-            let rows = this.element.find(`input[name=_pytis_inserted_rows_${this._form_name}]`)
+            let rows = this.element.find(`input[name="_pytis_inserted_rows_${this._form_name}"]`)
             rows.val(parseInt(rows.val()) + 1)
             this._bind_table_body(tbody)
         })
