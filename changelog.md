@@ -81,6 +81,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   in the tooltip) already while editing the form.  The invalid fields are
   also indicated after the form submission, which previously only reported
   the errors above the form.
+- Codebook fields with the selection type `CODEBOOK` or `LIST` are displayed
+  as a choice (a select box) in web forms until the codebook field is fully
+  implemented ([`Field`](pytis/web/field.py)).
 
 ## 1.3.4 (2026-11-12)
 

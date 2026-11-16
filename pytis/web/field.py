@@ -247,10 +247,11 @@ class Field:
                 cls = RadioField
             elif selection_type is None and isinstance(data_type, pd.Boolean):
                 cls = CheckboxField
-            elif selection_type in (SelectionType.CHOICE, None):
-                cls = ChoiceField
             else:
-                cls = CodebookField
+                # TODO: Use CodebookField for SelectionType.CODEBOOK and
+                # SelectionType.LIST once it is fully implemented.  Until
+                # then, ChoiceField makes the specifications usable on the web.
+                cls = ChoiceField
         elif spec.text_format() == TextFormat.LCG:
             cls = StructuredTextField
         elif spec.text_format() == TextFormat.HTML:
