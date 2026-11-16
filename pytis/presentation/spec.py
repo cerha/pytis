@@ -6914,9 +6914,6 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
             fields.exclude(exclude)
         return tuple(fields)
 
-    def _spec_fields(self, **kwargs):
-        return self._inherited_fields(self.__class__, **kwargs)
-
     def view_spec(self):
         """Return the presentation specification as a `ViewSpec` instance."""
         try:
