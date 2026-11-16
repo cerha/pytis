@@ -54,6 +54,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`PresentedRow.unregister_callback()`](pytis/presentation/field.py)).
 - Binary values (bytes) may be used in `init_values` of database
   specifications ([`gensqlalchemy`](pytis/data/gensqlalchemy.py)).
+- New argument `inline` of [`WebContent`](pytis/presentation/spec.py)
+  displaying the content of a binding directly within the page in web forms
+  (rather than in an iframe), ignored in wx forms.
 - New method `override()` of the field list passed to `_customize_fields()`
   replacing the fields bound to the same database columns by given fields
   created by a `Field` subclass or with another identifier

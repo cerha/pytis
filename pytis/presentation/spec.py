@@ -2355,7 +2355,7 @@ class WebContent(ViewerContent):
     """
 
     def __init__(self, content, base_uri='', resource_provider=None,
-                 restrict_navigation=None, on_navigation=None):
+                 restrict_navigation=None, on_navigation=None, inline=False):
         """Initialize the instance.
 
         Arguments:
@@ -2389,14 +2389,25 @@ class WebContent(ViewerContent):
             be returned rather than performed directly, because 'on_navigation'
             is called while the browser decides about the navigation, where
             longer operations (network access, dialogs) would block it.
+          inline (bool): Only applies to web forms (ignored in the wx
+            application), where the content is by default displayed as a
+            separate document in an iframe.  If True, the content is displayed
+            directly within the page instead.  This only applies to
+            'lcg.Content' instances and HTML strings (HTML fragments, not
+            complete documents), URIs and 'XMLContent' are always displayed in
+            an iframe.  Note that the style sheets of the content then apply
+            to the whole page, so their rules must be restricted to the
+            content (such as by a class of a container wrapping the content).
 
         """
         assert on_navigation is None or callable(on_navigation), on_navigation
+        assert isinstance(inline, bool), inline
         super(WebContent, self).__init__(content)
         self._base_uri = base_uri
         self._resource_provider = resource_provider
         self._restrict_navigation = restrict_navigation
         self._on_navigation = on_navigation
+        self._inline = inline
 
     def base_uri(self):
         return self._base_uri
@@ -2409,6 +2420,9 @@ class WebContent(ViewerContent):
 
     def on_navigation(self):
         return self._on_navigation
+
+    def inline(self):
+        return self._inline
 
 
 class PdfContent(ViewerContent):

@@ -1368,6 +1368,13 @@ class TestViewerContent:
         assert pp.WebContent(content).restrict_navigation() is None
         assert pp.WebContent(content).on_navigation() is None
         assert pp.WebContent(content).base_uri() == ''
+        assert pp.WebContent(content).inline() is False
+
+    def test_inline(self):
+        # Only relevant on the web, where the content is displayed in an iframe
+        # by default.
+        assert pp.WebContent(lambda row: 'x', inline=True).inline() is True
+        assert pp.WebColumnContent('c', inline=True).inline() is True
 
     def test_xml_content(self):
         # 'XMLContent' only marks the content as XML.  The conversion to HTML
