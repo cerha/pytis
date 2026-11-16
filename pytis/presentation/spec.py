@@ -6502,6 +6502,37 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
             for id_, value in settings.items():
                 self._modify((id_,), **{property_: value})
 
+        def override(self, *fields):
+            """Override the fields bound to the same database columns by `fields`.
+
+            Arguments:
+              *fields: `Field` instances.  Each of them replaces the field
+                bound to the same database column (see `Field.dbcolumn()`).
+                The replacement keeps the attributes of the replaced field,
+                which are not given by the overriding field (see
+                `Field.clone()`).  The identifier of the overriding field is
+                used, so it may differ from the database column (passed as
+                `dbcolumn` in this case).
+
+            Use this method instead of `modify()` when the overriding field is
+            created by a function or by a constructor of a `Field` subclass
+            computing some of its attributes, or when its identifier differs
+            from the database column.
+
+            Raises:
+              `KeyError`: If no field is bound to the database column of any
+                of `fields`.
+
+            """
+            for field in fields:
+                dbcolumn = field.dbcolumn()
+                for i, f in enumerate(self):
+                    if not f.virtual() and f.dbcolumn() == dbcolumn:
+                        self[i] = f.clone(field)
+                        break
+                else:
+                    raise KeyError(dbcolumn)
+
         def exclude(self, field_ids):
             """Remove fields with ids in `field_ids` from the list.
 

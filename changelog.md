@@ -54,6 +54,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`PresentedRow.unregister_callback()`](pytis/presentation/field.py)).
 - Binary values (bytes) may be used in `init_values` of database
   specifications ([`gensqlalchemy`](pytis/data/gensqlalchemy.py)).
+- New method `override()` of the field list passed to `_customize_fields()`
+  replacing the fields bound to the same database columns by given fields
+  created by a `Field` subclass or with another identifier
+  ([`Specification._Fields`](pytis/presentation/spec.py)).
 - Texts in form layout may be computed from the current record by a computer
   function ([`Text`](pytis/presentation/spec.py)).  Wx forms update the text
   when the fields it depends on change.  Empty text takes no space in the

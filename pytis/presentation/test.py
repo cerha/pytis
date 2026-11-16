@@ -73,6 +73,28 @@ class TestText:
             pp.Text(1)
 
 
+class TestFields:
+
+    def test_override(self):
+        class LabeledField(pp.Field):
+            def __init__(self, id, label, **kwargs):
+                super(LabeledField, self).__init__(id, label + ':', **kwargs)
+
+        fields = pp.Specification._Fields((
+            pp.Field('a', 'A', type=pd.Integer(), width=5),
+            pp.Field('b_c', 'B', type=pd.String()),
+            pp.Field('x', 'X', type=pd.String(), virtual=True),
+        ))
+        fields.override(LabeledField('a', 'Aa'), pp.Field('b-c', 'Bc', dbcolumn='b_c'))
+        assert [f.id() for f in fields] == ['a', 'b-c', 'x']
+        a, bc = fields.get('a'), fields.get('b-c')
+        assert (a.label(), a.width(), isinstance(a.type(), pd.Integer)) == ('Aa:', 5, True)
+        assert (bc.label(), bc.dbcolumn(), isinstance(bc.type(), pd.String)) == \
+            ('Bc', 'b_c', True)
+        with pytest.raises(KeyError):
+            fields.override(pp.Field('x'))
+
+
 class TestPresentedRow:
 
     def setUp(self):
