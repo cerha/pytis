@@ -1,20 +1,22 @@
-/* Styles of the invoice preview in Pytis Demo (see 'misc.Invoices._preview()'). */
-table {
+/* Styles of the invoice preview in Pytis Demo (see 'misc.Invoices._preview()').
+   The rules are restricted to the preview, as it is displayed directly within
+   the page on the web. */
+.invoice-preview table {
     border-collapse: collapse;
     margin: 1em 0;
 }
-td {
+.invoice-preview td {
     border-bottom: solid 1px #ccc;
     padding: 0.2em 0.6em;
 }
-.notes {
+.invoice-preview .notes {
     border: dotted 1px #666;
     border-radius: 6px;
     padding: 0 1em;
     background: #ffe;
     display: inline-block;
 }
-.notes h2 {
+.invoice-preview .notes h2 {
     margin-top: 0.6em;
     font-size: 1.2em;
 }

@@ -107,10 +107,6 @@ class Invoices(DemoModule):
             # The list selection is not supported by web forms.
             fields.modify('customer_id', selection_type=SelectionType.CHOICE)
 
-        def bindings(self):
-            # Bindings with generated content are not supported on the web.
-            return [b for b in super().bindings() if b.name()]
-
 
 class InvoiceItems(DemoModule):
 
