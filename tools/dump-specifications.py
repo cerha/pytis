@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2010-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -85,18 +85,18 @@ def run():
         names = args.include
     else:
         if args.wiking:
-            base_class = wiking.Module
+            names = sorted(resolver.name(cls) for cls in resolver.modules())
         else:
-            base_class = pytis.presentation.Specification
-        names = sorted(name for name, cls in resolver.walk(cls=base_class))
+            names = sorted(name for name, cls in
+                           resolver.walk(cls=pytis.presentation.Specification))
     for name in names:
         if name not in args.exclude:
             try:
                 if args.wiking:
-                    cls = resolver.wiking_module_cls(name)
+                    cls = resolver.module_class(name)
                     if not hasattr(cls, 'Spec'):
                         continue
-                    module = resolver.wiking_module(name)
+                    module = resolver.module(name)
                     spec = module.Spec(cls)
                     data = module._data
                 else:
