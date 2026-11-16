@@ -39,6 +39,10 @@ for *PostgreSQL* and leverages many of its advanced features and data types.
   elements and their data through a consistent API.
 * **Database abstraction:** Application code works purely with Python objects —
   no SQL involved.
+* **Web interface:** The same specifications may be published on the web
+  without changes through [Wiking](https://github.com/cerha/wiking), a web
+  framework built on Pytis (see `pytis.demo.web` for the web version of Pytis
+  Demo).
 
 
 ## License
