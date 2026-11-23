@@ -94,7 +94,14 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   once, also without reading the page automatically (it announced nothing
   or twice).  The errors no longer have the role `alert` (LCG)
   ([#568](https://itsng.oui.technology/its/issues/568)).
-- Requires the next release of LCG (`lcg.landing`).
+- Screen readers distinguish the levels of the alphabetical index in the
+  index search dropdown: it is presented as a menu with a labeled group for
+  each level, which screen readers announce when the focus moves into it.
+  Typing moves to the next link beginning with the typed text and the
+  up/down arrows move between the levels predictably (LCG)
+  ([#569](https://itsng.oui.technology/its/issues/569)).
+- Requires the next release of LCG (`lcg.landing`, `Dropdown` argument
+  `menu`).
 
 ## 1.3.4 (2026-11-12)
 

@@ -2065,7 +2065,9 @@ class BrowseForm(LayoutForm):
         by JavaScript so that its links don't need to be passed through when
         navigating the page and don't occupy the space on narrow screens.  The
         controls are placed among the paging buttons, so they consist of
-        inline elements only.
+        inline elements only.  The dropdown is presented to assistive
+        technologies as a menu with a labeled group for each level, so that
+        screen readers announce the level when the focus moves into it.
 
         """
         if not levels:
@@ -2116,6 +2118,7 @@ class BrowseForm(LayoutForm):
             sections,
             cls='index-search-controls',
             title=_("Alphabetical index"),
+            menu=True,
         ),)
 
     def _export_dropdown(self, context, label, content, **kwargs):
