@@ -96,16 +96,10 @@ pytis.BrowseForm = class extends pytis.Form {
                     return false
                 })
         }
-        // The messages about the results (such as the number of found records)
-        // are announced to screen reader users through a live region.  The
-        // region must exist before its content changes, as screen readers
-        // announce neither the live regions present on page load nor those
-        // inserted with the content of asynchronously loaded forms.
-        this._live_region = $('<div class="live-region" role="status">')
-        this.element.prepend(this._live_region)
         // The form controls (search, filters, paging) reload the page with
-        // this parameter, so the results are only announced after the user's
-        // action, not whenever the user visits the page.
+        // this parameter, so the messages about the results (such as the
+        // number of found records) are only announced after the user's action,
+        // not whenever the user visits the page (see _announce_results()).
         let query = new URLSearchParams(window.location.search)
         let submitted = (query.get('form_name') === form_name
                          && query.has('list-form-controls-submitted'))
@@ -123,14 +117,16 @@ pytis.BrowseForm = class extends pytis.Form {
                 history.replaceState(history.state, '',
                                      self.location.pathname + self.location.search)
             }
+            // The page landing waits for the form content, which decides where
+            // the page lands and what is announced (see lcg.Landing).
             let page = this.element.closest('.notebook-widget > section')
             if (page.length) {
                 lcg.Notebook.on_activation(page, function () {
-                    this._load_form_data(parameters, focus_id, submitted, true)
+                    lcg.landing.defer(this._load_form_data(parameters, focus_id, submitted, true))
                     focus_id = null
                 }.bind(this))
             } else {
-                this._load_form_data(parameters, focus_id, submitted, true)
+                lcg.landing.defer(this._load_form_data(parameters, focus_id, submitted, true))
             }
         } else {
             this._async_load = false
@@ -140,9 +136,7 @@ pytis.BrowseForm = class extends pytis.Form {
             this._bind_table_body(this.element.find('table.data-table tbody'))
             this._init_stacked_table_layout(this.element.find('table.data-table'))
             if (submitted) {
-                // A longer delay lets screen readers register the region
-                // on page load.
-                this._announce_results(this.element, 500)
+                this._announce_results(this.element)
             }
             if (!self.location.hash || self.location.hash === '#found-record') {
                 // The found record is focused also without the fragment, such
@@ -166,8 +160,9 @@ pytis.BrowseForm = class extends pytis.Form {
         // The controls are the paging buttons and the selections (dropdown
         // widgets focused by their button).  When the button is disabled
         // (such as Next on the last page), the page selection is focused.
-        // If 'initial' is true, the focus is moved on page load (see
-        // lcg.initial_focus()).  Returns true if the control was found.
+        // If 'initial' is true, the control is a candidate for the initial
+        // focus on page load (see lcg.Landing).  Returns true if the control
+        // was found.
         let element = document.getElementById(id)
         if (!element || !this.element[0].contains(element)) {
             return false
@@ -181,7 +176,7 @@ pytis.BrowseForm = class extends pytis.Form {
         if (!control.length) {
             return false
         } else if (initial) {
-            lcg.initial_focus(control[0])
+            lcg.landing.focus(control[0], lcg.Landing.CONTROL)
         } else {
             control.focus()
         }
@@ -192,14 +187,14 @@ pytis.BrowseForm = class extends pytis.Form {
         // Move the focus to the found record, so that screen reader users
         // continue reading from there.  Browsers only scroll to the anchor
         // target, but don't focus it unless it is focusable.  If 'initial' is
-        // true, the focus is moved on page load (see lcg.initial_focus()).
-        // The record is highlighted anyway, so the focus indication is not
-        // needed until the user starts navigating by keyboard.
+        // true, the record is a candidate for the initial focus on page load
+        // (see lcg.Landing), where the focus indication is suppressed, as the
+        // record is highlighted anyway.
         let found = this.element.find('#found-record')
         if (found.length) {
             found.attr('tabindex', '-1')
             if (initial) {
-                lcg.initial_focus(found[0])
+                lcg.landing.focus(found[0], lcg.Landing.CONTENT)
             } else {
                 found.focus()
             }
@@ -341,9 +336,10 @@ pytis.BrowseForm = class extends pytis.Form {
         // (the control which invoked the reload).  If 'announce' is true, the
         // messages about the results are announced to screen reader users.
         // If 'initial' is true, the form is loaded on page load, so the focus
-        // is moved as on page load (see lcg.initial_focus()).
+        // candidates are registered for the page landing (see lcg.Landing).
+        // Returns the promise of the request.
         parameters._pytis_async_load_request = 1
-        this._ajax({
+        return this._ajax({
             url: this._url,
             method: 'POST',
             data: parameters,
@@ -359,7 +355,7 @@ pytis.BrowseForm = class extends pytis.Form {
                 callback(this.element)
             }
             if (announce) {
-                this._announce_results(container, 100)
+                this._announce_results(container)
             }
             if (container.find('#found-record').length) {
                 window.location.hash = '#found-record'
@@ -385,17 +381,13 @@ pytis.BrowseForm = class extends pytis.Form {
         }).always(() => { document.body.style.cursor = "default" })
     }
 
-    _announce_results(container, delay) {
+    _announce_results(container) {
         // Announce the messages about the results found in given container
-        // through the live region.  The region is cleared first and filled
-        // after 'delay' milliseconds, so that the messages are announced
-        // even when they are the same as the previous ones.
-        let message = container.find('.results, .no-records')
-            .map((i, e) => $(e).text()).get().join(' ')
-        let region = this._live_region
-        region.text('')
-        if (message) {
-            setTimeout(() => region.text(message), delay)
+        // to screen reader users.  On page load, they are announced together
+        // with the focused element, later through the live region (see
+        // lcg.Landing).
+        for (let message of container.find('.results, .no-records')) {
+            lcg.landing.announce(message)
         }
     }
 

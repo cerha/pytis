@@ -855,9 +855,11 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
         if self._error:
             content.append(self._export_error(context, *self._error))
         if content:
-            # The role makes screen readers announce the errors regardless of
-            # where the focus is moved on page load.
-            return [g.div(content, cls='errors', role='alert')]
+            # The errors are announced together with the element focused on
+            # page load (see lcg.Landing in JavaScript).  They have no ARIA
+            # role, as some screen readers announce alerts present on page load
+            # on their own and the errors would be announced twice.
+            return [g.div(content, cls='errors', data_lcg_announce='alert')]
         else:
             return []
 

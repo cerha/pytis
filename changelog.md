@@ -88,6 +88,13 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   Pytis specifications (`billing.Invoices`).  They are converted to dashes in
   the CSS classes and identifiers derived from them
   ([`Form`](pytis/web/form.py)).
+- The messages about the results of browse forms (such as the number of found
+  records) and the summary of validation errors are announced together with
+  the element focused on page load, so VoiceOver in Safari announces them
+  once, also without reading the page automatically (it announced nothing
+  or twice).  The errors no longer have the role `alert` (LCG)
+  ([#568](https://itsng.oui.technology/its/issues/568)).
+- Requires the next release of LCG (`lcg.landing`).
 
 ## 1.3.4 (2026-11-12)
 
