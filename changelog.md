@@ -100,6 +100,13 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   Typing moves to the next link beginning with the typed text and the
   up/down arrows move between the levels predictably (LCG)
   ([#569](https://itsng.oui.technology/its/issues/569)).
+- The validation error of an empty mandatory field says that the field is
+  mandatory ("Empty value (this field is mandatory)", as in wx forms).  Each error in the
+  summary above the form is one link (the field label and the message), so
+  that screen readers read it as one item, and the invalid fields have the
+  attribute `aria-invalid` and are described by their error message, so that
+  screen readers announce the error with the field
+  ([#572](https://itsng.oui.technology/its/issues/572)).
 - Requires the next release of LCG (`lcg.landing`, `Dropdown` argument
   `menu`).
 

@@ -344,10 +344,13 @@ class Field:
         type requires it).
 
         """
+        invalid = self._row.validation_error(self.id) is not None
         return dict(id=self.html_id(),
                     name=self.name(),
                     disabled=not self._row.editable(self.id) or None,
-                    cls=self._row.validation_error(self.id) and 'invalid' or None)
+                    cls='invalid' if invalid else None,
+                    aria_invalid='true' if invalid else None,
+                    aria_describedby=self.error_html_id() if invalid else None)
 
     def _editor(self, context, **kwargs):
         """Return the field editor control as HTML string.
@@ -380,6 +383,17 @@ class Field:
             html_id += '-' + self._row[self._key].export()
         return html_id
 
+    def error_html_id(self):
+        """Return the HTML identifier of the element displaying the field's validation error.
+
+        The form displaying the error message gives the element this
+        identifier and the field control refers to it as its description
+        ('aria-describedby'), so that screen readers announce the error
+        together with the field.
+
+        """
+        return self.html_id() + '-error'
+
     def indicate_not_null(self):
         """Return True if the field is NOT NULL (the value is required)."""
         return self.type.not_null()
@@ -400,8 +414,17 @@ class Field:
         `pytis.presentation.PresentedRow.invalid_string`.
 
         """
-        value = req.param(self.name())
-        return self._validate(value, locale_data)
+        error = self._validate(req.param(self.name()), locale_data)
+        if error and error is self._row.validation_error(self.id) and self.type.not_null():
+            # The invalid user input is not propagated to the row, so check the
+            # input string (a tuple of strings for range fields) for emptiness.
+            string = self._row.invalid_string(self.id)
+            if not string or isinstance(string, tuple) and not any(string):
+                # The data type's message "Empty value" alone doesn't tell the
+                # user that the value is required (as in wx forms).
+                error = pd.ValidationError(error.message() + ' (' +
+                                           _("this field is mandatory") + ')')
+        return error
 
     def format(self, context):
         """Return the exported read-only field representation."""
@@ -1158,7 +1181,9 @@ class ChecklistField(ArrayField):
         else:
             return super()._format(context)
 
-    def _editor(self, context, id, name=None, disabled=None, readonly=False, cls=None):
+    def _editor(self, context, id, name=None, disabled=None, readonly=False, cls=None,
+                aria_invalid=None, aria_describedby=None):
+        # TODO: Indicate the invalid state (aria_invalid, aria_describedby).
         g = context.generator()
         values = [v.value() for v in self._value().value() or ()]
         # URI provider must return a function of the array value for array fields.
@@ -1451,7 +1476,8 @@ class NestedRowsField(Field):
     def _format(self, context):
         return self._export_table(context, editable=False)
 
-    def _editor(self, context, id, name, disabled, cls):
+    def _editor(self, context, id, name, disabled, cls, aria_invalid=None, aria_describedby=None):
+        # The errors of the fields of the rows are indicated individually.
         g = context.generator()
         editable = not disabled
         content = [g.hidden(name=self.name(), value=''), self._export_table(context, editable)]

@@ -1032,6 +1032,9 @@ pytis.Field = class extends lcg.Widget {
          */
         super(field_id)
         this._ctrl = this.element.parent().find(`[name="${id}"]`)
+        // The element displaying the validation error after form submission
+        // (see 'Field.error_html_id()' in Python).
+        this._error_id = field_id + '-error'
         this._id = id
         this._state = state
         this._active = active
@@ -1088,9 +1091,19 @@ pytis.Field = class extends lcg.Widget {
 
     set_error(message) {
         // Indicate the field as invalid with given error message (undefined if valid).
-        // Empty fields are not indicated, such as required fields not filled yet.
+        // Empty fields are not newly indicated, such as required fields not
+        // filled yet, but a field indicated as invalid remains so (such as an
+        // empty required field after form submission).
         let value = this.value()
-        let invalid = message !== undefined && value !== '' && value !== null
+        let invalid = message !== undefined && (value !== '' && value !== null
+                                                || this._ctrl.attr('aria-invalid') === 'true')
+        // The message is in the tooltip now, so the field is no longer
+        // described by the error displayed after form submission, which may
+        // not be current.
+        let error_id = this._error_id
+        this._ctrl.attr('aria-describedby', function (i, ids) {
+            return ids && ids.split(' ').filter(x => x !== error_id).join(' ') || null
+        })
         this._ctrl.toggleClass('invalid', invalid)
         if (invalid) {
             this._ctrl.attr('aria-invalid', 'true')

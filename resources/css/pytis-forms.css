@@ -17,6 +17,12 @@
 .pytis-form.edit-form .errors a,
 .pytis-form.query-fields-form .errors a {
     color: #000;
+    text-decoration: none;
+}
+/* The whole error is a link, but only the field label is underlined. */
+.pytis-form.edit-form .errors a strong,
+.pytis-form.query-fields-form .errors a strong {
+    text-decoration: underline;
 }
 
 .pytis-form .group, .pytis-form .submit-buttons, .pytis-form .paging-controls {

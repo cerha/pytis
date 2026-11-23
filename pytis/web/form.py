@@ -820,8 +820,11 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
             field_id = field.html_id()
             help_id = field_id + '-help'
             # Set through a script to avoid invalid HTML ('aria-describedby' in not valid HTML).
+            # The help is added to the description of an invalid field (its error message).
             return (g.div(descr, id=help_id, cls="help") +
-                    g.script("$('#%s').attr('aria-describedby', '%s');" % (field_id, help_id)))
+                    g.script("$('#%s').attr('aria-describedby', function (i, ids) {"
+                             " return ids ? ids + ' %s' : '%s' });"
+                             % (field_id, help_id, help_id)))
         else:
             return None
 
@@ -832,18 +835,20 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
 
     def _export_error(self, context, fid, message):
         g = context.generator()
-        if fid:
-            field = self._fields.get(fid)
-            if field:
-                href = '#' + field.html_id()
-                if isinstance(field, RadioField):
-                    # HACK: The first radio field in the radio group is the control
-                    # which may get focus...
-                    href += '-0'
-                label = g.a(field.label, href=href)
-            else:
-                label = fid
-            content = g.strong(label) + ": " + message
+        field = self._fields.get(fid) if fid else None
+        if field:
+            href = '#' + field.html_id()
+            if isinstance(field, RadioField):
+                # HACK: The first radio field in the radio group is the control
+                # which may get focus...
+                href += '-0'
+            # The whole error is one link, so that screen readers read the
+            # label together with the message.  The message alone is the
+            # description of the field control (see 'Field.error_html_id()').
+            content = g.a(g.strong(field.label) + ": " +
+                          g.span(message, id=field.error_html_id()), href=href)
+        elif fid:
+            content = g.strong(fid) + ": " + message
         else:
             content = message
         return g.div(content)
@@ -2855,7 +2860,8 @@ class EditableBrowseForm(BrowseForm):
         if editable:
             error = self._row.validation_error(field.id)
             if error:
-                result += context.generator().div(error.message(), cls='validation-error')
+                result += context.generator().div(error.message(), cls='validation-error',
+                                                  id=field.error_html_id())
         return result
 
     def _javascript_args(self, context):

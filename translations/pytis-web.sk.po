@@ -465,6 +465,10 @@ msgstr ""
 msgid "Invalid subform values."
 msgstr "Neplatná hodnota"
 
+#: ../pytis/web/field.py:426
+msgid "this field is mandatory"
+msgstr "toto políčko je povinné"
+
 #: ../pytis/web/form.py:738
 #, fuzzy
 msgid "Confirm record deletion:"
