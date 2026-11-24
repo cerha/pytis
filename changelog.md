@@ -71,6 +71,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed the `fallback` of computers of `editable`, `visible`, `check`,
   `runtime_filter` and `runtime_arguments` being returned instead of the
   computed result once all validated input fields were valid.
+- `MemData` implements `search()` and `distinct()`, so that it may be used
+  as the data of web browse forms, such as in tests
+  ([`MemData`](pytis/data/data.py)).
 
 ### Web
 - Fields with `nested_rows` are edited in edit forms as a table of the nested

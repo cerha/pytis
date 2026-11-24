@@ -1068,6 +1068,26 @@ class MemData(unittest.TestCase):
         self.assertEqual(rows[0]['b'].value(), 'Will')
         self.assertEqual(rows[1]['b'].value(), 'Bill')
 
+    def test_search(self):
+        d = self._data
+        d.select(pd.NE('a', sval('c')))
+        self.assertEqual(d.search(pd.EQ('b', sval('John'))), 2)
+        self.assertEqual(d.search(pd.EQ('x', ival(3))), 3)
+        self.assertEqual(d.search(pd.EQ('b', sval('Will'))), 0)
+        d.skip(3)
+        self.assertEqual(d.search(pd.EQ('b', sval('John'))), 1)
+        self.assertEqual(d.search(pd.EQ('b', sval('John')), direction=pd.BACKWARD), 1)
+        self.assertEqual(d.search(pd.EQ('b', sval('Bob')), direction=pd.BACKWARD), 2)
+        d.close()
+
+    def test_distinct(self):
+        def distinct(*args, **kwargs):
+            return [v.value() for v in self._data.distinct(*args, **kwargs)]
+        self.assertEqual(distinct('b'), ['Bill', 'Bob', 'Eddie', 'Joe', 'John', 'Will'])
+        self.assertEqual(distinct('x', sort=pd.DESCENDANT), [12, 5, 3, 1])
+        self.assertEqual(distinct('b', prefix=2), ['Bi', 'Bo', 'Ed', 'Jo', 'Wi'])
+        self.assertEqual(distinct('b', prefix=2, condition=pd.GT('x', ival(3))), ['Ed', 'Jo'])
+
 
 class TestRestrictedData(object):
 

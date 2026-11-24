@@ -1312,6 +1312,52 @@ class MemData(Data):
         self._mem_cursor = max(-1, min(cursor, size))
         return result
 
+    def search(self, condition, direction=FORWARD, transaction=None, arguments={}):
+        """Search the nearest row matching 'condition' in the current select.
+
+        Same as in the parent class, but implemented.  Arguments transaction
+        and arguments are ignored.
+
+        """
+        assert direction in (FORWARD, BACKWARD), direction
+        cond = self._condition2pyfunc(condition)
+        data = self._mem_select
+        cursor = self._mem_cursor
+        if direction == FORWARD:
+            positions = range(cursor + 1, len(data))
+        else:
+            positions = range(min(cursor, len(data)) - 1, -1, -1)
+        for i in positions:
+            if cond(data[i]):
+                return abs(i - cursor)
+        return 0
+
+    def distinct(self, column, prefix=None, condition=None, sort=ASCENDENT, transaction=None,
+                 arguments={}):
+        """Return the sequence of all distinct values of given column.
+
+        The arguments column, prefix, condition and sort are the same as in
+        'DBDataPostgreSQL.distinct()'.  Arguments transaction and arguments are
+        ignored.
+
+        """
+        assert sort in (ASCENDENT, DESCENDANT), sort
+        cond = self._condition2pyfunc(AND(condition, self._condition))
+        values = set()
+        for row in self._mem_data:
+            if cond(row):
+                value = row[column].value()
+                if prefix and value is not None:
+                    value = value[:prefix]
+                values.add(value)
+        # Null values go last in ascending order as in PostgreSQL.
+        values = sorted(values, key=lambda v: (v is None, v), reverse=(sort == DESCENDANT))
+        return [Value(self.find_column(column).type(), v) for v in values]
+
+    def arguments(self):
+        """Return None as table function arguments are not supported."""
+        return None
+
     def last_row_number(self):
         return self._mem_cursor
 
