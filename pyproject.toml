@@ -73,6 +73,8 @@ wx = [
 # (see the Makefile) and the build backend itself.  Python 3 only.
 build = ["babel", "pojson", "rjsmin", "flit"]
 test = ["pytest", "pytest-benchmark", "coverage", "coveralls", "mock", "jsonschema",
+        # Used to inspect the exported HTML in the tests of pytis.web.
+        "beautifulsoup4; python_version >= '3.0'",
         # Used by 'tools/check-api.py' to inspect the published API.  Python 3 only,
         # so 'test_api_signature' is skipped when not available.
         "griffe; python_version >= '3.0'"]

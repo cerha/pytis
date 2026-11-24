@@ -16,7 +16,9 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import bs4
 import datetime
+import itertools
 import lcg
 import pytest
 
@@ -85,6 +87,15 @@ class Request:
 
     def has_param(self, name):
         return name in self._params
+
+    def cookie(self, name, default=None):
+        return default
+
+    def set_cookie(self, name, value, **kwargs):
+        pass
+
+    def localizer(self):
+        return lcg.Localizer('en')
 
 
 def export_context(lang):
@@ -331,3 +342,96 @@ class TestNestedRows:
         assert 'value' not in data['items/r2/price']
         assert data['total']['value'] == '12'
 
+
+
+class TestBrowseForm:
+    """Tests of the exported browse form listing records in memory."""
+
+    class Names(pp.Specification):
+        fields = (pp.Field('id', type=pd.Integer()), pp.Field('name', 'Name', type=pd.String()))
+        sorting = (('name', pd.ASCENDENT),)
+        data_cls = pd.MemData
+
+    def _export(self, initials='ABCDE', lang='en', **params):
+        """Return the parsed export of the form listing 125 names: Aak, Aal, ..., Eur.
+
+        'initials' is a sequence of five initial strings of the names and
+        'params' are the request parameters of the form.
+
+        """
+        spec = self.Names()
+        data = spec.data_spec().create()
+        # MemData ignores sorting, so the rows are inserted in the sorting order.
+        names = sorted(''.join(x) for x in itertools.product(initials, 'aeiou', 'klmnr'))
+        for i, name in enumerate(names):
+            data.insert(pd.Row((('id', pd.ival(i)), ('name', pd.sval(name)))))
+        view = spec.view_spec()
+        form = pw.BrowseForm(view, Request(dict(form_name='names', **params)),
+                             lambda row, kind, target: (
+                                 '/names' if row is None and kind == pw.UriType.RECORD else None
+                             ),
+                             pp.PresentedRow(view.fields(), data, None), name='names')
+        context = export_context(lang)
+        return bs4.BeautifulSoup(context.localize(form.export(context)), 'html.parser')
+
+    def _index_search_levels(self, html):
+        """Return the index search levels as a list of pairs (LABEL, LINKS) in given 'html'."""
+        controls = html.select('.list-form-controls.top .index-search-controls')
+        assert len(controls) == 1
+        dropdown = controls[0]
+        # The levels are in a dropdown presented as a menu.
+        assert html.find('script', string='new lcg.Dropdown("%s", true)' % dropdown['id'])
+        levels = []
+        for level in dropdown.select('.dropdown-panel .level'):
+            # Screen readers announce the label of the level when entering it.
+            assert level['role'] == 'group'
+            label = html.find(id=level['aria-labelledby'])
+            assert label in level.children
+            levels.append((label.get_text(), [a.get_text() for a in level.find_all('a')]))
+        return levels
+
+    def test_index_search_levels(self):
+        assert self._index_search_levels(self._export()) == [
+            ('Name:', ['A', 'B', 'C', 'D', 'E']),
+        ]
+        html = self._export(index_search='Ce')
+        assert self._index_search_levels(html) == [
+            ('Name:', ['A', 'B', 'C', 'D', 'E']),
+            ('Name on "C":', ['Ca', 'Ce', 'Ci', 'Co', 'Cu']),
+            ('Name on "Ce":', ['Cek', 'Cel', 'Cem', 'Cen', 'Cer']),
+        ]
+        link = html.find('a', string='Cel')
+        assert link['href'] == '/names?form_name=names&index_search=Cel#found-record'
+
+    def test_index_search_levels_czech(self):
+        # 'Ch' is a separate letter in Czech.
+        html = self._export(initials=('A', 'B', 'C', 'Ch', 'D'), lang='cs', index_search='Ch')
+        assert [links for label, links in self._index_search_levels(html)] == [
+            ['A', 'B', 'C', 'Ch', 'D'],
+            ['Cha', 'Che', 'Chi', 'Cho', 'Chu'],
+        ]
+
+    def test_index_search_found_record(self):
+        html = self._export(index_search='Ce')
+        # The form turned to the page with the first record beginning with 'Ce'.
+        assert html.find(id='found-record').find(class_='id-name').get_text() == 'Cek'
+        assert [x.get_text() for x in html.select('.results')] == [
+            'Skipped to record 56 of 125.',
+        ]
+        assert html.select_one('.summary').get_text() == 'Displayed records 51-100 of total 125'
+        # Nothing found.
+        html = self._export(index_search='X')
+        assert html.find(id='found-record') is None
+        assert html.select('.results') == []
+        # No index search.
+        html = self._export()
+        assert html.find(id='found-record') is None
+        assert html.select('.results') == []
+
+    def test_text_search_results(self):
+        def results(query):
+            html = self._export(query=query, **{'list-form-controls-submitted': '1'})
+            assert html.find(id='names-search-field')['value'] == query
+            return [x.get_text() for x in html.select('.results')]
+        assert results('Ce') == ['Found 5 records matching the search expression.']
+        assert results('Cek') == ['Found 1 record matching the search expression.']
