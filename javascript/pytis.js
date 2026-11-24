@@ -100,9 +100,13 @@ pytis.BrowseForm = class extends pytis.Form {
         // this parameter, so the messages about the results (such as the
         // number of found records) are only announced after the user's action,
         // not whenever the user visits the page (see _announce_results()).
+        // The same applies to the links skipping to a record (the index
+        // search links or the return to the list after editing a record),
+        // which announce the position of the record.
         let query = new URLSearchParams(window.location.search)
         let submitted = (query.get('form_name') === form_name
-                         && query.has('list-form-controls-submitted'))
+                         && ['list-form-controls-submitted', 'index_search', 'search']
+                             .some(param => query.has(param)))
         if (url && this._ajax_container.length != 0) {
             this._async_load = true
             let parameters = {};

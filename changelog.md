@@ -107,6 +107,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   fields have the attribute `aria-invalid` and are described by their error
   message, so that screen readers announce the error with the field
   ([#572](https://itsng.oui.technology/its/issues/572)).
+- Skipping to a record of a browse form (by the alphabetical index or when
+  returning to the list after editing the record) displays the position of
+  the record ("Skipped to record 344 of 2344."), which is announced together
+  with the focused record.  Unlike searching, skipping doesn't filter the
+  records ([`BrowseForm._export_message()`](pytis/web/form.py))
+  ([#563](https://itsng.oui.technology/its/issues/563)).
 - Requires the next release of LCG (`lcg.landing`, `Dropdown` argument
   `menu`).
 

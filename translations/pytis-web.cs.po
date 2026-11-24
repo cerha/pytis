@@ -570,6 +570,15 @@ msgstr "%(label)s na „%(prefix)s“:"
 msgid "Skip to the first record beginning with \"%s\""
 msgstr "Přejít na první záznam začínající na „%s“"
 
+#. Message announced after moving to a record in a long list, such as by
+#. selecting a letter in the alphabetical index.  The list is not filtered,
+#. it is only turned to the page of the record as when turning the pages of
+#. a book, so avoid the terms of searching (such as "found").
+#: ../pytis/web/form.py:2228
+#, python-format
+msgid "Skipped to record %(position)d of %(total)d."
+msgstr "Nalistován záznam %(position)d z %(total)d."
+
 #. Label of a button displaying the index search
 #. controls (see above) in a dropdown.  The label is only
 #. presented by assistive technologies and as a tooltip.

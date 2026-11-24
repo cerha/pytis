@@ -1970,7 +1970,7 @@ class BrowseForm(LayoutForm):
         else:
             index_search_levels = ()
         return [x for x in
-                (self._export_message(context),
+                (self._export_message(context, offset + 1 if found else None),
                  self._export_controls(context, page, pages, index_search_levels),
                  body,
                  self._export_controls(context, page, pages, index_search_levels, bottom=True))
@@ -2194,23 +2194,41 @@ class BrowseForm(LayoutForm):
                                               tuple((k, v if v is None else str(v))
                                                     for k, v in params.items())))
 
-    def _export_message(self, context):
+    def _export_message(self, context, found_position=None):
+        """Return the messages about the results displayed above the form.
+
+        'found_position' is the position of the record found by the search
+        condition (such as the index search) within all the records of the
+        form (counted from 1) or None if no record was found.  The search
+        doesn't filter the records, it only moves to the page of the found
+        record, so the message says which record the form turned to.
+
+        The messages are announced to screen reader users (see
+        '_announce_results()' in pytis.js), so they report also what is
+        otherwise only visible (such as the highlighted found record).
+
+        """
+        messages = []
         if self._message:
-            msg = self._message(self)
+            messages.append(self._message(self))
         elif self._text_search_string:
             # Translators: This string uses plural forms.  '%d' is replaced by
             # the number and this number also denotes the plural form used.
             # Please supply translations for all plural forms relevant for the
             # target language.
-            msg = _.ngettext("Found %d record matching the search expression.",
-                             "Found %d records matching the search expression.",
-                             self._row_count)
-        else:
-            msg = None
-        if msg:
-            return context.generator().div(msg, cls='results')
-        else:
-            return None
+            messages.append(_.ngettext("Found %d record matching the search expression.",
+                                       "Found %d records matching the search expression.",
+                                       self._row_count))
+        if found_position is not None:
+            # Translators: Message announced after moving to a record in a
+            # long list, such as by selecting a letter in the alphabetical
+            # index.  The list is not filtered, it is only turned to the page
+            # of the record as when turning the pages of a book, so avoid the
+            # terms of searching (such as "found").
+            messages.append(_("Skipped to record %(position)d of %(total)d.",
+                              position=found_position, total=self._row_count))
+        g = context.generator()
+        return lcg.concat([g.div(msg, cls='results') for msg in messages if msg]) or None
 
     def _export_controls(self, context, page, pages, index_search_levels, bottom=False):
         if self._embed:
