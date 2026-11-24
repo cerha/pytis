@@ -225,6 +225,30 @@ def test_password_autofill():
     assert result.count('autocomplete="off"') == 2
 
 
+def test_empty_mandatory_field():
+    # The error says that the field is mandatory and the invalid field refers
+    # to the element displaying the error as its description, so that screen
+    # readers announce the error together with the field.
+    fspec = pp.Field('x', 'X', type=pd.String(not_null=True))
+    columns = [pd.ColumnSpec(fspec.id(), fspec.type())]
+    row = pp.PresentedRow((fspec,), pd.Data(columns, columns[0]), None, new=True)
+    field = pw.Field.create(row, fspec, None, None)
+    context = export_context('en')
+    assert 'aria-invalid' not in context.localize(field.editor(context))
+    error = field.validate(Request(params={'x': ''}), context.locale_data())
+    assert context.localize(error.message()) == 'Empty value (this field is mandatory)'
+    result = context.localize(field.editor(context))
+    assert 'aria-invalid="true"' in result
+    assert 'aria-describedby="%s"' % field.error_html_id() in result
+    # Other errors are not about the field being mandatory.
+    fspec = pp.Field('x', 'X', type=pd.Integer(not_null=True))
+    columns = [pd.ColumnSpec(fspec.id(), fspec.type())]
+    row = pp.PresentedRow((fspec,), pd.Data(columns, columns[0]), None, new=True)
+    field = pw.Field.create(row, fspec, None, None)
+    error = field.validate(Request(params={'x': 'x'}), context.locale_data())
+    assert 'mandatory' not in context.localize(error.message())
+
+
 class TestNestedRows:
 
     class Invoices(pp.Specification):
