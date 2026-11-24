@@ -113,6 +113,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   with the focused record.  Unlike searching, skipping doesn't filter the
   records ([`BrowseForm._export_message()`](pytis/web/form.py))
   ([#563](https://itsng.oui.technology/its/issues/563)).
+- Fixed exporting a `BrowseForm` created without the `cell_editable`
+  argument, which failed with an exception.
 - Requires the next release of LCG (`lcg.landing`, `Dropdown` argument
   `menu`).
 

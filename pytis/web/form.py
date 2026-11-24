@@ -1640,7 +1640,7 @@ class BrowseForm(LayoutForm):
         self._bottom_actions = bottom_actions
         self._row_actions = row_actions
         self._async_load = async_load
-        self._cell_editable = cell_editable or (lambda x: False)
+        self._cell_editable = cell_editable or (lambda row, column_id: False)
         self._expand_row = expand_row
         self._async_row_expansion = async_row_expansion
         self._on_update_row = on_update_row
