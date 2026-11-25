@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2012-2015 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -91,7 +91,7 @@ class Bar(sql.SQLTable):
         n_column = sqlalchemy.literal_column('1').label('n')
         return (Foo2.insert().values(n=sqlalchemy.literal_column('new.id'),
                                      foo=sqlalchemy.literal_column('new.description')),
-                sql.InsertFromSelect(Foo2, sqlalchemy.select([n_column])),
+                sql.InsertFromSelect(Foo2, sql.select(n_column)),
                 "select 42",
                 )
     owner = 'pytis'
@@ -258,27 +258,32 @@ class Baz(sql.SQLView):
     schemas = ((Private, 'public',),)
     @classmethod
     def query(class_):
-        return sqlalchemy.union(sqlalchemy.select([sql.c.Foo.id, sql.c.Bar.description],
-                                                  from_obj=[sql.t.Foo.join(sql.t.Bar)]),
-                                sqlalchemy.select([sql.c.Foo2.id,
-                                                   sqlalchemy.literal_column("'xxx'",
-                                                                             sqlalchemy.String)]))
+        return sqlalchemy.union(
+            sql.select(
+                sql.c.Foo.id,
+                sql.c.Bar.description,
+            ).select_from(
+                sql.t.Foo.join(sql.t.Bar)
+            ),
+            sql.select(
+                sql.c.Foo2.id,
+                sqlalchemy.literal_column("'xxx'", sqlalchemy.String),
+            ),
+        )
 
 class Baz2(sql.SQLView):
     name = 'baz2'
     schemas = ((Private, 'public',),)
     @classmethod
     def query(class_):
-        return sqlalchemy.select([sql.c.Baz.id], from_obj=[sql.t.Baz],
-                                 whereclause=(sql.c.Baz.id > 0))
+        return sql.select(sql.c.Baz.id).select_from(sql.t.Baz).where(sql.c.Baz.id > 0)
 
 class Baz2Dup(sql.SQLView):
     name = 'baz2'
     schemas = (('public', Private,),)
     @classmethod
     def query(class_):
-        return sqlalchemy.select([sql.c.Baz.id], from_obj=[sql.t.Baz],
-                                 whereclause=(sql.c.Baz.id <= 0))
+        return sql.select(sql.c.Baz.id).select_from(sql.t.Baz).where(sql.c.Baz.id <= 0)
 
 class MaterializedView(sql.SQLMaterializedView, Baz):
     """Materialized views are mostly just specialized views.
@@ -295,23 +300,28 @@ class AliasView(sql.SQLView):
     def query(class_):
         foo1 = sql.t.Foo.alias('foo1')
         foo2 = sql.t.Foo.alias('foo2')
-        return sqlalchemy.select([foo1], from_obj=[foo1.join(foo2, foo1.c.n < foo2.c.n)])
+        return sql.select(foo1).select_from(foo1.join(foo2, foo1.c.n < foo2.c.n))
 
 class FromSelect(sql.SQLView):
     name = 'from_select'
     @classmethod
     def query(class_):
         foo = sql.t.Foo
-        select = sqlalchemy.select([foo], from_obj=[foo]).alias('s(keycol)')
-        return sqlalchemy.select([sqlalchemy.text('s.*')], from_obj=[select],
-                                 whereclause=sqlalchemy.text('s.n > 0'))
+        select = sql.select(foo).select_from(foo).alias('s(keycol)')
+        return sql.select(
+            sqlalchemy.literal_column('s.*'),
+        ).select_from(
+            select
+        ).where(
+            sqlalchemy.text('s.n > 0')
+        )
 
 class LimitedView(sql.SQLView):
     name = 'limited_view'
     @classmethod
     def query(class_):
         foo = sql.t.Foo
-        return sqlalchemy.select(class_._exclude(foo, foo.c.n))
+        return sql.select(foo, exclude=(foo.c.n,))
 
 class EditableView(sql.SQLView):
     name = 'editable_view'
@@ -320,9 +330,15 @@ class EditableView(sql.SQLView):
     special_update_columns = ((Foo, 'n', 'length(new.d1)',),)
     @classmethod
     def query(class_):
-        return sqlalchemy.select([sql.c.Foo.id, sql.c.Foo.description.label('d1'), sql.c.Foo.n,
-                                  sql.c.Bar.id.label('id2'), sql.c.Bar.description.label('d2')],
-                                 from_obj=[sql.t.Foo.join(sql.t.Bar)])
+        return sql.select(
+            sql.c.Foo.id,
+            sql.c.Foo.description.label('d1'),
+            sql.c.Foo.n,
+            sql.c.Bar.id.label('id2'),
+            sql.c.Bar.description.label('d2'),
+        ).select_from(
+            sql.t.Foo.join(sql.t.Bar)
+        )
 
 class SimplifiedEditableView(sql.SQLView):
     """Demonstration how to remove duplicate columns in a join.
@@ -346,9 +362,13 @@ class SimplifiedEditableView(sql.SQLView):
         return ((sql.c.Foo.id, sql.c.Bar.id,),)
     @classmethod
     def query(class_):
-        return sqlalchemy.select([sql.c.Foo.id, sql.c.Foo.description.label('d1'),
-                                  sql.c.Bar.description.label('d2')],
-                                 from_obj=[sql.t.Foo.join(sql.t.Bar)])
+        return sql.select(
+            sql.c.Foo.id,
+            sql.c.Foo.description.label('d1'),
+            sql.c.Bar.description.label('d2'),
+        ).select_from(
+            sql.t.Foo.join(sql.t.Bar)
+        )
 
 class ViewOverView(sql.SQLView):
     """This view defines modification rules on SimplifiedEditableView.
@@ -363,7 +383,7 @@ class ViewOverView(sql.SQLView):
     delete_order = (SimplifiedEditableView,)
     @classmethod
     def query(class_):
-        return sqlalchemy.select([sql.t.SimplifiedEditableView])
+        return sql.select(sql.t.SimplifiedEditableView)
 
 class BogusView(sql.SQLView):
     """One should avoid using full outer joins when possible."""
@@ -372,8 +392,7 @@ class BogusView(sql.SQLView):
     @classmethod
     def query(class_):
         foo, bar = sql.t.Foo, sql.t.Bar
-        return sqlalchemy.select([foo], from_obj=[sql.FullOuterJoin(foo, bar,
-                                                                    foo.c.id == bar.c.id)])
+        return sql.select(foo).select_from(sql.FullOuterJoin(foo, bar, foo.c.id == bar.c.id))
 
 class DistantTableView(sql.SQLView):
     """Test of using distant tables in a view."""
@@ -382,8 +401,13 @@ class DistantTableView(sql.SQLView):
     def query(cls):
         foo = sql.t.Foo
         distant = sql.t.DistantTable
-        return sqlalchemy.select([foo.c.id, foo.c.n, distant.c.x],
-                                 from_obj=[foo.outerjoin(distant, foo.c.n == distant.c.y)])
+        return sql.select(
+            foo.c.id,
+            foo.c.n,
+            distant.c.x,
+        ).select_from(
+            foo.outerjoin(distant, foo.c.n == distant.c.y)
+        )
 
 class RangeView(sql.SQLView):
     name = 'range_view'
@@ -391,8 +415,7 @@ class RangeView(sql.SQLView):
     def query(class_):
         ranges = sql.t.NonOverlappingRanges
         date_range = sqlalchemy.literal_column("'[2015-01-01, 2015-09-01)'")
-        return sqlalchemy.select([ranges], from_obj=[ranges],
-                                 whereclause=ranges.c.d.overlaps(date_range))
+        return sql.select(ranges).select_from(ranges).where(ranges.c.d.overlaps(date_range))
 
 
 # Functions
@@ -427,8 +450,11 @@ class SelectFunc(sql.SQLFunction):
     stability = 'stable'
 
     def body(self):
-        return sqlalchemy.select([sql.c.Foo.n + sqlalchemy.literal_column('$1')],
-                                 from_obj=[sql.t.Foo])
+        return sql.select(
+            sql.c.Foo.n + sqlalchemy.literal_column('$1'),
+        ).select_from(
+            sql.t.Foo
+        )
 
     depends_on = (Foo,)
 
@@ -446,8 +472,12 @@ class RowSelectFunc(sql.SQLFunction):
 
     def body(self):
         foo = sql.t.Foo
-        return sqlalchemy.select(self._exclude(foo, foo.c.id, foo.c.description),
-                                 whereclause=(foo.c.n >= ival('$1')))
+        return sql.select(
+            foo,
+            exclude=(foo.c.id, foo.c.description),
+        ).where(
+            foo.c.n >= ival('$1')
+        )
 
     depends_on = (Foo,)
 
@@ -548,7 +578,7 @@ class TableFunctionView(sql.SQLView):
     @classmethod
     def query(class_):
         f = sql.t.TableFunction(4)
-        return sqlalchemy.select(['*'], from_obj=[f])
+        return sql.select(sqlalchemy.literal_column('*')).select_from(f)
     depends_on = (TableFunction,)
 
 class MultilinePyArguments(sql.SQLPyFunction):
