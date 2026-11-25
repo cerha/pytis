@@ -74,6 +74,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - `MemData` implements `search()` and `distinct()`, so that it may be used
   as the data of web browse forms, such as in tests
   ([`MemData`](pytis/data/data.py)).
+- **Incompatible:** Allows SQLAlchemy 2.0 (was limited to 1.4.x).
+  Applications whose database specifications were not verified with
+  SQLAlchemy 2.0 must require `sqlalchemy~=1.4.0` themselves.
 
 ### Web
 - Fields with `nested_rows` are edited in edit forms as a table of the nested
