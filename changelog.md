@@ -4,7 +4,7 @@ All notable user visible changes to Pytis.  The entries are brief, see the
 documentation of the linked code for details.  The rules for maintaining this
 file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 
-## Unreleased
+## 1.4.0 (2026-11-26)
 
 ### Wx application
 - Fixed displaying a sequence of `lcg.Content` instances in the built-in
