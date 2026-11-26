@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-13 21:59+0100\n"
+"POT-Creation-Date: 2026-11-26 22:33+0100\n"
 "PO-Revision-Date: 2026-06-25 13:14+0200\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
 "Language: cs\n"
@@ -306,7 +306,7 @@ msgid "Running locally."
 msgstr "Lokální spuštění."
 
 #: ../pytis/form/application.py:1530 ../pytis/form/dialog.py:141
-#: ../pytis/form/form.py:3710
+#: ../pytis/form/form.py:3739
 msgid "Ok"
 msgstr "Ok"
 
@@ -699,7 +699,7 @@ msgid "Close the current form window."
 msgstr "Uzavřít okno aktuálního formuláře."
 
 #: ../pytis/form/dialog.py:142 ../pytis/form/dualform.py:1228
-#: ../pytis/form/form.py:3716 ../pytis/form/list.py:1973
+#: ../pytis/form/form.py:3745 ../pytis/form/list.py:1973
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -1319,35 +1319,35 @@ msgstr "Chcete v editaci ještě pokračovat?"
 msgid "Continue editing?"
 msgstr "Pokračovat v editaci?"
 
-#: ../pytis/form/form.py:3209 ../pytis/form/inputfield.py:3366
+#: ../pytis/form/form.py:3238 ../pytis/form/inputfield.py:3366
 msgid "Integrity check failed"
 msgstr "Kontrola integrity selhala"
 
-#: ../pytis/form/form.py:3243
+#: ../pytis/form/form.py:3272
 msgid "The record {} has been saved successfully."
 msgstr "Záznam {} byl úspěšně uložen."
 
-#: ../pytis/form/form.py:3261
+#: ../pytis/form/form.py:3290
 msgid "All records have been processed."
 msgstr "Všechny záznamy byly zpracovány."
 
-#: ../pytis/form/form.py:3413
+#: ../pytis/form/form.py:3442
 msgid "Record update failed"
 msgstr "Uložení záznamu se nezdařilo"
 
-#: ../pytis/form/form.py:3415
+#: ../pytis/form/form.py:3444
 msgid "Transaction aborted, unable to continue"
 msgstr "Transakce přerušena, nelze pokračovat"
 
-#: ../pytis/form/form.py:3439
+#: ../pytis/form/form.py:3468
 msgid "Unsaved changes in form data!"
 msgstr "Data byla změněna a nebyla uložena!"
 
-#: ../pytis/form/form.py:3440 ../pytis/form/form.py:3451
+#: ../pytis/form/form.py:3469 ../pytis/form/form.py:3480
 msgid "Do you really want to quit without saving?"
 msgstr "Opravdu chcete odejít bez uložení?"
 
-#: ../pytis/form/form.py:3449
+#: ../pytis/form/form.py:3478
 msgid ""
 "You are leaving the form without saving the current record\n"
 "while at the last record of batch insertion."
@@ -1355,44 +1355,44 @@ msgstr ""
 "Opouštíte formulář bez uložení aktuálního záznamu,\n"
 "který je posledním záznamem dávkového režimu vkládání."
 
-#: ../pytis/form/form.py:3454
+#: ../pytis/form/form.py:3483
 msgid "Abort without saving"
 msgstr "Ukončit bez uložení"
 
-#: ../pytis/form/form.py:3455
+#: ../pytis/form/form.py:3484
 msgid "Abort insertion without saving the current record."
 msgstr "Ukončit vkládání bez uložení aktuálního záznamu."
 
-#: ../pytis/form/form.py:3456 ../pytis/form/form.py:3465
+#: ../pytis/form/form.py:3485 ../pytis/form/form.py:3494
 #: ../pytis/form/screen.py:2041
 msgid "Back"
 msgstr "Zpět"
 
-#: ../pytis/form/form.py:3457
+#: ../pytis/form/form.py:3486
 msgid "Return to the current record."
 msgstr "Vrátit se k aktuálnímu záznamu."
 
-#: ../pytis/form/form.py:3461
+#: ../pytis/form/form.py:3490
 msgid "Next record"
 msgstr "Další záznam"
 
-#: ../pytis/form/form.py:3462
+#: ../pytis/form/form.py:3491
 msgid "Advance to the next record in the batch"
 msgstr "Postoupit na další záznam dávky"
 
-#: ../pytis/form/form.py:3463
+#: ../pytis/form/form.py:3492
 msgid "Abort batch"
 msgstr "Ukončit dávku"
 
-#: ../pytis/form/form.py:3464
+#: ../pytis/form/form.py:3493
 msgid "Skip the rest of the batch"
 msgstr "Přeskočit zbytek dávky"
 
-#: ../pytis/form/form.py:3466
+#: ../pytis/form/form.py:3495
 msgid "Return to the current record"
 msgstr "Vrátit se k aktuálnímu záznamu"
 
-#: ../pytis/form/form.py:3469
+#: ../pytis/form/form.py:3498
 msgid ""
 "You are leaving the form without saving the current record\n"
 "during batch insertion."
@@ -1400,7 +1400,7 @@ msgstr ""
 "Opouštíte formulář bez uložení aktuálního záznamu\n"
 "v průběhu dávkového režimu vkládání."
 
-#: ../pytis/form/form.py:3471
+#: ../pytis/form/form.py:3500
 #, python-format
 msgid ""
 "There is %d more record after the current one until the end of the batch."
@@ -1410,102 +1410,102 @@ msgstr[0] "Kromě aktuálního záznamu zbývá %d další záznam do konce dáv
 msgstr[1] "Kromě aktuálního záznamu zbývají další %d záznamy do konce dávky."
 msgstr[2] "Kromě aktuálního záznamu zbývá %d dalších záznamů do konce dávky."
 
-#: ../pytis/form/form.py:3477
+#: ../pytis/form/form.py:3506
 msgid "Do you want to:"
 msgstr "Chcete:"
 
-#: ../pytis/form/form.py:3581
+#: ../pytis/form/form.py:3610
 msgid "edit form"
 msgstr "editační formulář"
 
-#: ../pytis/form/form.py:3680
+#: ../pytis/form/form.py:3709
 msgid "Notification area"
 msgstr "Oznamovací oblast"
 
-#: ../pytis/form/form.py:3682
+#: ../pytis/form/form.py:3711
 msgid "Batch insertion progress indicator"
 msgstr "Ukazatel pozice dávkového vkládání"
 
-#: ../pytis/form/form.py:3711
+#: ../pytis/form/form.py:3740
 msgid "Save the current record and advance to the next one."
 msgstr "Uložit současný záznam a postoupit na následující záznam."
 
-#: ../pytis/form/form.py:3713
+#: ../pytis/form/form.py:3742
 msgid "Save the record and close the form."
 msgstr "Uložit záznam a uzavřít formulář."
 
-#: ../pytis/form/form.py:3717
+#: ../pytis/form/form.py:3746
 msgid "Close the form without saving"
 msgstr "Uzavřít formulář bez uložení dat"
 
-#: ../pytis/form/form.py:3722 ../pytis/form/search.py:624
+#: ../pytis/form/form.py:3751 ../pytis/form/search.py:624
 msgid "Next"
 msgstr "Další"
 
-#: ../pytis/form/form.py:3723
+#: ../pytis/form/form.py:3752
 msgid ""
 "Save the current record without closing the form to allow next record "
 "insertion."
 msgstr "Uložit záznam bez uzavření formuláře."
 
-#: ../pytis/form/form.py:3956
+#: ../pytis/form/form.py:3985
 msgid "Refresh view"
 msgstr "Aktualizovat náhled"
 
-#: ../pytis/form/form.py:3958
+#: ../pytis/form/form.py:3987
 msgid "Refresh the underlying database view."
 msgstr "Aktualizovat data databázového náhledu"
 
-#: ../pytis/form/form.py:3970
+#: ../pytis/form/form.py:3999
 msgid "Apply"
 msgstr "Aplikovat"
 
-#: ../pytis/form/form.py:3972
+#: ../pytis/form/form.py:4001
 msgid "Reload form data with current query field values."
 msgstr "Přenačíst data formuláře dle aktuálních hodnot políček dotazu."
 
-#: ../pytis/form/form.py:4000
+#: ../pytis/form/form.py:4029
 msgid "Query fields contain unapplied changes. Apply now?"
 msgstr "Políčka dotazu obsahují neuplatněné změny.  Aplikovat nyní?"
 
-#: ../pytis/form/form.py:4043
+#: ../pytis/form/form.py:4072
 msgid "unknown"
 msgstr "neznámo"
 
-#: ../pytis/form/form.py:4047
+#: ../pytis/form/form.py:4076
 #, python-format
 msgid "%s ago"
 msgstr "před %s"
 
-#: ../pytis/form/form.py:4048
+#: ../pytis/form/form.py:4077
 msgid "Last refreshed:"
 msgstr "Poslední aktualizace:"
 
-#: ../pytis/form/form.py:4083
+#: ../pytis/form/form.py:4112
 msgid "insert form"
 msgstr "vkládací formulář"
 
-#: ../pytis/form/form.py:4098
+#: ../pytis/form/form.py:4127
 msgid "view form"
 msgstr "náhledový formulář"
 
-#: ../pytis/form/form.py:4141
+#: ../pytis/form/form.py:4170
 msgid "Last record"
 msgstr "Poslední záznam"
 
-#: ../pytis/form/form.py:4145
+#: ../pytis/form/form.py:4174
 msgid "First record"
 msgstr "První záznam"
 
-#: ../pytis/form/form.py:4195
+#: ../pytis/form/form.py:4224
 msgid "Document"
 msgstr "Dokument"
 
-#: ../pytis/form/form.py:4204
+#: ../pytis/form/form.py:4233
 msgid "document view"
 msgstr "náhled dokumentu"
 
-#: ../pytis/form/form.py:4315
+#: ../pytis/form/form.py:4344
 msgid "file preview"
 msgstr "náhled souboru"
 
@@ -2809,12 +2809,12 @@ msgstr "Adresa"
 msgid "Current browser URI."
 msgstr "Aktuální adresa prohlížeče."
 
-#: ../pytis/form/screen.py:2357
+#: ../pytis/form/screen.py:2360
 #, python-format
 msgid "Unsupported file type: %s"
 msgstr "Nepodporovaný typ souboru: %s"
 
-#: ../pytis/form/screen.py:2363
+#: ../pytis/form/screen.py:2366
 #, python-format
 msgid "Loading document failed: %s"
 msgstr "Načtení dokumentu se nezdařilo: %s"

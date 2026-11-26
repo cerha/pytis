@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-13 21:59+0100\n"
+"POT-Creation-Date: 2026-11-26 22:33+0100\n"
 "PO-Revision-Date: 2011-12-29 14:58+0100\n"
 "Last-Translator: Pavel Vohnout <vohnout@officehouse.cz>\n"
 "Language-Team: Slovak <wiking@lists.freebsoft.org>\n"
@@ -289,15 +289,15 @@ msgstr ""
 msgid "JSON value doesn't match schema definition"
 msgstr ""
 
-#: ../pytis/presentation/field.py:743
+#: ../pytis/presentation/field.py:759
 msgid "Such value already exists."
 msgstr ""
 
-#: ../pytis/presentation/field.py:1176
+#: ../pytis/presentation/field.py:1192
 msgid "unlimited"
 msgstr ""
 
-#: ../pytis/presentation/spec.py:6151
+#: ../pytis/presentation/spec.py:6182
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"
