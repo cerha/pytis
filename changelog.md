@@ -77,6 +77,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - **Incompatible:** Allows SQLAlchemy 2.0 (was limited to 1.4.x).
   Applications whose database specifications were not verified with
   SQLAlchemy 2.0 must require `sqlalchemy~=1.4.0` themselves.
+- Depends on LCG 0.9.5 under Python 3 (`lcg.landing` and `Dropdown` argument
+  `menu` used by web forms), declared for all installations, not only by the
+  extra `wx`.
 
 ### Web
 - Fields with `nested_rows` are edited in edit forms as a table of the nested
@@ -121,8 +124,6 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([#563](https://itsng.oui.technology/its/issues/563)).
 - Fixed exporting a `BrowseForm` created without the `cell_editable`
   argument, which failed with an exception.
-- Requires the next release of LCG (`lcg.landing`, `Dropdown` argument
-  `menu`).
 
 ## 1.3.4 (2026-11-12)
 
