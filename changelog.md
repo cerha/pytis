@@ -21,6 +21,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   log of a million records) offers only the main page numbers (the first,
   the last, the neighbors of the current page and the round ones), as the
   export of thousands of page links took longer than a request may last.
+- The text search field of browse forms has no browser suggestions of the
+  former queries, so Enter submits the search at once (in Safari, the first
+  Enter only chose a suggestion).
 
 ## 1.4.0 (2026-11-26)
 

@@ -450,5 +450,8 @@ class TestBrowseForm:
             html = self._export(query=query, **{'list-form-controls-submitted': '1'})
             assert html.find(id='names-search-field')['value'] == query
             return [x.get_text() for x in html.select('.results')]
+        # Without the browser's suggestions (Safari submitted on the second Enter).
+        assert self._export(query='Ce')\
+            .find(id='names-search-field')['autocomplete'] == 'off'
         assert results('Ce') == ['Found 5 records matching the search expression.']
         assert results('Cek') == ['Found 1 record matching the search expression.']

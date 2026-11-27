@@ -2345,8 +2345,12 @@ class BrowseForm(LayoutForm):
             search_id = self._control_id('search-field') or ids.search
             content.insert(0, g.div(cls='query', style=style, content=(
                 g.label(_("Search expression") + ':', search_id),
+                # Without the browser's suggestions of the former queries,
+                # Safari takes the first Enter for choosing a suggestion, so
+                # the form was only submitted by the second one.
                 g.input(type='search', value=self._text_search_string,
-                        name='query', id=search_id, cls='text-search-field'),
+                        name='query', id=search_id, cls='text-search-field',
+                        autocomplete='off'),
                 g.hidden('show-search-field', '1' if show_search_field else ''),
                 # The submitted URI keeps the focus on the search field.  This
                 # button is the first submit button of the form, so it is also
