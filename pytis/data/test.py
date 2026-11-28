@@ -1054,6 +1054,22 @@ class MemData(unittest.TestCase):
         self._check_condition(pd.WM('b', wm('^B*')), ())
         self._check_condition(pd.WM('b', wm('.+')), ())
 
+    def test_wildcards_ignore_accents(self):
+        columns = (pd.ColumnSpec('a', pd.String()), pd.ColumnSpec('b', pd.String()))
+        data = [pd.Row([(c.id(), pd.Value(c.type(), v)) for c, v in zip(columns, values)])
+                for values in (('a', 'Čapek'), ('b', 'Capek'), ('c', 'Král'))]
+        self._data = pd.DataFactory(pd.MemData, columns, data=data).create()
+
+        def wm(pattern):
+            return pd.WMValue(pd.String(), pattern)
+        self._check_condition(pd.WM('b', wm('capek')), ('b',))
+        self._check_condition(pd.WM('b', wm('capek'), ignore_accents=True), ('a', 'b'))
+        self._check_condition(pd.WM('b', wm('čapek'), ignore_accents=True), ('a', 'b'))
+        self._check_condition(pd.WM('b', wm('*kral*'), ignore_accents=True), ('c',))
+        self._check_condition(pd.WM('b', wm('kral'), ignore_case=False, ignore_accents=True),
+                              ())
+        self._check_condition(pd.NW('b', wm('capek'), ignore_accents=True), ('c',))
+
     def test_fetch(self):
         v = ival(3)
         c = self._data.select(pd.EQ('x', v))

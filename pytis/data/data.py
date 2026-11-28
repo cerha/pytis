@@ -45,6 +45,7 @@ import copy
 import datetime
 import functools
 import operator
+import unicodedata
 
 import pytis.util
 from pytis.util import (
@@ -1241,13 +1242,16 @@ class MemData(Data):
         }
         if op_name in relational_operators.keys():
             def relop(row, op, args, kwargs):
-                def arg(a, ignore_case=False):
+                def arg(a, ignore_case=False, ignore_accents=False):
                     if isinstance(a, basestring):
                         v = row[a].value()
                     else:
                         v = a.value()
                     if ignore_case and isinstance(v, basestring):
                         v = v.lower()
+                    if ignore_accents and isinstance(v, basestring):
+                        v = ''.join(c for c in unicodedata.normalize('NFKD', v)
+                                    if not unicodedata.combining(c))
                     return v
                 return op(*[arg(a, **kwargs) for a in args])
             return lambda row: relop(row, relational_operators[op_name],
@@ -1438,7 +1442,7 @@ def NE(x, y, ignore_case=False):
     return Operator('NE', x, y, ignore_case=ignore_case, translation=t)
 
 
-def WM(x, y, ignore_case=True):
+def WM(x, y, ignore_case=True, ignore_accents=False):
     """Podmínkový operátor `WM` (\"wildcard matches\") porovnání dle vzoru.
 
     Arguments:
@@ -1448,14 +1452,17 @@ def WM(x, y, ignore_case=True):
         substituovat libovolným znakem)
       ignore_case (bool): zda má být ignorována velikost písměn (má-li to pro
         daný typ smysl)
+      ignore_accents (bool): ignore the diacritical marks (if it makes sense
+        for the type), so that 'capek' matches 'Čapek'.  PostgreSQL needs the
+        extension 'unaccent' in the database for that.
 
     Tento operátor je primitivní.
 
     """
-    return Operator('WM', x, y, ignore_case=ignore_case)
+    return Operator('WM', x, y, ignore_case=ignore_case, ignore_accents=ignore_accents)
 
 
-def NW(x, y, ignore_case=True):
+def NW(x, y, ignore_case=True, ignore_accents=False):
     """Podmínkový operátor negace porovnání dle vzoru.
 
     Arguments:
@@ -1464,12 +1471,14 @@ def NW(x, y, ignore_case=True):
         (lze substituovat čímkoliv) a '?' (lze substituovat libovolným znakem)
       ignore_case (bool): zda má být ignorována velikost písmen (má-li to pro
         daný typ smysl)
+      ignore_accents (bool): ignore the diacritical marks, see 'WM()'
 
     Tento operátor je vyjádřený pomocí jiných operátorů.
 
     """
-    t = NOT(WM(x, y, ignore_case=ignore_case))
-    return Operator('NW', x, y, ignore_case=ignore_case, translation=t)
+    t = NOT(WM(x, y, ignore_case=ignore_case, ignore_accents=ignore_accents))
+    return Operator('NW', x, y, ignore_case=ignore_case, ignore_accents=ignore_accents,
+                    translation=t)
 
 
 def LT(x, y, ignore_case=False):

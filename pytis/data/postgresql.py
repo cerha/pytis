@@ -1895,17 +1895,21 @@ class PostgreSQLStandardBindingHandler(PostgreSQLConnector, DBData):
                 a2 = self._pdbb_coalesce(t1, val)
                 t2 = arg2.type()
                 a2null = val.value() is None
-            if kwargs.get('ignore_case') and isinstance(t1, String) and isinstance(t2, String):
-                def fix_case(x):
-                    return x.wrap('lower')
-            else:
-                def fix_case(x):
-                    return x
+            strings = isinstance(t1, String) and isinstance(t2, String)
+            ignore_case = kwargs.get('ignore_case') and strings
+            ignore_accents = kwargs.get('ignore_accents') and strings
+
+            def normalize(x):
+                if ignore_case:
+                    x = x.wrap('lower')
+                if ignore_accents:
+                    x = x.wrap('unaccent')
+                return x
             if rel in ('=', '!=') and a2null:
                 relarg = _Query(' IS' + (' NOT' if rel == '!=' else '') + ' NULL')
             else:
-                relarg = _Query(rel + ' ') + fix_case(a2)
-            return (fix_case(a1) + ' ' + relarg).wrap()
+                relarg = _Query(rel + ' ') + normalize(a2)
+            return (normalize(a1) + ' ' + relarg).wrap()
         operators = {'EQ': '=',
                      'NE': '!=',
                      'LT': '<',

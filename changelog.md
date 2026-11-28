@@ -10,6 +10,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed file selection and other client dialogs failing with "result
   expired" after 30 seconds with Pytis2Go clients connected through RPyC.
 
+### Common
+- New argument `ignore_accents` of the operators `WM` and `NW` ignores the
+  diacritical marks, so that 'capek' matches 'Čapek'
+  ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension
+  `unaccent` in the database for that.
+
 ## 1.4.0 (2026-11-26)
 
 ### Wx application
