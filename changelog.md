@@ -16,6 +16,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension
   `unaccent` in the database for that.
 
+### Web
+- The page selection of very long browse forms (over 500 pages, such as a
+  log of a million records) offers only the main page numbers (the first,
+  the last, the neighbors of the current page and the round ones), as the
+  export of thousands of page links took longer than a request may last.
+
 ## 1.4.0 (2026-11-26)
 
 ### Wx application

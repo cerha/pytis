@@ -352,7 +352,8 @@ class TestBrowseForm:
         sorting = (('name', pd.ASCENDENT),)
         data_cls = pd.MemData
 
-    def _export(self, initials='ABCDE', lang='en', **params):
+    def _export(self, initials='ABCDE', lang='en', form_cls=pw.BrowseForm, form_kwargs={},
+                **params):
         """Return the parsed export of the form listing 125 names: Aak, Aal, ..., Eur.
 
         'initials' is a sequence of five initial strings of the names and
@@ -366,11 +367,11 @@ class TestBrowseForm:
         for i, name in enumerate(names):
             data.insert(pd.Row((('id', pd.ival(i)), ('name', pd.sval(name)))))
         view = spec.view_spec()
-        form = pw.BrowseForm(view, Request(dict(form_name='names', **params)),
-                             lambda row, kind, target: (
-                                 '/names' if row is None and kind == pw.UriType.RECORD else None
-                             ),
-                             pp.PresentedRow(view.fields(), data, None), name='names')
+        form = form_cls(view, Request(dict(form_name='names', **params)),
+                        lambda row, kind, target: (
+                            '/names' if row is None and kind == pw.UriType.RECORD else None
+                        ),
+                        pp.PresentedRow(view.fields(), data, None), name='names', **form_kwargs)
         context = export_context(lang)
         return bs4.BeautifulSoup(context.localize(form.export(context)), 'html.parser')
 
@@ -427,6 +428,22 @@ class TestBrowseForm:
         html = self._export()
         assert html.find(id='found-record') is None
         assert html.select('.results') == []
+
+    def test_page_selection_in_long_lists(self):
+        def pages(html):
+            selection = html.select_one('.list-form-controls.top .offset-selection')
+            return [a.get_text() for a in selection.select('.choices a')]
+        params = dict(limit='5', **{'list-form-controls-submitted': '1'})
+        initials = 'ABCDEFG'  # 175 records, 35 pages.
+        html = self._export(initials=initials, form_kwargs=dict(limits=(5, 10)), **params)
+        assert pages(html) == [str(i) for i in range(1, 36)]
+
+        class Form(pw.BrowseForm):
+            _MAX_PAGE_LINKS = 10
+        # Beyond the limit, only the first secondary page of each gap remains.
+        html = self._export(initials=initials, form_cls=Form,
+                            form_kwargs=dict(limits=(5, 10)), **params)
+        assert pages(html) == ['1', '2', '3', '4', '5', '10', '11', '20', '21', '30', '31', '35']
 
     def test_text_search_results(self):
         def results(query):

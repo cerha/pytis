@@ -1233,6 +1233,9 @@ class BrowseForm(LayoutForm):
     _SEARCH_STRING_SPLITTER = re.compile(r'([^\s"]+)|"([^"]*)"|„([^„”]*)”')
     """Determines whether the table is present on output even if it contains no rows."""
 
+    _MAX_PAGE_LINKS = 500
+    """The number of pages up to which the page selection offers all the pages."""
+
     def __init__(self, view, req, uri_provider, row, condition=None, arguments=None,
                  columns=None, sorting=None, transform_sorting=None, grouping=None, message=None,
                  limits=(25, 50, 100, 200, 500), limit=50, offset=0, search=None,
@@ -2274,13 +2277,24 @@ class BrowseForm(LayoutForm):
             # Without JavaScript, the page numbers are displayed directly, so only the
             # first, the last, the neighbors of the current page and the round page
             # numbers are displayed in long lists (the others are secondary).
+            # In very long lists (such as a log of a million records), the secondary
+            # page numbers are left out altogether: thousands of links would not
+            # help anybody and their export takes longer than a request may last.
             step = 10 ** max(1, len(str(pages)) - 2)
             offset_id = self._control_id('offset-selection', bottom)
+            choices = []
+            for i in range(pages):
+                secondary = (pages > 30 and 0 < i < pages - 1 and abs(i - page) > 3
+                             and (i + 1) % step != 0)
+                if secondary and pages > self._MAX_PAGE_LINKS and choices and choices[-1][3]:
+                    # Only the first of the secondary pages in a row remains, so
+                    # that the gap between the displayed numbers is marked.
+                    continue
+                choices.append((str(i + 1),
+                                self._control_uri(context, anchor=offset_id, offset=i * limit),
+                                i == page, secondary))
             offset_controls = g.span(lcg.DropdownSelection(
-                [(str(i + 1), self._control_uri(context, anchor=offset_id, offset=i * limit),
-                  i == page,
-                  pages > 30 and 0 < i < pages - 1 and abs(i - page) > 3 and (i + 1) % step != 0)
-                 for i in range(pages)],
+                choices,
                 # Translators: Paging controls allow navigation in long lists which are
                 # split into several pages.  The user can select a specific page or
                 # browse forward/backwards.
