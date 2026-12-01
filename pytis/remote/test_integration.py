@@ -29,6 +29,7 @@ running with transport='json' is skipped.
 from __future__ import unicode_literals
 from __future__ import print_function
 
+import hashlib
 import os
 import socket
 import threading
@@ -201,3 +202,54 @@ class TestRemoteLocal:
         with pytis.remote.make_temporary_file(suffix='.txt', mode='w') as f:
             with pytest.raises((TypeError, Exception)):
                 f.write(b'\x00\xff')
+
+
+class _TestAuthenticatedService(rpyc.Service):
+    """Service authenticating to `pytis.remote.remote.Connector` as Pytis2Go does."""
+
+    PASSWORD = '0123456789abcdef' * 4
+
+    @classmethod
+    def authenticate(cls, sock):
+        # Consume the client challenge and its hash sent by Connector.connect().
+        # Their validity is not checked here.
+        length = 2 * len(cls.PASSWORD)
+        data = b''
+        while len(data) < length:
+            data += sock.recv(length - len(data))
+        return sock, None
+
+    def exposed_authenticate_server(self, challenge):
+        # The same hash as computed by Connector.
+        if not isinstance(challenge, str):
+            challenge = str(challenge)
+        token = bytes(bytearray([ord(x) ^ ord(y) for x, y in zip(self.PASSWORD, challenge)]))
+        return hashlib.sha256(token).hexdigest().encode('ascii')
+
+    def exposed_wait(self, seconds):
+        time.sleep(seconds)
+        return 'done'
+
+
+class TestConnector:
+
+    def test_long_request(self, monkeypatch):
+        # Requests waiting for the user, such as file selection dialogs, may take
+        # arbitrarily long and must not fail on RPyC's sync_request_timeout.
+        monkeypatch.setitem(rpyc.core.protocol.DEFAULT_CONFIG, 'sync_request_timeout', 0.2)
+        port = _find_free_port()
+        server = ThreadedServer(_TestAuthenticatedService, port=port,
+                                authenticator=_TestAuthenticatedService.authenticate)
+        t = threading.Thread(target=server.start)
+        t.daemon = True
+        t.start()
+        time.sleep(0.1)  # Let the server start accepting connections.
+        try:
+            connector = pytis.remote.remote.Connector(_TestAuthenticatedService.PASSWORD)
+            connection = connector.connect('localhost', port)
+            try:
+                assert connection.root.wait(0.5) == 'done'
+            finally:
+                connection.close()
+        finally:
+            server.close()

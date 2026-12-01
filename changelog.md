@@ -4,6 +4,12 @@ All notable user visible changes to Pytis.  The entries are brief, see the
 documentation of the linked code for details.  The rules for maintaining this
 file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 
+## Unreleased
+
+### Wx application
+- Fixed file selection and other client dialogs failing with "result
+  expired" after 30 seconds with Pytis2Go clients connected through RPyC.
+
 ## 1.4.0 (2026-11-26)
 
 ### Wx application

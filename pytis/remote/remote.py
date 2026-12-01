@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2011-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -107,7 +107,9 @@ class Connector(object):
 
     def connect(self, host, port):
         client_challenge = self._challenge()
-        connection = rpyc.connect(host, port)
+        # Requests waiting for the user, such as file selection dialogs, may take
+        # arbitrarily long, so RPyC's default timeout (30s) must not apply.
+        connection = rpyc.connect(host, port, config=dict(sync_request_timeout=None))
         if hasattr(socket, 'fromfd'):
             fd = connection.fileno()
             sock = socket.fromfd(fd, socket.AF_INET, socket.SOCK_STREAM)
