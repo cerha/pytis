@@ -97,6 +97,23 @@ older pip, use the helper script to expand the group:
 python3 tools/dependency-group.py build | pip install -r /dev/stdin
 ```
 
+### Development installation
+
+To work on Pytis itself, install it from the working copy by a symbolic link
+instead of building a wheel:
+
+```
+pip install --group build
+make update
+make install
+```
+
+The `pytis` package in the virtual environment then points to the working
+copy, so the changes take effect without reinstalling.  The generated package
+data (translations and assets) are not tracked by git, so `make update` must be
+run first and again whenever translations, resources or JavaScript sources
+change.
+
 ## Changes
 
 User visible changes of each version are summarized in
