@@ -1233,8 +1233,13 @@ class BrowseForm(LayoutForm):
     _SEARCH_STRING_SPLITTER = re.compile(r'([^\s"]+)|"([^"]*)"|„([^„”]*)”')
     """Determines whether the table is present on output even if it contains no rows."""
 
-    _MAX_PAGE_LINKS = 500
-    """The number of pages up to which the page selection offers all the pages."""
+    _MAX_PAGE_LINKS = 100
+    """The number of pages up to which the page selection offers all the pages.
+
+    Longer lists offer approximately this number of the main page numbers (see
+    '_page_numbers()').
+
+    """
 
     def __init__(self, view, req, uri_provider, row, condition=None, arguments=None,
                  columns=None, sorting=None, transform_sorting=None, grouping=None, message=None,
@@ -2233,6 +2238,65 @@ class BrowseForm(LayoutForm):
         g = context.generator()
         return lcg.concat([g.div(msg, cls='results') for msg in messages if msg]) or None
 
+    @staticmethod
+    def _main_pages(current, pages, neighbors):
+        """Return the set of the main page numbers of the page selection.
+
+        Arguments:
+          current -- the number of the current page (counted from 1)
+          pages -- the total number of pages
+          neighbors -- the minimal number of steps by each order on each side
+            of the current page
+
+        The main page numbers go from the current page to both sides: at least
+        'neighbors' pages by one up to a multiple of ten, then at least
+        'neighbors' steps by tens up to a multiple of hundred, by hundreds up
+        to a multiple of thousand and so on up to the first and the last page.
+        Such as 3450 to 3470 by one, 3300 to 3600 by tens, 2000 to 5000 by
+        hundreds and the thousands for the current page 3457 and 'neighbors'
+        7.  The near pages are thus reachable directly and the distant ones in
+        a few steps.
+
+        """
+        result = {1, current, pages}
+        for direction in (-1, 1):
+            n, step, start = current, 1, current
+            while n > 1 if direction < 0 else n < pages:
+                n += direction * step
+                result.add(min(max(n, 1), pages))
+                if n % (10 * step) == 0 and direction * (n - start) >= neighbors * step:
+                    step *= 10
+                    start = n
+        return result
+
+    @classmethod
+    def _page_numbers(cls, current, pages):
+        """Return the sorted sequence of the page numbers of the page selection.
+
+        Arguments:
+          current -- the number of the current page (counted from 1)
+          pages -- the total number of pages
+
+        All the pages up to '_MAX_PAGE_LINKS' pages, otherwise the main page
+        numbers (see '_main_pages()') with the highest number of neighbors,
+        which doesn't exceed '_MAX_PAGE_LINKS' page numbers (if possible), so
+        that the selection has approximately the same length in all long
+        lists.  Thousands of links would not help anybody and their export
+        takes longer than a request may last (such as in a log of a million
+        records).
+
+        """
+        if pages <= cls._MAX_PAGE_LINKS:
+            return range(1, pages + 1)
+        neighbors = 0
+        result = cls._main_pages(current, pages, neighbors)
+        while True:
+            neighbors += 1
+            candidate = cls._main_pages(current, pages, neighbors)
+            if len(candidate) > cls._MAX_PAGE_LINKS:
+                return sorted(result)
+            result = candidate
+
     def _export_controls(self, context, page, pages, index_search_levels, bottom=False):
         if self._embed:
             return None
@@ -2274,25 +2338,11 @@ class BrowseForm(LayoutForm):
                 cls='limit-selection',
                 id=limit_id,
             ).export(context), cls='limit')
-            # Without JavaScript, the page numbers are displayed directly, so only the
-            # first, the last, the neighbors of the current page and the round page
-            # numbers are displayed in long lists (the others are secondary).
-            # In very long lists (such as a log of a million records), the secondary
-            # page numbers are left out altogether: thousands of links would not
-            # help anybody and their export takes longer than a request may last.
-            step = 10 ** max(1, len(str(pages)) - 2)
             offset_id = self._control_id('offset-selection', bottom)
-            choices = []
-            for i in range(pages):
-                secondary = (pages > 30 and 0 < i < pages - 1 and abs(i - page) > 3
-                             and (i + 1) % step != 0)
-                if secondary and pages > self._MAX_PAGE_LINKS and choices and choices[-1][3]:
-                    # Only the first of the secondary pages in a row remains, so
-                    # that the gap between the displayed numbers is marked.
-                    continue
-                choices.append((str(i + 1),
-                                self._control_uri(context, anchor=offset_id, offset=i * limit),
-                                i == page, secondary))
+            choices = [(str(n), self._control_uri(context, anchor=offset_id,
+                                                  offset=(n - 1) * limit),
+                        n == page + 1)
+                       for n in self._page_numbers(page + 1, pages)]
             offset_controls = g.span(lcg.DropdownSelection(
                 choices,
                 # Translators: Paging controls allow navigation in long lists which are

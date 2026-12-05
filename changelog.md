@@ -17,10 +17,15 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `unaccent` in the database for that.
 
 ### Web
-- The page selection of very long browse forms (over 500 pages, such as a
-  log of a million records) offers only the main page numbers (the first,
-  the last, the neighbors of the current page and the round ones), as the
+- The page selection of browse forms over 100 pages offers about 100 main
+  page numbers instead of all the pages (both with and without JavaScript),
+  so that very long forms (such as a log of a million records) load, as the
   export of thousands of page links took longer than a request may last.
+  The main page numbers go from the current page to both sides: at least a
+  few pages by one up to a multiple of ten, at least a few steps by tens up
+  to a multiple of hundred, by hundreds up to a multiple of thousand and so
+  on up to the first and the last page, with as many steps as fit, so that
+  both the near and the distant pages are reachable.
 - The text search field of browse forms has no browser suggestions of the
   former queries, so Enter submits the search at once (in Safari, the first
   Enter only chose a suggestion).

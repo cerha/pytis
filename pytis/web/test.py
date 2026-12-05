@@ -435,15 +435,60 @@ class TestBrowseForm:
             return [a.get_text() for a in selection.select('.choices a')]
         params = dict(limit='5', **{'list-form-controls-submitted': '1'})
         initials = 'ABCDEFG'  # 175 records, 35 pages.
-        html = self._export(initials=initials, form_kwargs=dict(limits=(5, 10)), **params)
+        html = self._export(initials=initials, form_kwargs=dict(limits=(5, 10)),
+                            offset='110', **params)
+        # All the pages are offered up to '_MAX_PAGE_LINKS'.
         assert pages(html) == [str(i) for i in range(1, 36)]
 
         class Form(pw.BrowseForm):
-            _MAX_PAGE_LINKS = 10
-        # Beyond the limit, only the first secondary page of each gap remains.
+            _MAX_PAGE_LINKS = 20
+        # Beyond the limit, only the main pages are offered (page 23 is current).
         html = self._export(initials=initials, form_cls=Form,
-                            form_kwargs=dict(limits=(5, 10)), **params)
-        assert pages(html) == ['1', '2', '3', '4', '5', '10', '11', '20', '21', '30', '31', '35']
+                            form_kwargs=dict(limits=(5, 10)), offset='110', **params)
+        assert pages(html) == ['1', '10'] + [str(i) for i in range(20, 31)] + ['35']
+
+    def test_main_pages(self):
+        def main_pages(current, neighbors, pages=20000):
+            return sorted(pw.BrowseForm._main_pages(current, pages, neighbors))
+        # At least 'neighbors' steps by one up to a multiple of ten, then by
+        # tens up to a multiple of hundred, by hundreds up to a multiple of
+        # thousand and so on (to both sides).
+        assert main_pages(3457, 7) == (
+            [1, 1000] +
+            list(range(2000, 3300, 100)) +
+            list(range(3300, 3450, 10)) +
+            list(range(3450, 3471)) +
+            list(range(3480, 3600, 10)) +
+            list(range(3600, 5000, 100)) +
+            list(range(5000, 20001, 1000))
+        )
+        # Only up to the nearest multiple with no neighbors required.
+        assert main_pages(3457, 0) == (
+            [1, 1000, 2000, 3000, 3100, 3200, 3300, 3400, 3410, 3420, 3430, 3440] +
+            list(range(3450, 3461)) +
+            [3470, 3480, 3490, 3500, 3600, 3700, 3800, 3900, 4000] +
+            list(range(5000, 10001, 1000)) + [20000]
+        )
+        # 'neighbors' + 9 pages at most by one to one side.
+        assert [n for n in main_pages(3456, 5) if 3440 < n < 3480] == list(range(3450, 3471))
+        # Near the first and the last page.
+        assert main_pages(3, 1) == list(range(1, 11)) + list(range(20, 101, 10)) + \
+            list(range(200, 1001, 100)) + list(range(2000, 10001, 1000)) + [20000]
+        assert main_pages(35, 1, pages=35) == [1, 10, 20, 30, 31, 32, 33, 34, 35]
+
+    def test_page_numbers(self):
+        def page_numbers(current, pages):
+            return list(pw.BrowseForm._page_numbers(current, pages))
+        assert page_numbers(57, 100) == list(range(1, 101))
+        # Approximately '_MAX_PAGE_LINKS' page numbers in longer lists.
+        for current, pages, count in ((57, 120, 94), (3457, 5000, 87), (3457, 20000, 93),
+                                      (123457, 1000000, 92)):
+            numbers = page_numbers(current, pages)
+            assert len(numbers) == count
+            assert numbers == sorted(set(numbers))
+            assert {1, current, pages} <= set(numbers)
+        # Over the limit, when even the minimal main page numbers exceed it.
+        assert len(page_numbers(500000, 1000000)) == 101
 
     def test_text_search_results(self):
         def results(query):
