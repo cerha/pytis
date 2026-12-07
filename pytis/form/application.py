@@ -2265,7 +2265,12 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
                     command = ('open', path)
                     shell = False
                 elif mime_type:
-                    # Find the viewer through mailcap.
+                    # Find the viewer through mailcap.  'xdg-open' would respect
+                    # the viewer chosen by the user and remove the dependency on
+                    # 'standard-mailcap' (Python 3.13+), but it returns
+                    # immediately rather than when the viewer is closed, so the
+                    # temporary file passed by the caller might be removed
+                    # before the viewer opens it.
                     import mailcap
                     match = mailcap.findmatch(mailcap.getcaps(), mime_type)[1]
                     if match:
