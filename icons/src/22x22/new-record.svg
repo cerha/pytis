@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+<defs>
+<linearGradient id="fp" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#eeeeec"/>
+</linearGradient>
+</defs>
+<rect x="2.5" y="1.5" width="17" height="19" rx="1" fill="url(#fp)" stroke="#888a85"/>
+<path d="M5 5.5H8" stroke="#888a85"/>
+<path d="M9 5.5H17" stroke="#babdb6"/>
+<path d="M5 9.5H8" stroke="#888a85"/>
+<path d="M9 9.5H17" stroke="#babdb6"/>
+<path d="M5 13.5H8" stroke="#888a85"/>
+<path d="M9 13.5H17" stroke="#babdb6"/>
+<path d="M5 17.5H8" stroke="#888a85"/>
+<path d="M9 17.5H17" stroke="#babdb6"/>
+<defs>
+<filter id="sb" x="-1" y="-1" width="3" height="3">
+<feGaussianBlur stdDeviation="0.924"/>
+</filter>
+</defs>
+<path d="M16.00 1.30L17.23 3.80L19.99 4.20L18.00 6.15L18.47 8.90L16.00 7.60L13.53 8.90L14.00 6.15L12.01 4.20L14.77 3.80Z" fill="#edd400" stroke="#edd400" stroke-width="2.3100000000000005" stroke-linejoin="round" filter="url(#sb)"/>
+<path d="M16.00 1.30L17.23 3.80L19.99 4.20L18.00 6.15L18.47 8.90L16.00 7.60L13.53 8.90L14.00 6.15L12.01 4.20L14.77 3.80Z" fill="#fce94f" stroke="#fce94f" stroke-width="1.26" stroke-linejoin="round"/>
+<path d="M16.00 1.30L17.23 3.80L19.99 4.20L18.00 6.15L18.47 8.90L16.00 7.60L13.53 8.90L14.00 6.15L12.01 4.20L14.77 3.80Z" fill="white" stroke="#fff6b0" stroke-width=".5" stroke-linejoin="round"/>
+</svg>

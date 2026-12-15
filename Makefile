@@ -24,7 +24,7 @@ clean-obsolete:
 assets: sync-assets javascript
 
 sync-assets:
-	git ls-files resources icons help | rsync -a --info=name --delete --files-from=- ./ pytis/assets/
+	git ls-files resources icons help | grep -v '^icons/src/' | rsync -a --info=name --delete --files-from=- ./ pytis/assets/
 
 javascript: $(js_out)
 

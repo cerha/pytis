@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<linearGradient id="th" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#eeeeec"/>
+<stop offset="1" stop-color="#d3d7cf"/>
+</linearGradient>
+</defs>
+<rect x="3.5" y="0.5" width="12" height="15" fill="white" stroke="#888a85"/>
+<rect x="4" y="1" width="11" height="2" fill="url(#th)"/>
+<path d="M4 3.5H15" stroke="#babdb6"/>
+<path d="M4 6.5H15" stroke="#babdb6"/>
+<path d="M4 9.5H15" stroke="#babdb6"/>
+<path d="M4 12.5H15" stroke="#babdb6"/>
+<path d="M6.5 1V15" stroke="#babdb6"/>
+<path d="M11.5 1V15" stroke="#babdb6"/>
+<defs>
+<linearGradient id="ag1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset=".5" stop-color="#729fcf"/>
+<stop offset=".51" stop-color="#3465a4"/>
+<stop offset="1" stop-color="#204a87"/>
+</linearGradient>
+<clipPath id="ac1">
+<path d="M9.5 8.1 L5.0 8.1 L5.0 6.5 L0.5 10.5 L5.0 14.5 L5.0 12.9 L9.5 12.9Z"/>
+</clipPath>
+</defs>
+<path d="M9.5 8.1 L5.0 8.1 L5.0 6.5 L0.5 10.5 L5.0 14.5 L5.0 12.9 L9.5 12.9Z" fill="url(#ag1)"/>
+<path d="M9.5 8.1 L5.0 8.1 L5.0 6.5 L0.5 10.5 L5.0 14.5 L5.0 12.9 L9.5 12.9Z" fill="none" stroke="white" stroke-opacity=".45" stroke-width="2" clip-path="url(#ac1)" stroke-linejoin="round"/>
+<path d="M9.5 8.1 L5.0 8.1 L5.0 6.5 L0.5 10.5 L5.0 14.5 L5.0 12.9 L9.5 12.9Z" fill="none" stroke="#204a87" stroke-linejoin="round"/>
+</svg>

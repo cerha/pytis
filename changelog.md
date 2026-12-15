@@ -7,6 +7,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 ## Unreleased
 
 ### Wx application
+- New icons of the toolbar, the menus, the status bar and the form fields,
+  redrawn in a uniform style based on the Tango and GNOME icons.
 - Fixed file selection and other client dialogs failing with "result
   expired" after 30 seconds with Pytis2Go clients connected through RPyC.
 

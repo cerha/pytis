@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<path d="M1.7 8L3.5 1L5.5 1L7.3 8L5.3 8L4.5 3.6L3.7 8ZM3.5 5L5.5 5L5.5 6L3.5 6Z" fill="#2e3436"/>
+<path d="M2 9L7 9L7 10.5L4 13.5L7 13.5L7 15L2 15L2 13.5L5 10.5L2 10.5Z" fill="#2e3436"/>
+<defs>
+<linearGradient id="ag13" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset=".5" stop-color="#729fcf"/>
+<stop offset=".51" stop-color="#3465a4"/>
+<stop offset="1" stop-color="#204a87"/>
+</linearGradient>
+<clipPath id="ac13">
+<path d="M11.48 2.5 L11.48 9.0 L9.5 9.0 L12.5 13.5 L15.5 9.0 L13.52 9.0 L13.52 2.5Z"/>
+</clipPath>
+</defs>
+<path d="M11.48 2.5 L11.48 9.0 L9.5 9.0 L12.5 13.5 L15.5 9.0 L13.52 9.0 L13.52 2.5Z" fill="url(#ag13)"/>
+<path d="M11.48 2.5 L11.48 9.0 L9.5 9.0 L12.5 13.5 L15.5 9.0 L13.52 9.0 L13.52 2.5Z" fill="none" stroke="white" stroke-opacity=".45" stroke-width="2" clip-path="url(#ac13)" stroke-linejoin="round"/>
+<path d="M11.48 2.5 L11.48 9.0 L9.5 9.0 L12.5 13.5 L15.5 9.0 L13.52 9.0 L13.52 2.5Z" fill="none" stroke="#204a87" stroke-linejoin="round"/>
+</svg>

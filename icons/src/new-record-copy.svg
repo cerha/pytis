@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<linearGradient id="pa" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#eeeeec"/>
+</linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="10" height="11" rx="1" fill="url(#pa)" stroke="#888a85"/>
+<path d="M2 3.5H4" stroke="#888a85"/>
+<path d="M5 3.5H9" stroke="#babdb6"/>
+<path d="M2 6.5H4" stroke="#888a85"/>
+<path d="M5 6.5H9" stroke="#babdb6"/>
+<path d="M2 9.5H4" stroke="#888a85"/>
+<path d="M5 9.5H9" stroke="#babdb6"/>
+<defs>
+<linearGradient id="pb" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#eeeeec"/>
+</linearGradient>
+</defs>
+<rect x="4.5" y="4.5" width="10" height="11" rx="1" fill="url(#pb)" stroke="#888a85"/>
+<path d="M6 7.5H8" stroke="#888a85"/>
+<path d="M9 7.5H13" stroke="#babdb6"/>
+<path d="M6 10.5H8" stroke="#888a85"/>
+<path d="M9 10.5H13" stroke="#babdb6"/>
+<path d="M6 13.5H8" stroke="#888a85"/>
+<path d="M9 13.5H13" stroke="#babdb6"/>
+<defs>
+<filter id="sb" x="-1" y="-1" width="3" height="3">
+<feGaussianBlur stdDeviation="0.682"/>
+</filter>
+</defs>
+<path d="M12.00 1.90L12.91 3.75L14.95 4.04L13.47 5.48L13.82 7.51L12.00 6.55L10.18 7.51L10.53 5.48L9.05 4.04L11.09 3.75Z" fill="#edd400" stroke="#edd400" stroke-width="1.7050000000000003" stroke-linejoin="round" filter="url(#sb)"/>
+<path d="M12.00 1.90L12.91 3.75L14.95 4.04L13.47 5.48L13.82 7.51L12.00 6.55L10.18 7.51L10.53 5.48L9.05 4.04L11.09 3.75Z" fill="#fce94f" stroke="#fce94f" stroke-width="0.9299999999999999" stroke-linejoin="round"/>
+<path d="M12.00 1.90L12.91 3.75L14.95 4.04L13.47 5.48L13.82 7.51L12.00 6.55L10.18 7.51L10.53 5.48L9.05 4.04L11.09 3.75Z" fill="white" stroke="#fff6b0" stroke-width=".5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<defs>
+<linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#729fcf"/>
+</linearGradient>
+</defs>
+<path d="M11.82842712474619 7.82842712474619L14.65685424949238 10.65685424949238" stroke="#555753" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="9" cy="5" r="3.5" fill="url(#lens)" fill-opacity=".8" stroke="#555753" stroke-width="1.5"/>
+<defs>
+<linearGradient id="ag7" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset=".5" stop-color="#729fcf"/>
+<stop offset=".51" stop-color="#3465a4"/>
+<stop offset="1" stop-color="#204a87"/>
+</linearGradient>
+<clipPath id="ac7">
+<path d="M7.5 9.9 L4.5 9.9 L4.5 8.5 L0.5 12.0 L4.5 15.5 L4.5 14.1 L7.5 14.1Z"/>
+</clipPath>
+</defs>
+<path d="M7.5 9.9 L4.5 9.9 L4.5 8.5 L0.5 12.0 L4.5 15.5 L4.5 14.1 L7.5 14.1Z" fill="url(#ag7)"/>
+<path d="M7.5 9.9 L4.5 9.9 L4.5 8.5 L0.5 12.0 L4.5 15.5 L4.5 14.1 L7.5 14.1Z" fill="none" stroke="white" stroke-opacity=".45" stroke-width="2" clip-path="url(#ac7)" stroke-linejoin="round"/>
+<path d="M7.5 9.9 L4.5 9.9 L4.5 8.5 L0.5 12.0 L4.5 15.5 L4.5 14.1 L7.5 14.1Z" fill="none" stroke="#204a87" stroke-linejoin="round"/>
+</svg>
