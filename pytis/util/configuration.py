@@ -1240,7 +1240,7 @@ class Configuration(object):
 
     class _Option_filter_color(ColorOption):
         u"""Barva záhlaví tabulky při zapnutém filtrování."""
-        _DEFAULT = '#82c882'
+        _DEFAULT = '#aeec72'
 
     class _Option_api_key(Option):
         """Keys for the REST API framework authentication.

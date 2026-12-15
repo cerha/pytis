@@ -9,8 +9,17 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 ### Wx application
 - New icons of the toolbar, the menus, the status bar and the form fields,
   redrawn in a uniform style based on the Tango and GNOME icons.
+- The toolbar icons are 22x22 pixels and the icons of the toolbar, the
+  menus and the status bar use their double resolution variants on HiDPI
+  displays (new argument `target` of [`get_icon()`](pytis/form/screen.py)).
+  Help, Exit, Print, Export, Import and the status bar messages use the
+  icons of Pytis instead of the system theme.
+- The default `filter_color` (the column header of filtered forms) is a
+  lighter green matching the filter icon
+  ([`configuration.py`](pytis/util/configuration.py)).
 - Fixed file selection and other client dialogs failing with "result
   expired" after 30 seconds with Pytis2Go clients connected through RPyC.
+- Fixed the missing icon of menu items with `Command(app.exit)`.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

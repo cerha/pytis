@@ -143,8 +143,10 @@ if __debug__:
 
 
 COMMAND_ICONS = (
-    (Command(Application.help), wx.ART_HELP),
-    (Command(Application.exit), wx.ART_QUIT),
+    (Command(Application.help), 'help'),
+    (Command(Application.exit), 'exit'),
+    # Used by applications through the API as Command(app.exit).
+    (Command(Application.api_exit), 'exit'),
     (Command(Application.move_tab), 'go-forward'),
     (Command(Application.move_tab, back=True), 'go-back'),
     (Command(Application.close_tab), 'close'),
@@ -157,8 +159,8 @@ COMMAND_ICONS = (
     (Command(Form.leave_form), 'close'),
     (Command(InnerForm.describe), 'describe'),
     (Command(InnerForm.aggregation_menu), 'aggregate'),
-    (Command(InnerForm.print_menu), wx.ART_PRINT),
-    (Command(BrowseForm.printout), wx.ART_PRINT),
+    (Command(InnerForm.print_menu), 'print'),
+    (Command(BrowseForm.printout), 'print'),
     (Command(InputField.reset), wx.ART_UNDO),
     (Command(TextField.cut), wx.ART_CUT),
     (Command(TextField.copy), wx.ART_COPY),
@@ -186,8 +188,8 @@ COMMAND_ICONS = (
     (Command(ListForm.filter_by_cell), 'filter-by-cell'),
     (Command(ListForm.autofilter), 'autofilter'),
     (Command(ListForm.incremental_search), 'search-incremental'),
-    (Command(ListForm.export_file), wx.ART_FILE_SAVE),  # 'export'),
-    (Command(ListForm.import_interactive), wx.ART_FILE_OPEN),  # 'import'),
+    (Command(ListForm.export_file), 'export'),
+    (Command(ListForm.import_interactive), 'import'),
     # (Command(ListForm.insert_line, before=True, copy=True), 'insert-line-before-copy'),
     # (Command(ListForm.insert_line, before=True), 'insert-line-before'),
     # (Command(ListForm.insert_line, copy=True), 'insert-line-copy'),

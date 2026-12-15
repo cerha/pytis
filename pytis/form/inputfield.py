@@ -2456,7 +2456,7 @@ class StructuredTextField(TextField):
 
     def _create_widget(self, parent, ctrl):
         widget = super(StructuredTextField, self)._create_widget(parent, ctrl)
-        toolbar = wx_toolbar(parent, self._toolbar_commands())
+        toolbar = wx_toolbar(parent, self._toolbar_commands(), small=True)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(toolbar, 0, wx.EXPAND)
         sizer.Add(widget, 1, wx.EXPAND)

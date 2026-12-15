@@ -555,7 +555,7 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             icon = None
         else:
             kind = wx.ITEM_NORMAL
-            icon = get_icon(item.icon or command_icon(item.command))
+            icon = get_icon(item.icon or command_icon(item.command), target=parent)
         mitem = wx.MenuItem(menu, -1, title or item.title, item.help or "", kind=kind)
         wx_callback(wx.EVT_MENU, parent, on_invoke_command, source=mitem)
         wx_callback(wx.EVT_UPDATE_UI, parent, on_ui_event, source=mitem)
@@ -1856,9 +1856,9 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             # to appear before the status bar is initialized.
             return
         if kind == 'warning':
-            app.status.message.icon = wx.ART_WARNING
+            app.status.message.icon = 'warning'
         elif kind == 'error':
-            app.status.message.icon = wx.ART_ERROR
+            app.status.message.icon = 'error'
         else:
             app.status.message.icon = None
         app.status.message.text = message

@@ -272,7 +272,7 @@ class GenericDialog(Dialog):
         pass
 
     def _create_icon(self, icon_id):
-        icon = get_icon(icon_id, type=wx.ART_MESSAGE_BOX, size=(48, 48))
+        icon = get_icon(icon_id, type='dialog')
         if icon:
             return wx.StaticBitmap(self._dialog, -1, icon)
         else:

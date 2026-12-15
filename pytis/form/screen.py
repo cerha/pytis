@@ -1004,7 +1004,7 @@ class StatusBar(object):
                 if icon is not None:
                     # Make sure text padding is added to make space for the icon.
                     self._update_text(self._text)
-                    bitmap = get_icon(icon)
+                    bitmap = get_icon(icon, target=self._sb)
                     if bitmap:
                         self._bitmap = bmp = wx.StaticBitmap(self._sb, bitmap=bitmap)
                         wx_callback(wx.EVT_LEFT_DOWN, bmp, self._on_click)
@@ -1482,8 +1482,8 @@ class FormStateToolbarControl(wx.BitmapButton):
     def __init__(self, parent, command, size=None):
         self._toolbar = parent
         self._command = command
-        self._bitmaps = [get_icon(icon, type=wx.ART_TOOLBAR) or
-                         get_icon(wx.ART_ERROR, type=wx.ART_TOOLBAR)
+        self._bitmaps = [get_icon(icon, type='toolbar', target=parent) or
+                         get_icon(wx.ART_ERROR, type='toolbar', target=parent)
                          for icon in self._ICONS]
         self._current_bitmap = self._bitmaps[0]
         wx.BitmapButton.__init__(self, parent, -1, self._current_bitmap,
@@ -1558,8 +1558,8 @@ class KeyboardSwitcher(wx.BitmapButton, CommandHandler):
     def __init__(self, parent, command, size=None):
         self._toolbar = parent
         layouts = pytis.config.keyboard_layouts
-        self._bitmaps = dict([(icon, get_icon(icon, type=wx.ART_TOOLBAR) or
-                               get_icon(wx.ART_ERROR, type=wx.ART_TOOLBAR))
+        self._bitmaps = dict([(icon, get_icon(icon, type='toolbar', target=parent) or
+                               get_icon(wx.ART_ERROR, type='toolbar', target=parent))
                               for title, icon, command in layouts])
         self._menu = [MenuItem(title, command=Command(self.switch_layout, system_command, icon))
                       for title, icon, system_command in layouts]
@@ -2053,7 +2053,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                       _("Location"),
                       _("Current browser URI."),
                       ctrl=(LocationBar, dict(size=(600, None), editable=False))),
-        ))
+        ), small=True)
 
     def load_html(self, html, base_uri='', restrict_navigation=None, on_navigation=None,
                   resource_provider=None):
@@ -2568,7 +2568,22 @@ def command_icon(command):
     return icon
 
 
-def get_icon(icon_id, type=wx.ART_MENU, size=(16, 16)):
+ICON_TYPES = {
+    'small': ((16, 16), wx.ART_MENU),
+    'toolbar': ((22, 22), wx.ART_TOOLBAR),
+    'button': ((16, 16), wx.ART_BUTTON),
+    'dialog': ((48, 48), wx.ART_MESSAGE_BOX),
+}
+"""Icon types for 'get_icon()' as (size, wx.ArtProvider client) keyed by type.
+
+'small' is used for the icons of menus, fields, the status bar etc.,
+'toolbar' for the application toolbar and form toolbars, 'button' for the
+icons of buttons and 'dialog' for the icons of message dialogs.
+
+"""
+
+
+def get_icon(icon_id, type='small', target=None):
     """Get icon by id and return the corresponding `wx.Bitmap` instance.
 
     Arguments:
@@ -2578,39 +2593,62 @@ def get_icon(icon_id, type=wx.ART_MENU, size=(16, 16)):
         within `pytis.config.icon_path` with either `.png` or `.svg` file name
         extension (added automatically, so the identifier is just the base file
         name without extension).
-      type: Only relevant for `wx.ArtProvider` icons.
-      size: Unused for PNG icons, selects the preferred size (if available) for
-        `wx.ArtProvider` icons and used to scale SVG icons to given target
-        bitmap size.
+      type: Icon type as one of `ICON_TYPES` keys determining the icon size
+        (and the client of `wx.ArtProvider` icons).  PNG icons of other sizes
+        than 16x16 are searched in subdirectories named by the size, such as
+        '22x22' or '48x48'.  If the icon is not found there, the nearest
+        smaller size of `ICON_TYPES` is used (down to 16x16) centered within
+        the requested size (without scaling).  The
+        size also selects the preferred size (if available) for
+        `wx.ArtProvider` icons and is used to scale SVG icons.
+      target: The window where the icon is going to be displayed.  If given,
+        the resolution of the returned bitmap matches the scale factor of the
+        window, so the double resolution variant of the icon (searched as a
+        PNG file with '@2x' appended to its base name) is used on HiDPI
+        displays when available.  The bitmap of the normal resolution is
+        returned when no target is given or when `wx.BitmapBundle` is not
+        supported (wxPython older than 4.2).  The resolution is chosen once,
+        when the bitmap is created, so it doesn't follow moving the window to
+        a display of a different scale.  Returning `wx.BitmapBundle`, which
+        chooses the resolution on each drawing, was given up in favor of a
+        single return type usable everywhere (also for drawing in a DC or
+        composing bitmaps), as the applications mostly run through X2Go,
+        where the whole display has the same scale.
 
     Returns:
       The `wx.Bitmap` instance or None if an icon for given identifier is not
       found.
 
     """
-    def find_file(icon_id, size):
-        for directory in pytis.config.icon_path:
-            for ext in ('.png', '.svg'):
-                if ext == '.png' and size == (48, 48):
-                    directory = os.path.join(directory, '48x48')
-                filename = os.path.join(directory, icon_id) + ext
+    def find_file(icon_id, scale, sizes):
+        # Return the file name and the logical size of the icon found or (None, None).
+        suffix = '@2x.png' if scale == 2 else '.png'
+        for png_size in sizes:
+            subdir = '%dx%d' % png_size if png_size != (16, 16) else ''
+            for directory in pytis.config.icon_path:
+                filename = os.path.join(directory, subdir, icon_id + suffix)
                 if os.path.exists(filename):
-                    return filename
-        return None
+                    return filename, png_size
+        if scale == 1:
+            for directory in pytis.config.icon_path:
+                filename = os.path.join(directory, icon_id + '.svg')
+                if os.path.exists(filename):
+                    return filename, size
+        return None, None
 
-    if icon_id is None:
-        bitmap = None
-    elif (sys.version_info[0] == 2 and icon_id.startswith('wx') or
-          sys.version_info[0] > 2 and isinstance(icon_id, bytes)):
-        bitmap = wx.ArtProvider.GetBitmap(icon_id, type, size)
-    else:
-        filename = find_file(icon_id, size)
-        if not filename:
-            log(OPERATIONAL, "Could not find icon file {}.(svg|png) {}x{}:".format(
-                icon_id, size[0], size[1]), pytis.config.icon_path)
-            return None
+    def load_image(filename, file_size, scale):
         if filename.endswith('.png'):
             img = wx.Image(filename, type=wx.BITMAP_TYPE_PNG)
+            if file_size != size:
+                # Center the smaller icon in a fully transparent image of the requested size.
+                if not img.HasAlpha():
+                    img.InitAlpha()
+                width, height = size[0] * scale, size[1] * scale
+                centered = wx.Image(width, height)
+                centered.InitAlpha()
+                centered.SetAlpha(bytearray(width * height))
+                centered.Paste(img, (width - img.Width) // 2, (height - img.Height) // 2)
+                img = centered
         else:
             import cairosvg
             with open(filename) as f:
@@ -2618,7 +2656,33 @@ def get_icon(icon_id, type=wx.ART_MENU, size=(16, 16)):
             png = cairosvg.svg2png(data, parent_width=size[0], parent_height=size[1])
             img = wx.Image(io.BytesIO(png), wx.BITMAP_TYPE_PNG
                            ).Scale(size[0], size[1], wx.IMAGE_QUALITY_HIGH)
-        bitmap = wx.Bitmap(img)
+        return img
+
+    size, client = ICON_TYPES[type]
+    hidpi = target is not None and hasattr(wx, 'BitmapBundle')
+    if icon_id is None:
+        bitmap = None
+    elif (sys.version_info[0] == 2 and icon_id.startswith('wx') or
+          sys.version_info[0] > 2 and isinstance(icon_id, bytes)):
+        if hidpi:
+            bitmap = wx.ArtProvider.GetBitmapBundle(icon_id, client, size).GetBitmapFor(target)
+        else:
+            bitmap = wx.ArtProvider.GetBitmap(icon_id, client, size)
+    else:
+        sizes = sorted(set(x for x, client in ICON_TYPES.values() if x <= size), reverse=True)
+        filename, file_size = find_file(icon_id, 1, sizes)
+        if not filename:
+            log(OPERATIONAL, "Could not find icon file {}.(svg|png) {}x{}:".format(
+                icon_id, size[0], size[1]), pytis.config.icon_path)
+            return None
+        bitmap = wx.Bitmap(load_image(filename, file_size, 1))
+        if hidpi:
+            bitmaps = [bitmap]
+            # Only take the double resolution variant of the same drawing.
+            filename, file_size = find_file(icon_id, 2, (file_size,))
+            if filename:
+                bitmaps.append(wx.Bitmap(load_image(filename, file_size, 2)))
+            bitmap = wx.BitmapBundle.FromBitmaps(bitmaps).GetBitmapFor(target)
     if bitmap and bitmap.IsOk():
         return bitmap
     else:
@@ -2694,7 +2758,7 @@ def wx_button(parent, label=None, icon=None, bitmap=None, id=-1, noborder=False,
 
     """
     if not bitmap and icon:
-        bitmap = get_icon(icon, type=wx.ART_TOOLBAR)
+        bitmap = get_icon(icon, type='button')
     style = 0
     if noborder:
         style |= wx.BORDER_NONE
@@ -2929,13 +2993,17 @@ def wx_text_view(parent, content, format=None, width=None, height=None, resource
         return browser
 
 
-def wx_toolbar(parent, items):
+def wx_toolbar(parent, items, small=False):
     """Return `wx.ToolBar` instance created from given specification of items.
 
     Arguments:
       parent: Parent `wx.Window` instance.
       items: Sequence of toolbar items as `UICommand` instances or such
         sequences (representing groups to be delimited by a separator).
+      small: Use small (16x16) icons instead of the toolbar size (see
+        `ICON_TYPES`).  Doesn't apply to items with a custom control.
+        Probably temporary, used by the toolbars still missing the icons of
+        the toolbar size.
 
     """
     if isinstance(parent, wx.Frame):
@@ -2957,7 +3025,10 @@ def wx_toolbar(parent, items):
                 kwargs = {}
             else:
                 assert icon is not None, command
-                ctrl, kwargs = wx_button, dict(icon=icon, noborder=True)
+                ctrl, kwargs = wx_button, dict(icon=icon, noborder=True,
+                                               bitmap=get_icon(icon, target=toolbar,
+                                                               type='small' if small
+                                                               else 'toolbar'))
             size = tuple(x or 32 for x in kwargs.pop('size', (None, None)))
             tool = toolbar.AddControl(ctrl(toolbar, command=command, size=size, **kwargs))
             toolbar.SetToolShortHelp(tool.GetId(), item.title())

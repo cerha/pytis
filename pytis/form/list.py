@@ -599,7 +599,7 @@ class ListForm(RecordForm, Refreshable):
                     icon = 'minimize-up' if on_top else 'minimize-down'
             else:
                 icon = 'move-down' if on_top else 'move-up'
-            bitmap = get_icon(icon, type=wx.ART_TOOLBAR)
+            bitmap = get_icon(icon, type='button')
             button.SetBitmapLabel(bitmap)
 
     def _on_move_query_fields(self, event):
