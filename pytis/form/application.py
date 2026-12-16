@@ -167,6 +167,7 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         wx_callback(wx.EVT_CLOSE, frame, self._on_frame_close)
         wx_callback(wx.EVT_SIZE, frame, self._on_frame_size)
         wx_callback(wx.EVT_ACTIVATE, frame, self._on_frame_activate)
+        wx_callback(wx.EVT_CHAR_HOOK, frame, self._on_frame_char_hook)
         frame.SetSizer(wx.BoxSizer(wx.VERTICAL))
         frame.Sizer.Fit(frame)
         wx.ToolTip('').Enable(pytis.config.show_tooltips)
@@ -921,6 +922,17 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         if event.Active:
             wx.CallAfter(self._focus_active_form)
         event.Skip()
+
+    def _on_frame_char_hook(self, event):
+        # When no form is open, the keyboard commands (such as F1) are handled
+        # by '_panel', but only when it has focus.  The focus often lands
+        # elsewhere (clicking into the empty notebook, returning from another
+        # window), so handle the keys before they reach the focused window.
+        # The event is skipped when the key doesn't match any command.
+        if self._notebook.PageCount == 0 and not self._modals:
+            self.on_key_down(event)
+        else:
+            event.Skip()
 
     def _on_notebook_child_focus(self, event):
         # Clicking a tab moves the focus to the notebook's tab control, where

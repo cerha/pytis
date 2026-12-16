@@ -94,6 +94,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The width of the help text is limited for readability, the images are
   not limited by it and get larger with the help window (up to their
   natural size).
+- The keyboard commands (such as `F1`) work in the main window without
+  forms regardless of the focus, they only worked until the focus moved
+  (such as by a click into the empty window).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
