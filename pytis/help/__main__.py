@@ -31,7 +31,7 @@ import pytis
 import pytis.form
 import pytis.util
 
-from .help import HelpExporter, MarkdownHelpGenerator, help_page
+from .help import HelpExporter, help_page
 
 cli = pytis.util.CLI(__doc__.splitlines()[0], config=True)
 
@@ -54,8 +54,10 @@ def application():
     cli.arg('--lang', help="Output language (the environment language by default)"),
 ))
 def markdown(args):
+    # Imported here, as it requires LCG with Markdown export (Python 3 only).
+    import pytis.help.markdown
     with application():
-        generator = MarkdownHelpGenerator()
+        generator = pytis.help.markdown.MarkdownHelpGenerator()
         generator.export(args.directory, spec_names=args.spec_names, lang=args.lang)
         return report_errors(generator.references())
 
@@ -82,8 +84,11 @@ def references(args):
     status when invalid references are found.
 
     """
+    import pytis.help.markdown
     with application():
-        result = MarkdownHelpGenerator().references(spec_names=args.spec_names)
+        result = pytis.help.markdown.MarkdownHelpGenerator().references(
+            spec_names=args.spec_names,
+        )
     for spec_name, reference in result:
         if not reference.error and (reference.text or args.all):
             print("%s: `%s` -> %s" % (spec_name or '-', reference.source, reference.title))

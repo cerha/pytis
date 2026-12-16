@@ -22,6 +22,15 @@ import pytest
 lcg = pytest.importorskip('lcg')
 help = pytest.importorskip('pytis.help.help')
 
+# The Markdown export requires LCG with Markdown export (Python 3 only).
+requires_markdown = pytest.mark.skipif(not hasattr(lcg, 'MarkdownExporter'),
+                                       reason="LCG without MarkdownExporter")
+
+
+def markdown_exporter():
+    import pytis.help.markdown
+    return pytis.help.markdown.MarkdownExporter
+
 
 @pytest.mark.parametrize(('uri', 'filename'), (
     ('help:application', 'index.md'),
@@ -31,10 +40,12 @@ help = pytest.importorskip('pytis.help.help')
     ('help:spec/cb.Countries', 'spec/cb.Countries.md'),
     ('help:spec/cb.Countries#fields', 'spec/cb.Countries.md'),
 ))
+@requires_markdown
 def test_markdown_filename(uri, filename):
-    assert help.MarkdownExporter.filename(uri) == filename
+    assert markdown_exporter().filename(uri) == filename
 
 
+@requires_markdown
 def test_markdown_links():
     node = lcg.ContentNode('help:spec/misc.Customers', title='Customers', content=lcg.p(
         lcg.link('help:spec/cb.Countries', 'Countries'), ' ',
@@ -42,7 +53,7 @@ def test_markdown_links():
         lcg.link('help:application', 'index'), ' ',
         lcg.link('http://www.example.com', 'web'),
     ))
-    exporter = help.MarkdownExporter()
+    exporter = markdown_exporter()()
     assert exporter.export(exporter.context(node, None)) == (
         '# Customers\n\n'
         '[Countries](cb.Countries.md) [filtering](../pytis/filtering.md#x) '
@@ -50,12 +61,13 @@ def test_markdown_links():
     )
 
 
+@requires_markdown
 def test_markdown_images(tmp_path):
     (tmp_path / 'filter-dialog.png').write_bytes(b'')
     provider = lcg.ResourceProvider(dirs=[str(tmp_path)])
     node = lcg.ContentNode('help:pytis/filtering', title='Filtering', resource_provider=provider,
                            content=lcg.p(lcg.InlineImage('filter-dialog.png', title='Dialog')))
-    exporter = help.MarkdownExporter()
+    exporter = markdown_exporter()()
     assert exporter.export(exporter.context(node, None)) == (
         '# Filtering\n\n'
         '![Dialog](../img/filter-dialog.png)\n'

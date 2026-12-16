@@ -109,6 +109,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`merge_menus()`](pytis/presentation/spec.py) returns the union of menus.
 
 ### Common
+- Requires LCG 0.9.6 under Python 3.
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
   diacritical marks, so that 'capek' matches 'Čapek'
   ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension

@@ -10,8 +10,18 @@ import pytest
 # entirely when running under Python 2 so that pytest does not choke on syntax
 # errors before any test starts.  The same modules are excluded from the
 # Python 2 syntax check in .github/workflows/tests.yml.
+collect_ignore_glob = []
 if sys.version_info[0] < 3:
-    collect_ignore_glob = ['pytis/rest/*', 'pytis/web/*', 'pytis/extensions/dump.py']
+    collect_ignore_glob.extend(['pytis/rest/*', 'pytis/web/*', 'pytis/extensions/dump.py'])
+
+# pytis.help.markdown requires LCG with Markdown export (not available for
+# Python 2).
+try:
+    import lcg
+except ImportError:
+    lcg = None
+if not hasattr(lcg, 'MarkdownExporter'):
+    collect_ignore_glob.append('pytis/help/markdown.py')
 
 
 def pytest_addoption(parser):
