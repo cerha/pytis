@@ -19,6 +19,48 @@ from __future__ import unicode_literals
 
 import pytest
 
+lcg = pytest.importorskip('lcg')
+help = pytest.importorskip('pytis.help.help')
+
+
+@pytest.mark.parametrize(('uri', 'filename'), (
+    ('help:application', 'index.md'),
+    ('help:application/menu', 'index.md'),
+    ('help:pytis', 'pytis/index.md'),
+    ('help:pytis/filtering', 'pytis/filtering.md'),
+    ('help:spec/cb.Countries', 'spec/cb.Countries.md'),
+    ('help:spec/cb.Countries#fields', 'spec/cb.Countries.md'),
+))
+def test_markdown_filename(uri, filename):
+    assert help.MarkdownExporter.filename(uri) == filename
+
+
+def test_markdown_links():
+    node = lcg.ContentNode('help:spec/misc.Customers', title='Customers', content=lcg.p(
+        lcg.link('help:spec/cb.Countries', 'Countries'), ' ',
+        lcg.link('help:pytis/filtering#x', 'filtering'), ' ',
+        lcg.link('help:application', 'index'), ' ',
+        lcg.link('http://www.example.com', 'web'),
+    ))
+    exporter = help.MarkdownExporter()
+    assert exporter.export(exporter.context(node, None)) == (
+        '# Customers\n\n'
+        '[Countries](cb.Countries.md) [filtering](../pytis/filtering.md#x) '
+        '[index](../index.md) [web](http://www.example.com)\n'
+    )
+
+
+def test_markdown_images(tmp_path):
+    (tmp_path / 'filter-dialog.png').write_bytes(b'')
+    provider = lcg.ResourceProvider(dirs=[str(tmp_path)])
+    node = lcg.ContentNode('help:pytis/filtering', title='Filtering', resource_provider=provider,
+                           content=lcg.p(lcg.InlineImage('filter-dialog.png', title='Dialog')))
+    exporter = help.MarkdownExporter()
+    assert exporter.export(exporter.context(node, None)) == (
+        '# Filtering\n\n'
+        '![Dialog](../img/filter-dialog.png)\n'
+    )
+
 
 def test_screenshot_recipes(tmp_path):
     screenshots = pytest.importorskip('pytis.help.screenshots')

@@ -49,6 +49,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the help by performing the recipes from `help/screenshots.py` next to the
   configuration file and exits ([`screenshots.py`](pytis/help/screenshots.py)).
   It is meant for a virtual X server (Xvfb) on Linux.
+- New command line interface `python -m pytis.help` generating the help
+  without the user interface ([`__main__.py`](pytis/help/__main__.py)).  The
+  command `markdown` exports the whole help (the application menu, the pages
+  of all views reachable from it and the Pytis user guide) to a directory of
+  Markdown files including the images, the command `html` replaces the
+  removed script `tools/help-generator.py`.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

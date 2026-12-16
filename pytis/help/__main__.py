@@ -1,0 +1,74 @@
+# -*- coding: utf-8 -*-
+
+# Copyright (C) 2026 Tomáš Cerha <t.cerha@gmail.com>
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 2 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+"""Generate the help of a Pytis application from its specifications.
+
+Usage: python -m pytis.help --config CONFIG COMMAND ...
+
+"""
+
+from __future__ import print_function
+from __future__ import unicode_literals
+
+import contextlib
+import sys
+
+import pytis
+import pytis.form
+import pytis.util
+
+from .help import HelpExporter, MarkdownHelpGenerator, help_page
+
+cli = pytis.util.CLI(__doc__.splitlines()[0], config=True)
+
+
+@contextlib.contextmanager
+def application():
+    """Run the code in a headless application (needed to access the menu and the database)."""
+    pytis.form.Application(headless=True)
+    try:
+        yield
+    finally:
+        # Release the application instance from pytis.api.app.
+        pytis.form.app.ExitMainLoop()
+
+
+@cli.command("Export the help to a directory of Markdown files.", (
+    cli.arg('directory', help="Output directory"),
+    cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
+            help="Export only the help page of given specification (may be repeated)"),
+    cli.arg('--lang', help="Output language (the environment language by default)"),
+))
+def markdown(args):
+    with application():
+        generator = MarkdownHelpGenerator()
+        generator.export(args.directory, spec_names=args.spec_names, lang=args.lang)
+
+
+@cli.command("Print the HTML help page of given specification.", (
+    cli.arg('spec_name', help="Specification name"),
+))
+def html(args):
+    with application():
+        node = help_page('help:spec/' + args.spec_name)
+        exporter = HelpExporter(resource_base_uri='', translations=pytis.util.translation_path())
+        context = exporter.context(node, pytis.util.environment_language())
+        print(exporter.export(context))
+
+
+if __name__ == '__main__':
+    sys.exit(cli.main())
