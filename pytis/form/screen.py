@@ -2139,7 +2139,9 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                                        dirs=dirs, resources=[r for r in resources if r]))
         exporter = self._exporter(exporter_class or self.Exporter)
         context = exporter.context(node, pytis.util.environment_language())
-        html = exporter.export(context)
+        # The exported HTML may contain translatable texts (such as the labels
+        # of LCG widgets or admonitions), so it needs to be localized.
+        html = context.localize(exporter.export(context))
         self.load_html(html, base_uri=base_uri, restrict_navigation=restrict_navigation,
                        on_navigation=on_navigation, resource_provider=node.resource_provider())
 

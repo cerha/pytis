@@ -42,6 +42,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The help displays the admonitions `note`, `tip`, `warning`, `caution`
   and `example` of LCG structured text in colored frames with an icon (the
   styles come from LCG, see `lcg.Exporter.ADMONITIONS`).
+- Translatable texts of the content exported by LCG into the built-in
+  browser (such as the labels of widgets or admonitions) are translated,
+  they remained in English.
 - Pytis Demo: the side form "Other invoices of the customer" of invoices
   demonstrates a binding by a condition with a prefill instead of the
   artificial side form of countries of the same continent.
