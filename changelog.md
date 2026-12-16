@@ -83,6 +83,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   paragraphs, lists and semantic blocks) shortened to 20 lines, with a hint
   how to display the complete description when shortened or containing
   links.
+- The help page of a form opened from the form (`Ctrl-F1`), from the field
+  help or by a link is displayed within the application menu item opening
+  the form (if there is one), so the item is highlighted in the help menu.
+  The menu items defined by `app.run_form()` and `app.new_record()` commands
+  (Pytis API) display the help of the form too, they only displayed the
+  command.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
