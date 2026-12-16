@@ -129,6 +129,7 @@ DEFAULT_KEYMAP = (
     ('Escape', Command(Dialog.close_dialog)),
     ('Enter', Command(Dialog.commit_dialog)),
     ('Ctrl-Enter', Command(Dialog.commit_dialog, force=True)),
+    ('F1', Command(Dialog.help)),
 
     # Just for backwards compatibility
     ('Ctrl-F4', Command(LookupForm.select_filter)),

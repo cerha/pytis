@@ -65,6 +65,14 @@ class Dialog(KeyHandler, CommandHandler, object):
     created at that point.  Those are created by calling `run` on the instance.
 
     """
+    _HELP_TOPIC = None
+    """Identifier of the page of the Pytis user guide describing the dialog.
+
+    The command `help` (F1 in the dialog) opens the given page or the whole
+    guide if None.
+
+    """
+
     @classmethod
     def command_handler_instance(cls):
         return pytis.form.app.top_window()
@@ -93,6 +101,10 @@ class Dialog(KeyHandler, CommandHandler, object):
     @Command.define
     def commit_dialog(self, force=False):
         pass
+
+    @Command.define
+    def help(self):
+        pytis.form.app.help('pytis/' + self._HELP_TOPIC if self._HELP_TOPIC else 'pytis')
 
 
 class GenericDialog(Dialog):
@@ -153,7 +165,6 @@ class GenericDialog(Dialog):
 
     """
 
-    _HELP_TOPIC = 'dialog'
     _STYLE = wx.CAPTION | wx.CLOSE_BOX | wx.MINIMIZE_BOX | wx.SYSTEM_MENU
 
     def __init__(self, parent, title=None, content=None):
@@ -338,10 +349,6 @@ class GenericDialog(Dialog):
     @Command.define
     def close_dialog(self):
         self._end_modal(wx.ID_CANCEL)
-
-    @Command.define
-    def help(self):
-        pytis.form.app.help('pytis/' + self._HELP_TOPIC)
 
     def _run_dialog(self):
         return self._customize_result(self._dialog.ShowModal())

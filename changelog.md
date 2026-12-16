@@ -28,6 +28,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   preformatted text and line break buttons in fields with attachment
   storage and the hypertext link button in fields without it
   ([`inputfield.py`](pytis/form/inputfield.py)).
+- F1 in dialogs opens the page of the user guide describing the dialog
+  (sorting, searching, filtering) or the whole guide
+  ([`dialog.py`](pytis/form/dialog.py)).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

@@ -1236,7 +1236,11 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             frame.SetTitle(_("Help"))
             browser.set_callback(browser.CALL_TITLE_CHANGED, frame.SetTitle)
             wx_callback(wx.EVT_CLOSE, frame, self._on_help_browser_close)
-        browser.GetParent().Raise()
+        frame = browser.GetParent()
+        # Help invoked from a modal dialog: The frame existing before the
+        # dialog was opened is disabled while the dialog is shown.
+        frame.Enable()
+        frame.Raise()
         browser.load_uri('help:' + topic)
 
     @Command.define
