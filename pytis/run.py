@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2001-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -56,6 +56,8 @@ Options:
   --profile            run in profiler and write results to `%s'
   --dump-queries COUNT dump COUNT most time consuming SQL queries to STDOUT
   --run-tests          run application test suite and exit
+  --screenshots NAMES  take the screenshots for the help and exit ('all' or
+                       comma separated file names)
   --session-id         use the given session_id
 
 """ % (_PROFILE_RESULTS)
@@ -76,6 +78,11 @@ def go():
         _usage(e)
     if pytis.config.help:
         _usage()
+    if pytis.config.screenshots:
+        # The screenshots of the help show the toolbar as most users see it
+        # (without the keyboard layout selection).  The toolbar is defined
+        # when 'pytis.form' is imported.
+        pytis.config.keyboard_layouts = ()
     if pytis.config.debug_memory:
         gc.set_debug(gc.DEBUG_COLLECTABLE | gc.DEBUG_UNCOLLECTABLE |
                      gc.DEBUG_INSTANCES | gc.DEBUG_OBJECTS)
@@ -136,6 +143,9 @@ def run_application():
         os.environ['PYTIS_RUN_TESTS'] = '1'
         test_file = os.path.join(os.path.dirname(__file__), 'demo', 'test_app.py')
         sys.exit(pytest.main([test_file, '-v']))
+    elif pytis.config.screenshots:
+        import pytis.help.screenshots
+        sys.exit(pytis.help.screenshots.take(pytis.config.screenshots))
     else:
         pytis.form.Application().run()
 

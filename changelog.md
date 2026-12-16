@@ -38,6 +38,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Pytis Demo: the side form "Other invoices of the customer" of invoices
   demonstrates a binding by a condition with a prefill instead of the
   artificial side form of countries of the same continent.
+- New option `--screenshots=all` of `pytis.run` takes the screenshots of
+  the help by performing the recipes from `help/screenshots.py` next to the
+  configuration file and exits ([`screenshots.py`](pytis/help/screenshots.py)).
+  It is meant for a virtual X server (Xvfb) on Linux.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

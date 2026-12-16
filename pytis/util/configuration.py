@@ -506,6 +506,17 @@ class Configuration(object):
         u"""Run the pytest test suite against the running application and exit."""
         _DEFAULT = False
 
+    class _Option_screenshots(StringOption, CommandlineOption):
+        u"""Take the screenshots of the user interface for the help and exit.
+
+        The value is 'all' or comma separated file names of the screenshots
+        to take.  The recipes are read from 'help/screenshots.py' in the
+        directory of the configuration file and the images are saved to the
+        directory 'help/img' next to it, see 'pytis.help.screenshots'.
+
+        """
+        _DEFAULT = None
+
     class _Option_test_run_interactive(BooleanOption, HiddenOption):
         u"""Příznak určující, zda mají být spouštěny i interaktivní testy.
 
