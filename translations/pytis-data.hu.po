@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-26 22:33+0100\n"
+"POT-Creation-Date: 2026-12-16 07:33+0100\n"
 "PO-Revision-Date: 2011-12-29 14:56+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Hungarian <wiking@lists.freebsoft.org>\n"
@@ -74,7 +74,7 @@ msgstr ""
 msgid "Method not implemented"
 msgstr ""
 
-#: ../pytis/data/postgresql.py:3609
+#: ../pytis/data/postgresql.py:3613
 msgid "Invalid database counter value"
 msgstr ""
 

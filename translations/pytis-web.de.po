@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-26 22:33+0100\n"
+"POT-Creation-Date: 2026-12-16 07:33+0100\n"
 "PO-Revision-Date: 2011-12-29 12:15+0100\n"
 "Last-Translator: Pavel Vohnout <vohnout@officehouse.cz>\n"
 "Language-Team: German <wiking@lists.freebsoft.org>\n"
@@ -327,7 +327,7 @@ msgid "Ok"
 msgstr ""
 
 #: ../javascript/pytis.js:1850 ../pytis/web/dialog.py:98
-#: ../pytis/web/form.py:666 ../pytis/web/form.py:2344
+#: ../pytis/web/form.py:666 ../pytis/web/form.py:2412
 msgid "Cancel"
 msgstr ""
 
@@ -506,50 +506,50 @@ msgstr "Datei"
 msgid "Apply Filter"
 msgstr "Datei"
 
-#: ../pytis/web/form.py:1427
+#: ../pytis/web/form.py:1435
 #, fuzzy
 msgid "Open record detail"
 msgstr "Aktion"
 
-#: ../pytis/web/form.py:1677
+#: ../pytis/web/form.py:1685
 msgid "Popup the menu of actions for this record"
 msgstr ""
 
-#: ../pytis/web/form.py:1789
+#: ../pytis/web/form.py:1797
 #, fuzzy
 msgid "Sum"
 msgstr "Senden"
 
-#: ../pytis/web/form.py:1790
+#: ../pytis/web/form.py:1798
 msgid "Average"
 msgstr ""
 
-#: ../pytis/web/form.py:1791
+#: ../pytis/web/form.py:1799
 msgid "Minimum"
 msgstr ""
 
-#: ../pytis/web/form.py:1792
+#: ../pytis/web/form.py:1800
 msgid "Maximum"
 msgstr ""
 
-#: ../pytis/web/form.py:1860
+#: ../pytis/web/form.py:1868
 msgid "Loading form data..."
 msgstr ""
 
 #. Used in empty list forms.  "Records" refers to
 #. database records in the most generic senese possible.
-#: ../pytis/web/form.py:1961
+#: ../pytis/web/form.py:1969
 msgid "No records."
 msgstr "Kein Eintrag"
 
-#: ../pytis/web/form.py:2005
+#: ../pytis/web/form.py:2013
 msgid "Total records:"
 msgstr "Einträge insgesamt:"
 
 #. The variables '%(first)s', '%(last)s' and
 #. '%(total)s' are replaced by the numbers corresponding to the
 #. current listing range.
-#: ../pytis/web/form.py:2013
+#: ../pytis/web/form.py:2021
 #, python-format
 msgid "Displayed records %(first)s-%(last)s of total %(total)s"
 msgstr "Abgebildete Einträge %(first)s-%(last)s von insgesamt %(total)s"
@@ -569,13 +569,13 @@ msgstr "Abgebildete Einträge %(first)s-%(last)s von insgesamt %(total)s"
 #. "beginning with".  Also take care to use the correct
 #. quotation marks for the target language (written as the
 #. corresponding unicode characters).
-#: ../pytis/web/form.py:2102
+#: ../pytis/web/form.py:2110
 #, python-format
 msgid "%(label)s on \"%(prefix)s\":"
 msgstr ""
 
 #. Index search controls link tooltip.
-#: ../pytis/web/form.py:2107
+#: ../pytis/web/form.py:2115
 #, python-format
 msgid "Skip to the first record beginning with \"%s\""
 msgstr "Übersetzen Sie auf die erste Zeile beginnende an \"%s\":"
@@ -583,7 +583,7 @@ msgstr "Übersetzen Sie auf die erste Zeile beginnende an \"%s\":"
 #. Label of a button displaying the index search
 #. controls (see above) in a dropdown.  The label is only
 #. presented by assistive technologies and as a tooltip.
-#: ../pytis/web/form.py:2121 ../pytis/web/form.py:2125
+#: ../pytis/web/form.py:2129 ../pytis/web/form.py:2133
 msgid "Alphabetical index"
 msgstr "Alphabetischer Index"
 
@@ -591,7 +591,7 @@ msgstr "Alphabetischer Index"
 #. the number and this number also denotes the plural form used.
 #. Please supply translations for all plural forms relevant for the
 #. target language.
-#: ../pytis/web/form.py:2219
+#: ../pytis/web/form.py:2227
 #, python-format
 msgid "Found %d record matching the search expression."
 msgid_plural "Found %d records matching the search expression."
@@ -603,55 +603,55 @@ msgstr[1] ""
 #. index.  The list is not filtered, it is only turned to the page
 #. of the record as when turning the pages of a book, so avoid the
 #. terms of searching (such as "found").
-#: ../pytis/web/form.py:2228
+#: ../pytis/web/form.py:2236
 #, python-format
 msgid "Skipped to record %(position)d of %(total)d."
 msgstr ""
 
-#: ../pytis/web/form.py:2270
+#: ../pytis/web/form.py:2337
 msgid "Records per page"
 msgstr "Anzahl der Einträge pro Seite"
 
 #. Paging controls allow navigation in long lists which are
 #. split into several pages.  The user can select a specific page or
 #. browse forward/backwards.
-#: ../pytis/web/form.py:2287
+#: ../pytis/web/form.py:2351
 msgid "Page"
 msgstr "Seite"
 
 #. Displayed after the current page number, '%d' is replaced
 #. by the total number of pages.
-#: ../pytis/web/form.py:2291
+#: ../pytis/web/form.py:2355
 #, python-format
 msgid "of %d"
 msgstr ""
 
-#: ../pytis/web/form.py:2308
+#: ../pytis/web/form.py:2372
 msgid "Previous"
 msgstr "vorherige"
 
-#: ../pytis/web/form.py:2309
+#: ../pytis/web/form.py:2373
 msgid "Go to previous page"
 msgstr "Zurück zur vorherigen Seite des Auszugs"
 
-#: ../pytis/web/form.py:2311
+#: ../pytis/web/form.py:2375
 msgid "Next"
 msgstr "weiter"
 
-#: ../pytis/web/form.py:2313
+#: ../pytis/web/form.py:2377
 msgid "Go to next page"
 msgstr "Nächsten Seite des Auszugs"
 
 #. Search button label.
-#: ../pytis/web/form.py:2317 ../pytis/web/form.py:2341
+#: ../pytis/web/form.py:2381 ../pytis/web/form.py:2409
 msgid "Search"
 msgstr ""
 
-#: ../pytis/web/form.py:2333
+#: ../pytis/web/form.py:2397
 msgid "Search expression"
 msgstr ""
 
-#: ../pytis/web/form.py:2823 ../pytis/web/form.py:2824
+#: ../pytis/web/form.py:2891 ../pytis/web/form.py:2892
 msgid "Remove this row"
 msgstr ""
 
