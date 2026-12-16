@@ -670,7 +670,7 @@ msgstr "Přechod mezi horním a dolním formulářem duálního formuláře."
 
 #: ../pytis/form/defaults.py:331
 msgid "Switch the current keyboard layout"
-msgstr "Přepnout aktuální rozložení klávesnice."
+msgstr "Přepnout aktuální rozložení klávesnice"
 
 #: ../pytis/form/defaults.py:332
 msgid "Switch between keyboard layouts defined in configuration."
@@ -680,7 +680,7 @@ msgstr ""
 
 #: ../pytis/form/defaults.py:336
 msgid "Switch splitter orientation"
-msgstr "Změnit orientaci rozdělění"
+msgstr "Změnit orientaci rozdělení"
 
 #: ../pytis/form/defaults.py:337
 msgid ""
@@ -1180,7 +1180,7 @@ msgid ""
 "of the predefined options, or choose Other to enter a custom character."
 msgstr ""
 "Znak používaný k oddělení hodnot ve sloupcích v každém vstupním řádku. "
-"Vyberte jednu z předdefinovaných možností, nebo zvolte Jiné a zadejte "
+"Vyberte jednu z předdefinovaných možností, nebo zvolte „Jiný“ a zadejte "
 "vlastní znak."
 
 #: ../pytis/form/form.py:2447
