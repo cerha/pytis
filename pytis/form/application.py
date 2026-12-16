@@ -1226,8 +1226,9 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         if not browser:
             frame = wx.Frame(None)
             self._help_browser = browser = Browser(frame)
+            # The toolbar of a frame is placed by the frame itself (see wx_toolbar()).
+            browser.toolbar(frame)
             sizer = wx.BoxSizer(wx.VERTICAL)
-            sizer.Add(browser.toolbar(frame), proportion=0, flag=wx.EXPAND)
             sizer.Add(browser, proportion=1, flag=wx.EXPAND)
             frame.SetSizer(sizer)
             # The default size shows the whole navigation menu and the help

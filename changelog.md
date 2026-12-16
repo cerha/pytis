@@ -34,6 +34,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Translated the toolbar of the PDF file viewer.
 - The help browser opens by default in the size showing the whole
   navigation menu and the screenshots of the help in their full size.
+- The help browser toolbar no longer takes double space (the toolbar of the
+  help window was placed by the window and once more by its layout).
 - The toolbar and the menu "Help" no longer offer the brief description of
   the current form, as the help of the form displays it too.  The command
   `InnerForm.describe` remains for the applications using it in their menus.
