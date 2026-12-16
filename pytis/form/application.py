@@ -1301,6 +1301,17 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         """Return the application menu as a sequence of `pytis.presentation.Menu` instances."""
         return self._menu
 
+    @property
+    def help_menu(self):
+        """Return the menu described by the help exported by 'python -m pytis.help'.
+
+        The union of the menu returned by the specification method
+        `pytis.presentation.Application.help_menu()` and the menu of the
+        current user (including the menus added by Pytis).
+
+        """
+        return pytis.presentation.merge_menus(self._specification.help_menu(), self._menu)
+
     def run_dialog(self, dialog_or_class_, *args, **kwargs):
         """Display a given dialog above the application's main frame.
 

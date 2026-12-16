@@ -102,6 +102,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The keyboard commands (such as `F1`) work in the main window without
   forms regardless of the focus, they only worked until the focus moved
   (such as by a click into the empty window).
+- The help exported by `python -m pytis.help` (and the check of its
+  references) covers the menu returned by the new specification method
+  `Application.help_menu()`, so applications with menus varying by user
+  roles may document all the variants.  The new function
+  [`merge_menus()`](pytis/presentation/spec.py) returns the union of menus.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

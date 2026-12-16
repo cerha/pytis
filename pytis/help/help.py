@@ -533,6 +533,10 @@ class SpecHelpGenerator(HelpGenerator):
             return command.args.get('specification', command.args.get('name'))
         return None
 
+    def _menu(self):
+        # The application menu described by the help.
+        return pytis.form.app.menu
+
     def _application_help_nodes(self):
         counter = pytis.util.Counter()
 
@@ -554,7 +558,7 @@ class SpecHelpGenerator(HelpGenerator):
         return [
             self.ContentNode('help:application/menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
-                             children=[node(item) for item in pytis.form.app.menu],
+                             children=[node(item) for item in self._menu()],
                              resource_provider=self._resource_provider),
             # TODO: Read the static part of application help from the filesystem?
         ]
@@ -787,9 +791,14 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
     and the general Pytis user guide.  It requires a running (headless)
     application, see `pytis.help.__main__`.
 
-    The pages are exported regardless of the access rights of the current user.
+    The pages are exported regardless of the access rights of the current
+    user and the menu is the union of the menu of the current user and
+    `pytis.presentation.Application.help_menu()`.
 
     """
+
+    def _menu(self):
+        return pytis.form.app.help_menu
 
     def _has_access(self, spec_name):
         return True
@@ -838,7 +847,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         # Generate (spec_name, title, content) of the help pages of given
         # specifications or of all specifications reachable from the menu.
         if spec_names is None:
-            todo = self._menu_spec_names(pytis.form.app.menu)
+            todo = self._menu_spec_names(self._menu())
             recursive = True
         else:
             todo = list(spec_names)
@@ -891,7 +900,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             lang = pytis.util.environment_language()
         exporter = MarkdownExporter(translations=pytis.util.translation_path())
         if spec_names is None:
-            menu = pytis.form.app.menu
+            menu = self._menu()
             self._dump(exporter, directory, self.ContentNode(
                 'help:application', title=_("%s application help") % pytis.config.application_name,
                 content=self._menu_content(menu), resource_provider=self._resource_provider,

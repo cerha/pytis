@@ -1445,6 +1445,48 @@ class TestPrettyTypes:
         assert t.tree_column_id() == 'tree_order'
 
 
+class TestMergeMenus:
+
+    class Handler(pp.CommandHandler):
+
+        @classmethod
+        def command_handler_instance(cls):
+            return None
+
+        @pp.Command.define
+        def run(self, name=None):
+            pass
+
+    def _item(self, title, name):
+        return pp.MenuItem(title, pp.Command(self.Handler.run, name=name))
+
+    def _dump(self, items):
+        return [(i.title, self._dump(i.items)) if isinstance(i, pp.Menu)
+                else (i.title, i.command.args['name']) if isinstance(i, pp.MenuItem)
+                else '-' for i in items]
+
+    def test_merge(self):
+        a = (pp.Menu('&Files', (self._item('Open', 'a'), pp.MenuSeparator(),
+                                self._item('Close', 'b'))),
+             pp.Menu('Help', (self._item('Guide', 'g'),)))
+        b = (pp.Menu('Files', (self._item('Open', 'a'), pp.MenuSeparator(),
+                               self._item('Open', 'x'), pp.MenuSeparator(),
+                               pp.Menu('Sub', (self._item('S', 's'),)))),
+             pp.Menu('Tools', (pp.MenuSeparator(), self._item('T', 't'), pp.MenuSeparator())))
+        assert self._dump(pp.merge_menus(a, b)) == [
+            ('&Files', [('Open', 'a'), '-', ('Close', 'b'), '-', ('Open', 'x'), '-',
+                        ('Sub', [('S', 's')])]),
+            ('Help', [('Guide', 'g')]),
+            ('Tools', [('T', 't')]),
+        ]
+
+    def test_single(self):
+        a = (pp.Menu('Files', (self._item('Open', 'a'),)),)
+        assert self._dump(pp.merge_menus(a)) == [('Files', [('Open', 'a')])]
+        assert pp.merge_menus() == ()
+
+
+
 class TestStyle:
 
     def test_colors(self):
