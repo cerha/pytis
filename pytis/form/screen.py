@@ -2054,7 +2054,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                       _("Location"),
                       _("Current browser URI."),
                       ctrl=(LocationBar, dict(size=(600, None), editable=False))),
-        ), small=True)
+        ))
 
     def load_html(self, html, base_uri='', restrict_navigation=None, on_navigation=None,
                   resource_provider=None):
