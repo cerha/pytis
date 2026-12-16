@@ -24,11 +24,10 @@ from pytis.presentation import Field, FieldSet, VGroup, procedure
 import pytis.util
 from pytis.api import app
 
-_ = pytis.util.translations('pytis-wx')
+_ = pytis.util.translations('pytis-defs')
 
 FIELDS = (
     Field('row_highlight_color', _("Default")),
-    Field('row_highlight_edited_color', _("During inline editing")),
     Field('row_highlight_unfocused_color', _("Inactive form")),
     Field('row_highlight_width', _("Border width"), width=2, slider=True),
     Field('cell_highlight_color', _("Current cell highlight")),
@@ -85,7 +84,6 @@ def ui_settings():
         FieldSet(_("Colors"), (
             FieldSet(_("Current table row highlight"), (
                 'row_highlight_color',
-                'row_highlight_edited_color',
                 'row_highlight_unfocused_color',
                 'row_highlight_width',
             )),

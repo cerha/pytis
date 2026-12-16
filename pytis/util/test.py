@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2001-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -486,6 +486,41 @@ def test_compose_mail():
         msg('HTML message', '<html><body><h1>Heading</h1<p>Lorem ipsum dolor...</p></body><html>',
             'hugo@gnu.org', 'bob@gnu.org', html=True),
     )
+
+
+def test_translation_domains():
+    # Each module must use the translation domain into which its strings
+    # are extracted (see 'translations/Makefile'), otherwise its texts are
+    # not translated at runtime.
+    import io
+    import os
+    package_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    makefile = os.path.join(os.path.dirname(package_dir), 'translations', 'Makefile')
+    if not os.path.exists(makefile):
+        pytest.skip("Translations Makefile not available.")
+    with io.open(makefile, encoding='utf-8') as f:
+        text = f.read().replace('\\\n', ' ')
+    domains = {}
+    for domain, sources in re.findall(r'^(pytis-[a-z]+)\.pot: *(.*)$', text, re.MULTILINE):
+        match = re.search(r'\$\(foreach dir, *([\w ]+),', sources)
+        paths = match.group(1).split() if match else re.findall(r'\.\./pytis/([\w/.]+)', sources)
+        for path in paths:
+            path = os.path.join(package_dir, path)
+            if os.path.isdir(path):
+                for directory, subdirs, files in os.walk(path):
+                    for filename in files:
+                        if filename.endswith('.py'):
+                            domains[os.path.join(directory, filename)] = domain
+            else:
+                domains[path] = domain
+    assert domains
+    errors = []
+    for path, domain in domains.items():
+        with io.open(path, encoding='utf-8') as f:
+            for used in re.findall(r"translations\('(pytis-[a-z]+)'\)", f.read()):
+                if used != domain:
+                    errors.append((os.path.relpath(path, package_dir), used, domain))
+    assert errors == []
 
 
 if __name__ == '__main__':  # pragma: no cover

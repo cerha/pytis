@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-13 22:02+0100\n"
+"POT-Creation-Date: 2026-12-16 07:33+0100\n"
 "PO-Revision-Date: 2026-02-13 16:00+0100\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -695,74 +695,70 @@ msgid "Default"
 msgstr "Výchozí"
 
 #: ../pytis/defs/configui.py:31
-msgid "During inline editing"
-msgstr "Během řádkové editace"
-
-#: ../pytis/defs/configui.py:32
 msgid "Inactive form"
 msgstr "Neaktivní formulář"
 
-#: ../pytis/defs/configui.py:33
+#: ../pytis/defs/configui.py:32
 msgid "Border width"
 msgstr "Šířka okraje"
 
-#: ../pytis/defs/configui.py:34
+#: ../pytis/defs/configui.py:33
 msgid "Current cell highlight"
 msgstr "Zvýraznění aktuální buňky"
 
-#: ../pytis/defs/configui.py:35
+#: ../pytis/defs/configui.py:34
 msgid "Table grid"
 msgstr "Mřížka tabulky"
 
-#: ../pytis/defs/configui.py:36
+#: ../pytis/defs/configui.py:35
 msgid "Grouping background change"
 msgstr "Změna pozadí při seskupení"
 
-#: ../pytis/defs/configui.py:37
+#: ../pytis/defs/configui.py:36
 msgid "Show start-up dialog"
 msgstr "Zobrazovat úvodní dialog"
 
-#: ../pytis/defs/configui.py:38
+#: ../pytis/defs/configui.py:37
 msgid "Show tooltips"
-msgstr "Zobrazovat tooltipy"
+msgstr "Zobrazovat bublinovou nápovědu"
 
-#: ../pytis/defs/configui.py:39
+#: ../pytis/defs/configui.py:38
 msgid "Automatically numbered menus with accelerator keys"
 msgstr "Automaticky číslovaná menu s klávesovými zkratkami"
 
-#: ../pytis/defs/configui.py:40
+#: ../pytis/defs/configui.py:39
 msgid "Automatically stretch tables to full window width"
 msgstr "Automaticky roztáhnout tabulky na celou šířku okna"
 
-#: ../pytis/defs/configui.py:41
+#: ../pytis/defs/configui.py:40
 msgid "E-mail address"
 msgstr "E-mailová adresa"
 
-#: ../pytis/defs/configui.py:42
+#: ../pytis/defs/configui.py:41
 msgid "Character encoding"
 msgstr "Kódování znaků"
 
-#: ../pytis/defs/configui.py:84
+#: ../pytis/defs/configui.py:83
 msgid "User interface settings"
 msgstr "Nastavení uživatelského rozhraní"
 
-#: ../pytis/defs/configui.py:85
+#: ../pytis/defs/configui.py:84
 msgid "Colors"
 msgstr "Barvy"
 
-#: ../pytis/defs/configui.py:86
+#: ../pytis/defs/configui.py:85
 msgid "Current table row highlight"
 msgstr "Zvýraznění aktuálního řádku tabulky"
 
-#: ../pytis/defs/configui.py:96
+#: ../pytis/defs/configui.py:94
 msgid "Behavior"
 msgstr "Chování"
 
-#: ../pytis/defs/configui.py:102
+#: ../pytis/defs/configui.py:100
 msgid "Other"
 msgstr "Ostatní"
 
-#: ../pytis/defs/configui.py:116
+#: ../pytis/defs/configui.py:114
 msgid "Export settings"
 msgstr "Nastavení exportu"
 
@@ -1601,3 +1597,6 @@ msgstr "Formuláře"
 #: ../pytis/defs/statistics.py:99 ../pytis/defs/statistics.py:114
 msgid "User forms"
 msgstr "Formuláře uživatele"
+
+#~ msgid "During inline editing"
+#~ msgstr "Během řádkové editace"
