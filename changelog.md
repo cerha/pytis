@@ -32,6 +32,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   (sorting, searching, filtering) or the whole guide
   ([`dialog.py`](pytis/form/dialog.py)).
 - Translated the toolbar of the PDF file viewer.
+- The help displays the semantic blocks `note`, `tip`, `important`,
+  `warning`, `caution` and `example` of LCG structured text in colored frames
+  with an icon ([`pytis-help.css`](resources/css/pytis-help.css)).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

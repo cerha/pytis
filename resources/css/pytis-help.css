@@ -55,3 +55,39 @@ code {
     background-color: #ddd;
     padding: 3px;
 }
+
+/* Semantic blocks of the help texts (LCG structured text '>> .tip' etc.). */
+.note, .tip, .important, .warning, .caution, .example {
+    position: relative;
+    margin: 1em 0;
+    padding: 0.4em 0.8em 0.4em 2.6em;
+    border-left: 4px solid;
+    border-radius: 3px;
+}
+.note > :first-child, .tip > :first-child, .important > :first-child,
+.warning > :first-child, .caution > :first-child, .example > :first-child {
+    margin-top: 0.3em;
+}
+.note > :last-child, .tip > :last-child, .important > :last-child,
+.warning > :last-child, .caution > :last-child, .example > :last-child {
+    margin-bottom: 0.3em;
+}
+.note::before, .tip::before, .important::before,
+.warning::before, .caution::before, .example::before {
+    position: absolute;
+    left: 0.6em;
+    top: 0.5em;
+    font-size: 1.1em;
+}
+.note { border-color: #3b7ddd; background-color: #eef4fc; }
+.note::before { content: "\2139\FE0F"; }
+.tip { border-color: #2f9e44; background-color: #ecf8ef; }
+.tip::before { content: "\1F4A1"; }
+.important { border-color: #8250df; background-color: #f4effc; }
+.important::before { content: "\2757"; }
+.warning { border-color: #d4a106; background-color: #fdf7e3; }
+.warning::before { content: "\26A0\FE0F"; }
+.caution { border-color: #cf222e; background-color: #fdecec; }
+.caution::before { content: "\26D4"; }
+.example { border-color: #888; background-color: #f4f4f4; }
+.example::before { content: "\1F4DD"; }
