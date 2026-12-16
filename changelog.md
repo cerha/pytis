@@ -59,6 +59,17 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   functions of the user interface, with corrected keyboard shortcuts and
   without the removed inline editing and print preview.  The screenshots are
   taken in Pytis Demo ([`help/screenshots.py`](help/screenshots.py)).
+- References to views, fields, actions, profiles and side forms in the help
+  texts written in backticks (`` `Module.Name` ``, `` `field_id` ``,
+  `` `actions.action_id` `` etc.) are replaced by the current titles linking to
+  their help ([`references.py`](pytis/presentation/references.py)).  The help texts of
+  fields, actions, profiles and side forms are now parsed as LCG structured
+  text like the specification help.  The help pages have anchors of fields,
+  actions, profiles and side forms and the new command `references` of
+  `python -m pytis.help` lists the references with custom texts and reports
+  the invalid ones.  The tooltips of fields, columns, actions and action
+  buttons display the references as plain text titles in quotation marks
+  (in the wx application and in web forms).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

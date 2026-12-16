@@ -57,6 +57,37 @@ def markdown(args):
     with application():
         generator = MarkdownHelpGenerator()
         generator.export(args.directory, spec_names=args.spec_names, lang=args.lang)
+        return report_errors(generator.references())
+
+
+def report_errors(references):
+    errors = [(spec_name, r) for spec_name, r in references if r.error]
+    for spec_name, reference in errors:
+        print("%s: %s: `%s`" % (spec_name or '-', reference.error, reference.source),
+              file=sys.stderr)
+    return 1 if errors else 0
+
+
+@cli.command("Check the references in the help texts.", (
+    cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
+            help="Check only the help texts of given specification (may be repeated)"),
+    cli.arg('--all', action='store_true',
+            help="List all references, not only those with a custom text"),
+))
+def references(args):
+    """Print the invalid references to stderr and the references with custom texts to stdout.
+
+    The custom texts are printed together with the current titles, so that
+    it can be checked whether they still correspond.  Returns nonzero exit
+    status when invalid references are found.
+
+    """
+    with application():
+        result = MarkdownHelpGenerator().references(spec_names=args.spec_names)
+    for spec_name, reference in result:
+        if not reference.error and (reference.text or args.all):
+            print("%s: `%s` -> %s" % (spec_name or '-', reference.source, reference.title))
+    return report_errors(result)
 
 
 @cli.command("Print the HTML help page of given specification.", (

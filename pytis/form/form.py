@@ -47,6 +47,7 @@ import wx
 import pytis.api
 import pytis.data
 import pytis.form
+import pytis.presentation.references
 import pytis.output
 import pytis.util
 
@@ -417,6 +418,12 @@ class Form(pytis.api.APIImplementation, wx.Panel, KeyHandler, CallbackHandler,
     def name(self):
         """Return the form specification name as a string."""
         return self._name
+
+    def _help_text(self, text):
+        # Return help text with references replaced by titles, see pytis.help.references.
+        if not text:
+            return text
+        return pytis.presentation.references.plain_text(text, self._name)
 
     def title(self):
         """Return the form title from the specification as a string."""

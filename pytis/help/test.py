@@ -111,3 +111,107 @@ def test_screenshot_recipes(tmp_path):
     ]
     # Loading the same file again doesn't duplicate the recipes.
     assert len(screenshots.load_recipes(str(filename))) == 2
+
+
+class TestReferences(object):
+
+    @pytest.fixture
+    def references(self):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        import pytis.util
+        from pytis.presentation.references import References
+        specs = {
+            'misc.Invoices': pp.ViewSpec(
+                'Invoices',
+                (pp.Field('date', 'Date'),
+                 pp.Field('actions', 'Actions'),
+                 pp.Field('customer', 'Customer')),
+                actions=(pp.Action('pay', 'Pay invoice', lambda r: None),),
+                profiles=(pp.Profile('unpaid', 'Unpaid', filter=pd.EQ('date', pd.dval(None))),),
+                bindings=(pp.Binding('items', 'Invoice items', 'misc.InvoiceItems', 'invoice'),),
+            ),
+            'misc.InvoiceItems': pp.ViewSpec('Invoice items', (pp.Field('price', 'Price'),)),
+        }
+
+        class Resolver(object):
+            def get(self, name, method):
+                try:
+                    return specs[name]
+                except KeyError:
+                    raise pytis.util.ResolverError(name)
+        return References(resolver=Resolver())
+
+    @pytest.mark.parametrize(('source', 'spec_name', 'result'), (
+        ('misc.Invoices', None, ('misc.Invoices', 'view', None, 'Invoices')),
+        ('misc.Invoices', 'misc.InvoiceItems', ('misc.Invoices', 'view', None, 'Invoices')),
+        ('date', 'misc.Invoices', ('misc.Invoices', 'field', 'date', 'Date')),
+        ('misc.Invoices.date', None, ('misc.Invoices', 'field', 'date', 'Date')),
+        ('actions', 'misc.Invoices', ('misc.Invoices', 'field', 'actions', 'Actions')),
+        ('actions.pay', 'misc.Invoices', ('misc.Invoices', 'action', 'pay', 'Pay invoice')),
+        ('misc.Invoices.actions.pay', None, ('misc.Invoices', 'action', 'pay', 'Pay invoice')),
+        ('profiles.unpaid', 'misc.Invoices', ('misc.Invoices', 'profile', 'unpaid', 'Unpaid')),
+        ('bindings.items', 'misc.Invoices',
+         ('misc.Invoices', 'binding', 'items', 'Invoice items')),
+        ('price', 'misc.InvoiceItems', ('misc.InvoiceItems', 'field', 'price', 'Price')),
+    ))
+    def test_resolve(self, references, source, spec_name, result):
+        r = references.resolve(source, spec_name)
+        assert r.error is None
+        assert (r.spec_name, r.kind, r.identifier, r.title) == result
+
+    @pytest.mark.parametrize(('source', 'spec_name', 'error'), (
+        ('date', None, "Unknown target"),
+        ('price', 'misc.Invoices', "Unknown target"),
+        ('misc.Unknown', None, "Unknown target"),
+        ('misc.Invoices.unknown', None, "Unknown target"),
+        ('misc.Invoices.actions.unknown', None, "Unknown target"),
+        ('misc.Invoices.items.pay', None, "Unknown target"),
+    ))
+    def test_resolve_errors(self, references, source, spec_name, error):
+        assert references.resolve(source, spec_name).error == error
+
+    def test_custom_text(self, references):
+        r = references.resolve('misc.Invoices  in the invoices ', None)
+        assert (r.target, r.text, r.title, r.label()) == (
+            'misc.Invoices', 'in the invoices', 'Invoices', 'in the invoices')
+
+    def test_lcg_text(self, references):
+        assert references.lcg_text(
+            'See `misc.Invoices`, `date the date`, `actions.pay` and `unknown`.',
+            'misc.Invoices',
+        ) == ('See [help:spec/misc.Invoices Invoices], [help:spec/misc.Invoices#field-date '
+              'the date], [help:spec/misc.Invoices#action-pay Pay invoice] and unknown.')
+
+    def test_plain_text(self, references):
+        assert references.plain_text('See `misc.Invoices` and `date the date`.',
+                                     'misc.Invoices') == 'See “Invoices” and the date.'
+
+    def test_references(self, references):
+        references.lcg_text('`date` and `unknown`', 'misc.Invoices')
+        assert [(spec_name, r.source, r.error) for spec_name, r in references.references()] == [
+            ('misc.Invoices', 'date', None),
+            ('misc.Invoices', 'unknown', "Unknown target"),
+        ]
+
+    def test_formatted_text(self, references):
+        from pytis.presentation.references import formatted_text
+        text = ('The `date` of payment.\n\n'
+                '>> .tip\nPay in time.\n<<\n\n'
+                '  * first item which is long enough to be wrapped onto the next line\n'
+                '  * second\n')
+        result, complete = formatted_text(text, 'misc.Invoices', width=40,
+                                          resolver=references._resolver)
+        assert result == ('The “Date” of payment.\n'
+                          '\n'
+                          'Tip: Pay in time.\n'
+                          '\n'
+                          '• first item which is long enough to be\n'
+                          '  wrapped onto the next line\n'
+                          '• second')
+        assert complete is False  # Contains a reference.
+        assert formatted_text('Plain text.', width=40) == ('Plain text.', True)
+        assert formatted_text('[http://www.example.com Link] text.') == ('Link text.', False)
+        assert formatted_text(text, 'misc.Invoices', width=40, max_lines=3,
+                              resolver=references._resolver) == (
+            'The “Date” of payment.\n\nTip: Pay in time. …', False)

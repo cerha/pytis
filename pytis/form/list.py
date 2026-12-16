@@ -1110,7 +1110,7 @@ class ListForm(RecordForm, Refreshable):
         if hidden_columns:
             pos = column_index + 1 if column_index is not None else len(self._columns)
             menu.append(Menu(_("Add column"), [
-                MenuItem(c.column_label() or c.id(), help=c.descr(),
+                MenuItem(c.column_label() or c.id(), help=self._help_text(c.descr()),
                          command=Command(ListForm.toggle_column, column_id=c.id(), position=pos))
                 for c in hidden_columns
             ]))
@@ -3060,7 +3060,7 @@ class BrowseForm(FoldableForm):
                     continue
                 items.append(MenuItem(x.title(raw=True),
                                       command=Command(self.context_action, action=x),
-                                      help=x.descr()))
+                                      help=self._help_text(x.descr())))
             elif isinstance(x, ActionGroup):
                 group_actions = self._action_mitems(x.items(), contexts)
                 if group_actions:

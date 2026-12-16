@@ -43,6 +43,7 @@ from pytis.presentation import (
     Orientation, PresentedRow, Profiles, Specification, Text, TextFormat,
     ViewSpec,
 )
+import pytis.presentation.references
 import pytis.util
 
 from .field import (
@@ -154,6 +155,13 @@ class Form(lcg.Content):
         self._name = name
         self._actions = actions
 
+    def _help_text(self, text):
+        # Return help text with references replaced by titles, see pytis.help.references.
+        if not text:
+            return text
+        return pytis.presentation.references.plain_text(text, self._name,
+                                                        resolver=self._row.resolver())
+
     def _export_body(self, context):
         return []
 
@@ -174,7 +182,8 @@ class Form(lcg.Content):
                    action.form_content(g, record, enabled) +
                    [g.button((g.span('', cls='icon ' + action.icon()) if action.icon() else '',
                               g.span(action.title(), cls='label')),
-                             title=action.descr(), disabled=not enabled, type='submit',
+                             title=self._help_text(action.descr()), disabled=not enabled,
+                             type='submit',
                              cls='action-' + action.id() + (not enabled and ' disabled' or ''))],
                    action=uri)
             for action, enabled in self._visible_actions(context, record)]
@@ -814,7 +823,7 @@ class EditForm(_SingleRecordForm, _SubmittableForm):
         self._show_footer = show_footer
 
     def _export_field_help(self, context, field):
-        descr = field.spec.descr()
+        descr = self._help_text(field.spec.descr())
         if descr:
             g = context.generator()
             field_id = field.html_id()
@@ -1674,7 +1683,7 @@ class BrowseForm(LayoutForm):
         # Suppress the popup menu when it consists of a single item for action='view'.
         if actions and not (len(actions) == 1 and actions[0][0].id() == 'view'):
             items = [lcg.PopupMenuItem(action.title(),
-                                       tooltip=action.descr(),
+                                       tooltip=self._help_text(action.descr()),
                                        enabled=enabled,
                                        icon=action.icon(),
                                        uri=uri,

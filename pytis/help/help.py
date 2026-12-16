@@ -50,6 +50,8 @@ from pytis.api import app
 
 from pytis.util import log, OPERATIONAL, translations, ProgramError
 
+from pytis.presentation.references import References
+
 _ = translations('pytis-wx')
 
 unistr = type(u'')  # Python 2/3 transition hack.
@@ -318,6 +320,7 @@ class HelpGenerator(object):
     def __init__(self):
         self._resource_provider = lcg.ResourceProvider(dirs=pytis.util.resource_dirs())
         self._root_node = None
+        self._references = References()
 
     def _application_help_nodes(self):
         pass
@@ -371,6 +374,12 @@ class HelpGenerator(object):
     def _spec_help_resources(self, spec_name):
         return ()
 
+    def _text(self, text, spec_name):
+        # Return help text as LCG content with references resolved.
+        if not text:
+            return text
+        return lcg.Container(lcg.Parser().parse(self._references.lcg_text(text, spec_name)))
+
     def _has_access(self, spec_name):
         return app.has_access(spec_name)
 
@@ -393,7 +402,8 @@ class HelpGenerator(object):
             return label
 
         def field_description(f):
-            result = self._description('field', spec_name, f.id(), f.descr())
+            result = self._text(self._description('field', spec_name, f.id(), f.descr()),
+                                spec_name)
             related_specnames = [name for name in
                                  [f.codebook()] + [link.name() for link in f.links()] if name]
             if related_specnames:
@@ -403,28 +413,34 @@ class HelpGenerator(object):
                           lcg.ul([self._spec_link(name) for name in related_specnames]))
             return result
 
-        parser = lcg.Parser()
+        def text(kind, identifier, default):
+            return self._text(self._description(kind, spec_name, identifier, default), spec_name)
+
         content = lcg.Container(
             [lcg.TableOfContents(title=_("Contents"))] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
-                    (_("Overview"), lcg.p,
-                     self._description('description', spec_name, None, view_spec.description())),
-                    (_("Description"), parser.parse,
-                     self._description('help', spec_name, None, view_spec.help())),
+                    (_("Overview"), lambda x: x,
+                     text('description', None, view_spec.description())),
+                    (_("Description"), lambda x: x,
+                     text('help', None, view_spec.help())),
                     (_("Form fields"), lcg.dl,
-                     sorted([(field_label(f), field_description(f)) for f in view_spec.fields()],
-                            key=lambda x: x[0])),
+                     [(lcg.Anchor('field-' + f.id(), label), field_description(f))
+                      for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
+                                             key=lambda x: x[0])]),
                     (_("Profiles"), lcg.dl,
-                     [(p.title(), self._description('profile', spec_name, p.id(), p.descr()))
+                     [(lcg.Anchor('profile-' + p.id(), p.title()),
+                       text('profile', p.id(), p.descr()))
                       for p in view_spec.profiles().unnest()]),
                     (_("Context menu actions"), lcg.dl,
-                     [(a.title(), (self._description('action', spec_name, a.id(), a.descr()),
-                                   (' ', _("Access Rights"), ': ', ', '.join(a.access_groups()))
-                                   if a.access_groups() else ''))
+                     [(lcg.Anchor('action-' + a.id(), a.title()),
+                       (text('action', a.id(), a.descr()),
+                        (' ', _("Access Rights"), ': ', ', '.join(a.access_groups()))
+                        if a.access_groups() else ''))
                       for a in view_spec.actions(unnest=True)]),
                     (_("Side forms"), lcg.dl,
-                     [(self._spec_link(b.name(), b.title()),
-                       self._description('binding', spec_name, b.id(), b.descr()))
+                     [(lcg.Container((lcg.Anchor('binding-' + b.id()),
+                                      self._spec_link(b.name(), b.title()))),
+                       text('binding', b.id(), b.descr()))
                       for b in view_spec.bindings() if b.name()]),
                     (_("Access Rights"), lcg.dl,
                      self._access_rights(spec_name, view_spec)),
@@ -814,6 +830,22 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             yield spec_name, title, content
             if recursive:
                 todo.extend(self._related_spec_names(spec_name))
+
+    def references(self, spec_names=None):
+        """Return the references found in the help texts of given specifications.
+
+        Arguments:
+          spec_names (Sequence[str]): Check only the help texts of given
+            specifications.  All specifications reachable from the menu are
+            checked when None.
+
+        Returns a list of pairs (spec_name, reference), see
+        'References.references()'.
+
+        """
+        for spec_name, title, content in self._spec_pages(spec_names):
+            pass
+        return self._references.references()
 
     def _dump(self, exporter, directory, node, lang):
         exporter.dump(node, directory, filename=exporter.filename(node.id()), variant=lang)
