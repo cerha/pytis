@@ -18,6 +18,7 @@
 from __future__ import unicode_literals
 
 import pytest
+import sys
 
 lcg = pytest.importorskip('lcg')
 help = pytest.importorskip('pytis.help.help')
@@ -206,6 +207,8 @@ class TestReferences(object):
             ('misc.Invoices', 'unknown', "Unknown target"),
         ]
 
+    @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2
+                        reason="LCG for Python 2 doesn't support formatting")
     def test_formatted_text(self, references):
         from pytis.presentation.references import formatted_text
         text = ('The `date` of payment.\n\n'

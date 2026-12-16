@@ -32,6 +32,7 @@ interfaces display them as plain text titles in tooltips (see `plain_text()`).
 from __future__ import unicode_literals
 
 import re
+import sys
 import textwrap
 
 import pytis
@@ -341,12 +342,17 @@ def formatted_text(text, spec_name=None, resolver=None, width=60, max_lines=None
             complete[0] = False
             return element.title() or ''
 
-    content = lcg.Container(lcg.Parser().parse(references.plain_text(text, spec_name)))
-    exporter = Exporter()
-    exported = exporter.export(exporter.context(
-        lcg.ContentNode('help', title='', content=content),
-        pytis.util.environment_language(),
-    ))
+    if sys.version_info[0] < 3:
+        # TODO NOPY2: LCG for Python 2 fails to export lists to plain text and
+        # has no semantic blocks, so the text is only wrapped.
+        exported = references.plain_text(text, spec_name)
+    else:
+        content = lcg.Container(lcg.Parser().parse(references.plain_text(text, spec_name)))
+        exporter = Exporter()
+        exported = exporter.export(exporter.context(
+            lcg.ContentNode('help', title='', content=content),
+            pytis.util.environment_language(),
+        ))
     lines = []
     for line in exported.strip('\n').split('\n'):
         stripped = line.lstrip(' ')

@@ -1487,6 +1487,16 @@ class TestMergeMenus:
 
 
 
+def test_formatted_text_lists():
+    # LCG for Python 2 failed to export lists to plain text.
+    import pytis.presentation.references
+    text, complete = pytis.presentation.references.formatted_text(
+        '  * first\n  * second\n', width=40,
+    )
+    assert 'first' in text and 'second' in text
+    assert complete is True
+
+
 class TestStyle:
 
     def test_colors(self):
