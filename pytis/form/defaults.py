@@ -56,6 +56,8 @@ DEFAULT_KEYMAP = (
     ('Ctrl-l', Command(Application.refresh)),
     ('Ctrl-F11', Command(Application.reload_specifications)),
     ('Ctrl-F1', Command(Form.help)),
+    ('Shift-F1', Command(InputField.show_help)),
+    ('Shift-F1', Command(ListForm.column_help)),
     ('Escape', Command(Form.leave_form)),
     ('Ctrl-p', Command(BrowseForm.printout)),
     ('F6', Command(RecordForm.new_record)),

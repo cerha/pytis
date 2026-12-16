@@ -37,6 +37,7 @@ import wx.adv
 
 import pytis.data
 import pytis.form
+import pytis.presentation.references
 import pytis.util
 
 from pytis.api import app
@@ -45,7 +46,10 @@ from pytis.util import ProgramError, send_mail, public_attr_values
 
 from .command import CommandHandler
 from .event import wx_callback
-from .screen import KeyHandler, wx_focused_window, wx_text_ctrl, wx_text_view, wx_button, get_icon
+from .screen import (
+    KeyHandler, wx_focused_window, wx_text_ctrl, wx_text_view, wx_button, get_icon, Browser,
+    char2px,
+)
 
 # Needed for subprocess.getstatusoutput (commands.getstatusoutput in Python 2).
 standard_library.install_aliases()
@@ -727,6 +731,91 @@ class ProgressDialog(Message):
         if self._show_progress:
             args = (self._update,) + tuple(args)
         return self._function(*args, **self._kwargs)
+
+
+class FieldHelp(GenericDialog):
+    """Dialog displaying the complete description of a form field.
+
+    The description is displayed formatted as in the help browser, but without
+    building the whole help page of the form, so that it is displayed quickly.
+    References in the description are links which open the help browser.  The
+    button "Show in help browser" opens the field description within the help
+    page of the whole form.
+
+    """
+    _BUTTON_HELP = GenericDialog.Button(_("Show in help browser"), value='help', icon='help')
+    _BUTTON_CLOSE = GenericDialog.Button(_("Close"), icon='cancel', value=None)
+    _BUTTONS = (_BUTTON_HELP, _BUTTON_CLOSE)
+    _DEFAULT_BUTTON = _BUTTON_CLOSE
+    _STYLE = GenericDialog._STYLE | wx.RESIZE_BORDER
+    _WIDTH = 80
+    """Width of the displayed text in characters."""
+
+    class _Exporter(Browser.Exporter):
+        _STYLESHEETS = ('default.css', 'pytis-help.css')
+
+    class _Browser(Browser):
+
+        def __init__(self, parent, on_help):
+            super(FieldHelp._Browser, self).__init__(parent)
+            self._on_help = on_help
+
+        def _help_handler(self, uri, path):
+            # Open help links in the help browser, not in the dialog.
+            self._on_help(uri)
+
+    def __init__(self, parent, title, text, spec_name=None, uri=None):
+        """Arguments:
+
+          parent: wx parent; `wx.Frame` or `wx.Dialog` instance.
+          title (str): Dialog title (the field label).
+          text (str): The field description as LCG structured text (with
+            references, see `pytis.presentation.references`).
+          spec_name (Optional[str]): Name of the specification of the form, to
+            which the field belongs (for resolution of the references).
+          uri (Optional[str]): URI of the field description in the help
+            browser, such as 'help:spec/misc.Products#field-price'.  The
+            button "Show in help browser" is not displayed when None.
+
+        """
+        super(FieldHelp, self).__init__(parent, title=title)
+        self._text = text
+        self._spec_name = spec_name
+        self._uri = uri
+        self._help_uri = None
+
+    def _buttons(self):
+        return self._BUTTONS if self._uri else (self._BUTTON_CLOSE,)
+
+    def _create_main_content(self, sizer):
+        references = pytis.presentation.references.References()
+        content = lcg.Container(lcg.Parser().parse(
+            references.lcg_text(self._text, self._spec_name)
+        ))
+        browser = self._Browser(self._dialog, self._on_help)
+        browser.load_content(content, exporter_class=self._Exporter)
+        # The browser can't fit its size to the content, so estimate the
+        # height from the number of lines of the text formatted to the same width.
+        text, complete = pytis.presentation.references.formatted_text(
+            self._text, self._spec_name, width=self._WIDTH,
+        )
+        height = min(max(len(text.splitlines()) + 4, 8), 30)
+        browser.SetInitialSize(char2px(browser, self._WIDTH + 4, height))
+        sizer.Add(browser, 1, wx.EXPAND | wx.ALL, 6)
+
+    def _on_help(self, uri):
+        self._help_uri = uri
+        # Not from within the browser navigation event handler.
+        wx.CallAfter(self._dialog.EndModal, wx.ID_CANCEL)
+
+    def run(self):
+        result = super(FieldHelp, self).run()
+        uri = self._uri if result == 'help' else self._help_uri
+        if uri:
+            # Open the help only after the application window is activated
+            # again after closing the dialog (the dialog is destroyed in idle
+            # time), otherwise it would cover the help browser.
+            wx.CallLater(200, pytis.form.app.help, uri[len('help:'):])
 
 
 class Calendar(GenericDialog):

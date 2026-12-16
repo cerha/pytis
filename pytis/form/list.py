@@ -68,7 +68,7 @@ except ImportError:
 import pytis.remote
 
 from .event import UserBreakException, wx_callback
-from .dialog import AggregationSetupDialog
+from .dialog import AggregationSetupDialog, FieldHelp
 from .form import (
     BrowsableShowForm, Form, LookupForm, PopupEditForm, PopupForm,
     QueryFieldsForm, RecordForm, Refreshable, ShowForm,
@@ -76,7 +76,7 @@ from .form import (
 from .screen import (
     KeyHandler, busy_cursor, make_in_operator,
     copy_to_clipboard, dlg2px, file_menu_items, get_icon, is_busy_cursor,
-    microsleep, wx_button, wx_checkbox, wx_choice, wx_text_ctrl,
+    microsleep, wx_button, wx_checkbox, wx_choice, wx_text_ctrl, help_tooltip,
 )
 from .search import sfs_columns
 from .application import Application, run_form
@@ -1159,7 +1159,15 @@ class ListForm(RecordForm, Refreshable):
         return menu
 
     def _column_context_menu(self, col):
-        return (
+        if self._columns[col].descr():
+            menu = (
+                MenuItem(_("Column description"),
+                         command=Command(ListForm.column_help, col=col)),
+                MenuSeparator(),
+            )
+        else:
+            menu = ()
+        return menu + (
             Menu(_("Primary Sorting"), (
                 MenuItem(_("Sort Ascending"),
                          command=Command(LookupForm.sort, col=col, primary=True,
@@ -1313,7 +1321,9 @@ class ListForm(RecordForm, Refreshable):
                           aggregation=aggregation[1],
                           column=column.label())
             else:
-                descr = column.descr() or column.label() or ''
+                descr = help_tooltip(column.descr(), self._name, hint=_(
+                    "The complete description is available in the column heading context menu."
+                )) or column.label() or ''
         else:
             descr = ''
         window = event.GetEventObject()
@@ -1712,6 +1722,24 @@ class ListForm(RecordForm, Refreshable):
     def _can_move_column(self, diff=1):
         col = self._grid.GetGridCursorCol()
         return 0 <= col + diff < len(self._columns)
+
+    @Command.define
+    def column_help(self, col=None):
+        """Display the complete description of the column in a dialog.
+
+        Arguments:
+          col (Optional[int]): Column index, the current column when None.
+
+        """
+        column = self._columns[self._current_cell()[1] if col is None else col]
+        pytis.form.app.run_dialog(FieldHelp, column.column_label() or column.label() or column.id(),
+                                  column.descr(), spec_name=self._name,
+                                  uri='help:spec/%s#field-%s' % (self._name, column.id()))
+
+    def _can_column_help(self, col=None):
+        if col is None:
+            col = self._current_cell()[1]
+        return 0 <= col < len(self._columns) and bool(self._columns[col].descr())
 
     @Command.define
     def toggle_column(self, column_id, position=None):

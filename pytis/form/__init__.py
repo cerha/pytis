@@ -69,7 +69,7 @@ from .screen import (
 from .dialog import (
     Dialog as Dialog, Message as Message, Warning as Warning, Error as Error,
     Question as Question, ProgressDialog as ProgressDialog,
-    Calendar as Calendar, ColorSelector as ColorSelector,
+    Calendar as Calendar, ColorSelector as ColorSelector, FieldHelp as FieldHelp,
     BugReport as BugReport, CheckListDialog as CheckListDialog,
     AggregationSetupDialog as AggregationSetupDialog,
     FileDialog as FileDialog, DirDialog as DirDialog,

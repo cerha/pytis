@@ -1242,6 +1242,7 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         # Help invoked from a modal dialog: The frame existing before the
         # dialog was opened is disabled while the dialog is shown.
         frame.Enable()
+        frame.Show()
         frame.Raise()
         browser.load_uri('help:' + topic)
 

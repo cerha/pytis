@@ -73,7 +73,7 @@ from .command import CommandHandler
 from .screen import (
     Browser, CallbackHandler, InfoWindow, KeyHandler,
     FileViewer, busy_cursor, dlg2px, char2px, orientation2wx,
-    wx_button, wx_focused_window, wx_toolbar, field_size,
+    wx_button, wx_focused_window, wx_toolbar, field_size, help_tooltip,
     DEFAULT_WINDOW_BACKGROUND_COLOUR,
 )
 from .application import (
@@ -3019,7 +3019,7 @@ class EditForm(RecordForm, Refreshable):
         else:
             action = find(button.action(), self._view.actions(unnest=True), key=lambda a: a.name())
             label = button.label() or action.title()
-            tooltip = button.tooltip() or action.descr()
+            tooltip = button.tooltip() or help_tooltip(action.descr(), self._name)
             command = Command(self.context_action, action=action)
         return wx_button(
             parent, label, command=command, tooltip=tooltip,

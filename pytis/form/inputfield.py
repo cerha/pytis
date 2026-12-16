@@ -60,14 +60,14 @@ from pytis.util import (
 
 from .application import Application, run_form
 from .command import CommandHandler, UICommand
-from .dialog import Calendar, ColorSelector, Error
+from .dialog import Calendar, ColorSelector, Error, FieldHelp
 from .event import wx_callback, top_level_exception
 from .form import RecordForm
 from .screen import (
     CallbackHandler, InfoWindow, KeyHandler, TextHeadingSelector,
     char2px, dlg2px, file_menu_items, get_icon, uicommand_mitem,
     paste_from_clipboard, wx_button, wx_focused_window,
-    copy_to_clipboard, field_size, wx_toolbar, darkmode
+    copy_to_clipboard, field_size, wx_toolbar, darkmode, help_tooltip,
 )
 
 
@@ -234,6 +234,8 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         self._spec = spec
         self._guardian = guardian
         self._id = id = spec.id()
+        # Field descriptions displayed by help icons by field id (see '_help_icon()').
+        self._help_targets = {}
         self._want_focus = False
         self._last_focused_ctrl = None
         self._connection_closed = False
@@ -360,12 +362,41 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
     def _icons(self, parent):
         self._status_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('field-ok'))
         icons = [(self._status_icon, 0, wx.LEFT, 4)]
-        descr = self._spec.descr()
-        if descr:
-            help_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
-            help_icon.SetToolTip(textwrap.fill(descr, 60))
-            icons.append((help_icon, 0, wx.LEFT, 1))
+        if self._spec.descr():
+            icons.append((self._help_icon(parent, self._id, self._spec.label(),
+                                          self._spec.descr(), self._help_spec_name()),
+                          0, wx.LEFT, 1))
         return icons
+
+    def _help_icon(self, parent, field_id, label, descr, spec_name):
+        # Return the icon displaying the field description in a tooltip and
+        # the complete description in a dialog on click.
+        self._help_targets[field_id] = (label, descr, spec_name)
+        icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
+        icon.SetToolTip(help_tooltip(descr, spec_name, hint=_(
+            "Click the icon to display the complete description."
+        )))
+        wx_callback(wx.EVT_LEFT_UP, icon, lambda e: self.show_help(field_id=field_id))
+        wx_callback(wx.EVT_RIGHT_UP, icon, lambda e: self._on_help_icon_menu(icon, field_id))
+        return icon
+
+    def _on_help_icon_menu(self, icon, field_id):
+        pytis.form.app.popup_menu(icon, (
+            MenuItem(_("Show the complete description of the field"),
+                     command=Command(self.show_help, field_id=field_id)),
+            MenuItem(_("Show in help browser"),
+                     command=Command(self.show_help, field_id=field_id, browser=True)),
+        ))
+
+    def _help_spec_name(self):
+        # Return the name of the specification of the form containing the field.
+        guardian = self._guardian
+        while guardian is not None and not isinstance(guardian, pytis.form.Form):
+            if isinstance(guardian, NestedRowsField):
+                # Fields of nested rows belong to the nested rows specification.
+                return guardian.spec().nested_rows().name()
+            guardian = guardian.guardian() if hasattr(guardian, 'guardian') else None
+        return guardian.name() if guardian is not None else None
 
     def _get_value(self):
         # Return the external (string) representation of the current field value from the field UI
@@ -383,6 +414,10 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         menu = (UICommand(Command(InputField.reset),
                           _("Restore the original value"),
                           _("Discard all changes.")),)
+        if self._spec.descr():
+            menu += (UICommand(Command(InputField.show_help),
+                               _("Field description"),
+                               _("Display the complete description of the field.")),)
         file_open_mitems = file_menu_items([self._spec], self._row, {})
         if file_open_mitems:
             menu += tuple(file_open_mitems)
@@ -593,6 +628,39 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
 
     def _can_reset(self):
         return self._modified() and self._enabled
+
+    @Command.define
+    def show_help(self, field_id=None, browser=False):
+        """Display the complete field description in a dialog or in the help browser.
+
+        Arguments:
+          field_id (Optional[str]): Identifier of the field whose description
+            is displayed by one of the field's help icons (such as a column of
+            nested rows) or None for the description of this field.
+          browser (bool): Display the description in the help browser within
+            the help page of the whole form instead of the dialog.
+
+        """
+        if field_id is None or field_id not in self._help_targets:
+            field_id = self._id
+            label, descr, spec_name = (self._spec.label(), self._spec.descr(),
+                                       self._help_spec_name())
+        else:
+            label, descr, spec_name = self._help_targets[field_id]
+        if spec_name:
+            topic = 'spec/%s#field-%s' % (spec_name, field_id)
+        else:
+            topic = None
+        if browser and topic:
+            pytis.form.app.help(topic)
+        else:
+            pytis.form.app.run_dialog(FieldHelp, label or field_id, descr, spec_name=spec_name,
+                                      uri='help:' + topic if topic else None)
+
+    def _can_show_help(self, field_id=None, browser=False):
+        if field_id is None or field_id not in self._help_targets:
+            return bool(self._spec.descr()) and (not browser or bool(self._help_spec_name()))
+        return not browser or bool(self._help_targets[field_id][2])
 
     @Command.define
     def context_menu(self):
@@ -2913,8 +2981,9 @@ class NestedRowsField(InputField):
 
     def _create_ctrl(self, parent):
         self._panel = panel = wx.Panel(parent)
-        self._headings = [self._create_heading(panel, label, descr)
-                          for label, descr in zip(self._column_labels, self._column_descriptions)]
+        self._headings = [self._create_heading(panel, cid, label, descr)
+                          for cid, label, descr in zip(self._columns, self._column_labels,
+                                                       self._column_descriptions)]
         self._menu_bitmap = self._create_menu_bitmap(panel)
         self._add_bitmap = self._create_add_bitmap(panel)
         self._create_footer(panel)
@@ -2983,8 +3052,8 @@ class NestedRowsField(InputField):
                 if i > 0 and footer[i - 1] is None:
                     descr = field.spec().descr()
                     if descr:
-                        help_icon = wx.StaticBitmap(panel, bitmap=InputField.icon('info'))
-                        help_icon.SetToolTip(textwrap.fill(descr, 60))
+                        help_icon = self._help_icon(panel, field_id, field.spec().label(), descr,
+                                                    self._help_spec_name())
                         label = self._hbox((label, 0, wx.ALIGN_CENTER_VERTICAL),
                                            (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))
                     cells[i - 1] = (label, wx.ALIGN_RIGHT | wx.ALIGN_CENTER_VERTICAL)
@@ -2993,11 +3062,11 @@ class NestedRowsField(InputField):
                     label.Hide()
         self._footer_cells = cells
 
-    def _create_heading(self, parent, label, descr):
+    def _create_heading(self, parent, column_id, label, descr):
         heading = wx.StaticText(parent, -1, label)
         if descr:
-            help_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
-            help_icon.SetToolTip(textwrap.fill(descr, 60))
+            help_icon = self._help_icon(parent, column_id, label, descr,
+                                        self._spec.nested_rows().name())
             heading = self._hbox((heading, 0, wx.ALIGN_CENTER_VERTICAL),
                                  (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))
         return heading

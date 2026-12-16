@@ -33,8 +33,13 @@
 #heading,
 #content {
     box-sizing: border-box;
-    margin-left: 230px;
     padding: 0 8px;
+}
+
+/* Leave space for the menu (not present in the field help dialog). */
+#menu ~ #heading,
+#menu ~ #content {
+    margin-left: 230px;
 }
 
 h1 { font-size: 2em; }

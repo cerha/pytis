@@ -55,6 +55,7 @@ import pytis.api
 import pytis.form
 import pytis.output
 import pytis.presentation
+import pytis.presentation.references
 import pytis.util
 from pytis.api import app
 from pytis.presentation import (
@@ -2938,6 +2939,36 @@ def wx_checkbox(parent, label=None, tooltip=None, checked=False):
         checkbox.SetToolTip(unistr(tooltip))
     checkbox.SetValue(checked)
     return checkbox
+
+
+def help_tooltip(text, spec_name=None, hint=None, width=60, max_lines=20):
+    """Return the tooltip text for given help text (such as a field description).
+
+    The help text is formatted as plain text by
+    `pytis.presentation.references.formatted_text()` and shortened to
+    'max_lines' lines.  When the tooltip doesn't display the help text fully
+    (it was shortened or it contains references, links or images), 'hint' is
+    appended to tell the user how to display the complete text.
+
+    Arguments:
+      text (Optional[str]): The help text (None or empty string is returned
+        unchanged).
+      spec_name (Optional[str]): Name of the specification whose help text it
+        is (for resolution of references).
+      hint (Optional[str]): Text appended when the help text is not
+        displayed fully.
+      width (int): Maximal line width in characters.
+      max_lines (int): Maximal number of lines of the help text.
+
+    """
+    if not text:
+        return text
+    result, complete = pytis.presentation.references.formatted_text(
+        text, spec_name, width=width, max_lines=max_lines,
+    )
+    if not complete and hint:
+        result += '\n\n' + hint
+    return result
 
 
 def wx_text_view(parent, content, format=None, width=None, height=None, resources=()):

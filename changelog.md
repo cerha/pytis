@@ -70,6 +70,19 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the invalid ones.  The tooltips of fields, columns, actions and action
   buttons display the references as plain text titles in quotation marks
   (in the wx application and in web forms).
+- The complete description of a field is displayed in a dialog
+  ([`FieldHelp`](pytis/form/dialog.py)) by clicking the help icon of the
+  field, by `Shift-F1` in the field and by the new item "Field description"
+  of the field context menu.  `Shift-F1` and the new item "Column
+  description" of the column heading context menu display the description
+  of a table column.  The dialog displays the description formatted as in
+  the help (quickly, without building the whole help page) with references
+  as links to the help and the button "Show in help browser".  The help icon
+  context menu offers both.  The tooltips of fields, column headings and
+  action buttons display the description formatted as plain text (with
+  paragraphs, lists and semantic blocks) shortened to 20 lines, with a hint
+  how to display the complete description when shortened or containing
+  links.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
