@@ -6233,7 +6233,11 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
     and their meaning is documented in their docstrings. The class may also
     define attributes corresponding to the constructor arguments of `ViewSpec`.
     The default value of the `help` argument for `ViewSpec` is the docstring of
-    the specification class.
+    the specification class.  Define the `help` attribute explicitly only when
+    the text must be translatable (docstrings are not translated).  Unlike the
+    attribute, the docstring is not inherited, so a derived specification with
+    no docstring of its own has no help (assign `__doc__ = Base.__doc__` to
+    take over the help of the base class).
 
     Set the `public` attribute to True in specifications intended to be used for
     opening forms or running procedures in the user interface.
