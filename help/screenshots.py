@@ -17,12 +17,12 @@
 
 """Screenshots of the Pytis user guide taken in the Pytis Demo application.
 
-Regenerate them on a Linux test server by:
+Regenerate them on Linux in a virtual X server by:
 
-    pytis-demo --screenshots=all
+    xvfb-run -a -s '-screen 0 1600x1200x24' \
+        python -m pytis.run --config=config.py --screenshots=all
 
-which runs `python -m pytis.run --config=config.py --screenshots=all` in a
-virtual X server and copies the images back.
+with the light GTK theme (GTK_THEME=Adwaita:light).
 
 See `pytis.help.screenshots` for the description of the recipes.
 
