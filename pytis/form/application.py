@@ -442,7 +442,6 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             ] + [
                 MenuSeparator(),
                 uicommand_mitem(pytis.form.UICommands.HELP),
-                uicommand_mitem(pytis.form.UICommands.DESCRIBE),
             ]))
 
         self._menubar = menubar = wx.MenuBar()

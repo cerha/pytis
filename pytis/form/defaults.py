@@ -368,7 +368,6 @@ TOOLBAR_COMMANDS = ((
 ), (
     UICommands.PYTIS_HELP,
     UICommands.HELP,
-    UICommands.DESCRIBE,
 ), (
     (UICommands.SWITCH_KEYBOARD_LAYOUT,) if pytis.config.keyboard_layouts else ()
 ) + (
