@@ -32,6 +32,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   (sorting, searching, filtering) or the whole guide
   ([`dialog.py`](pytis/form/dialog.py)).
 - Translated the toolbar of the PDF file viewer.
+- The help browser opens by default in the size showing the whole
+  navigation menu and the screenshots of the help in their full size.
 - The toolbar and the menu "Help" no longer offer the brief description of
   the current form, as the help of the form displays it too.  The command
   `InnerForm.describe` remains for the applications using it in their menus.

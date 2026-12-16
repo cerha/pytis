@@ -1230,7 +1230,9 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             sizer.Add(browser.toolbar(frame), proportion=0, flag=wx.EXPAND)
             sizer.Add(browser, proportion=1, flag=wx.EXPAND)
             frame.SetSizer(sizer)
-            self._restore_frame_size(self._state.help_frame_size, frame, (800, 600))
+            # The default size shows the whole navigation menu and the help
+            # text 920 pixels wide (see 'pytis.help.screenshots.WIDTH').
+            self._restore_frame_size(self._state.help_frame_size, frame, (1200, 800))
             frame.SendSizeEvent()
             frame.SetTitle(_("Help"))
             browser.set_callback(browser.CALL_TITLE_CHANGED, frame.SetTitle)
