@@ -24,12 +24,21 @@
 - A form command (`@Command.define`) and its `_can_<name>` method stay
   adjacent, `_can_<name>` immediately after the command.  Helpers go before
   the command.
+- Executable scripts and module entry points (`python -m ...`) define their
+  command line by `pytis.util.CLI`, not by bare `argparse` or `sys.argv`.
 
 ## Documentation
 
 - Each commit with a user visible change records it in `changelog.md` within
   the same commit, following [doc/standards/changelog.md](doc/standards/changelog.md).
 - Docstrings follow [doc/standards/docstrings.md](doc/standards/docstrings.md).
+- User help texts (specification docstrings, `descr` of fields, actions
+  etc.) follow [doc/standards/help.md](doc/standards/help.md).
+- A change of the look of the user interface (forms, dialogs, toolbars,
+  icons, the help browser) is checked against the screenshots of the user
+  guide (`help/img`, recipes in `help/screenshots.py`).  The screenshots
+  showing the change are regenerated in the same commit (see Screenshots in
+  [doc/standards/help.md](doc/standards/help.md)).
 
 ## Tests
 

@@ -1,0 +1,184 @@
+Help writing rules
+==================
+
+The help of a Pytis application is generated from its specifications by
+`pytis.help`.  It is displayed in the help browser of the application (F1,
+Ctrl-F1) and exported to Markdown by `python -m pytis.help markdown` as a
+source for an AI assistant answering the users' questions.  Both outputs come
+from the same content, so the texts are written once, in the specifications.
+
+The rules apply to Pytis and to the applications.  The applications add
+their own terminology and rules (such as `doc/napoveda.md` in SPVC).
+
+**Audiences**
+
+- *Users* read the help in the application and ask the AI.  The texts in the
+  specifications of the user interface (`defs/`) are written for them.
+- *Developers and data analysts* read the documentation of the database
+  objects (`dbdefs/`) and of the code.  Internal details belong there, not to
+  the user help.
+
+**Where to write what**
+
+| Place | Content |
+|-------|---------|
+| Docstring of the specification | Description of the view.  The first paragraph is a brief summary (what the view shows and what it is for), the following paragraphs the detailed description (how to work with it, processes, relations to other views). |
+| `Field(descr=...)` | Meaning of the field and how to fill it in.  The tooltip displays the beginning of the text formatted as plain text (about 20 lines), the whole text is displayed by the field help dialog (click on the help icon or `Shift-F1`), so the beginning should be understandable alone. |
+| `Computer(descr=...)` | How the value of a computed field is computed, in the user's terms. *(planned)* |
+| `Action(descr=...)` | What the action does, its conditions and consequences. |
+| `Profile(descr=...)` | Which records the profile shows and when to use it. |
+| `Binding(descr=...)` | What the side form shows in relation to the main form. |
+| Application help pages | Processes spanning several views (agendas), automation running in the background, the overall concepts of the application. *(planned)* |
+| Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model. |
+
+The description of a view is written as the docstring of the specification.
+The specification attribute `help` overrides the docstring and is only used
+where the text must be translatable (`_("...")`) in applications supporting
+several languages, as docstrings are not translated.  Internal notes for
+developers go to `#` comments, not to the docstring.
+
+Unlike the attribute `help`, the docstring is not inherited, so a derived
+specification has no description unless it defines its own docstring.
+A variant which doesn't differ for the user takes over the docstring of its
+base explicitly (`__doc__ = Base.__doc__`).
+
+**What not to write**
+
+The help generator adds the following information automatically, so it is
+not repeated in the texts:
+
+- the codebook of a field and links to the related views,
+- the source of the values taken over from another view (`CbComputer`)
+  *(planned)*,
+- the fields a computed field depends on *(planned)*,
+- the values of enumerations and their labels *(planned)*,
+- the access rights to the view and its actions.
+
+The general work with forms (filtering, sorting, searching, editing,
+exporting, profiles, side forms) is described in the Pytis user guide.  The
+application help only refers to it, see the terminology below.
+
+**Style**
+
+- Write for the user: no names of tables, columns, specifications,
+  database roles or functions.  Views, fields, actions, profiles and side
+  forms are referred to by references (see below), which display their
+  titles and labels.
+- Write the purpose and meaning, not the implementation.  The user wants to
+  know what a value means and where it comes from, not how the code works.
+- Keep the terms consistent with the terminology below and with the
+  terminology of the application.  When the existing texts (labels, titles,
+  messages) use different terms for the same thing, unify them.
+- Fix typos, grammar and terminology in every text touched while documenting
+  (help, labels, titles, messages).  Mind the column width when changing a
+  column label: the label should not get substantially longer than the
+  column.
+- Czech texts use the Czech quotation marks („…“, U+201E and U+201C), no
+  semicolon and no long dash (—), as recommended for Czech.
+
+**Markup**
+
+The texts use the LCG structured text.  The most important constructs:
+
+- sections `= Title =`, `== Subtitle ==`,
+- itemized lists ` * item`, numbered lists ` 1. item`,
+- emphasis `*bold*`, `/italic/`, `=code=`,
+- links to the Pytis user guide `[help:pytis/filtering filtrování]`,
+- references to views, fields, actions, profiles and side forms
+  `` `Module.Name` `` (see below),
+- semantic blocks displayed in a frame and exported as alerts:
+
+      >> .tip
+      Text of the tip.
+      <<
+
+  The available kinds are `note` (supplementary information), `tip`
+  (practical advice), `warning` (risk of a mistake or data loss), `caution`
+  (irreversible operations) and `example` (a concrete example of use).
+  What is only important to know belongs to the ordinary text or a note.
+- screenshots `[filter-dialog.png Description of the image]` (see below).
+
+**References**
+
+Views, fields, actions, profiles and side forms are referred to by
+references in backticks.  The help generator replaces each reference by the
+current title of the view or the label of the field (a link to its help in
+the exported help), so the text never shows technical names and stays
+correct when the title changes.  Outside the help (tooltips, menu item
+help) the reference is displayed as the plain title in quotation marks.
+A reference to a nonexistent object is an error of the help export.
+
+| Reference | Refers to |
+|-----------|-----------|
+| `` `Module.Name` `` | the view (specification) |
+| `` `field_id` `` | a field of the current view |
+| `` `Module.Name.field_id` `` | a field of another view |
+| `` `actions.action_id` ``, `` `profiles.profile_id` ``, `` `bindings.binding_id` `` | an action, a profile or a side form of the current view |
+| `` `Module.Name.actions.action_id` `` (and so on) | an action, a profile or a side form of another view |
+
+The kind of the reference is given by the number of its parts after the
+name of the specification: one part is a field, two parts a kind
+(`actions`, `profiles`, `bindings`) and an identifier.  A relative reference
+is resolved within the current view first, the name of a specification is
+tried only when that fails.
+
+The text displayed instead of the title follows the target after a space,
+for example where the title must be declined in Czech or shortened:
+`` `UctoVypisy.Vypis ve výpisech` ``, `` `datum datem splatnosti` ``.  Use
+it only when the title doesn't fit the sentence.  The command
+`python -m pytis.help --config CONFIG references` lists the custom texts
+together with the current titles, so that they can be checked (by AI or by
+hand) whether they still correspond, and reports the invalid references
+(the export reports them too).
+
+Backticks thus always denote a reference in the help texts.  Literal values
+(what the user types) are written in quotation marks or as `=code=`.
+
+**Screenshots**
+
+The screenshots are never taken by hand.  Each image has a recipe in a
+Python file (`help/screenshots.py` for the Pytis user guide, taken in Pytis
+Demo), a function decorated by `pytis.help.screenshots.screenshot` which
+opens the forms and dialogs through `pytis.api.app` and captures the result.
+The images are regenerated by running the application with the option
+`--screenshots=all` of `pytis.run` (`--screenshots=a.png,b.png` takes only
+the given ones).  They are taken on a Linux test server in a virtual X
+server (Xvfb), so that they don't depend on the desktop of whoever takes
+them.  The tool `pytis-app` does that and copies the images back:
+
+    pytis-demo --screenshots=all
+
+The recipes are read from `help/screenshots.py` next to the configuration
+file and the images go to `help/img`, where the help finds them by name.
+A recipe is added together with the reference to
+the image in the help text.  Images used by no help text are removed with
+their recipes.  The export reports missing images as warnings.  A change
+of the look of the user interface is checked against the screenshots and
+the screenshots showing it are regenerated in the same commit.
+
+**Terminology of the user interface**
+
+The application help refers to the operations of the user interface by the
+following terms (in Czech, as the Pytis user guide is in Czech).  The
+keyboard shortcut is given at the first mention of the operation on the
+page, as it identifies the operation unambiguously.
+
+| Term | Usage |
+|------|-------|
+| náhled | Tabular view of records opened from the menu, also the specification as a whole ("náhled „Výpisy“"). |
+| formulář | The window in which the records are displayed or edited (řádkový, editační, náhledový, duální formulář). |
+| záznam, řádek | A record of a view, "řádek" only when the table display matters. |
+| políčko | A value of a record.  "Sloupec" only when the table display matters (sorting, filtering, column width). |
+| vedlejší formulář | The form below the main form showing records related to the current record ("vedlejší formulář „Položky výpisu“"). |
+| číselník | A view from which the value of a field is selected. |
+| profil | A predefined set of filtering, sorting and columns of a view ("profil „Nedořešené výpisy“"). |
+| akce | An application operation in the context menu of a row.  At the first mention on a page: "akce „X“ v kontextovém menu řádku (pravé tlačítko myši)", then just "akce „X“". |
+| „Nový záznam“ (F6) | Insertion of a new record.  When the view offers more ways of insertion, the choice is named: "„Nový záznam“ (F6), volba „X“". |
+| „Kopírovat záznam“ (Ctrl-F6) | Insertion of a new record as a copy of the current one. |
+| „Upravit záznam“ (F5) | Editing of the current record. |
+| „Smazat záznam“ (F8) | Deletion of the current record. |
+| „Filtrovat“ (Ctrl-f), „Zrušit filtr“ (Ctrl-Shift-f) | Filtering of the records. |
+| „Řadit“ (F4) | Sorting of the records. |
+| „Hledat“ (F3) | Searching for a record. |
+| „Exportovat do souboru“ (Ctrl-e) | Export of the records. |
+| „Nápověda k aktuálnímu formuláři“ (Ctrl-F1) | Help page of the current view. |
