@@ -5,11 +5,18 @@
     font-family: helvetica, arial, sans-serif;
 }
 
-#menu { 
+/* The menu stays in place and scrolls separately from the page content. */
+#menu {
     box-sizing: border-box;
-    float: left;
+    position: fixed;
+    top: 8px;
+    bottom: 8px;
+    left: 8px;
     width: 230px;
     padding-right: 8px;
+    overflow-y: auto;
+    /* Don't pass the scrolling to the page when the menu reaches its end. */
+    overscroll-behavior: contain;
 }
 #menu .menu-panel  {
     position: relative;
@@ -35,11 +42,27 @@
     box-sizing: border-box;
     padding: 0 8px;
 }
-
 /* Leave space for the menu (not present in the field help dialog). */
 #menu ~ #heading,
 #menu ~ #content {
     margin-left: 230px;
+}
+
+/* Limit the width of the text for readability.  The images are not limited
+   by the text width (they may overflow the paragraph), so they get larger
+   when the window is enlarged (up to their natural size). */
+#content p, #content ul, #content ol, #content dl, #content pre, #content table,
+#content .admonition {
+    max-width: 45em;
+}
+/* Shrink the screenshots to the width of the window (without the menu, with
+   a reserve for the scroll bar). */
+#content img.lcg-image {
+    max-width: calc(100vw - 48px);
+    height: auto;
+}
+#menu ~ #content img.lcg-image {
+    max-width: calc(100vw - 278px);
 }
 
 h1 { font-size: 2em; }
@@ -60,39 +83,3 @@ code {
     background-color: #ddd;
     padding: 3px;
 }
-
-/* Semantic blocks of the help texts (LCG structured text '>> .tip' etc.). */
-.note, .tip, .important, .warning, .caution, .example {
-    position: relative;
-    margin: 1em 0;
-    padding: 0.4em 0.8em 0.4em 2.6em;
-    border-left: 4px solid;
-    border-radius: 3px;
-}
-.note > :first-child, .tip > :first-child, .important > :first-child,
-.warning > :first-child, .caution > :first-child, .example > :first-child {
-    margin-top: 0.3em;
-}
-.note > :last-child, .tip > :last-child, .important > :last-child,
-.warning > :last-child, .caution > :last-child, .example > :last-child {
-    margin-bottom: 0.3em;
-}
-.note::before, .tip::before, .important::before,
-.warning::before, .caution::before, .example::before {
-    position: absolute;
-    left: 0.6em;
-    top: 0.5em;
-    font-size: 1.1em;
-}
-.note { border-color: #3b7ddd; background-color: #eef4fc; }
-.note::before { content: "\2139\FE0F"; }
-.tip { border-color: #2f9e44; background-color: #ecf8ef; }
-.tip::before { content: "\1F4A1"; }
-.important { border-color: #8250df; background-color: #f4effc; }
-.important::before { content: "\2757"; }
-.warning { border-color: #d4a106; background-color: #fdf7e3; }
-.warning::before { content: "\26A0\FE0F"; }
-.caution { border-color: #cf222e; background-color: #fdecec; }
-.caution::before { content: "\26D4"; }
-.example { border-color: #888; background-color: #f4f4f4; }
-.example::before { content: "\1F4DD"; }

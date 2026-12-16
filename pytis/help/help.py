@@ -724,7 +724,13 @@ class HelpExporter(pytis.form.Browser.Exporter):
         g = self._generator
         tree = lcg.FoldableTree(tooltip=_("Expand/collapse complete menu hierarchy"))
         return g.div((g.div(_("Navigation"), cls='menu-heading'),
-                      tree.export(context)),
+                      tree.export(context),
+                      # Scroll the menu (scrolled separately from the page,
+                      # see pytis-help.css) to the item of the current page.
+                      g.script("(function () {"
+                               " var item = document.querySelector('#menu a.current');"
+                               " if (item) { item.scrollIntoView({block: 'center'}); }"
+                               "})();")),
                      cls='menu-panel')
 
 

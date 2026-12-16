@@ -39,9 +39,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The toolbar and the menu "Help" no longer offer the brief description of
   the current form, as the help of the form displays it too.  The command
   `InnerForm.describe` remains for the applications using it in their menus.
-- The help displays the semantic blocks `note`, `tip`, `important`,
-  `warning`, `caution` and `example` of LCG structured text in colored frames
-  with an icon ([`pytis-help.css`](resources/css/pytis-help.css)).
+- The help displays the admonitions `note`, `tip`, `warning`, `caution`
+  and `example` of LCG structured text in colored frames with an icon (the
+  styles come from LCG, see `lcg.Exporter.ADMONITIONS`).
 - Pytis Demo: the side form "Other invoices of the customer" of invoices
   demonstrates a binding by a condition with a prefill instead of the
   artificial side form of countries of the same continent.
@@ -89,6 +89,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   The menu items defined by `app.run_form()` and `app.new_record()` commands
   (Pytis API) display the help of the form too, they only displayed the
   command.
+- The help browser menu scrolls separately from the page content and is
+  scrolled to the item of the current page when the page is opened.
+- The width of the help text is limited for readability, the images are
+  not limited by it and get larger with the help window (up to their
+  natural size).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
