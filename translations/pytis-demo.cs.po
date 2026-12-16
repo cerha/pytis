@@ -709,19 +709,6 @@ msgid "Shows the details of the currently selected main table record."
 msgstr "Zobrazuje detaily aktuálně vybraného řádku hlavního formuláře."
 
 #: ../pytis/demo/cb.py:128
-msgid "Other countries of the same continent"
-msgstr "Ostatní země stejného kontinentu"
-
-#: ../pytis/demo/cb.py:131
-msgid ""
-"Displays a table of all countries from the same continent as the currently "
-"selected main form country."
-msgstr ""
-"Zobrazuje tabulku všech zemí stejného kontinentu, jako země aktuálně vybraná "
-"v\n"
-"hlavním formuláři."
-
-#: ../pytis/demo/cb.py:133
 msgid "Wikipedia"
 msgstr "Wikipedie"
 
@@ -1304,6 +1291,23 @@ msgstr ""
 "Položky aktuální faktury zobrazené ve vedlejším formuláři (viz 'Binding')."
 
 #: ../pytis/demo/misc.py:682
+msgid "Other invoices of the customer"
+msgstr "Další faktury odběratele"
+
+#: ../pytis/demo/misc.py:686
+msgid ""
+"The other invoices of the customer of the current invoice.  The side form "
+"has no binding column, as it is not related to the current invoice by its "
+"key, but by its customer.  So the relation is given by 'condition' and a new "
+"invoice inserted in the side form gets the customer by 'prefill' (see "
+"'Binding')."
+msgstr ""
+"Ostatní faktury odběratele aktuální faktury.  Vedlejší formulář nemá vazební "
+"sloupec, protože s aktuální fakturou nesouvisí přes její klíč, ale přes "
+"odběratele.  Vztah proto určuje 'condition' a nová faktura vložená ve "
+"vedlejším formuláři dostane odběratele z 'prefill' (viz 'Binding')."
+
+#: ../pytis/demo/misc.py:691
 msgid "Preview"
 msgstr "Náhled"
 
@@ -1546,6 +1550,14 @@ msgstr "Firma s DIČ"
 #: ../pytis/demo/web.py:126
 msgid "Person"
 msgstr "Osoba"
+
+#~ msgid ""
+#~ "Displays a table of all countries from the same continent as the "
+#~ "currently selected main form country."
+#~ msgstr ""
+#~ "Zobrazuje tabulku všech zemí stejného kontinentu, jako země aktuálně "
+#~ "vybraná v\n"
+#~ "hlavním formuláři."
 
 #~ msgid "Products"
 #~ msgstr "Zboží"

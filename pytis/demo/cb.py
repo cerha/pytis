@@ -125,11 +125,6 @@ class Countries(Specification):
             Binding('continent-details', _("Continent details"), 'cb.Continents', 'continent',
                     single=True,
                     descr=_("Shows the details of the currently selected main table record.")),
-            Binding('other-countries', _("Other countries of the same continent"), 'cb.Countries',
-                    condition=lambda r: pd.EQ('continent', r['continent'],),
-                    prefill=lambda r: {'name': r['name'].value()},
-                    descr=_("Displays a table of all countries from the same continent as the "
-                            "currently selected main form country.")),
             Binding('webform', _("Wikipedia"), uri=self._continent_uri,
                     descr=_("Shows Wikipedia information about the currently selected country.")),
         )

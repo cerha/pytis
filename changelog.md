@@ -35,6 +35,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The help displays the semantic blocks `note`, `tip`, `important`,
   `warning`, `caution` and `example` of LCG structured text in colored frames
   with an icon ([`pytis-help.css`](resources/css/pytis-help.css)).
+- Pytis Demo: the side form "Other invoices of the customer" of invoices
+  demonstrates a binding by a condition with a prefill instead of the
+  artificial side form of countries of the same continent.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
