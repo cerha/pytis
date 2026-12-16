@@ -2809,7 +2809,55 @@ msgstr "Adresa"
 msgid "Current browser URI."
 msgstr "Aktuální adresa prohlížeče."
 
-#: ../pytis/form/screen.py:2360
+#: ../pytis/form/screen.py:2241
+msgid "Page"
+msgstr "Stránka"
+
+#: ../pytis/form/screen.py:2251
+msgid "Actual size"
+msgstr "Skutečná velikost"
+
+#: ../pytis/form/screen.py:2251
+msgid "Fit width"
+msgstr "Na šířku"
+
+#: ../pytis/form/screen.py:2251
+msgid "Fit page"
+msgstr "Celá stránka"
+
+#: ../pytis/form/screen.py:2260
+msgid "First page"
+msgstr "První stránka"
+
+#: ../pytis/form/screen.py:2261
+msgid "Previous page"
+msgstr "Předchozí stránka"
+
+#: ../pytis/form/screen.py:2262
+msgid "Next page"
+msgstr "Následující stránka"
+
+#: ../pytis/form/screen.py:2263
+msgid "Last page"
+msgstr "Poslední stránka"
+
+#: ../pytis/form/screen.py:2268
+msgid "Zoom out"
+msgstr "Zmenšit"
+
+#: ../pytis/form/screen.py:2269
+msgid "Zoom in"
+msgstr "Zvětšit"
+
+#: ../pytis/form/screen.py:2271
+msgid "Fit page width"
+msgstr "Přizpůsobit šířce stránky"
+
+#: ../pytis/form/screen.py:2272
+msgid "Fit page height"
+msgstr "Přizpůsobit výšce stránky"
+
+#: ../pytis/form/screen.py:2368
 #, python-format
 msgid "Unsupported file type: %s"
 msgstr "Nepodporovaný typ souboru: %s"

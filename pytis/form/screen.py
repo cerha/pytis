@@ -2230,7 +2230,7 @@ class FileViewerButtonPanel(wx.lib.pdfviewer.pdfButtonPanel):
         import wx.lib.pdfviewer.images as images
         import wx.lib.agw.buttonpanel as bp
         self.disabled_controls = []
-        self.pagelabel = wx.StaticText(self, -1, 'Page')
+        self.pagelabel = wx.StaticText(self, -1, _("Page"))
         self.page = wx.TextCtrl(self, -1, size=(46, -1), style=wx.TE_CENTRE | wx.TE_PROCESS_ENTER)
         self.page.Enable(False)
         self.disabled_controls.append(self.page)
@@ -2240,7 +2240,7 @@ class FileViewerButtonPanel(wx.lib.pdfviewer.pdfButtonPanel):
         self.zoom = wx.ComboBox(self, -1, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
         self.zoom.Enable(False)
         self.disabled_controls.append(self.zoom)
-        self.comboval = (('Actual size', 1.0), ('Fit width', -1), ('Fit page', -2),
+        self.comboval = ((_("Actual size"), 1.0), (_("Fit width"), -1), (_("Fit page"), -2),
                          ('25%', 0.25), ('50%', 0.5), ('75%', 0.75), ('100%', 1.0),
                          ('125%', 1.25), ('150%', 1.5), ('200%', 2.0), ('400%', 4.0),
                          ('800%', 8.0), ('1000%', 10.0))
@@ -2249,19 +2249,19 @@ class FileViewerButtonPanel(wx.lib.pdfviewer.pdfButtonPanel):
         self.Bind(wx.EVT_COMBOBOX, self.OnZoomSet, self.zoom)
         self.Bind(wx.EVT_TEXT_ENTER, self.OnZoomSet, self.zoom)
         panelitems = [
-            ('btn', images.First.GetBitmap(), wx.ITEM_NORMAL, "First page", self.OnFirst),
-            ('btn', images.Prev.GetBitmap(), wx.ITEM_NORMAL, "Previous page", self.OnPrev),
-            ('btn', images.Next.GetBitmap(), wx.ITEM_NORMAL, "Next page", self.OnNext),
-            ('btn', images.Last.GetBitmap(), wx.ITEM_NORMAL, "Last page", self.OnLast),
+            ('btn', images.First.GetBitmap(), wx.ITEM_NORMAL, _("First page"), self.OnFirst),
+            ('btn', images.Prev.GetBitmap(), wx.ITEM_NORMAL, _("Previous page"), self.OnPrev),
+            ('btn', images.Next.GetBitmap(), wx.ITEM_NORMAL, _("Next page"), self.OnNext),
+            ('btn', images.Last.GetBitmap(), wx.ITEM_NORMAL, _("Last page"), self.OnLast),
             ('ctrl', self.pagelabel),
             ('ctrl', self.page),
             ('ctrl', self.maxlabel),
             ('sep',),
-            ('btn', images.ZoomOut.GetBitmap(), wx.ITEM_NORMAL, "Zoom out", self.OnZoomOut),
-            ('btn', images.ZoomIn.GetBitmap(), wx.ITEM_NORMAL, "Zoom in", self.OnZoomIn),
+            ('btn', images.ZoomOut.GetBitmap(), wx.ITEM_NORMAL, _("Zoom out"), self.OnZoomOut),
+            ('btn', images.ZoomIn.GetBitmap(), wx.ITEM_NORMAL, _("Zoom in"), self.OnZoomIn),
             ('ctrl', self.zoom),
-            ('btn', images.Width.GetBitmap(), wx.ITEM_NORMAL, "Fit page width", self.OnWidth),
-            ('btn', images.Height.GetBitmap(), wx.ITEM_NORMAL, "Fit page height", self.OnHeight),
+            ('btn', images.Width.GetBitmap(), wx.ITEM_NORMAL, _("Fit page width"), self.OnWidth),
+            ('btn', images.Height.GetBitmap(), wx.ITEM_NORMAL, _("Fit page height"), self.OnHeight),
         ]
         self.Freeze()
         for item in panelitems:

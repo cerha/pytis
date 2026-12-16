@@ -31,6 +31,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - F1 in dialogs opens the page of the user guide describing the dialog
   (sorting, searching, filtering) or the whole guide
   ([`dialog.py`](pytis/form/dialog.py)).
+- Translated the toolbar of the PDF file viewer.
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
