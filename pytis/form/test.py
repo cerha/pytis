@@ -299,6 +299,21 @@ class TestEditFormDynamicText:
         panel.Layout.assert_called_once_with()
 
 
+class TestStructuredTextField:
+
+    @pytest.mark.parametrize('storage', (None, object()))
+    def test_toolbar_commands(self, storage):
+        import pytis.form.inputfield as inputfield
+        field = inputfield.StructuredTextField.__new__(inputfield.StructuredTextField)
+        field._storage = storage
+        titles = [c.title() for group in field._toolbar_commands() for c in group]
+        assert all(title in titles for title in ('Hypertext link', 'Itemized list',
+                                                 'Numbered list', 'Preformatted text',
+                                                 'Line break'))
+        assert ('Image' in titles) == (storage is not None)
+        assert ('Attachment' in titles) == (storage is not None)
+
+
 class TestDualFormAPI:
 
     @pytis.api.implements(pytis.api.Form, partial=('name',))
