@@ -1,0 +1,26 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Dopočítávaná políčka =
+
+Hodnota některých políček se počítá automaticky z hodnot jiných políček
+a aktualizuje se při každé jejich změně (například cena celkem z množství
+a jednotkové ceny nebo název zákazníka převzatý z vybraného číselníku).
+Jak se konkrétní hodnota počítá, popisuje nápověda k formuláři
+(=Ctrl-F1=).
+
+Dopočítávaná políčka jsou většinou needitovatelná a slouží jen
+k zobrazení.
+
+>> .warning
+Pokud je dopočítávané políčko editovatelné, můžete jeho hodnotu přepsat.
+Při další změně políček, ze kterých se počítá, však bude vámi zadaná
+hodnota znovu přepočítána.  Proto je vhodné takové políčko upravovat až po
+vyplnění ostatních.
+<<
+
+Obdobně může na hodnotách jiných políček záviset i to, zda je políčko
+editovatelné nebo jaké hodnoty nabízí jeho číselník.

@@ -1,20 +1,22 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Náhledový formulář =
+= Náhledový formulář =
 
-Slouží pro detailní zobrazení náhledu aktuálního záznamu dat.  Náhled používá
-pro zobrazení jednoho záznamu stejné rozložení políček, jako editační formulář,
-čímž je jednak přehledný a jednak zobrazuje větší množství informací, než kolik
-se vejde do jednoho řádku řádkového formuláře.  Oproti editačnímu formuláři zde
-není možné hodnoty editovat, ale naproti tomu je možné záznamy procházet (jde v
-podstatě o jednořádkový náhled do tabulky).
+Zobrazuje jeden záznam se všemi políčky přehledně rozloženými stejně jako
+v [help:pytis/PopupEditForm editačním formuláři], ale bez možnosti úprav.
+Hodí se pro prohlížení záznamů s mnoha políčky nebo dlouhými texty, které se
+nevejdou do řádku tabulky.
 
-Z řádkového formuláře je možné vyvolat náhled pomocí Mezerníku, nebo klávesy
-Enter.  Mezerník zobrazí duální náhled, kde v horní části stále vidíme část
-řádkového formuláře a v dolní části je zobrazen náhled aktuálně vybraného
-záznamu.  Enter zobrazí detailní náhled na celou plochu, přičemž pohyb po
-jednotlivých záznamech je možný pomocí kláves PageUp a PageDown.
+Z [help:pytis/BrowseForm řádkového formuláře] se náhledový formulář
+s aktuálním záznamem otevře klávesou =Enter= nebo položkou „Náhledový
+formulář“ v [help:pytis/context-menu kontextovém menu řádku].  Klávesami
+=PageDown= a =PageUp= lze přecházet na následující a předchozí záznam
+(v pořadí podle řádkového formuláře).  Na konci se ve stavové řádce zobrazí
+„Poslední záznam“, na začátku „První záznam“.
+
+Náhledový formulář se také používá jako vedlejší formulář v
+[help:pytis/DualForm duálních formulářích].

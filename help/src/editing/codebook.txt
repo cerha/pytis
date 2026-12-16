@@ -1,0 +1,23 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Číselník =
+
+Číselník je seznam přípustných hodnot nějakého údaje, obvykle kódů
+s popisem (například kódy zemí „CZ“, „SK“, „DE“ s názvy států).  Políčko
+navázané na číselník lze vyplnit jen hodnotou, která v číselníku existuje.
+Tím je zajištěno, že data neobsahují neexistující kódy.
+
+Číselníkem může být libovolný formulář aplikace, například seznam zákazníků
+pro políčko „Zákazník“ na faktuře.  Číselník je zpravidla dostupný také
+z menu, kde lze jeho hodnoty spravovat.  Které formuláře slouží jako
+číselníky jednotlivých políček, uvádí nápověda k formuláři (=Ctrl-F1=).
+
+Hodnotu číselníkového políčka lze vybrat v
+[help:pytis/CodebookForm číselníkovém formuláři] (viz
+[help:pytis/codebook-field]).  Z řádkového formuláře lze do číselníku
+odskočit přes podmenu „Odskoky“ v [help:pytis/context-menu#links
+kontextovém menu řádku].

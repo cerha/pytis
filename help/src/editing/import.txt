@@ -1,0 +1,47 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Import ze souboru =
+
+Příkaz „Importovat ze souboru“ (=Alt-F6=, menu „Příkazy“) vloží do
+formuláře záznamy z textového souboru.  Každý záznam se před uložením
+zobrazí v editačním formuláři ke kontrole.
+
+== Formát souboru ==
+
+Textový soubor (CSV), kde každý řádek je jeden záznam a hodnoty jsou
+odděleny zvoleným oddělovačem.  První řádek obsahuje identifikátory
+sloupců.  Jejich seznam pro daný formulář zobrazí dialog importu.  Data se
+zapisují ve formátu ROK-MĚSÍC-DEN (například 2026-03-31), ostatní hodnoty
+stejně jako do políček formuláře.
+
+>> .example
+-----
+cislo|nazev|cena
+1001|Šroub M6|2.50
+1002|Matice M6|1.20
+-----
+<<
+
+== Postup ==
+
+ 1. V dialogu „Dávkové zpracování“ zvolte oddělovač („Roura“ |, „Čárka“,
+    „Středník“, „Tabelátor“ nebo „Jiný“) a kódování souboru (obvykle
+    UTF-8).
+ 2. Vyberte soubor.
+ 3. Pro každý řádek souboru se otevře editační formulář s předvyplněnými
+    hodnotami.  Zkontrolujte je a potvrďte tlačítkem „Ok“.  Stavová řádka
+    formuláře ukazuje, kolikátý záznam se zpracovává.
+ 4. Obsahuje-li řádek neplatné hodnoty, aplikace je vypíše a nabídne
+    „Přesto vložit“ (neplatné hodnoty se vynechají), „Přeskočit řádek“
+    nebo „Ukončit“.
+ 5. Tlačítko „Zrušit“ během dávky nabídne přechod na další záznam bez
+    uložení aktuálního, ukončení dávky nebo návrat do formuláře.
+
+>> .note
+Import vyžaduje oprávnění vkládat záznamy do formuláře.  Pro hromadné
+zpracování velkého množství dat bývají v aplikaci připraveny specializované
+akce, viz nápověda k formuláři.
+<<

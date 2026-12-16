@@ -1,0 +1,30 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Políčka dotazu =
+
+Některé formuláře mají nad tabulkou (nebo pod ní) panel s políčky, kterými
+se určuje, jaká data se mají zobrazit (například období, středisko nebo
+datum, ke kterému se počítají zůstatky).  Význam políček popisuje nápověda
+k formuláři (=Ctrl-F1=).
+
+ * Po změně hodnot se data načtou znovu tlačítkem „Aplikovat“.  Některé
+   formuláře uplatňují změny okamžitě a tlačítko nemají.
+ * Tlačítka vpravo panel minimalizují (bublinová nápověda pak ukazuje
+   aktuální hodnoty) nebo přesunou k opačnému okraji formuláře.  Toto
+   nastavení se pamatuje.
+ * U formulářů s předpočítanými daty je v panelu tlačítko „Aktualizovat
+   náhled“ a údaj o čase poslední aktualizace dat.
+
+>> .note
+Omezení daná políčky dotazu se nezobrazují jako filtr (záhlaví není
+barevné) a nelze je zrušit příkazem „Zrušit filtr“.  Pokud formulář
+nezobrazuje očekávané záznamy, zkontrolujte nejprve hodnoty v panelu.
+<<
+
+>> .note
+Pokud se do formuláře vrátíte s neuplatněnými změnami v políčkách dotazu,
+aplikace se zeptá, zda je má uplatnit.
+<<

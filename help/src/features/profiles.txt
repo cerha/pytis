@@ -1,69 +1,89 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2011 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Profily formulářů =
+= Profily =
 
-Profil je možné formulovat jako uživatelské nastavení zobrazení formulářů pro zúžení výběru, řazení, případně skrytí nebo zobrazení hodnot s možností následného uložení a další možností úprav. Uživatel Profily vytváří zejména k rychlému zobrazení výsledků, aniž by nastavení musel definovat vždy při otevření formuláře.
+Profil je pojmenované nastavení zobrazení formuláře.  Obsahuje:
+
+ * [help:pytis/filtering filtr],
+ * [help:pytis/sorting řazení],
+ * zobrazené [help:pytis/columns sloupce], jejich pořadí a šířky,
+ * [help:pytis/grouping seskupování],
+ * zapnuté [help:pytis/aggregation-function agregační funkce],
+ * stav rozbalení [help:pytis/folding stromového formuláře].
+
+Mezi profily lze jedním kliknutím přepínat a rychle tak měnit pohled na
+data, například mezi „Neuhrazenými fakturami“ a „Fakturami tohoto roku“.
 
 Obsah: @TOC@
 
-== Co je profil? ==
+== Výběr profilu ==
 
-Jak již bylo řečeno v úvodu, profil je souhrn parametrů zobrazení formuláře
-uložených pod určitým názvem.
+Aktuální profil ukazuje rozbalovací seznam v nástrojové liště.  Po jeho
+rozbalení se zobrazí dvě skupiny profilů:
 
-Těmito parametry konkrétně jsou:
- * Filtrační podmínka
- * Řazení záznamů
- * Zobrazené sloupce
- * Šířky sloupců
- * Vizuální seskupování
- * Stav sbalení/rozbalení stromového formuláře
- * Zobrazené agregační funkce
+:„Systémové profily“:: „Výchozí profil“ a profily připravené aplikací.
+  Jejich popis najdete v nápovědě k formuláři (=Ctrl-F1=).
+:„Uživatelské profily“:: Profily, které jste si sami uložili.
 
-Profil je tedy pojmenovaná kombinace všech těchto parametrů.  Díky tomu, že
-profily lze ukládat a mezi uloženými profily se snadno přepínat, může uživatel
-velmi efektivně přecházet mezi různými náhledy na data.  
+Hvězdička označuje profil, který se použije při otevření formuláře.
+Profil, který už neodpovídá formuláři (například po změně aplikace), je
+označen „(neplatný)“.
 
-  Předdefinované profily 
-  Uživatelské profily
-
-== Přepínání profilů ==
-
-Panel nástrojů obsahuje ovládací prvek pro snadné přepínání mezi existujícími
-profily.  Rozbalovací menu zobrazí seznam známých profilů
+>> .warning
+Pokud se nastavení formuláře liší od uloženého stavu profilu (například
+po změně řazení nebo šířky sloupce), zobrazí se název profilu červeně.
+Změny je třeba uložit, jinak se při zavření formuláře ztratí.
+<<
 
 == Správa profilů ==
 
-Ovládací prvek přepínání profilů v panelu nástrojů umožňuje kromě přepínání
-také správu profilů.  Profily je možné vytvářet, aktualizovat, mazat a
-přejmenovávat.  Také je možné se vrátit k dříve uloženému nastavení, nebo
-zahodit veškeré uživatelské přizpůsobení profilu (u profilů definovaných ve
-specifikaci).
+Správa profilů se ovládá z kontextového menu seznamu profilů (pravé
+tlačítko myši na seznamu profilů v nástrojové liště):
 
-Správu profilů provádíme kliknutím pravého tlačítka myši na horní roletové menu se seznamem profilů. Zde má uživatel na výběr možnosti „/Uložit/" nebo „/Uložit jako nový/", "smazat", přejmenovat a "použít automaticky při otevření formuláře".
+:„Uložit aktuální nastavení profilu“:: Uloží aktuální nastavení do
+  aktuálního profilu.
+:„Duplikovat aktuální profil“:: Uloží aktuální nastavení jako nový
+  uživatelský profil.  Název zadejte přímo do seznamu profilů a potvrďte
+  klávesou =Enter=.
+:„Přejmenovat aktuální profil“:: Jen pro uživatelské profily.
+:„Smazat aktuální profil“:: Jen pro uživatelské profily.
+:„Použít tento profil automaticky při startu formuláře“:: Formulář se
+  příště otevře s tímto profilem.
+:„Vrátit poslední uložené nastavení formuláře“ (=Ctrl-Backspace=)::
+  Zahodí neuložené změny aktuálního profilu.
+:„Vrátit výchozí nastavení formuláře“ (=Ctrl-Shift-Backspace=):: U
+  systémových profilů zahodí všechna vaše uložená přizpůsobení a vrátí
+  nastavení dané aplikací.
+:„Exportovat uživatelské profily do souboru“, „Importovat profily ze
+  souboru“:: Přenos profilů mezi uživateli nebo databázemi.
 
-/Uložit /znamená přepsat stávající (momentálně nastavený) Profil právě nadefinovaným. Bohužel, pokud uživatel omylem klikne na tuto nabídku, ale záměrem bylo uložit zcela nový Profil, předchozí nastavení již nelze vrátit a původní uložený Profil je trvale přepsán. „/Vrátit poslední uložené nastavení/" je možné pouze tehdy, dokud aktuální nastavení Profilu ještě nebylo uloženo.
+>> .warning
+„Uložit aktuální nastavení profilu“ přepíše uložený stav profilu
+a předchozí stav už nelze obnovit.  Chcete-li zachovat původní profil
+a vytvořit nový, použijte „Duplikovat aktuální profil“.
+<<
 
-Nabídka /Uložit jako nový/ umožní vytvoření a pojmenování nového Profilu pod vlastním názvem, který uživateli při příštím použití naznačí, jak daný formulářový výstup bude vypadat.
+== Systémové profily ==
 
-Je možné editovat, ukládat a přepsat i Systémový Profil, pokud si jej uživatel přizpůsobí k obrazu svému. U tohoto Profilu má však vždy možnost /„Vrátit výchozí nastavení aplikace" /, tedy tohoto systémového Profilu.
+U profilů připravených aplikací nelze změnit název ani filtr.  Ostatní
+nastavení (sloupce, řazení, šířky apod.) lze uložit jako vlastní
+přizpůsobení, které platí jen pro vás.  Pokud v systémovém profilu změníte
+filtr, aplikace nastavení automaticky uloží jako nový uživatelský profil
+„Nepojmenovaný profil“ (viz [help:pytis/filtering]).
 
-Kontextová nabídka „/Přejmenovat/" umožňuje změnit název *pouze* uživatelsky definovaného Profilu, nikoli systémového.
+>> .tip
+Profil s filtrem uložený pod výstižným názvem je nejrychlejší cesta
+k často opakovaným dotazům.  Profily slouží i jako podklad pro
+[help:pytis/context-menu#links filtrování jiných formulářů] operátorem IN.
+<<
 
-Poslední možností úprav je nabídka „/Smazat/". Stejně jako u přejmenování systém dovoluje mazat pouze uživatelské Profily a to tak, že si uživatel nastaví Profil, který chce smazat a pravým tlačítkem myši tuto volbu zadá.
+== Počáteční profil ==
 
-
-== Indikace změny profilu ==
-
-Kdykoliv uživatel ve formuláři provede změnu zobrazení takovou, že aktuální
-parametry neodpovídají dříve uloženým parametrům aktuálního profilu, bude název
-profilu v ovládacím prvku přepínání profilů v nástrojové liště zvýrazněn
-červenou barvou.  Uživatel tak dostává informaci o tom, že aktuální parametry
-formuláře již neodpovídají uloženému stavu a uživatel musí změny buďto uložit,
-nebo o ně při opuštění formuláře přijde.  Zároveň má uživatel možnost aktuální
-změny zahodit a navrátit se k dříve uloženému stavu pomocí příkazu „Vrátit
-poslední uložené nastavení“ v menu správy profilů (viz výše).
+Formulář otevřený z jiného formuláře nebo akcí aplikace s předem daným
+filtrem nebo řazením (například odskokem) se zobrazí s profilem
+„Počáteční profil“.  Ten nelze uložit.  Chcete-li jeho nastavení zachovat,
+použijte „Duplikovat aktuální profil“.

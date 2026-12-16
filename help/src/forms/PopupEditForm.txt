@@ -1,30 +1,49 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006-2012, 2017 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Editační formulář =
+= Editační formulář =
 
-Formulář určený k uživatelsky pohodlnému vkládání a editaci dat záznamu.
-Vyvolat lze pomocí klávesy =F5= (Editace existujícího záznamu) nebo F6 (Vložení
-nového záznamu).  Formulář obsahuje především [help:pytis/field vstupní
-políčka] pro editaci hodnot záznamu.  Mohou se zde nacházet také některé další
-prvky jako políčka sloužící pouze k zobrazení nějakých souvisejících hodnot,
-tlačítka apod.
+Samostatné okno pro vložení nového záznamu nebo úpravu existujícího.
+Obsahuje [help:pytis/field vstupní políčka] záznamu, případně rozdělená do
+skupin a záložek, a tlačítka pro uložení nebo zrušení.  Postup práce popisuje
+kapitola [help:pytis/editing].
 
-Ve formuláři se lze pohybovat pomocí klávesy =Tab= nebo =Enter=.  Tím se kurzor
-postupně přesouvá mezi jednotlivými políčky (pouze těmi, která jsou
-editovatelná).  Zpětný pohyb je možný pomocí =Shift-Tab=.
+[edit-form.png Editační formulář záznamu]
 
-Editační formulář lze potvrdit tlačítkem „Ok“ — pak se změny aplikují, nebo
-uzavřít tlačítkem „Zrušit“ bez uložení změn do databáze.
+== Pohyb ve formuláři ==
 
-V některých formulářích je možné použít tlačítko „Další“, které uloží záznam,
-ale narozdíl od tlačítka „Ok“, neuzavře daný formulář, pouze vyčistí a znovu
-inicializuje políčka pro vložení dalšího záznamu.  Tato funkce je vhodná při
-vkládání většího počtu záznamů v řadě.
+ * =Tab= a =Shift-Tab= přecházejí na následující a předchozí políčko
+   (needitovatelná políčka se přeskakují, záložky se přepínají
+   automaticky).
+ * =Enter= v jednořádkovém políčku přejde na následující políčko.
+ * =Alt-Down= nebo pravé tlačítko myši otevře kontextové menu políčka.
 
-Po potvrzení formuláře se kontrolují zadané hodnoty kontrolními funkcemi.
-Pokud něktará z kontrolních funkcí neprojde, je vypsáno hlášení a formulář není
-uzavřen.  Chyby je třeba napravit a pokusit se formulář znovu potvrdit..
+== Tlačítka ==
+
+:„Ok“ (=Ctrl-Enter=):: Uloží záznam a uzavře formulář.
+:„Další“ (=Ctrl-Shift-Enter=):: Uloží záznam a formulář připraví pro
+  vložení dalšího záznamu.  Je k dispozici jen při vkládání, a to jen
+  v některých formulářích.
+:„Zrušit“ (=Escape=):: Uzavře formulář bez uložení.  Pokud byly hodnoty
+  změněny, aplikace se nejprve zeptá, zda je opravdu chcete zahodit.
+
+== Stavová řádka formuláře ==
+
+Editační formulář má vlastní stavovou řádku („Oznamovací oblast“).
+Zobrazuje se v ní například chyba v právě vyplňovaném políčku.  Při
+[help:pytis/import importu ze souboru] ukazuje, kolikátý záznam dávky je
+právě zpracováván.
+
+>> .note
+Editační formulář je modální: dokud je otevřený, nelze pracovat s jinými
+formuláři aplikace.
+<<
+
+>> .warning
+Pokud je pro aplikaci nastaven časový limit editace, aplikace se po jeho
+vypršení zeptá, zda chcete pokračovat.  Pokud ne, lze formulář už jen
+zavřít tlačítkem „Zrušit“ a neuložené změny se ztratí.
+<<

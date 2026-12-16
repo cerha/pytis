@@ -1,0 +1,25 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Stromové formuláře =
+
+Některé formuláře zobrazují hierarchická data (například účtovou osnovu nebo
+strukturu organizace) jako strom.  Jeden sloupec pak u každého řádku
+zobrazuje značku: ⊞ sbalená větev, ⊟ rozbalená větev, ⊙ řádek bez
+podřízených záznamů.
+
+| kliknutí na značku, =+= | rozbalí nebo sbalí aktuální větev o jednu úroveň |
+| =Ctrl= + kliknutí na značku, =Ctrl-+= | rozbalí nebo sbalí celou větev |
+| =Shift-+= | rozbalí celý strom |
+| =Shift--= | sbalí strom na nejvyšší úroveň |
+| =Ctrl-Shift-+= | sbalí nebo rozbalí strom na zadanou úroveň |
+
+Stav rozbalení se ukládá do [help:pytis/profiles profilu].
+
+>> .note
+Strom se zobrazuje jen tehdy, když formulář není řazen, nebo je řazen jen
+podle stromového sloupce.  Po zapnutí filtru nebo vyhledání záznamu se
+strom celý rozbalí, aby byly nalezené záznamy vidět.
+<<

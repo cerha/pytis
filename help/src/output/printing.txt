@@ -1,0 +1,25 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Tisk =
+
+Tisk se provádí pomocí tiskových sestav připravených pro daný formulář.
+Tlačítko „Zobrazit tiskové menu“ v nástrojové liště nabídne sestavy
+dostupné pro aktuální formulář.  Klávesa =Ctrl-p= vytiskne přímo první
+z nich.
+
+Sestava se vytvoří jako soubor PDF a otevře se v prohlížeči PDF, odkud ji
+lze vytisknout nebo uložit.  Do sestavy se zpravidla zahrnou záznamy podle
+aktuálního filtru a řazení, případně jen aktuální záznam (například tisk
+faktury).  Co přesně sestava obsahuje, popisuje nápověda k formuláři
+(=Ctrl-F1=).
+
+== Uživatelské sestavy ==
+
+Uživatelé s oprávněním tisku mohou v tiskovém menu vytvářet vlastní
+sestavy („Nová sestava“) a upravovat či mazat ty, které vytvořili
+(„Editace sestav“, „Mazání sestav“).  Sestava se definuje šablonou textu
+s hlavičkou, patičkou a šablonou pro jednotlivé řádky.  Proměnné, které
+lze v šabloně použít, popisuje záložka „Help“ formuláře šablony.

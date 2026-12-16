@@ -1,0 +1,102 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Okno aplikace =
+
+Hlavní okno aplikace tvoří (shora dolů) hlavní menu, nástrojová lišta,
+záložky otevřených formulářů a stavová řádka.
+
+[main-window.png Hlavní okno aplikace s fakturami a položkami aktuální faktury ve vedlejším formuláři]
+
+Obsah: @TOC@
+
+== Hlavní menu == main-menu
+
+Menu definované aplikací obsahuje především položky pro otevírání
+[help:pytis/forms formulářů] s daty.  Formulář otevřený z menu se zobrazí
+v nové záložce.  Je-li už stejný formulář otevřený, aplikace jen přepne na
+jeho záložku.
+
+Systém Pytis do menu vždy přidává:
+
+ * menu „Příkazy“ s příkazy pro práci s aktuálním formulářem (hledání,
+   řazení, filtrování, úpravy záznamů, export a import),
+ * menu „Nápověda“ s touto příručkou a nápovědou k aktuálnímu formuláři.
+
+Vedle položek menu jsou uvedeny jejich klávesové zkratky.  Při procházení menu
+se ve stavové řádce zobrazuje krátký popis zvýrazněné položky.
+
+>> .tip
+Menu aplikace obvykle obsahuje také položku „Posledně otevřené formuláře“
+s nabídkou naposledy otevřených formulářů.
+<<
+
+== Nástrojová lišta == toolbar
+
+Nástrojová lišta nabízí nejčastěji používané příkazy pro aktuální formulář.
+Příkazy, které v aktuálním formuláři nelze použít, jsou zašedlé.  Po najetí
+myší na tlačítko se zobrazí jeho popis.  Tlačítka jsou ve skupinách:
+
+ * „Nový záznam“, „Upravit záznam“, „Smazat záznam“ (viz
+   [help:pytis/editing]),
+ * „Exportovat do souboru“, „Zobrazit tiskové menu“ (viz
+   [help:pytis/output]), „Přepnout aktivní formulář“ a „Změnit orientaci
+   rozdělení“ (jen v [help:pytis/DualForm duálních formulářích]),
+ * „Hledat inkrementálně“, „Hledat“, „Hledat předchozí“, „Hledat další“,
+   „Skok na záznam“ (viz [help:pytis/searching]),
+ * „Zobrazit menu agregačních funkcí“ (viz
+   [help:pytis/aggregation-function]),
+ * „Filtrovat“ (viz [help:pytis/filtering]) a výběr profilu (viz
+   [help:pytis/profiles]),
+ * nápověda (viz [help:pytis/using-help]),
+ * „Uzavřít formulář“.
+
+== Záložky formulářů == tabs
+
+Každý formulář otevřený z menu má v hlavním okně vlastní záložku.  Mezi
+formuláři lze přepínat kliknutím na záložku, klávesami =Ctrl-Alt-Right=
+a =Ctrl-Alt-Left= (následující a předchozí záložka) nebo klávesou =Ctrl-w=
+(naposledy aktivní záložka, opakovaným stiskem se lze vracet tam a zpět).
+Tlačítko vpravo od záložek nabízí seznam všech otevřených formulářů.
+
+Záložky lze přeskládat přetažením myší.  Kontextové menu záložky (pravé
+tlačítko myši) nabízí přesun záložky vlevo či vpravo, její uzavření
+a přepnutí na jinou záložku.
+
+Formulář se uzavírá klávesou =Escape= nebo tlačítkem „Uzavřít formulář“ na
+konci nástrojové lišty.
+
+>> .note
+Editační formuláře, číselníky a dialogy se neotevírají v záložce, ale
+v samostatném okně nad hlavním oknem.  Dokud jsou otevřené, nelze s hlavním
+oknem pracovat.
+<<
+
+== Stavová řádka == statusbar
+
+Řádek na spodním okraji okna zobrazuje průběžné informace:
+
+ * zprávy aplikace (výsledky operací, upozornění a chyby, popis zvýrazněné
+   položky menu, úplnou hodnotu aktuální buňky tabulky),
+ * „Pozice v seznamu“: pořadí aktuálního řádku a celkový počet řádků
+   formuláře.  Otazník za počtem znamená, že počítání řádků ještě probíhá,
+ * přihlášeného uživatele (podrobnosti o databázi zobrazí bublinová
+   nápověda),
+ * případně další údaje doplněné aplikací.
+
+>> .tip
+Pokud je obsah buňky v tabulce příliš dlouhý a nevejde se do sloupce, jeho
+celou hodnotu najdete ve stavové řádce.
+<<
+
+== Spuštění a ukončení aplikace == startup
+
+Při ukončení si aplikace pamatuje otevřené formuláře.  Při dalším spuštění
+nabídne jejich opětovné otevření.  Aplikaci nelze ukončit, dokud je otevřené
+některé samostatné okno (například editační formulář).
+
+Déle trvající operaci (například načítání velkého množství dat) lze
+přerušit klávesou =Ctrl-g=.  Klávesa =Ctrl-l= obnoví zobrazení dat ve
+formulářích.

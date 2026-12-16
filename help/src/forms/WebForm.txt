@@ -1,0 +1,11 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Náhled dokumentu =
+
+Formulář zobrazující dokument (například formátovaný text nebo webovou
+stránku).  Používá se samostatně i jako vedlejší formulář.  V horní liště
+jsou tlačítka „Zpět“, „Vpřed“, „Obnovit“ a „Zastavit“ a adresa zobrazeného
+dokumentu.  Stejně vypadá i okno [help:pytis/using-help nápovědy].

@@ -1,0 +1,11 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Náhled souboru =
+
+Formulář zobrazující soubor PDF, například jako vedlejší formulář
+s naskenovaným dokladem.  Lišta nad dokumentem obsahuje tlačítka pro přechod
+na první, předchozí, následující a poslední stránku, číslo stránky,
+zmenšení a zvětšení, volbu měřítka a přizpůsobení šířce nebo výšce stránky.

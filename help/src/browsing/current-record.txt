@@ -1,0 +1,50 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Aktuální řádek a pohyb v tabulce =
+
+Kurzor v tabulce označuje aktuální buňku (orámovanou).  Řádek, na kterém
+kurzor stojí, je /aktuální řádek/ (také /aktuální záznam/) a je zvýrazněn
+barevným rámečkem.  S aktuálním záznamem pracuje většina příkazů: úprava
+(=F5=), smazání (=F8=), [help:pytis/context-menu kontextové menu],
+zobrazení ve vedlejším formuláři apod.
+
+== Pohyb klávesnicí ==
+
+| =Up=, =Down=, =PageUp=, =PageDown= | o řádek nebo stránku nahoru či dolů |
+| =Left=, =Right= | o sloupec vlevo či vpravo |
+| =Home=, =End= | na první či poslední sloupec |
+| =Ctrl-Home=, =Ctrl-End= | na první či poslední záznam |
+| =Ctrl-j= | na řádek zadaného čísla (viz [help:pytis/jumping]) |
+| =Enter= | otevře záznam v [help:pytis/ShowForm náhledovém formuláři] |
+| mezerník | otevře [help:pytis/DescriptiveDualForm duální náhled] |
+
+Posouvat tabulku a vybírat aktuální řádek lze samozřejmě i myší.
+
+>> .tip
+Ve velkých tabulkách je mnohem rychlejší záznam vyhledat než k němu
+listovat.  Formulář načítá data postupně ze sítě a listování přes tisíce
+řádků zbytečně zdržuje.  Použijte [help:pytis/searching-incremental
+inkrementální vyhledávání] (=Ctrl-F3=), [help:pytis/searching hledání]
+(=F3=) nebo [help:pytis/filtering filtr].
+<<
+
+== Kopírování hodnoty ==
+
+=Ctrl-c= (nebo „Zkopírovat obsah buňky“ v kontextovém menu) zkopíruje
+hodnotu aktuální buňky do schránky tak, jak je zobrazena.  Úplná hodnota
+aktuální buňky se zobrazuje také ve [help:pytis/window stavové řádce]
+a v bublinové nápovědě buňky, pokud se do sloupce nevejde.
+
+== Obnovení dat ==
+
+Formulář se automaticky aktualizuje po změnách provedených v této
+aplikaci.  Změny provedené jinými uživateli se projeví po obnovení
+zobrazení klávesou =Ctrl-l=, případně po úplném novém načtení dat
+klávesou =Ctrl-F10=.
+
+Barva zvýraznění aktuálního řádku a buňky se nastavuje v dialogu
+[help:pytis/settings].

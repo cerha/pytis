@@ -1,13 +1,40 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006-2018 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Vícenásobný duální formulář =
- 
-Vícenásobný duální formulář je typem [help:pytis/DualForm duálního formuláře],
-který umožňuje přepínat mezi několika veldejšími formuláři pomocí záložek.
-Stejně jako u ostatních duálních formulářů, je aktuálně zobrazený vedlejší
-formulář závislý na aktuálním řádku hlavního [help:pytis/BrowseForm řádkového
-formuláře].
+= Formulář s vedlejšími formuláři =
+
+Nejčastější typ [help:pytis/DualForm duálního formuláře].  Nahoře je
+[help:pytis/BrowseForm řádkový formulář], dole je několik vedlejších
+formulářů v záložkách.  Každá záložka zobrazuje jiný druh souvisejících
+dat (například u zákazníka jeho faktury, platby a kontakty).  Vedlejším
+formulářem bývá řádkový formulář, [help:pytis/ShowForm náhledový
+formulář] nebo náhled dokumentu.
+
+ * Mezi záložkami se přepíná kliknutím nebo klávesami =Alt-Right=
+   a =Alt-Left=.
+ * Záložky lze přeskládat přetažením myší.
+ * Kontextové menu záložky (pravé tlačítko myši) umožňuje záložku skrýt
+   („Zavřít tento formulář“) a v podmenu „Zobrazené formuláře“ zvolit,
+   které záložky mají být zobrazeny.
+ * Položky „Filtrovat hlavní formulář na neprázdný vedlejší formulář“
+   a „Filtrovat hlavní formulář na prázdný vedlejší formulář“ v témže menu
+   omezí hlavní formulář na záznamy, které ve vedlejším formuláři nějaké
+   záznamy mají nebo naopak nemají (viz [help:pytis/filtering]).
+
+Pořadí a viditelnost záložek i naposledy zvolená záložka se pamatují.
+Nově přidaná záložka je označena ikonou.
+
+>> .tip
+Řádkový formulář lze otevřít včetně vedlejších formulářů také položkou
+„Zobrazit včetně vedlejších formulářů“ v
+[help:pytis/context-menu kontextovém menu řádku].
+<<
+
+>> .note
+Vedlejší formulář zobrazuje vždy jen záznamy související s aktuálním
+záznamem hlavního formuláře.  Nové záznamy vložené do vedlejšího formuláře
+jsou s ním automaticky svázány.
+<<

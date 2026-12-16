@@ -1,0 +1,29 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Nastavení =
+
+Dialog „Nastavení uživatelského rozhraní“ (bývá v menu aplikace) umožňuje
+přizpůsobit vzhled a chování aplikace:
+
+:Barvy:: Zvýraznění aktuálního řádku tabulky (výchozí barva, barva
+  v neaktivním formuláři, šířka rámečku), zvýraznění aktuální buňky, barva
+  mřížky tabulky a změna pozadí při [help:pytis/grouping seskupení].
+:Chování:: Roztažení tabulek na celou šířku okna, zobrazování bublinové
+  nápovědy, automatické číslování položek menu (projeví se po novém
+  spuštění aplikace) a zobrazení úvodního dialogu.
+:Ostatní:: E-mailová adresa (například pro odesílání hlášení o chybách).
+
+Nastavení se uloží při ukončení aplikace.
+
+Aplikace si dále sama pamatuje:
+
+ * [help:pytis/profiles profily] formulářů a profil použitý při otevření,
+ * rozdělení [help:pytis/DualForm duálních formulářů], pořadí a viditelnost
+   záložek vedlejších formulářů,
+ * stav [help:pytis/query-fields panelu políček dotazu],
+ * velikost a umístění hlavního okna a okna nápovědy,
+ * naposledy otevřené formuláře a formuláře otevřené při ukončení,
+ * naposledy použitý adresář při ukládání a otevírání souborů.

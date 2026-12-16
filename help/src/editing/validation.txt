@@ -1,0 +1,34 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Kontrola hodnot =
+
+Hodnoty políček se kontrolují průběžně už během psaní.  Neplatná hodnota
+se projeví červeným názvem políčka a ikonou chyby vedle políčka.  Popis
+chyby zobrazí bublinová nápověda ikony a stavová řádka formuláře.
+
+Nejčastější důvody neplatné hodnoty:
+
+ * hodnota neodpovídá typu políčka (například text v číselném políčku nebo
+   datum v nesprávném formátu),
+ * hodnota je mimo povolený rozsah nebo je příliš dlouhá,
+ * hodnota neexistuje v [help:pytis/codebook číselníku],
+ * nevyplněné povinné políčko (hlášení končí textem „(toto políčko je
+   povinné)“).
+
+Povinná políčka nejsou zvlášť označena.  Prázdné povinné políčko je však
+od otevření formuláře označeno jako neplatné.
+
+Při uložení záznamu se hodnoty zkontrolují znovu, spolu s kontrolami
+celého záznamu (například že datum konce není dřív než datum začátku).
+Při chybě se zobrazí hlášení, kurzor se přesune do chybného políčka
+a záznam se neuloží.  Chybu může ohlásit i databáze, například když by
+uložení porušilo vazbu na jiná data.
+
+>> .tip
+Před uložením projděte políčka s červeným názvem.  Formulář s neplatnou
+hodnotou uložit nelze.
+<<

@@ -1,0 +1,49 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Číselníkové políčko =
+
+Políčko, jehož hodnota se vybírá z [help:pytis/codebook číselníku].
+Nejčastěji má tuto podobu:
+
+ * políčko pro zápis kódu.  Kód lze napsat přímo, při psaní políčko nabízí
+   hodnoty k doplnění,
+ * tlačítko „Vybrat z číselníku“ (=F2=), které otevře
+   [help:pytis/CodebookForm číselníkový formulář],
+ * šedé políčko s popisem vybrané hodnoty (například názvem pro kód).
+   Zobrazí se, jen když je zapsaný kód platný,
+ * případně tlačítko „+“ („Vložit novou hodnotu do číselníku“).
+
+Klávesa =Ctrl-F2= otevře číselník se zapnutým
+[help:pytis/searching-incremental inkrementálním vyhledáváním].
+
+>> .tip
+Pokud hledaná hodnota v číselníku chybí a políčko má tlačítko „+“, můžete
+ji přidat přímo z editačního formuláře.  Otevře se formulář pro vložení
+nové hodnoty do číselníku (předvyplněný textem, který jste do políčka
+napsali) a po jeho uložení se nová hodnota dosadí do políčka.
+<<
+
+== Číselník jako seznam ==
+
+Některá číselníková políčka zobrazují číselník přímo ve formuláři jako
+tabulku.  Hodnota se vybere kliknutím na řádek nebo klávesou =Enter= či
+mezerníkem.  Kontextové menu seznamu nabízí:
+
+| „Vybrat“ | zvolí řádek jako hodnotu políčka |
+| „Najít vybranou položku“ (=Backspace=) | přesune se na vybraný řádek |
+| „Upravit vybranou položku“ (=F5=) | upraví vybraný záznam číselníku |
+| „Smazat vybranou položku“ (=F8=) | smaže vybraný záznam z číselníku |
+| „Vložit novou položku“ (=F6=) | vloží nový záznam do číselníku |
+| „Zobrazit celou tabulku“ | otevře číselník v samostatné záložce |
+
+>> .caution
+„Smazat vybranou položku“ maže záznam z číselníku, nejen hodnotu políčka.
+<<
+
+Výběrem hodnoty mohou být ovlivněna jiná políčka formuláře (například
+výběr zákazníka doplní jeho adresu).  Nabídka číselníku také může být
+omezena hodnotami jiných políček.

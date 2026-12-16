@@ -1,0 +1,31 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Výběr řádků =
+
+Některé akce a export mohou pracovat s více řádky najednou.  Řádky, se
+kterými se má pracovat, se označí výběrem:
+
+ * =Ctrl= + kliknutí myší přidá řádek do výběru nebo jej z výběru odebere,
+ * =Shift= + kliknutí vybere všechny řádky od aktuálního po řádek, na který
+   klikáte,
+ * =Ctrl-a= vybere všechny řádky,
+ * =Ctrl-Shift-a= výběr zruší.
+
+Pokud je nějaký řádek vybrán, nabízí [help:pytis/context-menu kontextové
+menu] položky „Zrušit výběr“, „Přidat řádek do výběru“ a „Odebrat řádek
+z výběru“ a z akcí aplikace jen ty, které pracují s výběrem.
+
+Výběr používají:
+
+ * akce pracující s více záznamy.  Bez výběru pracují s aktuálním
+   záznamem.  Po provedení akce se výběr zruší,
+ * [help:pytis/export export], který nabídne export jen vybraných řádků.
+
+>> .warning
+Výběr je vázán na pořadí řádků.  Změna řazení výběr zruší (aplikace se
+předem zeptá).  Pokud se mezitím data obnoví, aplikace na to upozorní,
+protože vybrané řádky už nemusí odpovídat původním záznamům.
+<<

@@ -1,0 +1,60 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Vkládání a úpravy záznamů =
+
+Záznamy se vkládají a upravují v [help:pytis/PopupEditForm editačním
+formuláři], hodnoty v buňkách tabulky upravovat nelze.  Všechny příkazy
+pracují s formulářem, který je právě aktivní (v duálním formuláři tedy
+s horním, nebo dolním formulářem podle toho, který má kurzor).
+
+:„Nový záznam“ (=F6=):: Otevře prázdný formulář pro vložení nového
+  záznamu.  Některá políčka mohou být předvyplněna výchozími hodnotami.
+:„Kopírovat záznam“ (=Ctrl-F6=):: Otevře formulář pro vložení nového
+  záznamu předvyplněný hodnotami aktuálního záznamu.  Nekopírují se
+  identifikátory záznamu a hodnoty, které formulář kopírovat nedovoluje.
+:„Upravit záznam“ (=F5=):: Otevře aktuální záznam k úpravám.
+:„Smazat záznam“ (=F8=):: Po potvrzení aktuální záznam smaže.
+:„Importovat ze souboru“ (=Alt-F6=):: Vloží záznamy ze souboru CSV, viz
+  [help:pytis/import].
+
+Příkazy jsou v nástrojové liště, v menu „Příkazy“ a v
+[help:pytis/context-menu kontextovém menu řádku].  Některé formuláře
+nabízejí místo běžného vložení několik variant (například „Nový záznam“
+s volbou druhu dokladu) nebo vlastní akce pro vytváření záznamů.  Popisuje
+je nápověda k formuláři (=Ctrl-F1=).
+
+>> .caution
+Smazání záznamu nelze vrátit zpět.  Podle povahy dat mohou být spolu se
+záznamem smazány i související záznamy (například položky faktury).
+<<
+
+== Uložení záznamu ==
+
+Záznam se uloží tlačítkem „Ok“ (=Ctrl-Enter=).  Při vkládání více
+záznamů po sobě se hodí tlačítko „Další“ (=Ctrl-Shift-Enter=), které záznam
+uloží a připraví formulář pro další.  Před uložením se zkontrolují všechny
+hodnoty (viz [help:pytis/validation]).  Pokud je některá chybná, formulář se
+neuloží, zobrazí se chybové hlášení a kurzor se přesune do chybného políčka.
+
+Po uložení se nový záznam vyhledá v tabulce.  Pokud kvůli filtru ve
+formuláři není vidět, aplikace na to upozorní.
+
+== Zamykání záznamů ==
+
+Během úpravy je záznam zamčený, takže jej nemůže současně upravovat jiný
+uživatel.  Pokud záznam právě upravuje někdo jiný, zobrazí se hlášení
+„Záznam je zamčen“ a úpravu je nutné zopakovat později.
+
+== Zahození změn ==
+
+Tlačítko „Zrušit“ nebo klávesa =Escape= zavře formulář bez uložení.
+Pokud byly hodnoty změněny, aplikace se nejprve zeptá.  Původní hodnotu
+jednoho políčka vrátí =Ctrl-Backspace=.
+
+>> .tip
+Upravit lze jen záznamy a políčka, ke kterým máte oprávnění.  Políčka,
+která upravovat nelze, jsou zašedlá a ikona vedle nich vysvětluje proč.
+<<

@@ -1,0 +1,14 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Práce s řádkovým formulářem =
+
+Tato kapitola popisuje ovládání [help:pytis/BrowseForm řádkového
+formuláře]: pohyb po záznamech, výběr řádků, úpravy zobrazení sloupců
+a kontextové menu.  Stejně se ovládají i řádkové formuláře uvnitř
+[help:pytis/DualForm duálních formulářů] a
+[help:pytis/CodebookForm číselníků].
+
+@NodeIndex(1)@

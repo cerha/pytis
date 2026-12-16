@@ -1,19 +1,26 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006, 2017 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Vyhledávání =
+= Hledání =
 
-Slouží k rychlému nalezení záznamu v rozsáhlém řádkovém formuláři.  Funkce
-`Vyhledávání'' se spouští pomocí klávesy =F3=.  Ta zobrazí dialog pro zadání
-podmínek hledání.  Ve vyhledávacím řetězci je možné použít hvězdičku, která
-slouží jako zástupní znak pro libovolný jeden nebo více znaků hledaného
-řetězce.
+Příkaz „Hledat“ (=F3=) najde záznam odpovídající zadaným podmínkám.  Na
+rozdíl od [help:pytis/filtering filtrování] zůstávají ve formuláři všechny
+záznamy, jen se kurzor přesune na nalezený záznam.
 
-Po zadání podmínky lze již procházet odpovídající záznamy dopředu a dozadu
-pomocí klávesových zkratek =Ctrl-s= (další) nebo =Ctrl-r= (předchozí) bez
-opětovného zobrazování vyhledávacího dialogu.  Posledně zadanou vyhledávací
-podmínku si formulář pamatuje až do svého uzavření.
+Dialog „Hledat“ obsahuje stejný editor podmínek jako
+[help:pytis/filtering#dialog filtrační dialog].  Tlačítka „Další“
+a „Předchozí“ najdou následující nebo předchozí záznam od aktuálního řádku.
+Pokud žádný záznam podmínce nevyhovuje, zobrazí se ve stavové řádce zpráva
+„Záznam nenalezen“.
 
+Formulář si zadanou podmínku pamatuje.  Klávesy =Ctrl-s= (Hledat další)
+a =Ctrl-r= (Hledat předchozí) pak hledají další vyhovující záznamy bez
+otevírání dialogu.
+
+>> .tip
+Pro hledání podle začátku textu je pohodlnější
+[help:pytis/searching-incremental inkrementální vyhledávání] (=Ctrl-F3=).
+<<

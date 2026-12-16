@@ -1,0 +1,73 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Kontextové menu řádku =
+
+Kontextové menu řádku se otevře pravým tlačítkem myši na řádku tabulky
+nebo klávesou =Alt-Down= (případně =Alt-Enter=) na aktuálním řádku.  Nabízí
+operace s daným záznamem a buňkou.  U položek jsou uvedeny jejich klávesové
+zkratky.
+
+Obsah: @TOC@
+
+== Standardní položky ==
+
+:„Filtrovat podle buňky“ (=Ctrl-\==):: Ponechá jen záznamy, které mají
+  v tomto sloupci stejnou hodnotu jako aktuální buňka (viz
+  [help:pytis/filtering]).
+:„Zkopírovat obsah buňky“ (=Ctrl-c=):: Zkopíruje hodnotu buňky do schránky.
+:„Upravit záznam“ (=F5=):: Otevře záznam v
+  [help:pytis/PopupEditForm editačním formuláři].
+:„Kopírovat záznam“ (=Ctrl-F6=):: Otevře formulář pro vložení nového
+  záznamu předvyplněný hodnotami tohoto záznamu.
+:„Smazat záznam“ (=F8=):: Po potvrzení záznam trvale smaže.
+:„Náhledový formulář“ (=Enter=):: Viz [help:pytis/ShowForm].
+:„Duální náhled“ (mezerník):: Viz [help:pytis/DescriptiveDualForm].
+
+Formuláře s formátovanými texty nabízejí navíc „Textový editor políčka …“
+a „PDF náhled políčka …“, formuláře se soubory „Otevřít soubor …“.
+
+== Akce aplikace == actions
+
+Za standardními položkami následují akce, které pro daný formulář definuje
+aplikace (například „Zaúčtovat“ nebo „Odeslat e-mailem“).  Popis akcí
+konkrétního formuláře najdete v jeho nápovědě (=Ctrl-F1=).  Akce mohou
+pracovat:
+
+ * s aktuálním záznamem,
+ * s [help:pytis/selection vybranými řádky] (bez výběru s aktuálním
+   záznamem),
+ * s formulářem jako celkem (tyto akce jsou v menu vždy, i v prázdném
+   formuláři).
+
+Je-li vybrán aspoň jeden řádek, menu nabízí jen akce pracující s výběrem
+a s celým formulářem.  Akce, kterou v dané situaci nelze použít, je zašedlá.
+
+== Odskoky do jiných formulářů == links
+
+Poslední část menu umožňuje přejít do souvisejících formulářů:
+
+ * odskoky definované aplikací (například „Náhled faktury“),
+ * podmenu „Odskoky“ s odskokem do [help:pytis/codebook číselníku] každého
+   číselníkového sloupce.  Otevře číselník nastavený na hodnotu z aktuálního
+   řádku,
+ * podmenu „Filtrovat přítomné hodnoty (operátor IN)“ a „Filtrovat
+   nepřítomné hodnoty (operátor NOT IN)“.  Otevřou jiný formulář omezený na
+   záznamy, jejichž hodnota se v aktuálním formuláři (s jeho filtrem)
+   vyskytuje nebo naopak nevyskytuje,
+ * „Zobrazit včetně vedlejších formulářů“ otevře formulář jako
+   [help:pytis/MultiBrowseDualForm formulář s vedlejšími formuláři].
+
+>> .example
+Ve formuláři faktur vyfiltrovaných na neuhrazené faktury zvolíte
+v podmenu „Filtrovat přítomné hodnoty (operátor IN)“ odskok na zákazníky.
+Otevře se seznam zákazníků, kteří mají nějakou neuhrazenou fakturu.
+<<
+
+>> .note
+Filtrování operátorem IN vyžaduje uložený [help:pytis/profiles profil].
+Pokud aktuální profil není uložen, aplikace nabídne jeho uložení.
+<<

@@ -1,119 +1,126 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006, 2007, 2011, 2012 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
 = Filtrování =
 
-Funkce omezí viditelné řádky formuláře podle určitých pravidel.  Zapnutý filtr
-je v tabulkovém formuláři indikován zeleným zabarvením záhlaví sloupců.  Navíc
-je u sloupců, které figurují ve filtračních pravidlech, zobrazen v záhlaví malý
-piktogram trychtýře (univerzální symbol pro filtraci).
-
-Filtrační pravidla lze volit pomocí filtračního dialogu.  Jednou definovaný
-filtr lze uložit jako součást uživatelského profilu formuláře.
+Filtr omezí zobrazené záznamy formuláře jen na ty, které vyhovují zadaným
+podmínkám.  Zapnutý filtr se pozná podle barevného pozadí záhlaví sloupců.
+Sloupce použité ve filtru mají v záhlaví ikonu trychtýře.
 
 Obsah: @TOC@
 
+== Rychlé filtrování ==
+
+:„Filtrovat podle buňky“ (=Ctrl-\==):: V
+  [help:pytis/context-menu kontextovém menu řádku].  Ponechá jen záznamy se
+  stejnou hodnotou v daném sloupci, jakou má aktuální buňka.  Opakovaným
+  použitím na další sloupce se podmínky postupně zpřesňují.
+:„Autofiltr“:: V kontextovém menu záhlaví sloupce.  Nabídne seznam hodnot,
+  které se ve sloupci vyskytují (nejvýše 60), a po výběru ponechá jen
+  záznamy s danou hodnotou.
+:„Zrušit filtr“ (=Ctrl-Shift-f=):: Zruší filtr a zobrazí opět všechny
+  záznamy.  Je také v kontextovém menu záhlaví jako „Zrušit filtrování“.
+
+Rychlé filtry se přidávají k již zapnutému filtru (všechny podmínky musí
+platit současně).
 
 == Filtrační dialog == dialog
 
-Filtrační dialog umožňuje interaktivní volbu filtrační podmínky.  Filtrační
-dialog je po otevření vždy přednastaven na právě aktivní filtrační podmínku
-formuláře.  Tato podmínka se může skládat z několika dílčích podmínek spojených
-pomocí logických operátorů AND (a zároveň) a OR (a nebo).
+Příkaz „Filtrovat“ (=Ctrl-f=) otevře dialog pro sestavení libovolné
+podmínky.  Dialog je přednastaven na aktuální filtr formuláře.  Podmínka se
+skládá z jedné nebo více dílčích podmínek.  Každá dílčí podmínka je na
+jednom řádku a obsahuje zleva:
 
-Každá dílčí podmínka uplatňuje porovnání sloupce tabulky s jiným sloupcem, nebo
-přímo se zadanou hodnotou.  Způsob porovnání je určen volbou relačního
-operátoru.  Ovládací prvky každé dílčí podmínky jsou v pořadí zleva do prava
-následující:
+[filter-dialog.png Filtrační dialog se dvěma podmínkami spojenými operátorem AND]
 
-  * /Logický operátor/: Určuje způsob spojení s předchozími podmínkami.  Tento
-    ovládací prvek chybí u první dílčí podmínky (není s čím ji spojovat).
+:Sloupec:: Sloupec, jehož hodnoty se porovnávají.  Skryté sloupce jsou
+  označeny „(skrytý)“.
+:Operátor:: Způsob porovnání: =\== (rovno), =\=/\== (není rovno), =<=
+  (menší), =>= (větší), =\=<= (menší nebo rovno), =>\== (větší nebo
+  rovno).
+:Druhý operand:: Volba „hodnota“ porovnává se zadanou hodnotou.  Volbou
+  jiného sloupce se porovnávají hodnoty dvou sloupců téhož záznamu.
+:Hodnota:: Hodnota, se kterou se porovnává.  Zapisuje se stejně jako do
+  políčka v editačním formuláři (například datum ve formátu, který aplikace
+  používá).
+:„Nasát“:: Doplní do hodnoty obsah zvoleného sloupce z aktuálního řádku
+  formuláře.
+:„Vymazat“, „Odstranit“:: Vymaže obsah dílčí podmínky nebo ji odebere.
 
-  * /První operand/: Umožňuje výběr sloupce, jehož hodnoty chceme porovnávat.
-    Seznam sloupců odpovídá jejich pořadí ve formuláři.  Nezobrazené sloupce
-    jsou zobrazeny na konci seznamu v závorkách.  Některé sloupce
-    (např. binární) nemusí filtraci podporovat, proto v seznamu chybí.
- 
-  * /Relační operátor/: Výběr způsobu porovnání hodnot.  Podporované relační
-    operátory jsou:
-    * *=* ... je rovno
-    * *<* ... je menší než
-    * *>* ... je větší než
-    * *\=<* ... je menší nebo rovno
-    * *>=* ... je větší nebo rovno
-    * *\=/=* ... není rovno
- 
-  * /Druhý operand/: Určuje s čím budou porovnávány hodnoty sloupce vybraného
-    jako první operand.  První položka /„*~hodnota~*“/ umožňuje porovnání s
-    hodnotou.  Tato hodnota bude zadána do následujícího vstupního pole.
-    Porovnávat můžeme také s hodnotou jiného sloupce.  Pokud zvolíme sloupec,
-    bude vstupní pole pro zadání hodnoty neaktivní.
+>> .tip
+Při porovnání textu operátory =\== a =\=/\== lze použít zástupné znaky:
+„*“ zastupuje libovolný počet libovolných znaků, „?“ jeden libovolný znak.
+Podmínka „Název = \*praha\*“ tak najde všechny záznamy, jejichž název obsahuje
+slovo „praha“.
+<<
 
-  * /Hodnota/: Hodnota druhého operandu (pokud je zvoleno porovnávání s
-    hodnotou).  Jde o řetězec, který musí být platnou vstupní hodnotou
-    odpovídající datovému typu sloupce, se kterým porovnáváme (např. při
-    porovnání s datumem musí řetězec obsahovat platný zápis datumu).  Při
-    použití operátorů rovnosti či nerovnosti („=“ a „=/=“) lze při porovnání
-    textových dat v řetězci použít znak „?“ (otazník) jako zástupný znak pro
-    jeden libovolný znak a „*“ (hvězdička) pro skupinu libovolných znaků
-    (žádný, jeden nebo několik znaků).
+>> .tip
+Prázdná hodnota s operátorem =\== najde záznamy s nevyplněnou hodnotou,
+s operátorem =\=/\== záznamy s vyplněnou hodnotou.
+<<
 
-  * /Nasát/: Umožní načíst hodnotu z formuláře.  Hodnota sloupce prvního
-    operandu aktuálního řádku formuláře je přednastavena do políčka hodnota pro
-    druhý operand.  Pokud druhým operandem není hodnota, ale sloupec, je funkce
-    nedostupná.
+=== Skládání podmínek ===
 
-  * /Vymazat/: Přenastaví danou dílčí podmínku do iniciální podoby.
+Tlačítka „Přidat AND“ a „Přidat OR“ přidají další dílčí podmínku.  AND
+znamená, že musí platit obě podmínky současně, OR, že stačí jedna z nich.
+„Odstranit vše“ odebere všechny podmínky.
 
-  * /Odebrat/: Odebere danou dílčí podmínku z dialogu.  Funkce není dostupná,
-    pokud je daná podmínka jedinou podmínkou v dialogu.
+Mezi dílčími podmínkami je kromě logického operátoru také „Váha
+operátoru“.  Operátory s vyšší váhou se vyhodnocují dříve, při stejné váze
+má AND přednost před OR (jako v matematice násobení před sčítáním).
 
-Tlačítka /„Přidat AND“/ a /„Přidat OR“/ přidávají novou dílčí podmínku do
-dialogu.  Rozdíl je pouze v přednastavení logického operátoru v přidané
-podmínce.
+>> .example
+Chceme faktury zákazníka „Novák“, které jsou buď neuhrazené, nebo po
+splatnosti:
 
-Tlačítkem /„Odebrat vše“/ odebereme všechny podmínky z dialogu a inicializujeme
-jej tak do „prázdného“ stavu.
+ * Zákazník = Novák
+ * AND (váha 0) Uhrazeno = ne
+ * OR (váha 1) Po splatnosti = ano
 
-/Poznámka pro pokročilé uživatele:/ Skládání podmínek pomocí logických
-operátorů funguje vždy tak, že každá podmínka je v relaci se všemi předchozími
-podmínkami.  Například pokud navolíme podmínky:
+Díky vyšší váze se nejprve vyhodnotí „Uhrazeno = ne OR Po splatnosti =
+ano“ a teprve výsledek se spojí se zákazníkem.  Se stejnými vahami by se
+vyhodnotilo „(Zákazník = Novák AND Uhrazeno = ne) OR Po splatnosti = ano“,
+tedy i faktury ostatních zákazníků po splatnosti.
+<<
 
-  * /p1/,
-  * OR /p2/,
-  * AND /p3/,
-  * OR /p4/,
+=== Tlačítka dialogu ===
 
-bude matematický zápis výsledné podmínky následující: 
+:„Filtrovat“:: Uplatní podmínku ve formuláři.
+:„Zrušit filtr“:: Zruší filtr formuláře.
+:„Zavřít“:: Zavře dialog beze změny filtru.
 
-((/p1/ OR /p2/) AND /p3/) OR /p4/
+V rozbalovací části „Agregační funkce“ lze ještě před uplatněním filtru
+zjistit počet záznamů vyhovujících podmínce nebo součet, průměr, minimum či
+maximum hodnot zvoleného sloupce (tlačítko „Zjistit“).
 
-=== Agregační funkce ===
+== Filtrování podle jiných formulářů ==
 
-Součástí filtračního dialogu je agregační pole, které umožňuje zjistit
-např. počet, minimum, maximum, součet nebo průměr hodnot určitého sloupce
-odpovídající navolené filtrační podmínce ještě před její aktivací ve formuláři.
-Výsledek vybrané agregační funkce se zobrazí v textovém políčku po stisku
-tlačítka /„Zjistit“/.
+ * Podmenu „Filtrovat přítomné hodnoty (operátor IN)“ a „Filtrovat
+   nepřítomné hodnoty (operátor NOT IN)“ v
+   [help:pytis/context-menu#links kontextovém menu řádku] otevřou jiný
+   formulář omezený na záznamy, které se v aktuálním formuláři vyskytují
+   nebo nevyskytují.
+ * Kontextové menu záložky vedlejšího formuláře v
+   [help:pytis/MultiBrowseDualForm formuláři s vedlejšími formuláři]
+   umožňuje omezit hlavní formulář na záznamy, které ve vedlejším
+   formuláři mají (nebo nemají) nějaké záznamy.
 
-=== Tlačítka pro uzavření dialogu ===
+Tyto podmínky se zobrazují ve filtračním dialogu jako jeden řádek, který
+lze jen odstranit.
 
-Všechna tlačítka na spodním okraji dialogového okna uzavřou dialog.  
+== Filtr a profily ==
 
- * Tlačítko /„Filtrovat“/ aplikuje ve formuláři filtrační podmínku navolenou v
-   dialogu.
- * Tlačítko /„Zrušit filtr“/ kompletně zruší filtraci ve formuláři, pokud je
-   zapnuta.
- * Tlačítko /„Zavřít“/ opustí dialog bez změny filtrace formuláře.  Případné
-   provedené změny filtrační podmínky budou ztraceny.
+Filtr je součástí [help:pytis/profiles profilu].  Pokud změníte filtr
+v některém z profilů definovaných aplikací, aplikace aktuální nastavení
+automaticky uloží jako uživatelský profil „Nepojmenovaný profil“ (předchozí
+profil téhož názvu nahradí).  Chcete-li filtr zachovat natrvalo, profil
+přejmenujte.
 
-
-== Ukládání filtrů ==
-
-Aktivní filtr formuláře lze uložit společně s dalšími parametry jako
-uživatelský profil (viz [help:pytis/profiles]). 
-
-
+>> .note
+Kromě filtru, který nastavuje uživatel, mohou být záznamy formuláře omezeny
+také aplikací nebo [help:pytis/query-fields políčky dotazu].  Taková
+omezení se jako filtr nezobrazují a nelze je zrušit.
+<<

@@ -1,33 +1,35 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2011, 2017 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
 = Agregační funkce =
 
-Agregační funkce lze použít pro seskupení vybraných řádků formuláře podle zadaného sloupce/ů za použití pěti funkcí: Součet, Průměr, Minimum a Maximum a Počet. Agregaci si lze také představit jako shluknutí několika řádků do jednoho. Sestavování je podobné kontingenčním tabulkám v Excelu.
+Pod záhlavím sloupců řádkového formuláře lze zobrazit souhrnné hodnoty za
+všechny záznamy formuláře (podle aktuálního filtru):
 
-Obsah: @TOC@
+:Součet:: součet hodnot (jen číselné sloupce),
+:Průměr:: aritmetický průměr (jen číselné sloupce),
+:Minimum, Maximum:: nejmenší a největší hodnota (čísla, data, texty
+  podle abecedy).
 
-== Popis agregačních funkcí ==
+Nevyplněné hodnoty se do výpočtu nezahrnují.
 
-=== Součet ===
+Funkce se zapínají v menu agregačních funkcí, které otevře tlačítko
+„Zobrazit menu agregačních funkcí“ v nástrojové liště nebo pravé tlačítko
+myši na levém horním rohu tabulky či na řádku výsledků.  Volby „Zobrazit
+vše“ a „Skrýt vše“ zapnou či vypnou všechny funkce najednou.  Každá zapnutá
+funkce přidá pod záhlaví jeden řádek s výsledky.  Kontextové menu výsledku
+nabízí „Zkopírovat výsledek“.  Zapnuté funkce jsou součástí
+[help:pytis/profiles profilu].
 
-Součet (nebo Suma) udává celkový součet hodnot daného sloupce v rámci seskupených záznamů.  Tato funkce nebere v úvahu záznamy, které neobsahují žádnou hodnotu a sčítat je možné pouze číselná data.
+>> .note
+Výsledky se počítají vždy ze všech záznamů vyhovujících filtru, ne jen
+z [help:pytis/selection vybraných řádků].  Počet záznamů ukazuje
+[help:pytis/window#statusbar stavová řádka], případně jej lze zjistit ve
+[help:pytis/filtering#dialog filtračním dialogu].
+<<
 
-=== Průměr ===
-
-Tato funkce vypočítá aritmetický průměr z vybraných hodnot zadaného sloupce (nebo-li součet hodnot dělený jejich počtem). Hotnotu můžeme počítat pouze z číselných dat stejně jako u funkce Součet.
-
-=== Minimum ===
-
-Touto funkcí lze určit nejmenší hodnotu ve sloupci ze seskupených záznamů.  Lze ji použít jak na číselné tak textové hodnoty. V případě textových hodnot se určuje dle prvního písmena abecedy, přičemž buňky, které neobsahují žádnou hodnotu, se ignorují.
-
-=== Maximum ===
-
-Oproti Minimu touto funkcí určujeme nejvyšší hodnotu zadaného sloupce. U textových dat vypíše poslední hodnotu v abecedě.
-
-=== Počet ===
-
-Pokud potřebujeme získat počet jedinečných výskytů hodnoty v určitém sloupci, lze pro to využít funkci Počet. Je možné ji použít na všechny typy dat.
+Menu agregačních funkcí nabízí také [help:pytis/aggregation-view
+agregované náhledy].

@@ -1,0 +1,37 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Export do souboru =
+
+Příkaz „Exportovat do souboru“ (=Ctrl-e=) uloží záznamy řádkového
+formuláře do souboru.  Exportují se zobrazené sloupce v zobrazeném pořadí
+a záznamy podle aktuálního filtru a řazení.  Výsledek tedy odpovídá tomu,
+co vidíte ve formuláři.
+
+V dialogu „Nastavení exportu“ zvolte:
+
+:„Rozsah“:: „Všechny řádky“ nebo „Pouze vybrané řádky“ (jen když jsou
+  [help:pytis/selection vybrány řádky]).
+:„Formát souboru“:: XLSX (soubor Excelu se zachovanými čísly a daty) nebo
+  CSV (text s hodnotami oddělenými tabulátorem).
+:„Akce“:: „Uložit na disk“ nebo „Otevřít v tabulkovém editoru“.
+
+>> .tip
+Před exportem si [help:pytis/columns zobrazte sloupce], které potřebujete,
+a skryjte ty ostatní.  Takové nastavení si můžete uložit jako
+[help:pytis/profiles profil] a používat opakovaně.
+<<
+
+>> .note
+Najednou lze exportovat nejvýše 100 000 řádků.  Větší množství dat je
+třeba nejprve [help:pytis/filtering vyfiltrovat].  Export nemusí být povolen
+všem uživatelům.  O oprávnění rozhoduje správce aplikace.
+<<
+
+Kódování textového exportu lze změnit v dialogu „Nastavení exportu“
+v menu aplikace (pokud jej aplikace nabízí).  Jednotlivou hodnotu lze
+zkopírovat do schránky klávesou =Ctrl-c= (viz
+[help:pytis/current-record]).

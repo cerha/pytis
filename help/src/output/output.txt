@@ -1,0 +1,11 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Export a tisk =
+
+Data z formulářů lze uložit do souboru pro další zpracování v tabulkovém
+editoru nebo vytisknout pomocí tiskových sestav.
+
+@NodeIndex(1)@

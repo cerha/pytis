@@ -1,15 +1,19 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006, 2012 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Užitečné funkce =
+= Vyhledávání a zpracování dat =
 
-Tato kapitola popisuje některé nejčastěji používané obecné funkce systému.
-Některé funkce je možné použít nad různými [help:pytis/forms typy formulářů],
-jiné fungují pouze v určitých typech.  Bližší informace najdete v popisu
-jednotlivých funkcí.
+Funkce pro rychlé nalezení záznamů, jejich výběr, řazení a souhrny.  Fungují
+ve všech [help:pytis/BrowseForm řádkových formulářích], včetně
+[help:pytis/CodebookForm číselníků] a řádkových formulářů uvnitř
+[help:pytis/DualForm duálních formulářů].
 
-Obsah: @NodeIndex(1)@
+@NodeIndex(1)@
 
+>> .tip
+Nastavení filtru, řazení, sloupců a dalších parametrů lze uložit jako
+[help:pytis/profiles profil] a později se k němu jedním kliknutím vracet.
+<<

@@ -62,6 +62,36 @@ def test_markdown_images(tmp_path):
     )
 
 
+def test_guide_section_anchors():
+    # Section anchors equal to the ids of the parts of the help page (such as
+    # 'menu') break its layout and the links to the section.
+    import io
+    import os
+    import re
+    srcdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), 'help', 'src')
+    if not os.path.isdir(srcdir):
+        pytest.skip("Help sources not available.")
+
+    def part_ids(parts):
+        for part in parts:
+            yield part.id
+            if part.content:
+                for id in part_ids(part.content):
+                    yield id
+    reserved = set(part_ids(help.HelpExporter._PAGE_STRUCTURE))
+    assert 'menu' in reserved
+    errors = []
+    for directory, subdirs, files in os.walk(srcdir):
+        for filename in files:
+            if filename.endswith('.txt'):
+                with io.open(os.path.join(directory, filename), encoding='utf-8') as f:
+                    for anchor in re.findall(r'^=+ .* =+ +(\S+) *$', f.read(), re.MULTILINE):
+                        if anchor in reserved:
+                            errors.append((filename, anchor))
+    assert errors == []
+
+
 def test_screenshot_recipes(tmp_path):
     screenshots = pytest.importorskip('pytis.help.screenshots')
     filename = tmp_path / 'screenshots.py'

@@ -1,41 +1,59 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006, 2007 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Co je Pytis? =
+= Úvod =
 
-Pytis je univerzální systém pro tvorbu informačních systémů.  Informačním
-systémem může být libovolná aplikace, která pracuje s daty, nejčastěji
-uloženými v relační databázi.
+Pytis je systém pro tvorbu databázových aplikací.  Všechny aplikace postavené
+nad systémem Pytis se ovládají stejně: data zobrazují ve formulářích se
+shodnými funkcemi pro vyhledávání, filtrování, řazení, úpravy, export či tisk.
+Tato příručka popisuje právě tyto společné vlastnosti.  Co znamenají konkrétní
+data a jaké postupy se v nich provádějí, popisuje nápověda dané aplikace.
 
-Pytis odděluje dvě základní části informačního systému:
+== Jak příručku používat ==
 
-  * Definice dat, jejich vazeb a vlastností.
+ * Příručku otevřete kdykoliv klávesou =F1=.  Nápovědu k právě otevřenému
+   formuláři zobrazí =Ctrl-F1=.  Více viz [help:pytis/using-help].
+ * Kapitoly [help:pytis/window] a [help:pytis/forms] popisují základní
+   prostředí.  Kdo s aplikací začíná, měl by je přečíst jako první.
+ * Kapitola [help:pytis/features] popisuje funkce, které nejvíce urychlí
+   každodenní práci s daty.
+ * Přehled všech klávesových zkratek je v kapitole [help:pytis/shortcuts],
+   vysvětlení pojmů v kapitole [help:pytis/terms].
 
-  * Realizace uživatelského rozhraní umožňujícího pohodlnou práci uživatele s
-    těmito daty.
+== Zápis kláves ==
 
-Definice dat je úkolem tvůrce informačního systému.  Systém Pytis potom již na
-základě definice dat a jejich vazeb vytváří uživatelské rozhraní automaticky.
+Klávesy jsou zapsány svými anglickými názvy tak, jak bývají na klávesnici
+(=Enter=, =Escape=, =Tab=, =Backspace=, =PageUp=, =PageDown=, =Home=, =End=).
+Šipky jsou označeny =Left=, =Right=, =Up= a =Down=.  Zápis =Ctrl-F6= znamená
+stisknout klávesu =Ctrl=, držet ji a stisknout =F6=.  Obdobně =Ctrl-Shift-f=
+znamená držet současně =Ctrl= a =Shift= a stisknout =f=.
 
-Základní funkce uživatelského rozhraní jsou:
-	 
-  * Prezentace dat v podobě formulářů umožňujících zobrazení náhledů, filtraci,
-    řazení, vyhledávání atd.
+>> .note
+Na počítačích Mac odpovídá klávese =Ctrl= ve většině zkratek klávesa =Cmd=
+(⌘) a klávese =Alt= klávesa =Option= (⌥).
+<<
 
-  * Manipulace s daty, jako např. editace, mázání či vkládání nových záznamů.
+== Druhy upozornění v textu ==
 
-  * Správa přístupových práv uživatelů k těmto datům a jednotlivým operacím s
-    nimi.
+>> .tip
+Tip: praktická rada, jak si práci usnadnit.
+<<
 
-Výhodou tohoto odděleného přístupu je nejen to, že se tvůrce aplikace nemusí
-uživatelským rozhraním zabývat a může se soustředit především na kvalitní
-datovou reprezentaci implementovaného problému, ale především konzistence
-výsledného uživatelského rozhraní.
+>> .note
+Poznámka: doplňující informace.
+<<
 
-Tento manuál se zabývá právě popisem uživatelského rozhraní Pytisu, tedy
-vlastnostmi, které jsou nezávislé na konkrétním informačním systému a datech,
-se kterými uživatel pracuje.  Všechny dále popisované vlastnosti jsou společné
-pro všechny aplikace postavené nad systémem Pytis.
+>> .warning
+Varování: hrozí chyba nebo nechtěná změna dat.
+<<
+
+>> .caution
+Pozor: operaci nelze vrátit zpět.
+<<
+
+>> .example
+Příklad: konkrétní ukázka použití.
+<<

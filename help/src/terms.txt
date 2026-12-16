@@ -1,0 +1,77 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Rejstřík pojmů =
+
+Agregační funkce
+  Souhrnná hodnota sloupce (součet, průměr, minimum,
+  maximum) za všechny záznamy formuláře, viz [help:pytis/aggregation-function].
+Agregovaný náhled
+  Formulář se záznamy seskupenými podle zvolených sloupců
+  a souhrnnými hodnotami za skupiny, viz [help:pytis/aggregation-view].
+Akce
+  Operace definovaná aplikací pro daný formulář, dostupná
+  v [help:pytis/context-menu#actions kontextovém menu řádku].
+Aktuální záznam (řádek)
+  Záznam, na kterém stojí kurzor, viz
+  [help:pytis/current-record].
+Číselník
+  Seznam přípustných hodnot políčka, viz [help:pytis/codebook].
+Číselníkové políčko
+  Políčko s hodnotou vybíranou z číselníku, viz
+  [help:pytis/codebook-field].
+Dopočítávané políčko
+  Políčko s hodnotou počítanou z jiných políček, viz
+  [help:pytis/computed-field].
+Duální formulář
+  Hlavní a vedlejší formulář zobrazené současně, viz
+  [help:pytis/DualForm].
+Editační formulář
+  Okno pro vložení nebo úpravu záznamu, viz
+  [help:pytis/PopupEditForm].
+Filtr
+  Podmínka omezující zobrazené záznamy, viz [help:pytis/filtering].
+Formulář
+  Okno nebo záložka zobrazující data, viz [help:pytis/forms].
+Kontextové menu
+  Nabídka otevřená pravým tlačítkem myši (nebo
+  =Alt-Down=) nabízející operace s prvkem, na kterém byla vyvolána.
+Modální okno
+  Okno, které je nutné zavřít, než lze pokračovat v práci
+  s ostatními okny aplikace (editační formulář, číselník, dialog).
+Náhled
+  Data určitého druhu, jak je aplikace zobrazuje (například náhled
+  „Faktury“).  Tentýž náhled může být zobrazen v různých formulářích.
+Odskok
+  Přechod z řádku formuláře do souvisejícího formuláře, viz
+  [help:pytis/context-menu#links].
+Políčka dotazu
+  Políčka nad formulářem určující, jaká data se mají
+  zobrazit, viz [help:pytis/query-fields].
+Políčko
+  Jedna hodnota záznamu, v tabulce zobrazená jako sloupec, viz
+  [help:pytis/field].
+Profil
+  Pojmenované nastavení filtru, řazení, sloupců a dalších parametrů
+  formuláře, viz [help:pytis/profiles].
+Řádkový formulář
+  Formulář zobrazující záznamy v tabulce, viz
+  [help:pytis/BrowseForm].
+Seskupování
+  Střídavé podbarvení skupin řádků se stejnými hodnotami, viz
+  [help:pytis/grouping].
+Stavová řádka
+  Řádek na spodním okraji okna s průběžnými informacemi, viz
+  [help:pytis/window#statusbar].
+Vedlejší formulář
+  Formulář zobrazující záznamy související s aktuálním
+  záznamem hlavního formuláře, viz [help:pytis/MultiBrowseDualForm].
+Výběr
+  Skupina označených řádků, se kterými pracují některé akce a export,
+  viz [help:pytis/selection].
+Záznam
+  Jedna položka dat (například jedna faktura), v tabulce zobrazená
+  jako řádek.

@@ -1,0 +1,87 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Vstupní políčka =
+
+Editační formulář obsahuje políčko pro každou upravovanou hodnotu.  Vlevo
+od políčka je jeho název, vpravo ikona stavu a případně ikona „i“, jejíž
+bublinová nápověda vysvětluje význam políčka.  Kliknutím na ikonu „i“ nebo
+klávesou =Shift-F1= v políčku zobrazíte celý popis v samostatném okně
+(dlouhý popis se v bublinové nápovědě zkrátí).  Pravé tlačítko myši na ikoně
+nabídne také zobrazení popisu v nápovědě k celému formuláři.
+
+Obsah: @TOC@
+
+== Stav políčka ==
+
+Ikona vpravo od políčka ukazuje jeho stav, bublinová nápověda ikony jej
+vysvětluje:
+
+ * hodnota je platná,
+ * hodnota je neplatná (název políčka je navíc červený), viz
+   [help:pytis/validation],
+ * políčko nelze upravovat (je zašedlé),
+ * políčko nelze upravovat, protože nemáte dostatečná oprávnění,
+ * hodnota není viditelná, protože nemáte dostatečná oprávnění.
+
+Některá políčka jsou upravitelná jen při vkládání nového záznamu nebo jen
+za určitých podmínek (například podle hodnoty jiného políčka).
+Hodnotu jiných políček aplikace dopočítává sama, viz
+[help:pytis/computed-field].
+
+== Společné ovládání ==
+
+| =Tab=, =Shift-Tab= | následující a předchozí políčko |
+| =Ctrl-Backspace= | vrátí původní hodnotu políčka |
+| =F2= | otevře výběr hodnoty (kalendář, číselník, soubor, barvu) |
+| =Alt-Down=, pravé tlačítko myši | kontextové menu políčka |
+| =Ctrl-x=, =Ctrl-c=, =Ctrl-v= | vyjmout, kopírovat a vložit text |
+
+== Druhy políček ==
+
+:Textové políčko:: Jednořádkové nebo víceřádkové.  V jednořádkovém přejde
+  =Enter= na další políčko, ve víceřádkovém vloží nový řádek.  Některá
+  políčka nepřijímají určité znaky (ozve se „Nepovolený znak!“), převádějí
+  text na velká písmena nebo omezují délku textu.  Při psaní může políčko
+  nabízet hodnoty k doplnění.
+:Heslo:: Zadávaný text je skrytý.  Ikona oka jej zobrazí.  Někdy je nutné
+  heslo zadat dvakrát pro kontrolu.  Uložené heslo se zobrazuje jako
+  tečky: pokud je nezměníte, zůstane beze změny.
+:Číselné políčko:: Klávesy =PageUp= a =PageDown= zvýší nebo sníží hodnotu
+  o 1.  Některá políčka mají vedle sebe posuvník.
+:Datum, datum a čas:: Tlačítko vedle políčka nebo =F2= otevře kalendář
+  (výběr dne dvojklikem nebo =Enter=).  =PageUp= a =PageDown= posunou datum
+  o den.  Formát zápisu je dán nastavením aplikace.
+:Čas:: =PageUp= a =PageDown= posunou čas o hodinu.
+:Rozsah:: Dvě políčka vedle sebe pro začátek a konec rozsahu (čísel nebo
+  dat).
+:Zaškrtávací políčko:: Hodnota ano či ne.  Přepíná se mezerníkem nebo
+  kliknutím.
+:Výběr ze seznamu:: Rozbalovací seznam, seznam nebo skupina přepínačů
+  s pevnou nabídkou hodnot.
+:Číselníkové políčko:: Výběr hodnoty z jiného formuláře, viz
+  [help:pytis/codebook-field].
+:Soubor:: Zobrazuje název a velikost souboru.  Tlačítko „Vybrat soubor“
+  (=F2=) načte soubor z disku, kontextové menu nabízí „Otevřít“, „Uložit
+  do souboru“ a „Vynulovat hodnotu“ (také =Delete=).  Dvojklik otevře
+  soubor v přidružené aplikaci.
+:Obrázek:: Zobrazuje náhled obrázku, kliknutím se otevře v prohlížeči.
+  Ovládá se stejně jako soubor.
+:Barva:: Zápis ve tvaru „#RRGGBB“.  Tlačítko vedle políčka nebo =F2=
+  otevře výběr barvy.
+:Formátovaný text:: Víceřádkový text s nástrojovou lištou pro vkládání
+  značek formátování (nadpisy, tučné písmo, odkazy, seznamy, obrázky
+  a přílohy) a pro zobrazení náhledu výsledku.  Kontextové menu nabízí
+  úpravu v samostatném větším okně.
+:Tabulka řádků:: Některé formuláře obsahují tabulku políček pro řádky
+  záznamu (například položky dokladu).  Tlačítko „⋮“ na konci řádku nabízí
+  vložení řádku nad či pod, přesun nahoru či dolů a odstranění řádku.
+  Tlačítko „+“ pod tabulkou přidá řádek na konec.
+
+>> .tip
+Kontextové menu políčka nabízí „Vrátit původní hodnotu“ (=Ctrl-Backspace=).
+Hodí se, když si nejste jisti, co jste v políčku změnili.
+<<

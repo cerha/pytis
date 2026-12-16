@@ -1,0 +1,33 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Nápověda =
+
+Nápověda je k dispozici na několika úrovních:
+
+:=F1=:: Tato příručka popisující obecné ovládání všech aplikací.  V dialogu
+  (například filtračním) otevře stránku příručky popisující daný dialog.
+:=Ctrl-F1=:: „Nápověda k aktuálnímu formuláři“: popis formuláře, jeho
+  políček, akcí, profilů a vedlejších formulářů a odkazy na související
+  formuláře.
+:Bublinová nápověda:: Po najetí myší na tlačítko, záhlaví sloupce nebo ikonu
+  „i“ vedle políčka v editačním formuláři se zobrazí jeho popis.  Dlouhý
+  popis se v bublině zkrátí.
+:=Shift-F1=:: „Popis políčka“: celý popis aktuálního políčka nebo sloupce
+  tabulky v samostatném okně.  Totéž zobrazí kliknutí na ikonu „i“ vedle
+  políčka a položka „Popis sloupce“ v kontextovém menu záhlaví sloupce.
+  Odkazy v popisu a tlačítko „Zobrazit v prohlížeči nápovědy“ otevřou
+  nápovědu k celému formuláři.
+:Stavová řádka:: Při procházení menu zobrazuje popis zvýrazněné položky.
+
+Nápověda se otevírá v samostatném okně.  Vlevo je obsah, vpravo vybraná
+stránka.  Tlačítka „Zpět“ a „Vpřed“ v horní liště slouží k pohybu
+v historii prohlížených stránek.
+
+>> .tip
+Nápověda k formuláři obsahuje také odkazy na formuláře, ze kterých jsou
+převzaty hodnoty číselníkových políček, a na vedlejší formuláře.  Je to
+nejrychlejší způsob, jak zjistit, odkud data pocházejí.
+<<

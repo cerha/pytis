@@ -1,32 +1,34 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006-2012, 2017 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Duální formuláře =
+= Duální formulář =
 
-Duální formulář zobrazuje dva formuláře současně, přičemž /hlavní formulář/
-(zobrazený nahoře nebo vlebo) je řídící a /vedlejší formulář/ (zobrazený dole
-nebo vpravo) je podřízený.
+Duální formulář zobrazuje dva formuláře současně.  /Hlavní formulář/
+(nahoře nebo vlevo) je řídící, /vedlejší formulář/ (dole nebo vpravo)
+zobrazuje data související s [help:pytis/current-record aktuálním záznamem]
+hlavního formuláře.  Při každém přesunu v hlavním formuláři se obsah
+vedlejšího formuláře aktualizuje.
 
-Vedlejší formulář zobrazuje data odpovídající [help:pytis/current-record
-aktuálnímu záznamu] hlavního formuláře.
+>> .example
+V hlavním formuláři jsou faktury, ve vedlejším formuláři položky aktuální
+faktury.
+<<
 
-Při každém pohybu (změně aktuálního záznamu) v hlavním formuláři je obsah
-vedlejšího formuláře aktualizován tak, aby odpovídal aktuálnímu záznamu
-hlavního formuláře.
+Vždy je aktivní jen jeden z obou formulářů: ten reaguje na klávesy a na
+příkazy z menu a nástrojové lišty (například =F6= vloží nový záznam do
+aktivního formuláře).  Druhý formulář se aktivuje kliknutím myší nebo
+klávesou =Ctrl-Tab= (tlačítko „Přepnout aktivní formulář“ v nástrojové
+liště).  Ikona tohoto tlačítka ukazuje, který formulář je aktivní.
 
-Jeden z formulářů je vždy aktivní, tj. reaguje na klávesy a příkazy vyvolané z
-menu nebo nástrojové lišty.  Pomocí klávesy =Ctrl-Tab= (případně kliknutím
-myší) lze aktivovat druhý z obou formulářů.
+Dělicí čáru mezi formuláři lze přetáhnout myší.  Klávesa =Ctrl-.= (tlačítko
+„Změnit orientaci rozdělení“) přepíná mezi uspořádáním nad sebou a vedle
+sebe.  Poloha i orientace se pamatují.
 
 Typy duálních formulářů:
 
- * [help:pytis/BrowseDualForm]
- * [help:pytis/DescriptiveDualForm]
  * [help:pytis/MultiBrowseDualForm]
-
-
-
-
+ * [help:pytis/DescriptiveDualForm]
+ * agregovaný náhled (viz [help:pytis/aggregation-view])

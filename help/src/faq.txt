@@ -1,65 +1,69 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Často kaldené dotazy =
+= Časté dotazy =
 
-@TOC@
+Obsah: @TOC@
 
+== Jak pracovat s aplikací efektivněji? ==
 
-== Jak mohu s aplikací pracovat efektivněji? ==
+ * Ovládejte aplikaci klávesnicí.  Myš je vhodná při seznamování, ale
+   zkratky (viz [help:pytis/shortcuts]) jsou výrazně rychlejší.
+ * Záznamy nelistujte, ale hledejte:
+   [help:pytis/searching-incremental inkrementální vyhledávání] (=Ctrl-F3=),
+   [help:pytis/searching hledání] (=F3=), [help:pytis/filtering filtr]
+   (=Ctrl-f=, =Ctrl-\==).
+ * Opakovaně používané pohledy na data si uložte jako
+   [help:pytis/profiles profily].
+ * Hodnotu z jiného záznamu přenesete do filtru tlačítkem „Nasát“ ve
+   filtračním dialogu.
+ * Sledujte [help:pytis/window#statusbar stavovou řádku].  Často odpoví na
+   otázku, proč se něco nestalo.
 
-Pokud chcete pracovat s aplikacemi systému Pytis opravdu efektivně a strávit
-tak nad obrazovkou počítače co nejméně času, můžete využít následujících
-několika rad:
+== Proč ve formuláři nevidím záznam, který tam má být? ==
 
- * Naučte se ovládat aplikaci pomocí klávesnice.  Přestože uživatelské rozhraní
-   umožňuje veškeré akce provádět pomocí myši, není dobré u tohoto způsobu
-   ovládání skončit.  Myš je vhodná, pokud se s aplikací seznamujete, ale
-   zkušený uživatel by měl využívat především klávesnice.  Více informací
-   naleznete v kapitole [help:pytis/shortcuts].
+Zkontrolujte:
 
- * Maximum informací lze nejrychleji vytěžit z řádkových formulářů.  Seznamte
-   se s následujícími funkcemi: [help:pytis/sorting], [help:pytis/grouping],
-   [help:pytis/jumping], [help:pytis/searching],
-   [help:pytis/searching-incremental] a [help:pytis/filtering].
+ * zda není zapnutý [help:pytis/filtering filtr] (barevné záhlaví sloupců),
+   případně jej zrušte klávesou =Ctrl-Shift-f=,
+ * hodnoty [help:pytis/query-fields políček dotazu], pokud je formulář má,
+ * zda nejste ve [help:pytis/DualForm vedlejším formuláři], který zobrazuje
+   jen záznamy související s aktuálním záznamem hlavního formuláře,
+ * zda formulář neobsahuje jen data, ke kterým máte oprávnění.
 
- * Používejte hledání záznamu v kombinaci s funkcí nasávání políčka.
+Data změněná jiným uživatelem se zobrazí po obnovení klávesou =Ctrl-l=.
 
- * Řádek na spodním okraji okna (tzv. stavová řádka) může obsahovat odpovědi na
-   některé Vaše otázky.
+== Proč nemohu záznam upravit nebo smazat? ==
 
+Příkaz může být nedostupný, protože k němu nemáte oprávnění, formulář
+úpravy neumožňuje (například přehledy a souhrny) nebo záznam právě upravuje
+jiný uživatel.  Smazání může odmítnout databáze, pokud na záznam odkazují
+jiná data.  Důvod uvádí chybové hlášení.
 
-== Co dělat v případě zhroucení aplikace? ==
+== Proč se mi nedaří uložit záznam? ==
 
-Pokud dojde k chybě programu, vyskočí okno s chybovým hlášením, obsahující
-podrobné informace, díky kterým mohou vývojáři chybu lokalizovat a odstranit.
+Některá hodnota je neplatná.  Políčka s chybou mají červený název, popis
+chyby ukazuje ikona vedle políčka.  Viz [help:pytis/validation].
 
-Chybový dialog má ve spodní části tři tlačítka:
+== Co dělat, když se objeví chybové hlášení programu? ==
 
- * Ignoruj
- * Odešli hlášení o chybě
- * Uzavři aplikaci
+Při neočekávané chybě se zobrazí okno „Neočekávaná chyba“ s podrobnými
+informacemi pro vývojáře a tlačítky:
 
-Pokud použijete tlačítko „Odešli hlášení o chybě“, bude otevřeno okno, do
-kterého zadáte /svou/ e-mailovou adresu (nikoli adresu administrátora, ta už je
-v systému pevně zadaná).  Tím vývojáři uvidí kdo chybové hlášení zasílá a mohou
-případně odpovědět.
+:„Poslat oznámení o chybě“:: Odešle informace o chybě vývojářům.  Do
+  formuláře uveďte svou e-mailovou adresu, aby vás vývojáři mohli
+  kontaktovat, a popište, co jste právě dělali.
+:„Ignorovat“:: Pokračuje v práci.  Pokud se chyba opakuje nebo aplikace
+  nepracuje správně, aplikaci ukončete a spusťte znovu.
+:„Ukončit aplikaci“:: Aplikaci ukončí.
 
-Pokud chybu jednou odešlete a podaří se vám stejnou chybu (způsobenou ve
-stejném místě programu se stejnými příznaky a stejným popisem), není nutné
-chybové hlášení odesílat znova.  Musíte si ovšem být jisti, že jde opravdu o
-totožnou chybu.  Potom můžete zkusit chybu ignorovat.  To se však někdy nemusí
-povést, protože chyba mohla příliš narušit stav aplikace.  Potom nezbyde, než
-aplikaci uzavřít a spustit ji znovu.
+>> .tip
+Stejnou chybu stačí oznámit jednou.  Popis kroků, které k chybě vedly,
+výrazně usnadní její odstranění.
+<<
 
-Ve výjimečných případech se může stát, že se aplikace zcela zhroutí bez
-zobrazení chybového dialogu.  V takovém případě je nutné zaslat zprávu na
-adresu bugs@is-it.eu ručně (s použitím běžného poštovního programu).  Ve zprávě
-se pokuste co nejpřesněji popsat jak ke zhroucení došlo.  Také se pokuste
-aplikaci spustit znovu a chybu zreprodukovat.  Pokud se podaří jednoznačně
-určit postup, při kterém se aplikace hroutí, je pravděpodobné, že chybu bude
-možné odhalit a opravit.
-
+Pokud aplikace skončí bez chybového okna, kontaktujte správce aplikace
+a popište, jak k problému došlo.

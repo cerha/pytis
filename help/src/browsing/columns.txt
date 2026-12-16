@@ -1,0 +1,52 @@
+# -*- coding: utf-8; mode: structured-text -*-
+# Copyright (c) 2026 Tomáš Cerha <t.cerha@gmail.com>
+# This is part of the Pytis User Manual.
+# See the file pytis.txt for copying conditions.
+
+= Sloupce =
+
+Zobrazení sloupců lze přizpůsobit.  Všechny změny se ukládají jako součást
+[help:pytis/profiles profilu].
+
+:Šířka sloupce:: Přetažením okraje záhlaví myší nebo klávesami
+  =Ctrl-Shift-Right= a =Ctrl-Shift-Left= (rozšíření a zúžení aktuálního
+  sloupce).
+:Pořadí sloupců:: Přetažením záhlaví sloupce myší (zelená šipka ukazuje
+  nové místo) nebo klávesami =Shift-Right= a =Shift-Left= (přesun
+  aktuálního sloupce).
+:Skrytí sloupce:: „Skrýt tento sloupec“ v kontextovém menu záhlaví.
+:Zobrazení skrytého sloupce:: Podmenu „Přidat sloupec“ v kontextovém menu
+  záhlaví nabízí skryté sloupce.  „Zobrazené sloupce“ otevře seznam všech
+  sloupců, ve kterém lze zaškrtnout ty, které se mají zobrazovat.
+:Záhlaví řádků:: Klávesa =F11= nebo „Zobrazit záhlaví řádků“ v kontextovém
+  menu záhlaví přidá vlevo sloupec s čísly řádků.
+
+>> .tip
+Formulář může obsahovat i sloupce, které nejsou ve výchozím stavu zobrazeny.
+Než budete hledat údaj jinde, podívejte se do podmenu „Přidat sloupec“.
+<<
+
+== Kontextové menu záhlaví ==
+
+Kontextové menu záhlaví sloupce (pravé tlačítko myši na názvu sloupce)
+obsahuje:
+
+ * primární a dodatečné řazení podle sloupce a zrušení řazení (viz
+   [help:pytis/sorting]),
+ * vizuální seskupování (viz [help:pytis/grouping]),
+ * „Autofiltr“ a „Zrušit filtrování“ (viz [help:pytis/filtering]),
+ * výše popsané volby zobrazení sloupců.
+
+== Význam značek v záhlaví ==
+
+ * Trojúhelník vpravo: sloupec je použit pro řazení.  Vodorovné čárky nad
+   ním udávají pořadí (bez čárky primární řazení, jedna čárka druhý sloupec
+   řazení atd.).  Zelený trojúhelník znamená, že sloupec je použit také pro
+   seskupování.
+ * Ikona trychtýře vlevo: sloupec je použit ve filtru.
+ * Barevné pozadí celého záhlaví: formulář je filtrován.
+
+Bublinová nápověda záhlaví zobrazuje popis sloupce.  Celý popis zobrazí
+položka „Popis sloupce“ v kontextovém menu záhlaví nebo klávesa =Shift-F1=
+pro sloupec aktuální buňky.  Popis všech sloupců najdete v nápovědě
+k formuláři (=Ctrl-F1=).

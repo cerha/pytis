@@ -1,13 +1,17 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006, 2011 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Typy formulářů =
+= Formuláře =
 
-Formuláře jsou v systému Pytis základním prostředkem pro práci s daty uloženými
-v databázi.  Existují různé typy formulářů vhodné pro různé operace nad daty
-(prohlížení, editace apod.).
+Data se v aplikaci zobrazují a upravují ve formulářích.  Formulář vždy
+zobrazuje záznamy jednoho náhledu (například „Faktury“), ale tytéž záznamy
+mohou být zobrazeny různými typy formulářů podle toho, co s nimi právě
+děláme:
 
-Z pohledu uživatele rozlišujeme následující typy formulářů: @NodeIndex(1)@
+@NodeIndex(1)@
+
+Formuláře se otevírají z menu aplikace, z jiných formulářů (například
+z kontextového menu řádku nebo z číselníkového políčka) nebo spuštěním akce.

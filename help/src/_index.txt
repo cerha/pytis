@@ -1,6 +1,12 @@
 intro
+window
+using-help
 forms
+browsing
 features
-terms
+editing
+output
+settings
 shortcuts
+terms
 faq

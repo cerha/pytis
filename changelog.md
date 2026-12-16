@@ -55,6 +55,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   of all views reachable from it and the Pytis user guide) to a directory of
   Markdown files including the images, the command `html` replaces the
   removed script `tools/help-generator.py`.
+- Rewritten Pytis user guide ([`help/src`](help/src)) covering all general
+  functions of the user interface, with corrected keyboard shortcuts and
+  without the removed inline editing and print preview.  The screenshots are
+  taken in Pytis Demo ([`help/screenshots.py`](help/screenshots.py)).
 
 ### Common
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the

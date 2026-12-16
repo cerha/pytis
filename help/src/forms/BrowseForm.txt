@@ -1,44 +1,45 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Řádkový formulář =
+= Řádkový formulář =
 
-Klasický tabulkový náhled, který umožňuje zobrazit na jedné obrazovce desítky
-záznamů současně.
+Základní tabulkový formulář.  Každý řádek tabulky je jeden záznam, sloupce
+jsou jeho políčka.  Formuláře otevírané z menu jsou nejčastěji řádkové
+(případně [help:pytis/DualForm duální] s řádkovým formulářem nahoře).
 
-Záznamy je možné [help:searching vyhledávat], [help:pytis/sorting třídit],
-[help:pytis/filtering filtrovat] nebo [help:pytis/grouping seskupovat].
+[browse-form.png Řádkový formulář se zapnutým filtrem a řazením]
 
-Nad [help:pytis/current-record aktuálním řádkem] lze vyvolat
-[help:pytis/context-menu kontextové menu], které nabízí různé související akce.
+Formulář se skládá z těchto částí:
 
-== Pohyb ==
+ * *Záhlaví sloupců* s názvy sloupců.  Kliknutím na záhlaví se záznamy
+   [help:pytis/sorting řadí], jeho kontextové menu (pravé tlačítko myši)
+   nabízí řazení, seskupování, filtrování a nastavení zobrazených sloupců.
+   Barevné záhlaví znamená, že je zapnutý [help:pytis/filtering filtr].
+ * *Řádky výsledků agregačních funkcí* pod záhlavím (jen když jsou zapnuté,
+   viz [help:pytis/aggregation-function]).
+ * *Panel políček dotazu* nad nebo pod tabulkou (jen u některých formulářů,
+   viz [help:pytis/query-fields]).
+ * *Tabulka záznamů*.  Řádek, na kterém je kurzor, je
+   [help:pytis/current-record aktuální řádek].
+ * *Vyhledávací panel* pod tabulkou (jen během
+   [help:pytis/searching-incremental inkrementálního vyhledávání]).
 
-V tabulce se pohybujeme jednak po řádcích, jednak po sloupcích.  Aktuální
-polohu určuje /kurzor/ (orámovaná buňka).  Řádek, na kterém se kurzor nachází
-je navíc odlišen barevně a je označován jako [help:pytis/current-record].
+S řádkovým formulářem se pracuje takto:
 
- * Ve formuláři se lze pohybovat pomocí běžných /navigačních kláves/, jako jsou
-   šipky a klávesy =PageUp=, =PageDown=, =Home= a =End=.
+ * pohyb po záznamech a výběr řádků: [help:pytis/browsing],
+ * vyhledávání, řazení, filtrování a souhrny: [help:pytis/features],
+ * vkládání, úpravy a mazání záznamů: [help:pytis/editing],
+ * další operace se záznamem: [help:pytis/context-menu],
+ * export a tisk: [help:pytis/output].
 
- * Klávesou =Ctrl-Left= nebo =Home= se přesuneme na první sloupec aktuálního
-   řádku.  Podobně =Ctrl-Right= nebo =End= slouží pro přechod na poslední
-   sloupec.
+Klávesou =Enter= se aktuální záznam otevře v
+[help:pytis/ShowForm náhledovém formuláři], mezerníkem v
+[help:pytis/DescriptiveDualForm duálním náhledu].
 
- * =Ctrl-Up= nebo =Ctrl-Home= slouží k rychlému přesunu na začátek tabulky,
-   zatímco =Ctrl-Down= nebo =Ctrl-End= skočí na poslední záznam.
-
-Je dobré si uvědomit, že formulář zobrazuje data, která musí načítat po síti z
-databáze.  Pohyb pomocí šipek nebo posouvání tabulky myší vyžaduje načtení
-všech záznamů, přes které se pohybujeme, což může zbytečně zatěžovat síťové
-spojení a zpomalovat naši práci.  Proto je často vhodnější využívat
-pokročilejších způsobů pohybu, kde se cíleně dostaneme tam, kam potřebujeme.
-
-Funkce pro pohyb po záznamech:
-      
- * [help:pytis/jumping]
- * [help:pytis/searching]
- * [help:pytis/searching-incremental]
+>> .note
+Hodnoty nelze upravovat přímo v buňkách tabulky.  Záznam se upravuje
+v [help:pytis/PopupEditForm editačním formuláři] (=F5=).
+<<

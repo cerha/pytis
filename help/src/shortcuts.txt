@@ -1,153 +1,106 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006-2017 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
 = Klávesové zkratky =
 
-Klávesové zkratky umožňují efektivní práci s aplikací bez nutnosti přesouvat
-při práci ruce na myš.  Většinu uživatelských akcí lze vyvolat stiskem určité
-kombinace kláves.  Tato kapitola obsahuje výčet všech dostupných klávesových
-zkratek systému Pytis a jimi vyvolaných příkazů.  Další zkratky mohou být
-definovány aplikací například pro akce v kontextovém menu formuláře.
-
-Informace o klávesových zkratkách lze získat také přímo z menu aplikace.  Po
-pravé straně menu je ke každé položce vypsána také odpovídající klávesová
-zkratka, pokud existuje.
+Většinu příkazů lze vyvolat klávesovou zkratkou.  Zkratky jsou uvedeny
+také v menu vedle příslušných položek.  Aplikace může definovat další
+zkratky, například pro akce v kontextovém menu.  Zápis kláves vysvětluje
+[help:pytis/intro].
 
 Obsah: @TOC@
 
+== Aplikace ==
 
-== Notace ==
+| =F1= | příručka (tato nápověda) |
+| =Ctrl-F1= | nápověda k aktuálnímu formuláři |
+| =Shift-F1= | celý popis aktuálního políčka nebo sloupce |
+| =Ctrl-Alt-Right=, =Ctrl-Alt-Left= | následující a předchozí záložka formuláře |
+| =Ctrl-w= | naposledy aktivní záložka formuláře |
+| =Escape= | uzavření formuláře či dialogu |
+| =Ctrl-g= | přerušení déle trvající operace |
+| =Ctrl-l= | obnovení zobrazení |
 
-V zápisu zkratek je používána následující notace:
+== Řádkový formulář ==
 
- * Jednotlivé klávesy jsou zapsány svými jmény.  Klávesy šipek jsou označovány
-   jako =Left=, =Right=, =Up=, =Down= (vlevo, vpravo, nahoru, dolů).
+=== Pohyb ===
 
- * Pokud se před názvem klávesy vyskutuje =Ctrl-=, =Alt-=, nebo =Shift-=, jde o
-   kombinaci kláves.  Například =Ctrl-w= znamená, že nejprve stiskneme klávesu
-   =Ctrl=, a aniž bychom ji uvolnili stiskneme klávesu =w=.
- 
-# * Pokud se zkratka skládá z více kláves, nebo jejich kombinací, oddělělených
-#   mezerou, jde o vícenásobnou klávesovou zkratku.  Např. =Ctrl-x p= znamená,
-#   že nejprve stiskneme kombinaci =Ctrl-x=, tu uvolníme a následně stiskneme
-#   =p=.
+| =Ctrl-Home=, =Ctrl-End= | první a poslední záznam |
+| =Home=, =End= | první a poslední sloupec |
+| =Ctrl-j= | [help:pytis/jumping skok na záznam] |
+| =Enter= | [help:pytis/ShowForm náhledový formulář] |
+| mezerník | [help:pytis/DescriptiveDualForm duální náhled] |
+| =Alt-Down=, =Alt-Enter= | [help:pytis/context-menu kontextové menu řádku] |
+| =Ctrl-Tab= | přepnutí mezi hlavním a vedlejším formulářem |
+| =Alt-Right=, =Alt-Left= | následující a předchozí záložka vedlejšího formuláře |
+| =Ctrl-.= | změna orientace rozdělení duálního formuláře |
 
-== Globální příkazy ==
+=== Záznamy ===
 
-Následující klávesové zkratky platí v rámci celé aplikace.
+| =F6= | nový záznam |
+| =Ctrl-F6= | kopírovat záznam |
+| =F5= | upravit záznam |
+| =F8= | smazat záznam |
+| =Alt-F6= | [help:pytis/import import ze souboru] |
+| =Ctrl-c= | kopírování hodnoty buňky |
+| =Ctrl-e= | [help:pytis/export export do souboru] |
+| =Ctrl-p= | [help:pytis/printing tisk] |
+| =Ctrl-F10= | nové načtení dat z databáze |
 
-| =F1=             | Nápověda |
-| =Ctrl-g=         | Přerušení (např. při déle trvající akci, jako je formátování tisku apod.) |
-| =Ctrl-Alt-Right= | Přepnutí na následující formulář (záložka vpravo od aktuálního) |
-| =Ctrl-Alt-Left=  | Přepnutí na předchozí formulář (záložka vlevo od aktuálního) |
-| =Ctrl-w=         | Přepnutí na posledně aktivní formulář |
-| =Ctrl-l=         | Aktualizace zobrazení (překreslení obrazovky) |
-| =Alt-x=          | Ukončení běhu aplikace |
+=== Hledání, filtrování a řazení ===
 
-Pro přístup do menu jsou definovány tyto zkratky:
+| =Ctrl-F3= | [help:pytis/searching-incremental inkrementální vyhledávání] |
+| =Alt-F3= | inkrementální vyhledávání i uvnitř hodnot |
+| =F3= | [help:pytis/searching hledání] |
+| =Ctrl-s=, =Ctrl-r= | hledat další a předchozí |
+| =Ctrl-f= | [help:pytis/filtering filtrování] |
+| =Ctrl-Shift-f= | zrušení filtru |
+| =Ctrl-\== | filtrování podle hodnoty aktuální buňky |
+| =F4= | [help:pytis/sorting řazení] |
 
-| =F10=        | Otevření hlavní nabídky aplikace |
-| =Alt-<znak>= | Otevření menu z hlavní nabídky, kde <znak> je podtržený znak v jeho názvu |
-| =Alt-Down=   | Otevření [help:pytis/context-menu kontextového menu] |
+=== Profily ===
 
-V otevřeném menu se lze dále pohybovat šipkami.  Více také viz [help:pytis/menu].
+| =Ctrl-Backspace= | vrácení posledního uloženého nastavení profilu |
+| =Ctrl-Shift-Backspace= | vrácení výchozího nastavení profilu |
 
-== Příkazy v rámci formuláře ==
+=== Sloupce a výběr ===
 
-Následující klávesové zkratky jsou platné pouze pokud je aktivním prvkem
-aplikace formulář.
+| =Shift-Right=, =Shift-Left= | přesun sloupce |
+| =Ctrl-Shift-Right=, =Ctrl-Shift-Left= | rozšíření a zúžení sloupce |
+| =F11= | zobrazení či skrytí záhlaví řádků |
+| =Ctrl-a= | výběr všech řádků |
+| =Ctrl-Shift-a= | zrušení výběru |
 
-| =Ctrl-F1=     | Nápověda k formuláři |
-| =Escape=      | Uzavření formuláře |
-| =Alt-Down=    | Rozbalení kontextového menu aktuálního řádku formuláře |
-| =Ctrl-p=      | Tisk formuláře |
-| =Ctrl-Backspace= | Zahodit uživatelská nastavení formuláře (návrat k předchozímu nastavení) |
-| =F6=          | Vložit nový záznam pomocí [help:pytis/PopupEditForm editačního formuláře] |
-| =Ctrl-F6=     | Vložit nový záznam jako kopii aktuálního řádku |
-| =Alt-F6=      | Import dat z CSV souboru (každý záznam bude možno potvrdit v editačním formuláři) |
-| =F5=          | Editace aktuálního záznamu v [help:pytis/PopupEditForm samostatném editačním formuláři] |
-| =F8=          | Smazání aktuálního záznamu |
-| =F4=          | Zvolit parametry [help:pytis/sorting řazení] |
-| =Ctrl-F4=     | [help:pytis/filtering Filtrovat] záznamy |
-| =F3=          | [help:pytis/searching Vyhledat] záznam podle parametrů |
-| =Ctrl-s=      | Přejít na následující záznam odpovídající zadaným vyhledávacím parametrům |
-| =Ctrl-r=      | Přejít na předchozí záznam odpovídající zadaným vyhledávacím parametrům |
-| =Ctrl-j=      | Přeskočit na záznam podle čísla řádku |
-| =Ctrl-F3=     | [help:pytis/searching-incremental]  |
-| =Alt-F3=      | [help:pytis/searching-incremental] části řetězce |
-| =Enter=       | Zobrazit detailní náhled záznamu ([help:pytis/ShowForm]) |
-| =Mezerník=    | Zobrazit duální náhled záznamu ([help:pytis/DescriptiveDualForm]) |
-| =Ctrl-c=      | Kopírovat buňku do schránky |
-| =Ctrl-e=      | Exportovat data tabulky do formátu CSV |
-| =F2=          | Editovat buňku v [help:pytis/inline in-line editaci] |
-| =Insert=      | Vložit řádku v [help:pytis/inline in-line editaci] pod aktuální řádek |
-| =Ctrl-Insert= | Vložit řádku v [help:pytis/inline in-line editaci] nad aktuální řádek |
-| =F7=          | Vložit řádku v [help:pytis/inline in-line editaci] zkopírováním aktuálního řádku |
-| =Ctrl-F7=     | Vložit řádku v [help:pytis/inline in-line editaci] kopií nad aktuální řádek |
-| =Alt-Right=   | Rozšířit aktuální sloupec |
-| =Alt-Left=    | Zúžit aktuální sloupec |
-| =Shift-Right= | Přesunout aktuální sloupec o jednu pozici doprava |
-| =Shift-Left=  | Přesunout aktuální sloupec o jednu pozici doleva |
+=== Stromové formuláře ===
 
-Dále je možné v řádkových formulářích používat šipek a dalších navigačních
-kláves pro pohyb kurzoru.  Více viz [help:pytis/BrowseForm].  Pohyb po záznamech ve
-formuláři typu [help:pytis/ShowForm] má také své specifické přiřazení kláves.
+| =+= | rozbalení či sbalení větve o úroveň |
+| =Ctrl-+= | rozbalení či sbalení celé větve |
+| =Shift-+= | rozbalení celého stromu |
+| =Shift--= | sbalení stromu na nejvyšší úroveň |
+| =Ctrl-Shift-+= | sbalení na zvolenou úroveň |
 
-V duálním formuláři je navíc k dispozici příkaz:
+== Editační formulář ==
 
-| =Ctrl-Tab= | Přepnutí na druhý formulář (všechny následující klávesové příkazy budou pracovat s tímto formulářem) |
+| =Tab=, =Shift-Tab= | následující a předchozí políčko |
+| =Ctrl-Enter= | uložení záznamu („Ok“) |
+| =Ctrl-Shift-Enter= | uložení a vložení dalšího záznamu („Další“) |
+| =Escape= | zavření bez uložení („Zrušit“) |
+| =Ctrl-Backspace= | vrácení původní hodnoty políčka |
+| =F2= | výběr hodnoty (kalendář, číselník, soubor, barva) |
+| =Ctrl-F2= | číselník s inkrementálním vyhledáváním |
+| =PageUp=, =PageDown= | zvýšení a snížení hodnoty (číslo, datum, čas) |
+| =Alt-Down= | kontextové menu políčka |
 
-V režimu in-line editace lze navíc použít následující příkazy:
+== Náhledový formulář ==
 
-| =F12=      | Uložení editovaného řádku do databáze |
-| =Ctrl-F12= | Zrušení změn a obnovení původních hodnot všech políček |
-| =Enter=    | Potvrzení zeditované hodnoty buňky |
-| =Escape=   | Ukončení editace buňky se zahozením případných změn |
+| =PageDown=, =PageUp= | následující a předchozí záznam |
 
-== Příkazy při práci se stromem ==
+== Dialogy ==
 
-Ve formulářích se stromovým uspořádáním navíc fungují následující příkazy.
-
-| =+= 		  | Otevřít/Zavřít strom |
-| =Ctrl-+= 	  | Otevřít/Zavřít podstrom |
-| =Shift-+= 	  | Otevřít celý strom |
-| =Shift--= 	  | Zavřít celý strom |
-| =Ctrl-Shift-+=  | Zvolit úroveň otevření stromu |
-
-== Příkazy v rámci dialogových oken a vyskakovacích formulářů ==
-
-Dialogová okna a vyskakovací formuláře se zobrazují jako samostatná okna,
-nejsou tedy součástí hlavního aplikačního okna jako formuláře zobrazené v jeho
-záložkách.
-
-| =Escape=      | Opuštění formuláře nebo dialogu |
-| =Ctrl-Enter=  | Potvrzení formuláře nebo dialogu (odpovídá stisku výchozího tlačítka) |
-
-Pomocí klávesy =Ctrl-Enter= lze rychle z klávesnice odeslat formulář (a uložit
-data), bez nutnosti projít všechna políčka.  Podobně například v případě
-filtrovacího dialogu lze okamžitě uplatnit filtr bez nutnosti tabelátorem
-přeskákat až k tlačítku „Filtrovat“.
-
-
-== Příkazy v rámci vstupního políčka ==
-
-| =Enter=, =Tab=   | Potvrzení hodnoty políčka a přechod na následující políčko |
-| =Shift-Tab=      | Potvrzení hodnoty políčka a přechod na předchozí políčko |
-| =Alt-Down=       | Zobrazení kontextového menu políčka |
-| =Ctrl-Backspace= | Vrácení původní hodnoty políčka (před veškerými změnami) |
-| =Ctrl-x=         | Vyjmutí označeného textu do schránky |
-| =Ctrl-c=         | Zkopírování označeného textu do schránky |
-| =Ctrl-v=         | Vložení textu ze schránky |
-
-Pro políčka s výběrem (např. datumová nebo [help:pytis/codebook-field
-číselníková políčka]) navíc platí následující příkazy:
-
-| =F2=         | Vyvolání výběru (kalendáře, číselníku, ...) |
-| =Ctrl-F2=    | Vyvolání číselníku s [help:pytis/searching-incremental inkrementálním hledáním] |
-
-#   | =Backspace= |  ListField.show_selected |
-
-
+| =Enter= | stisk zvoleného tlačítka nebo přechod na další políčko |
+| =Ctrl-Enter= | stisk výchozího tlačítka dialogu |
+| =Escape= | zavření dialogu |
+| =F1= | nápověda k dialogu |

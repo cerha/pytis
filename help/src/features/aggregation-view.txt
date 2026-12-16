@@ -1,100 +1,53 @@
 # -*- coding: utf-8; mode: structured-text -*-
-# Copyright (c) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
-# Copyright (c) 2006-2018 OUI Technology Ltd.
+# Copyright (c) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (c) 2006-2012 OUI Technology Ltd.
 # This is part of the Pytis User Manual.
-# See the file pytis.cs.txt for copying conditions.
+# See the file pytis.txt for copying conditions.
 
-= Agregované náhledy =
+= Agregovaný náhled =
 
-Agregovaný náhled je jiná forma pohledu na data, zjednodušeně řečeno si můžete
-definovat, podle kterého sloupce chcete data seskupit a následně sečíst,
-zprůměrovat či ukázat minimum/maximum a počet.
+Agregovaný náhled seskupí záznamy formuláře podle zvolených sloupců a pro
+každou skupinu spočítá souhrnné hodnoty (počet, součet, průměr, minimum,
+maximum).  Podobá se kontingenční tabulce v tabulkovém editoru.
 
-Obsah: @TOC@
+== Vytvoření agregovaného náhledu ==
 
-== Volby parametrů pro agregování ==
+ 1. Ve formuláři nastavte [help:pytis/filtering filtr] na záznamy, které
+    chcete zpracovat.
+ 2. V menu agregačních funkcí (tlačítko „Zobrazit menu agregačních funkcí“
+    v nástrojové liště) zvolte „Nový agregovaný náhled“.
+ 3. V dialogu „Parametry agregačního náhledu“ zaškrtněte ve sloupci
+    „Seskupování“ sloupce, podle kterých se mají záznamy seskupit, a ve
+    sloupcích funkcí požadované souhrny jednotlivých sloupců.  U některých
+    sloupců lze ve sloupci „Funkce“ zvolit seskupení podle části hodnoty
+    (například podle roku nebo měsíce z data).
+ 4. Vyplníte-li „Název“, náhled se uloží a příště jej najdete přímo v menu
+    agregačních funkcí.  Po jeho výběru z menu se nejprve zobrazí dialog
+    s uloženými parametry, které lze před otevřením náhledu upravit.
+    Uložený náhled lze smazat volbou „Smazat agregovaný náhled“.
+ 5. Po potvrzení se otevře nová záložka s agregovaným náhledem.
 
-Pro zobrazení agregačního náhledu je třeba definovat jeden nebo více
-seskupovacích sloupců a jednu nebo více agregačních funkcí (součet, počet,
-minimum, maximum, průměr) nad jedním nebo více sloupci původního náhledu.  Ve
-výsledném náhledu pak bude pro každou hodnotu seskupovacího sloupce (resp. pro
-každou kombinaci hodnot seskupovacích sloupců) jeden řádek a tento řádek bude
-obsahovat výsledky definovaných agregačních operací.
+== Agregovaný náhled ==
 
-== Vyvolání agregační náhledu ==
+Agregovaný náhled je [help:pytis/DualForm duální formulář].  Nahoře je
+jeden řádek za každou skupinu se souhrnnými hodnotami, dole jsou původní
+záznamy patřící do aktuální skupiny.  V horní části lze filtrovat, řadit
+a zobrazovat [help:pytis/aggregation-function agregační funkce] jako
+v každém řádkovém formuláři, a to podle seskupovacích i souhrnných
+sloupců.  Náhled lze také [help:pytis/export exportovat].
 
-Agregační náhled se vyvolá z toolbaru pomocí kliku na ikonu f(x) a výběru
-příkazu "Zobrazit agregovaný náhled".
+>> .example
+Průměrnou dobu práce podle projektů a pracovišť za první pololetí zjistíte
+takto: v náhledu odpracované doby vyfiltrujte záznamy za dané období,
+vytvořte agregovaný náhled se seskupováním podle sloupců „Projekt“
+a „Pracoviště“ a zaškrtněte funkci „Průměr“ u sloupce s dobou práce.
+<<
 
-Uživateli je následně zobrazen dialog s přehledem všech sloupců daného náhledu
-a možnosti zaškrtnou, podle kterého sloupce (sloupců) se mají data seskupit a
-pro které sloupce se mají vypočítat požadované agregace.
+>> .note
+Agregovaný náhled zpracovává záznamy podle filtru platného v okamžiku
+jeho vytvoření.  Chcete-li zpracovat jiné záznamy, zavřete náhled, změňte
+filtr v původním formuláři a náhled vytvořte znovu.
+<<
 
-Po potvrzení by se měl objevit agregovaný náhled.  Samotný agregovaný náhled má
-podobu duálního formuláře, kde v horní části jsou vlastní agregovaná data a v
-dolní části se pak ukazuje formulář s původními daty filtrovaný podle hodnot
-seskupovacího sloupce (sloupců) v horním (agregovaném formuláři).
-
-== Opuštění agregačního náhledu ==
-
-Agregační náhled je zobrazen v záložce hlavního okna aplikace jako jakýkoli
-jiný náhled.  Je tedy možno přepnout se do jiného okna, aniž by byl náhled
-zavřen, a je možno se tak k němu následně vrátit. Pokud chceme náhled
-definitivně uzavřít, uzavřeme ho stejným způsobem jako jakýkoli jiný náhled
-(např. klávesou ESC).
-
-== Příklad použití ==
-
-*Požadavek:*
-
-/Zjistit průměrnou dobu strávenou jedním pracovníkem za první
-pololetí roku 2010 podle projektů a pracovišť/.
-
-*Řešení:*
-
-- V náhledu na čistou pracovní dobu zaměstnanců zeditovat období na 1.1.2010
-  až 30.6.2010.
-- V okně pro výběr parametrů agregovaného náhledu vybrat seskupovací sloupce
-  Projekt a Pracoviště.
-- Zaškrnout agregační funkci Průměr pro sloupce „Čas v budově h.” a „Timesheet
-  h.”.
-
-
-== Často kladené otázky ==
-
-=== Zohlední agregovaný náhled i filtr nad původními daty? ===
-
-Ano. V agregovaném náhledu se uplatní jen řádky, které vyhovovaly původnímu
-filtru.
-
-=== Je možno filtrovat i nad agregovaným náhledem? ===
-
-Ano. Při vyvolání filtračního dialogu nad agregovaným náhledem jsou již ve
-filtračním dialogu k dispozici pouze seskupovací a agregované sloupce a je
-možno podle nich sestavovat podmínky. To umožňuje rychle a snadno vyhodnocovat
-mnohé výstupní aspekty.
-
-=== Je možno aplikovat původní agregace i na agregované náhledy? ===
-
-Ano. Původní řešení agregací zobrazovaných pod titulky sloupečků funguje i
-nadále, takže nad již agregovaným náhledem je možno si i nadále zapnout pro
-všechny sloupce zobrazení minima, maxima, součtu nebo průměru.
-
-=== Jak je tomu s přístupovými právy agregovaných náhledů? ===
-
-Agregační náhled je možno vyvolat nad každým řádkovým formulářem, ke kterému má
-uživatel přístupová oprávnění. Samotný agregační náhled přebírá potom
-přístupová práva původního formuláře. Má-li tedy např. uživatel k nějakému
-náhledu práva exportu, bude mít právo exportu i nad agregovaným náhledem.
-
-=== Musím při vyvolání agregovaného náhledu vždy znovu naklikat seskupovací sloupce a agregace? ===
-
-Ne. Systém si pamatuje posledně navolené argumenty agregovaného náhledu a při
-příštím vyvolání výběrového dialogu se objeví jako zaškrtnuté dříve vybrané
-položky.
-
-=== Je možno změnit filtrovací podmínku pro neagregovaná data nad již agregovaným náhledem? ===
-
-Ne. Chceme-li změnit zdrojová data pro agregovaný náhled, musíme agregovaný
-náhled ukončit, pak změnit filtr v původním náhledu a agregační náhled vyvolat
-znovu.
+Agregovaný náhled má stejná přístupová práva jako původní formulář.  Při
+příštím spuštění aplikace se neotevírá.
