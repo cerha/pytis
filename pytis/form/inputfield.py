@@ -363,19 +363,20 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
     def _icons(self, parent):
         self._status_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('field-ok'))
         icons = [(self._status_icon, 0, wx.LEFT, 4)]
-        descr = self._help_text()
-        if descr:
+        help = self._help_text()
+        if any(help):
             icons.append((self._help_icon(parent, self._id, self._spec.label(),
-                                          descr, self._help_spec_name()),
+                                          help, self._help_spec_name()),
                           0, wx.LEFT, 1))
         return icons
 
-    def _help_icon(self, parent, field_id, label, descr, spec_name):
+    def _help_icon(self, parent, field_id, label, help, spec_name):
         # Return the icon displaying the field description in a tooltip and
-        # the complete description in a dialog on click.
-        self._help_targets[field_id] = (label, descr, spec_name)
+        # the complete description in a dialog on click.  'help' is the pair
+        # returned by 'field_help()'.
+        self._help_targets[field_id] = (label, help, spec_name)
         icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
-        icon.SetToolTip(help_tooltip(descr, spec_name, hint=_(
+        icon.SetToolTip(help_tooltip(help, spec_name, hint=_(
             "Click the icon to display the complete description."
         )))
         wx_callback(wx.EVT_LEFT_UP, icon, lambda e: self.show_help(field_id=field_id))
@@ -401,7 +402,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         return guardian.name() if guardian is not None else None
 
     def _help_text(self):
-        # Return the complete help text of the field.
+        # Return the help of the field as a pair (descr, details), see 'field_help()'.
         return pytis.presentation.references.field_help(self._spec, self._help_spec_name())
 
     def _get_value(self):
@@ -420,7 +421,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         menu = (UICommand(Command(InputField.reset),
                           _("Restore the original value"),
                           _("Discard all changes.")),)
-        if self._help_text():
+        if any(self._help_text()):
             menu += (UICommand(Command(InputField.show_help),
                                _("Field description"),
                                _("Display the complete description of the field.")),)
@@ -649,10 +650,10 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         """
         if field_id is None or field_id not in self._help_targets:
             field_id = self._id
-            label, descr, spec_name = (self._spec.label(), self._help_text(),
-                                       self._help_spec_name())
+            label, help, spec_name = (self._spec.label(), self._help_text(),
+                                      self._help_spec_name())
         else:
-            label, descr, spec_name = self._help_targets[field_id]
+            label, help, spec_name = self._help_targets[field_id]
         if spec_name:
             topic = 'spec/%s#field-%s' % (spec_name, field_id)
         else:
@@ -660,12 +661,14 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         if browser and topic:
             pytis.form.app.help(topic)
         else:
-            pytis.form.app.run_dialog(FieldHelp, label or field_id, descr, spec_name=spec_name,
+            pytis.form.app.run_dialog(FieldHelp, label or field_id,
+                                      '\n\n'.join(text for text in help if text),
+                                      spec_name=spec_name,
                                       uri='help:' + topic if topic else None)
 
     def _can_show_help(self, field_id=None, browser=False):
         if field_id is None or field_id not in self._help_targets:
-            return bool(self._help_text()) and (not browser or bool(self._help_spec_name()))
+            return any(self._help_text()) and (not browser or bool(self._help_spec_name()))
         return not browser or bool(self._help_targets[field_id][2])
 
     @Command.define
@@ -3058,9 +3061,9 @@ class NestedRowsField(InputField):
             label = field.label()
             if label:
                 if i > 0 and footer[i - 1] is None:
-                    descr = field._help_text()
-                    if descr:
-                        help_icon = self._help_icon(panel, field_id, field.spec().label(), descr,
+                    help = field._help_text()
+                    if any(help):
+                        help_icon = self._help_icon(panel, field_id, field.spec().label(), help,
                                                     self._help_spec_name())
                         label = self._hbox((label, 0, wx.ALIGN_CENTER_VERTICAL),
                                            (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))
@@ -3070,10 +3073,10 @@ class NestedRowsField(InputField):
                     label.Hide()
         self._footer_cells = cells
 
-    def _create_heading(self, parent, column_id, label, descr):
+    def _create_heading(self, parent, column_id, label, help):
         heading = wx.StaticText(parent, -1, label)
-        if descr:
-            help_icon = self._help_icon(parent, column_id, label, descr,
+        if any(help):
+            help_icon = self._help_icon(parent, column_id, label, help,
                                         self._spec.nested_rows().name())
             heading = self._hbox((heading, 0, wx.ALIGN_CENTER_VERTICAL),
                                  (help_icon, 0, wx.LEFT | wx.ALIGN_CENTER_VERTICAL, 2))

@@ -1160,11 +1160,11 @@ class ListForm(RecordForm, Refreshable):
         return menu
 
     def _column_help_text(self, column):
-        # Return the complete help text of given column.
+        # Return the help of given column as a pair (descr, details), see 'field_help()'.
         return pytis.presentation.references.field_help(column, self._name)
 
     def _column_context_menu(self, col):
-        if self._column_help_text(self._columns[col]):
+        if any(self._column_help_text(self._columns[col])):
             menu = (
                 MenuItem(_("Column description"),
                          command=Command(ListForm.column_help, col=col)),
@@ -1738,14 +1738,16 @@ class ListForm(RecordForm, Refreshable):
         """
         column = self._columns[self._current_cell()[1] if col is None else col]
         pytis.form.app.run_dialog(FieldHelp, column.column_label() or column.label() or column.id(),
-                                  self._column_help_text(column), spec_name=self._name,
+                                  '\n\n'.join(text for text in self._column_help_text(column)
+                                               if text),
+                                  spec_name=self._name,
                                   uri='help:spec/%s#field-%s' % (self._name, column.id()))
 
     def _can_column_help(self, col=None):
         if col is None:
             col = self._current_cell()[1]
         return (0 <= col < len(self._columns) and
-                bool(self._column_help_text(self._columns[col])))
+                any(self._column_help_text(self._columns[col])))
 
     @Command.define
     def toggle_column(self, column_id, position=None):

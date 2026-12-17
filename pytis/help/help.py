@@ -49,7 +49,7 @@ from pytis.api import app
 
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
-from pytis.presentation.references import References, field_help
+from pytis.presentation.references import References, binding_help, field_help
 
 _ = translations('pytis-data')
 
@@ -379,6 +379,10 @@ class HelpGenerator(object):
             return text
         return lcg.Container(lcg.Parser().parse(self._references.lcg_text(text, spec_name)))
 
+    def _details(self, content):
+        # Return the details of a field description (initially collapsed).
+        return lcg.CollapsiblePane(_("Details"), content)
+
     def _has_access(self, spec_name):
         return app.has_access(spec_name)
 
@@ -401,16 +405,17 @@ class HelpGenerator(object):
             return label
 
         def field_description(f):
-            result = self._text(self._description('field', spec_name, f.id(),
-                                                  field_help(f, spec_name)),
-                                spec_name)
-            related_specnames = [name for name in
-                                 [f.codebook()] + [link.name() for link in f.links()] if name]
-            if related_specnames:
-                pytis.util.remove_duplicates(related_specnames)
-                result = (result,
-                          lcg.p(_("Related views:")),
-                          lcg.ul([self._spec_link(name) for name in related_specnames]))
+            descr, details = field_help(f, spec_name)
+            result = self._text(self._description('field', spec_name, f.id(), descr), spec_name)
+            if details:
+                result = (result, self._details(self._text(details, spec_name)))
+            return result
+
+        def binding_description(b):
+            descr, details = binding_help(b, spec_name)
+            result = text('binding', b.id(), descr)
+            if details:
+                result = (result, self._details(self._text(details, spec_name)))
             return result
 
         def text(kind, identifier, default):
@@ -440,7 +445,7 @@ class HelpGenerator(object):
                     (_("Side forms"), lcg.dl,
                      [(lcg.Container((lcg.Anchor('binding-' + b.id()),
                                       self._spec_link(b.name(), b.title()))),
-                       text('binding', b.id(), b.descr()))
+                       binding_description(b))
                       for b in view_spec.bindings() if b.name()]),
                     (_("Access Rights"), lcg.dl,
                      self._access_rights(spec_name, view_spec)),

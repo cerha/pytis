@@ -24,20 +24,24 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 |-------|---------|
 | Docstring of the specification | Description of the view.  The first paragraph is a brief summary (what the view shows and what it is for), the following paragraphs the detailed description (how to work with it, processes, relations to other views). |
 | `Field(descr=...)` | Meaning of the field and how to fill it in.  The tooltip displays the beginning of the text formatted as plain text (about 20 lines), the whole text is displayed by the field help dialog (click on the help icon or `Shift-F1`), so the beginning should be understandable alone. |
-| Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc.). |
+| Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc.) in the details of the field, which are collapsed under the description on the help page and not displayed by the tooltip. |
 | Docstring of the action handler or `Action(descr=...)` | What the action does, its conditions and consequences. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it. |
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
+| Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
+| `Link(descr=...)` | Why the record opened by the link from the context menu of a field is related to the field. |
 | Application help pages | Processes spanning several views (agendas), automation running in the background, the overall concepts of the application. *(planned)* |
 | Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model. |
 
 The description of a view is written as the docstring of the specification,
-the description of a computer as the docstring of its function (a function
-passed to a field property is wrapped by `computer()` automatically, which
-takes over its docstring).  The decorator `help()` defines the text instead
-of the docstring where the text must be translatable (`_("...")`) in
-applications supporting several languages, as docstrings are not translated,
-or where the author wants to keep developer documentation in the docstring:
+the description of a function passed to a specification (a computer, an
+action handler, a binding function) as the docstring of the function (a
+function passed to a field property is wrapped by `computer()`
+automatically, which takes over its docstring).  The decorator `help()`
+defines the text instead of the docstring where the text must be
+translatable (`_("...")`) in applications supporting several languages, as
+docstrings are not translated, or where the author wants to keep developer
+documentation in the docstring:
 
     @pp.help(_("Only the contracts of the selected client are offered."))
     def _contract_filter(self, row, client):
@@ -60,7 +64,9 @@ docstring of its base explicitly (`__doc__ = Base.__doc__`).
 The help generator adds the following information automatically, so it is
 not repeated in the texts:
 
-- the codebook of a field and links to the related views,
+- the codebook of a field and links to the related views, with the fields
+  by which the records are related,
+- which records a side form shows according to its binding column,
 - the source of the values taken over from another view (`CbComputer`),
 - that a field is mandatory or can not be edited at all (`editable=False`)
   or only when inserting a record (`editable=pp.once`),

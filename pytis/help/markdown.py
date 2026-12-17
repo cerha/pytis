@@ -110,6 +110,10 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         # The placeholder for missing descriptions is just noise in the export.
         return default or ''
 
+    def _details(self, content):
+        # Markdown can't collapse content, the details just follow the description.
+        return (lcg.p(lcg.strong(_("Details:"))), content)
+
     def _menu_content(self, items):
         result = []
         for item in items:

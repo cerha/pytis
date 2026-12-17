@@ -286,19 +286,21 @@ def plain_text(text, spec_name=None):
 
 
 def field_help(field, spec_name=None):
-    """Return the complete help text of a field as LCG structured text.
+    """Return the help of a field as a pair of LCG structured texts.
 
-    The text is composed of the field description (`Field.descr()`), the
-    descriptions of its computers (`Computer.descr()`) for the field value,
+    Returns a pair (descr, details), where 'descr' is the field description
+    (`Field.descr()`) followed by the sentence about a mandatory field and
+    'details' are the additional details composed from the descriptions of
+    the field computers (`Computer.descr()`) for the field value,
     editability, visibility, codebook selection restriction and integrity
-    check and texts generated automatically from the specification where
-    possible (a mandatory field, a value taken from a codebook, a field which
-    can not be edited).  Each computer description forms a paragraph starting
-    with a label of the property it describes.
+    check and from texts generated automatically from the specification (a
+    value taken from a codebook, a field which can not be edited, the related
+    views: the codebook and the links of the field).  Each computer description forms a paragraph starting with
+    a label of the property it describes.
 
-    Returns the text with references unresolved (to be processed by
-    `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed)
-    or None when there is nothing to say.
+    The texts are returned with references unresolved (to be processed by
+    `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed).
+    Any of them is None when there is nothing to say.
 
     Arguments:
       field (pytis.presentation.Field): The field specification.
@@ -308,23 +310,23 @@ def field_help(field, spec_name=None):
     """
     import pytis.presentation
     import pytis.data
+    references = References()
 
     def descr(computer):
         if isinstance(computer, pytis.presentation.Computer):
             return computer.descr()
         return None
 
+    def has_field(spec_name, field_id):
+        view_spec = references._view_spec(spec_name) if spec_name else None
+        return view_spec is not None and view_spec.field(field_id) is not None
+
     def codebook_text(computer):
         # Return the automatic description of a 'CbComputer'.
-        references = References()
-        codebook = None
         view_spec = references._view_spec(spec_name) if spec_name else None
         cbfield = view_spec and view_spec.field(computer.field())
-        if cbfield and cbfield.codebook():
-            cb_view_spec = references._view_spec(cbfield.codebook())
-            if cb_view_spec and cb_view_spec.field(computer.column()):
-                codebook = cbfield.codebook()
-        if codebook:
+        codebook = cbfield and cbfield.codebook()
+        if codebook and has_field(codebook, computer.column()):
             return _("The value is taken from the column %(column)s of the record selected "
                      "in the field %(field)s.",
                      column='`%s.%s`' % (codebook, computer.column()),
@@ -333,9 +335,21 @@ def field_help(field, spec_name=None):
             return _("The value is taken from the record selected in the field %s.",
                      '`%s`' % computer.field())
 
-    paragraphs = []
-    if field.descr():
-        paragraphs.append(field.descr())
+    def link_text(link):
+        if has_field(link.name(), link.column()):
+            text = _("The context menu of the field opens the record of the view %(view)s "
+                     "whose field %(column)s matches the value of this field.",
+                     view='`%s`' % link.name(),
+                     column='`%s.%s`' % (link.name(), link.column()))
+        else:
+            text = _("The context menu of the field opens the related record of the view %s.",
+                     '`%s`' % link.name())
+        if link.descr():
+            text = _concat(text, ' ', link.descr())
+        return text
+
+    descriptions = [field.descr()] if field.descr() else []
+    details = []
     computer = field.computer()
     editable = field.editable()
     ftype = field.type()  # The type class or instance (if given).
@@ -346,7 +360,7 @@ def field_help(field, spec_name=None):
     if (not_null and computer is None and editable is not False and
             not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean)))):
         # A boolean field always has a value, a serial is assigned automatically.
-        paragraphs.append(_("The field is mandatory."))
+        descriptions.append(_("The field is mandatory."))
     if isinstance(computer, pytis.presentation.CbComputer) and not computer.descr():
         computation = codebook_text(computer)
     else:
@@ -364,10 +378,82 @@ def field_help(field, spec_name=None):
             (_("Check:"), descr(field.check())),
     ):
         if text:
-            paragraphs.append(_concat('*', label, '* ', text))
-    if not paragraphs:
-        return None
-    return _concat(*paragraphs, separator='\n\n')
+            details.append(_concat('*', label, '* ', text))
+    related = [_concat('  * ', text) for text in (
+        [_("The value is selected from the view %s.", '`%s`' % field.codebook())]
+        if field.codebook() else []
+    ) + [link_text(link) for link in field.links()]]
+    if related:
+        details.append(_concat('*', _("Related views:"), '*'))
+        details.append(_concat(*related, separator='\n'))
+    return (_concat(*descriptions, separator='\n\n') if descriptions else None,
+            _concat(*details, separator='\n\n') if details else None)
+
+
+def binding_help(binding, spec_name=None):
+    """Return the help of a side form as a pair of LCG structured texts.
+
+    Returns a pair (descr, details), where 'descr' is the binding description
+    (`Binding.descr()`) and 'details' are the additional details composed from
+    the relation of the side form records to the main form record generated
+    from the binding column and from the help of the binding functions
+    ('condition', 'arguments', 'prefill' and 'enabled') defined by
+    `pytis.presentation.help()` or their docstrings.  See also `field_help()`.
+
+    Arguments:
+      binding (pytis.presentation.Binding): The binding specification.
+      spec_name (Optional[str]): Name of the main form specification.
+
+    """
+    from pytis.presentation.spec import _function_help
+    references = References()
+
+    def field(spec_name, field_id):
+        view_spec = references._view_spec(spec_name) if spec_name and field_id else None
+        return view_spec and view_spec.field(field_id)
+
+    def ref(spec_name, field_id):
+        return '`%s.%s`' % (spec_name, field_id)
+
+    def relation():
+        name, column = binding.name(), binding.binding_column()
+        view = '`%s`' % name
+        if not column:
+            return None
+        elif binding.single():
+            if field(spec_name, column):
+                return _("The side form shows the record of the view %(view)s selected in the "
+                         "field %(field)s of the current record.",
+                         view=view, field=ref(spec_name, column))
+            return _("The side form shows the related record of the view %s.", view)
+        side_field = field(name, column)
+        if not side_field:
+            return _("The side form shows the records of the view %s related to the current "
+                     "record.", view)
+        # The key of the main form is mostly a technical identifier without a label, so
+        # the field of the main form is only named when it is given explicitly.
+        main_field = field(spec_name, side_field.value_column())
+        if main_field and main_field.label():
+            return _("The side form shows the records of the view %(view)s whose field "
+                     "%(column)s refers to the field %(field)s of the current record.",
+                     view=view, column=ref(name, column), field=ref(spec_name, main_field.id()))
+        return _("The side form shows the records of the view %(view)s whose field "
+                 "%(column)s refers to the current record.",
+                 view=view, column=ref(name, column))
+
+    enabled = binding.enabled()
+    details = []
+    for label, texts in (
+            (_("Record selection:"), (relation(), _function_help(binding.condition()),
+                                      _function_help(binding.arguments()))),
+            (_("Prefill:"), (_function_help(binding.prefill()),)),
+            (_("Availability:"), (_function_help(enabled) if callable(enabled) else None,)),
+    ):
+        texts = [text for text in texts if text]
+        if texts:
+            details.append(_concat('*', label, '* ', _concat(*texts, separator='\n\n')))
+    return (binding.descr() or None,
+            _concat(*details, separator='\n\n') if details else None)
 
 
 def _concat(*items, **kwargs):

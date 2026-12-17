@@ -3377,6 +3377,7 @@ class Link(object):
                  enabled=True,  # type: Union[bool, Callable[..., bool]]
                  filter=None,  # type: Optional[Callable[..., Any]]
                  arguments=None,  # type: Optional[Callable[..., Dict[str, Any]]]
+                 descr=None,  # type: Optional[str]
                  ):
         """Initialize the instance.
 
@@ -3402,6 +3403,10 @@ class Link(object):
             dictionary of table function arguments.  Only relevant for
             `FormType.BROWSE` when the target specification is based on a table
             function.
+          descr (str): Description of the relation of the referenced record
+            for the user (LCG structured text).  The field help says
+            automatically which view is opened and by which field the record
+            is found, so the description explains why the record is related.
 
         """
         assert isinstance(name, basestring)
@@ -3422,6 +3427,7 @@ class Link(object):
         self._enabled = enabled
         self._filter = filter
         self._arguments = arguments
+        self._descr = descr
 
     def __str__(self):
         return '<Link %s %s>' % (self._name, self._column,)
@@ -3449,6 +3455,9 @@ class Link(object):
 
     def arguments(self):
         return self._arguments
+
+    def descr(self):
+        return self._descr
 
 
 class ListLayout(object):
@@ -4428,6 +4437,10 @@ class Field(object):
     def autofill(self):
         """Return the autofill hint as passed to the constructor."""
         return self._autofill
+
+    def value_column(self):  # type: () -> Optional[str]
+        """Return the codebook value column given explicitly in the constructor (or None)."""
+        return self._enumerator_kwargs.get('value_column')
 
     def type_kwargs(self):
         """Return the keyword arguments for field's data type construction.

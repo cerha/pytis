@@ -149,7 +149,12 @@ class TestReferences(object):
                 profiles=(pp.Profile('unpaid', 'Unpaid', filter=pd.EQ('date', pd.dval(None))),),
                 bindings=(pp.Binding('items', 'Invoice items', 'misc.InvoiceItems', 'invoice'),),
             ),
-            'misc.InvoiceItems': pp.ViewSpec('Invoice items', (pp.Field('price', 'Price'),)),
+            'misc.InvoiceItems': pp.ViewSpec('Invoice items', (
+                pp.Field('price', 'Price'),
+                pp.Field('invoice', 'Invoice', codebook='misc.Invoices'),
+                pp.Field('invoice_date', 'Invoice date', codebook='misc.Invoices',
+                         value_column='date'),
+            )),
             'misc.Customers': pp.ViewSpec('Customers', (pp.Field('name', 'Name'),)),
         }
 
@@ -222,7 +227,9 @@ class TestReferences(object):
         view_spec = pytis.config.resolver.get('misc.Invoices', 'view_spec')
 
         def text(field, spec_name='misc.Invoices'):
-            return references.plain_text(field_help(field, spec_name), spec_name)
+            # Return the details of the field help as plain text.
+            details = field_help(field, spec_name)[1]
+            return details and references.plain_text(details, spec_name)
 
         @pp.help('Only the dates after `date`.')
         def date_filter(row, date):
@@ -231,12 +238,15 @@ class TestReferences(object):
         def check(row, price):
             """The price must be positive."""
 
-        assert field_help(pp.Field('a')) is None
-        assert text(pp.Field('a', descr='The field.', type=pd.String(not_null=True))) == (
-            'The field.\n\nThe field is mandatory.'
+        assert field_help(pp.Field('a')) == (None, None)
+        assert field_help(pp.Field('a', descr='The field.')) == ('The field.', None)
+        assert field_help(pp.Field('a', descr='The field.', type=pd.String(not_null=True))) == (
+            'The field.\n\nThe field is mandatory.', None
         )
-        assert text(pp.Field('a', type=pd.String, not_null=True)) == 'The field is mandatory.'
-        assert field_help(pp.Field('a', type=pd.Boolean(not_null=True))) is None
+        assert field_help(pp.Field('a', type=pd.String, not_null=True)) == (
+            'The field is mandatory.', None
+        )
+        assert field_help(pp.Field('a', type=pd.Boolean(not_null=True))) == (None, None)
         assert text(pp.Field('a', type=pd.String(not_null=True), editable=False)) == (
             '*Availability:* The value can not be changed.'
         )
@@ -261,6 +271,59 @@ class TestReferences(object):
         assert text(view_spec.field('customer_name'), None) == (
             '*Computation:* The value is taken from the record selected in the field '
             'customer.'
+        )
+        assert text(view_spec.field('customer')) == (
+            '*Related views:*\n\n'
+            '  * The value is selected from the view “Customers”.'
+        )
+        # The column 'city' is not in the linked view.
+        assert text(pp.Field('a', link=(pp.Link('misc.Customers', 'name', descr='The buyer.'),
+                                        pp.Link('misc.Customers', 'city')))) == (
+            '*Related views:*\n\n'
+            '  * The context menu of the field opens the record of the view “Customers” '
+            'whose field “Name” matches the value of this field. The buyer.\n'
+            '  * The context menu of the field opens the related record of the view '
+            '“Customers”.'
+        )
+
+    def test_binding_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.references import binding_help
+
+        def text(binding):
+            # Return the details of the binding help as plain text.
+            details = binding_help(binding, 'misc.Invoices')[1]
+            return details and references.plain_text(details, 'misc.Invoices')
+
+        @pp.help('Only the unpaid items.')
+        def condition(row):
+            """Developer documentation."""
+
+        def prefill(row):
+            """The price is prefilled."""
+
+        assert binding_help(pp.Binding('b', 'B', 'misc.InvoiceItems',
+                                       condition=lambda row: None, descr='Items.')) == (
+            'Items.', None
+        )
+        assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice', condition=condition,
+                               prefill=prefill, enabled=lambda row: True)) == (
+            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            'whose field “Invoice” refers to the current record.\n\n'
+            'Only the unpaid items.\n\n'
+            '*Prefill:* The price is prefilled.'
+        )
+        assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice_date')) == (
+            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            'whose field “Invoice date” refers to the field “Date” of the current record.'
+        )
+        assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'unknown')) == (
+            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            'related to the current record.'
+        )
+        assert text(pp.Binding('b', 'B', 'misc.Customers', 'customer', single=True)) == (
+            '*Record selection:* The side form shows the record of the view “Customers” '
+            'selected in the field “Customer” of the current record.'
         )
 
     @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2

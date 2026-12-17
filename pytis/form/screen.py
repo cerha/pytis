@@ -2966,7 +2966,10 @@ def help_tooltip(text, spec_name=None, hint=None, width=60, max_lines=20):
 
     Arguments:
       text (Optional[str]): The help text (None or empty string is returned
-        unchanged).
+        unchanged) or a pair (descr, details) as returned by
+        `pytis.presentation.references.field_help()`.  Only the description
+        is displayed in this case (the details when there is no description)
+        and the hint is appended when there are details.
       spec_name (Optional[str]): Name of the specification whose help text it
         is (for resolution of references).
       hint (Optional[str]): Text appended when the help text is not
@@ -2975,11 +2978,18 @@ def help_tooltip(text, spec_name=None, hint=None, width=60, max_lines=20):
       max_lines (int): Maximal number of lines of the help text.
 
     """
+    if isinstance(text, tuple):
+        descr, details = text
+        text = descr or details
+        more = bool(descr and details)
+    else:
+        more = False
     if not text:
         return text
     result, complete = pytis.presentation.references.formatted_text(
         text, spec_name, width=width, max_lines=max_lines,
     )
+    complete = complete and not more
     if not complete and hint:
         result += '\n\n' + hint
     return result

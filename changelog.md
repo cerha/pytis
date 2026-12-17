@@ -118,15 +118,26 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   help also says automatically that a field is mandatory, can't be edited
   or takes its value from a codebook (`CbComputer`), see
   [`field_help()`](pytis/presentation/references.py).
+- The help pages display these details of fields in a collapsed section
+  under the field description (the tooltips only display the description),
+  only the sentence about a mandatory field directly follows the
+  description.  The related views of a field say how they relate to it:
+  the codebook and the links, with the field of the linked view matching
+  the field value and the description given by the new argument `descr` of
+  [`Link`](pytis/presentation/spec.py).
+- The help of side forms describes which records the side form shows (from
+  the binding column) and the help of the binding functions `condition`,
+  `arguments`, `prefill` and `enabled`, see
+  [`binding_help()`](pytis/presentation/references.py).
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`).
 
 ### Common
 - Requires LCG 0.9.6 under Python 3.
 - New decorator [`help()`](pytis/presentation/spec.py) defines the user
-  help of a computer function or a specification class instead of its
-  docstring (where the text must be translatable or the docstring is
-  reserved for developer documentation).
+  help of a function (a computer, an action handler, a binding function)
+  or a specification class instead of its docstring (where the text must be
+  translatable or the docstring is reserved for developer documentation).
 - The field arguments `computer`, `visible`, `runtime_filter` and
   `runtime_arguments` accept plain functions, which are wrapped by
   `computer()` automatically (like `editable`).
