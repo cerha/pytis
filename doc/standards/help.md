@@ -31,7 +31,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
 | `Link(descr=...)` | Why the record opened by the link from the context menu of a field is related to the field. |
 | Agendas (`help/*.txt`) | Processes spanning several views, automation running in the background, the overall concepts of the application, see Agendas below. |
-| Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model. |
+| Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model.  For backwards compatibility, `doc` of a column is still used as `descr` of the fields without their own (also through database views), so applications which used it for user descriptions keep them.  Such texts may be moved to `descr` gradually, new user descriptions are written to `descr`. |
 
 The description of a view is written as the docstring of the specification,
 the description of a function passed to a specification (a computer, an
