@@ -28,7 +28,7 @@ import pytis.presentation
 import pytis.util
 from pytis.api import app
 from pytis.util import nextval
-from pytis.presentation import Editable, Field, procedure
+from pytis.presentation import Field, procedure
 
 
 _ = pytis.util.translations('pytis-defs')
@@ -86,10 +86,10 @@ class ApplicationRoles(_ApplicationRolesSpecification):
     title = _("Roles")
     fields = (
         Field('roleid', _("Group"),     # to allow binding of ApplicationRolesMembers
-              virtual=True, editable=Editable.NEVER,
+              virtual=True, editable=False,
               computer=pytis.presentation.computer(lambda row, name: name)),
         Field('member', _("Included Role"),     # to allow binding of ApplicationRolesOwners
-              virtual=True, editable=Editable.NEVER,
+              virtual=True, editable=False,
               computer=pytis.presentation.computer(lambda row, name: name)),
         Field('name', _("Title"), fixed=True,
               descr=_("A short role name or database username.")),
@@ -198,11 +198,11 @@ class ApplicationRolesMembership(_ApplicationRolesSpecification):
         Field('purposeid', _("Role purpose identifier"), not_null=True,
               codebook='menu.ApplicationRolePurposes'),
         Field('purpose', _("Purpose"),
-              editable=Editable.NEVER, fixed=True),
+              editable=False, fixed=True),
         Field('mpurposeid', _("Role purpose identifier"), not_null=True,
               codebook='menu.ApplicationRolePurposes'),
         Field('mpurpose', _("Purpose"),
-              editable=Editable.NEVER, fixed=True),
+              editable=False, fixed=True),
         Field('description', _("Description"),
               descr=_("Role description.")),
         Field('mdescription', _("Description"),
@@ -240,8 +240,8 @@ class ApplicationActions(pytis.presentation.Specification):
     table = 'c_pytis_menu_actions'
     title = _("User Actions")
     fields = (
-        Field('fullname', _("Attached action"), editable=Editable.NEVER),
-        Field('shortname', _("Action"), editable=Editable.NEVER),
+        Field('fullname', _("Attached action"), editable=False),
+        Field('shortname', _("Action"), editable=False),
         Field('description', _("Description")),
     )
     columns = ('fullname', 'description',)
@@ -256,7 +256,7 @@ class ApplicationShortActions(pytis.presentation.Specification):
     table = 'ev_pytis_short_actions'
     title = _("User Actions")
     fields = (
-        Field('shortname', _("Action"), editable=Editable.NEVER),
+        Field('shortname', _("Action"), editable=False),
     )
     sorting = (('shortname', pytis.data.ASCENDENT,),)
     cb = pytis.presentation.CodebookSpec(display='shortname')
@@ -304,13 +304,13 @@ class ApplicationMenu(pytis.presentation.Specification):
         Field('fullname', _("Attached action"), not_null=True, codebook='menu.ApplicationActions',
               descr=_("Application action triggered by the menu item")),
         Field('xaction', _("Attached action"), virtual=True,
-              editable=pytis.presentation.Editable.NEVER,
+              editable=False,
               computer=pytis.presentation.computer(_xaction_computer),
               descr=_("Application action triggered by the menu item")),
         Field('locked', _("Locked"), fixed=True,
-              editable=Editable.NEVER),
+              editable=False),
         Field('dirty', _("Outdated translation"), fixed=True,
-              editable=Editable.NEVER),
+              editable=False),
     )
     columns = ('t_xtitle', 'xaction', 'locked',)
     layout = ('title', 't_title', 'position',)
@@ -352,28 +352,28 @@ class ApplicationMenuM(pytis.presentation.Specification):
     title = _("Menu")
     fields = (
         Field('fullname', _("Attached action"), not_null=True, codebook='menu.ApplicationActions',
-              editable=Editable.NEVER,
+              editable=False,
               descr=_("Application action triggered by the menu item")),
         Field('shortname', _("Action"), not_null=True, codebook='menu.ApplicationShortActions',
-              editable=Editable.NEVER),
+              editable=False),
         Field('actiontype', _("Item type"), fixed=True,
-              editable=Editable.NEVER),
+              editable=False),
         Field('menuid', _("Id"), default=nextval('e_pytis_menu_menuid_seq'),
-              editable=Editable.NEVER),
+              editable=False),
         Field('title', _("Menu item title"), type=_Title(),
-              editable=Editable.NEVER),
+              editable=False),
         Field('position', _("Menu position"), fixed=True, not_null=True,
               codebook='menu.ApplicationMenuPositions',
-              editable=Editable.NEVER,
+              editable=False,
               type=pytis.data.LTree(not_null=True)),
         Field('position_nsub', _("Number of child nodes"),
-              editable=Editable.NEVER),
+              editable=False),
         Field('xaction', _("Attached action"), virtual=True,
               computer=pytis.presentation.computer(_xaction_computer),
-              editable=Editable.NEVER,
+              editable=False,
               descr=_("Application action triggered by the menu item")),
         Field('locked', _("Locked"), fixed=True,
-              editable=Editable.NEVER),
+              editable=False),
         Field('description', _("Note")),
     )
     columns = ('title', 'actiontype', 'fullname', 'description',)
@@ -506,18 +506,18 @@ class ApplicationMenuCodebook(pytis.presentation.Specification):
     fields = (
         Field('position', _("Menu position"), fixed=True, not_null=True,
               codebook='menu.ApplicationMenuPositions',
-              editable=Editable.NEVER),
+              editable=False),
         Field('position_nsub', _("Number of child nodes"),
-              editable=Editable.NEVER),
+              editable=False),
         Field('fullname', _("Attached action"), not_null=True, codebook='menu.ApplicationActions',
-              editable=Editable.NEVER,
+              editable=False,
               descr=_("Application action triggered by the menu item")),
         Field('shortname', _("Action"), not_null=True, codebook='menu.ApplicationShortActions',
-              editable=Editable.NEVER),
+              editable=False),
         Field('actiontype', _("Item type"), fixed=True,
-              editable=Editable.NEVER),
+              editable=False),
         Field('title', _("Menu item title"), type=_Title(),
-              editable=Editable.NEVER),
+              editable=False),
         Field('description', _("Note")),
     )
     columns = ('title', 'actiontype', 'description',)
@@ -627,9 +627,9 @@ class ColnameCodebook(pytis.presentation.Specification):
     def fields(self):
         return (
             pytis.presentation.Field('colname', _("Identifier"), type=pytis.data.String,
-                                     editable=Editable.NEVER, not_null=True),
+                                     editable=False, not_null=True),
             pytis.presentation.Field('label', _("Description"), type=pytis.data.String,
-                                     editable=Editable.NEVER, not_null=True),
+                                     editable=False, not_null=True),
         )
 
 
@@ -683,8 +683,8 @@ class ApplicationMenuRights(_ApplicationMenuRightsBase):
             Field('roleid', _("Role"), not_null=True, codebook='menu.ApplicationRoles',
                   fixed=True),
             Field('purpose', _("Purpose"),
-                  editable=Editable.NEVER, fixed=True),
-            Field('shortname', _("Action"), editable=Editable.NEVER,
+                  editable=False, fixed=True),
+            Field('shortname', _("Action"), editable=False,
                   not_null=True, codebook='menu.ApplicationShortActions',
                   descr=_("Identifier of the action associated with this menu item")),
             Field('colname', _("Column"),
@@ -699,7 +699,7 @@ class ApplicationMenuRights(_ApplicationMenuRightsBase):
             Field('granted', _("Yes/No"), fixed=True, default=True,
                   descr=_("Is the right granted (yes) or denied (no)?")),
             Field('redundant', _("Redundant"), fixed=True,
-                  editable=Editable.NEVER,
+                  editable=False,
                   descr=_("Is this right redundant, without effect on the resulting rights?")),
         )
     columns = ('roleid', 'purpose', 'colname', 'rightid', 'system', 'granted', 'redundant',)
@@ -910,9 +910,9 @@ class ApplicationSummaryRights(pytis.presentation.Specification):
         Field('roleid', _("Role"), type=pytis.data.String(not_null=True),
               fixed=True),
         Field('purpose', _("Purpose"), type=pytis.data.String(),
-              editable=Editable.NEVER, fixed=True),
+              editable=False, fixed=True),
         Field('columns', _("Columns"), type=pytis.data.String(),
-              editable=Editable.NEVER,
+              editable=False,
               descr=_("Columns the right applies to; if empty, all columns.")),
         Field('rights', _("Rights"), type=pytis.data.String(), fixed=True),
         Field('rights_show', _("Menu"), type=pytis.data.Boolean(), fixed=True,
@@ -965,7 +965,7 @@ class ApplicationChangedRights(ApplicationSummaryRights):
                  )
     fields = (ApplicationSummaryRights.fields +
               (Field('change', _("New"), type=pytis.data.Boolean(),
-                     editable=Editable.NEVER, fixed=True),))
+                     editable=False, fixed=True),))
     _STYLE_OLD = pytis.presentation.Style(background=pytis.presentation.Color.GRAY10)
 
     def row_style(self, row):
@@ -1037,7 +1037,7 @@ class ApplicationRoleMenuExtended(ApplicationRoleMenu):
                  )
     fields = (ApplicationRoleMenu.fields +
               (Field('actiontype', _("Item type"), fixed=True,
-                     editable=Editable.NEVER,
+                     editable=False,
                      type=pytis.data.String()),))
     columns = ('title', 'actiontype', 'roleid', 'rights_view', 'rights_insert', 'rights_update',
                'rights_delete', 'rights_print', 'rights_export', 'rights_call',)

@@ -134,7 +134,7 @@ class Users(Specification):
         fields.append(
             Field('user_password', _(u"New password for user"),
                   virtual=True, type=pytis.data.String(),
-                  editable=pytis.presentation.Editable.NEVER
+                  editable=False
                   ))
 
     columns = ('username', 'fresh',)

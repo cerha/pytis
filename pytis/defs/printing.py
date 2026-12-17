@@ -25,7 +25,7 @@ import pytis.extensions
 import pytis.output
 import pytis.presentation
 from pytis.api import app
-from pytis.presentation import Field, Editable, procedure
+from pytis.presentation import Field, procedure
 from pytis.util import nextval
 
 _ = pytis.util.translations('pytis-defs')
@@ -36,15 +36,15 @@ class GlobalOutputTemplates(pytis.presentation.Specification):
     table = 'ev_pytis_global_output_templates'
     title = _("Predefined print templates")
     fields = (
-        Field('id', _("Row identifier"), editable=Editable.NEVER),
-        Field('module', _("Form"), editable=Editable.NEVER),
+        Field('id', _("Row identifier"), editable=False),
+        Field('module', _("Form"), editable=False),
         Field('specification', _("Template name")),
         Field('template', _("Template"), text_format=pytis.presentation.TextFormat.LCG,
               width=80, height=20, compact=True),
         Field('rowtemplate', _("Row template"),
               text_format=pytis.presentation.TextFormat.LCG,
               width=80, height=20, compact=True),
-        Field('help', _("Help"), virtual=True, editable=Editable.NEVER,
+        Field('help', _("Help"), virtual=True, editable=False,
               computer=pytis.presentation.computer(pytis.output.Formatter.template_help),
               width=80, height=20, compact=True),
     )
@@ -58,7 +58,7 @@ class UserOutputTemplates(pytis.presentation.Specification):
     title = _("User print templates")
     fields = (
         Field('id', _("Row identifier"), default=nextval('e_pytis_output_templates_id_seq'),
-              editable=Editable.NEVER),
+              editable=False),
         Field('module', _("Form")),
         Field('specification', _("Template name")),
         Field('template', _("Template"), text_format=pytis.presentation.TextFormat.LCG,
@@ -78,7 +78,7 @@ class UserOutputTemplates(pytis.presentation.Specification):
         Field('style', _("Style"),
               width=80, height=25, compact=True),
         Field('username', _("User")),
-        Field('help', _("Help"), virtual=True, editable=Editable.NEVER,
+        Field('help', _("Help"), virtual=True, editable=False,
               computer=pytis.presentation.computer(pytis.output.Formatter.template_help),
               width=80, height=25, compact=True),
     )
@@ -111,7 +111,7 @@ class UserOutputTemplates(pytis.presentation.Specification):
 class DirectUserOutputTemplates(UserOutputTemplates):
 
     def fields(self):
-        overridde = (pytis.presentation.Field('module', editable=Editable.NEVER),)
+        overridde = (pytis.presentation.Field('module', editable=False),)
         return self._inherited_fields(DirectUserOutputTemplates, override=overridde)
 
     @procedure

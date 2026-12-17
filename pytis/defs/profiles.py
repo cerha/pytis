@@ -21,7 +21,7 @@ from __future__ import print_function
 
 import pytis.data as pd
 import pytis.util
-from pytis.presentation import Specification, Field, CodebookSpec, Editable, HGroup, Profile, \
+from pytis.presentation import Specification, Field, CodebookSpec, HGroup, Profile, \
     computer
 
 _ = pytis.util.translations('pytis-defs')
@@ -32,23 +32,23 @@ class FormProfiles(Specification):
     table = 'ev_pytis_form_profiles'
     title = _("Form profiles")
     fields = (
-        Field('id', _("Identifier"), width=25, editable=Editable.NEVER),
-        Field('title', _("Title"), width=25, editable=Editable.NEVER),
+        Field('id', _("Identifier"), width=25, editable=False),
+        Field('title', _("Title"), width=25, editable=False),
         Field('username', _("User"), not_null=True, codebook='statistics.FormUserList',
-              value_column='login', editable=Editable.NEVER),
+              value_column='login', editable=False),
         Field('fullname', _("Fullname"), not_null=True, codebook='menu.ApplicationMenuM',
-              width=80, column_width=30, editable=Editable.NEVER),
+              width=80, column_width=30, editable=False),
         Field('spec_name', _("Specification Name"),
-              width=50, column_width=30, editable=Editable.NEVER),
+              width=50, column_width=30, editable=False),
         Field('form_name', _("Form Class"),
-              width=50, column_width=30, editable=Editable.NEVER),
-        Field('profile_id', _("Profile ID"), width=25, editable=Editable.NEVER),
-        Field('pickled_filter', editable=Editable.NEVER),
-        Field('pickled_params', editable=Editable.NEVER),
-        Field('dump', _("Content"), width=80, height=8, editable=Editable.NEVER),
-        Field('errors', _("Errors"), width=80, height=8, editable=Editable.NEVER),
+              width=50, column_width=30, editable=False),
+        Field('profile_id', _("Profile ID"), width=25, editable=False),
+        Field('pickled_filter', editable=False),
+        Field('pickled_params', editable=False),
+        Field('dump', _("Content"), width=80, height=8, editable=False),
+        Field('errors', _("Errors"), width=80, height=8, editable=False),
         Field('invalid', _("Invalid"), type=pd.Boolean, virtual=True, width=1,
-              computer=computer(lambda r, errors: errors is not None), editable=Editable.NEVER),
+              computer=computer(lambda r, errors: errors is not None), editable=False),
     )
     cb = CodebookSpec(display='title')
     columns = ('title', 'profile_id', 'username', 'spec_name', 'form_name', 'invalid')
@@ -68,13 +68,13 @@ class FormSettings(Specification):
     table = 'e_pytis_form_settings'
     title = _("Form settings")
     fields = (
-        Field('id', _("Identifier"), width=20, editable=Editable.NEVER),
+        Field('id', _("Identifier"), width=20, editable=False),
         Field('username', _("User"), not_null=True, codebook='statistics.FormUserList',
-              value_column='login', editable=Editable.NEVER),
-        Field('spec_name', _("Specification Name"), width=50, editable=Editable.NEVER),
-        Field('form_name', _("Form type"), width=50, editable=Editable.NEVER),
-        Field('pickle', editable=Editable.NEVER),
-        Field('dump', _("Content"), width=40, height=5, editable=Editable.NEVER),
+              value_column='login', editable=False),
+        Field('spec_name', _("Specification Name"), width=50, editable=False),
+        Field('form_name', _("Form type"), width=50, editable=False),
+        Field('pickle', editable=False),
+        Field('dump', _("Content"), width=40, height=5, editable=False),
     )
     columns = ('username', 'spec_name', 'form_name')
     layout = HGroup(('username', 'spec_name', 'form_name'),

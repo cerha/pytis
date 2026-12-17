@@ -23,7 +23,7 @@ from __future__ import print_function
 import os.path
 
 import pytis.data
-from pytis.presentation import Binding, Specification, Editable, Action, computer
+from pytis.presentation import Binding, Specification, Action, computer
 from pytis.util import translations
 import pytis.extensions
 import pytis.util
@@ -57,7 +57,7 @@ class BinaryData(Specification):
     def _customize_fields(self, fields):
         fields.set_property('width', id=8, descr=60)
         fields.modify('id', default=pytis.util.nextval('binary_data_id_seq'))
-        fields.modify('filename', editable=Editable.NEVER, computer=computer(self._filename))
+        fields.modify('filename', editable=False, computer=computer(self._filename))
         fields.modify('data', filename='filename', type=BigBinary())
 
     def _filename(self, row, data):
@@ -185,8 +185,8 @@ class Images(Specification):
                       type=pytis.data.Image(maxlen=(2 * MB), formats=('JPEG', 'PNG'), not_null=True,
                                             minsize=(130, 130), maxsize=(3000, 3000)),
                       filename='filename', filename_extensions=('jpg', 'jpeg', 'gif', 'png'))
-        fields.modify('filename', editable=Editable.ALWAYS, computer=computer(self._filename))
-        fields.modify('size', editable=Editable.NEVER, computer=computer(self._size))
+        fields.modify('filename', editable=True, computer=computer(self._filename))
+        fields.modify('size', editable=False, computer=computer(self._size))
 
     def _size(self, row, data):
         return data and '%dx%d' % data.image().size or ''

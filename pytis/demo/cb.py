@@ -25,7 +25,7 @@ import pytis.output
 
 from pytis.api import app
 from pytis.presentation import (
-    Binding, computer, CbComputer, CodebookSpec, Field, Editable,
+    Binding, computer, CbComputer, CodebookSpec, Field,
     PostProcess, PrintAction, Specification, TextFilter, help_proc,
 )
 from pytis.util import translations
@@ -110,7 +110,7 @@ class Countries(Specification):
         fields.modify_many(('id', 'id3', 'num',), fixed=True)
         fields.modify_many(('id', 'id3',), filter=TextFilter.ALPHANUMERIC,
                            post_process=PostProcess.UPPER)
-        fields.append(Field('cname', _("Continent name"), editable=Editable.NEVER,
+        fields.append(Field('cname', _("Continent name"), editable=False,
                             computer=CbComputer('continent', 'name'),
                             virtual=True, type=pd.String()))
         fields.set_property('width', id=2, num=3, continent=2, name=30,

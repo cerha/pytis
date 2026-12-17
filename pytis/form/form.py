@@ -53,7 +53,7 @@ import pytis.util
 
 from pytis.api import app
 from pytis.presentation import (
-    ActionContext, Button, Computer, Editable, Field, FieldSet, GroupSpec,
+    ActionContext, Button, Computer, Field, FieldSet, GroupSpec,
     Orientation, PresentedRow, PrintAction, Profile, Specification,
     TabGroup, Text, TextFormat, ViewSpec, Menu, MenuItem, MenuSeparator,
     Command, computer, NO_NAVIGATION, SAME_ORIGIN,
@@ -3965,7 +3965,7 @@ class QueryFieldsForm(_VirtualEditForm):
         fields += (
             # Add hidden virtual field just for tracking changes of other fields.
             Field('__changed', type=pytis.data.Boolean(), default=False, virtual=True,
-                  editable=Editable.NEVER,
+                  editable=False,
                   computer=Computer(lambda r: True, depends=[f.id() for f in fields])),
         )
         _VirtualEditForm._full_init(self, resolver, name, fields=fields, **kwargs)

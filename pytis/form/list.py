@@ -51,7 +51,7 @@ import pytis.util
 
 from pytis.api import app
 from pytis.presentation import (
-    Action, ActionGroup, AggregatedView, CodebookSpec, Field, Editable,
+    Action, ActionGroup, AggregatedView, CodebookSpec, Field,
     FormType, SelectionType, Link, TextFormat, ViewSpec, ActionContext,
     PrettyFoldable, Menu, MenuItem, MenuSeparator, Command
 )
@@ -2136,7 +2136,7 @@ class ListForm(RecordForm, Refreshable):
             Field('scope', _("Scope"), enumerator=('all', 'selection'),
                   default='selection' if selection_active else 'all',
                   not_null=True, selection_type=SelectionType.RADIO,
-                  editable=Editable.ALWAYS if selection_active else Editable.NEVER,
+                  editable=selection_active,
                   display=lambda x: (_("All rows") if x == 'all' else
                                      _("Selected rows only")),
                   descr=_("Select the extent of rows to be exported.")),

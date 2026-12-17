@@ -170,7 +170,7 @@ def field_editor(fspec, *other_fields, **values):
 
 
 def test_non_editable_text_field_is_readonly():
-    result = field_editor(pp.Field('x', type=pd.String(), editable=pp.Editable.NEVER))
+    result = field_editor(pp.Field('x', type=pd.String(), editable=False))
     assert 'readonly' in result
     assert 'disabled' not in result
     result = field_editor(pp.Field('x', type=pd.String()))
@@ -180,7 +180,7 @@ def test_non_editable_text_field_is_readonly():
 
 def test_non_editable_checkbox_is_disabled():
     # Read-only checkboxes are not supported by HTML.
-    result = field_editor(pp.Field('x', type=pd.Boolean(), editable=pp.Editable.NEVER))
+    result = field_editor(pp.Field('x', type=pd.Boolean(), editable=False))
     assert 'disabled' in result
     assert 'readonly' not in result
 
@@ -192,7 +192,7 @@ def test_autofill():
     assert 'autocomplete' not in result
     # The hint is also passed for non-editable fields (used by password managers).
     result = field_editor(pp.Field('x', type=pd.String(), autofill='username',
-                                   editable=pp.Editable.NEVER))
+                                   editable=False))
     assert 'autocomplete="username"' in result
 
 
@@ -269,10 +269,10 @@ class TestNestedRows:
                 fields=(
                     pp.Field('id', type=pd.Integer()),
                     pp.Field('position', 'No.', type=pd.Integer(),
-                             editable=pp.Editable.NEVER),
+                             editable=False),
                     pp.Field('price', 'Price', type=pd.Integer(not_null=True)),
                     pp.Field('double', 'Double', type=pd.Integer(),
-                             editable=pp.Editable.NEVER,
+                             editable=False,
                              computer=pp.computer(lambda r, price: price and 2 * price)),
                 ),
                 columns=('position', 'price', 'double'),
@@ -281,7 +281,7 @@ class TestNestedRows:
                 position='position',
             )),
             pp.Field('total', 'Total', type=pd.Integer(), virtual=True,
-                     editable=pp.Editable.NEVER, computer=pp.computer(lambda r, items: sum(i['price'].value() or 0
+                     editable=False, computer=pp.computer(lambda r, items: sum(i['price'].value() or 0
                                                                for i in items))),
         )
         data_cls = pd.MemData

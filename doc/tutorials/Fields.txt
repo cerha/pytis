@@ -28,7 +28,7 @@ příkladech uváděných dále v textu tohoto dokumentu.
 
 >>> import pytis.data as pd
 >>> import datetime as dt
->>> from pytis.presentation import PresentedRow, Field, Enumeration, computer, Editable
+>>> from pytis.presentation import PresentedRow, Field, Enumeration, computer
 >>> class Record(PresentedRow):
 ...     def __init__(self, *fields, **kwargs):
 ...         columns = [pd.ColumnSpec(f.id(), f.type()) for f in fields if not f.virtual()]

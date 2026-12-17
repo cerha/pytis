@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019, 2020, 2024, 2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2009-2015 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -28,7 +28,7 @@ import pytis.util
 import pytis.dbdefs.db_pytis_logging
 
 from pytis.presentation import (
-    Binding, Editable, Field, QueryFields, Specification, HGroup, VGroup, procedure,
+    Binding, Field, QueryFields, Specification, HGroup, VGroup, procedure,
 )
 
 from pytis.api import app
@@ -75,16 +75,16 @@ class UserActionLog(Specification):
     )
 
     def _customize_fields(self, fields):
-        fields.modify('id', editable=Editable.NEVER)
-        fields.modify('timestamp', label=_("Time"), width=25, editable=Editable.NEVER,
+        fields.modify('id', editable=False)
+        fields.modify('timestamp', label=_("Time"), width=25, editable=False,
                       type=pd.DateTime(utc=False))
-        fields.modify('username', label=_("User"), not_null=True, editable=Editable.NEVER)
+        fields.modify('username', label=_("User"), not_null=True, editable=False)
         fields.modify('spec_name', label=_("Specification Name"),
-                      width=50, column_width=30, editable=Editable.NEVER)
+                      width=50, column_width=30, editable=False)
         fields.modify('form_name', label=_("Form Class"),
-                      width=50, column_width=30, editable=Editable.NEVER)
-        fields.modify('action', label=_("Action"), width=25, editable=Editable.NEVER)
-        fields.modify('data', label=_("Data"), editable=Editable.NEVER, height=10, width=70)
+                      width=50, column_width=30, editable=False)
+        fields.modify('action', label=_("Action"), width=25, editable=False)
+        fields.modify('data', label=_("Data"), editable=False, height=10, width=70)
 
 
 class ChangesLog(Specification):

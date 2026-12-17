@@ -50,7 +50,7 @@ import pytis.form
 import pytis.util
 from pytis.api import app
 from pytis.presentation import (
-    AttachmentStorage, Button, CodebookSpec, Editable, Enumeration,
+    AttachmentStorage, Button, CodebookSpec, Enumeration,
     Field, HGroup, MenuItem, Orientation, PostProcess, PresentedRow, Command,
     SelectionType, TextFilter, TextFormat, MenuSeparator, computer
 )
@@ -2755,22 +2755,22 @@ class StructuredTextField(TextField):
                   selection_type=SelectionType.LISTBOX),
             Field('preview', _("Preview"), compact=True, width=200, height=200,
                   computer=computer(self._image_preview_computer),
-                  editable=Editable.NEVER,
+                  editable=False,
                   type=pytis.data.Image(not_null=True, maxlen=5 * 1024 * 1024),
                   descr=_("Choose one of available files "
                           "or insert a new file from your computer.")),
             Field('size', _("Display in page as"), enumerator=self.ImageSizes,
                   selection_type=SelectionType.RADIO,
-                  editable=Editable.ALWAYS, not_null=True,
+                  editable=True, not_null=True,
                   computer=computer(self._size_computer),
                   descr=_("Choose the size and behavior of the image within the page.")),
-            Field('orig_size', _("Original size"), editable=Editable.NEVER,
+            Field('orig_size', _("Original size"), editable=False,
                   computer=computer(self._orig_size_computer)),
             Field('preview_size', _("Preview size"),
-                  editable=Editable.NEVER,
+                  editable=False,
                   computer=computer(self._preview_size_computer)),
             Field('resize', _("Resize ratio"),
-                  editable=Editable.NEVER,
+                  editable=False,
                   computer=computer(self._resize_computer)),
             Field('align', _("Alignment"), not_null=True,
                   enumerator=self.ImageAlignments),

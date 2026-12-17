@@ -39,7 +39,7 @@ configure a Wiking site with the following options:
 import wiking
 import pytis.data as pd
 import pytis.dbdefs.demo
-from pytis.presentation import Field, computer, Editable, SelectionType, CbComputer
+from pytis.presentation import Field, computer, SelectionType, CbComputer
 from pytis.util import translations
 
 _ = translations('pytis-demo')
@@ -116,9 +116,9 @@ class RuntimeFilterDemo(DefaultModule):
                               "country matching the filter above are available.  The sample "
                               "customers are only from some countries, so the list is empty "
                               "for the other countries.")),
-                Field('email', _("E-mail"), type=pd.String(), editable=Editable.NEVER,
+                Field('email', _("E-mail"), type=pd.String(), editable=False,
                       virtual=True, computer=CbComputer('customer_id', 'email')),
-                Field('kind', _("Customer kind"), type=pd.String(), editable=Editable.NEVER,
+                Field('kind', _("Customer kind"), type=pd.String(), editable=False,
                       virtual=True,
                       computer=computer(self._kind),
                       enumerator=pd.FixedEnumerator(('company', 'person')), not_null=True,

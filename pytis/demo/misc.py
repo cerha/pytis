@@ -35,7 +35,7 @@ from pytis.api import app
 from pytis.util import nextval, translations
 from pytis.presentation import (
     Specification, Field, FieldSet, HGroup, PostProcess,
-    Editable, TabGroup, Binding, CbComputer, computer, procedure,
+    once, TabGroup, Binding, CbComputer, computer, procedure,
     SelectionType, Action, QueryFields, PrintAction
 )
 from pytis.output import PrintSpecification
@@ -239,7 +239,7 @@ class InputFields(Specification):
                       fields=(
                           Field('id', type=pd.Integer()),
                           Field('position', _("No."), type=pd.Integer(),
-                                editable=Editable.NEVER, width=3),
+                                editable=False, width=3),
                           Field('description', _("Description"), type=pd.String(not_null=True),
                                 width=30),
                           Field('vat', _("VAT rate"), type=pd.Integer(not_null=True),
@@ -249,7 +249,7 @@ class InputFields(Specification):
                           Field('price', _("Unit price"),
                                 type=pd.Float(precision=2, not_null=True), width=10),
                           Field('total', _("Total"), type=pd.Float(precision=2),
-                                editable=Editable.NEVER, width=10,
+                                editable=False, width=10,
                                 computer=computer(lambda r, quantity, price, vat:
                                                   round(quantity * price * (100 + vat) / 100, 2),
                                                   validate=True, fallback=None)),
@@ -267,7 +267,7 @@ class InputFields(Specification):
                           "a computed field of the main record depending on the nested "
                           "rows.")),
             Field('items_total', _("Total price"), type=pd.Float(precision=2),
-                  editable=Editable.NEVER, width=10,
+                  editable=False, width=10,
                   computer=computer(lambda r, items: sum(item['total'].value() or 0
                                                          for item in items))),
         )
@@ -339,7 +339,7 @@ class RuntimeFilter(Specification):
             Field('filter', _("Country name filter"), default='*',
                   descr=_("Enter a wildcard expression to filter only matching countries in the "
                           "codebook field below.")),
-            Field('switch', _("Show only european countries"), editable=Editable.ALWAYS,
+            Field('switch', _("Show only european countries"), editable=True,
                   type=pd.Boolean(), default=True,
                   descr=_("Check/uncheck this checkbox to enable/disable non-european "
                           "countries in the codebook field below.")),
@@ -387,7 +387,7 @@ class Passwords(Specification):
     layout = ('name', 'passwd')
 
     def _customize_fields(self, fields):
-        fields.modify('id', fixed=True, editable=Editable.NEVER,
+        fields.modify('id', fixed=True, editable=False,
                       default=nextval('passwords_id_seq'))
         fields.modify('passwd', type=pd.Password(minlen=4, maxlen=16, verify=True),
                       disable_column=True),
@@ -406,7 +406,7 @@ class Customers(Specification):
     cb = pp.CodebookSpec(display='name', columns=('name', 'country', 'vat_id'))
 
     def _customize_fields(self, fields):
-        fields.modify('customer_id', editable=Editable.NEVER)
+        fields.modify('customer_id', editable=False)
         fields.set_property('width', name=30, address=30, vat_id=14, email=30)
         fields.modify('address', height=3,
                       descr=_("The postal address of the customer printed on the invoices.  "
@@ -456,7 +456,7 @@ class InvoiceItems(Specification):
 
     def _customize_fields(self, fields):
         fields.modify('invoice_id', codebook='misc.Invoices')
-        fields.modify('position', label=_("No."), editable=Editable.NEVER, width=3,
+        fields.modify('position', label=_("No."), editable=False, width=3,
                       descr=_("The number of the item.  The items are numbered automatically "
                               "as they are inserted, moved and removed (see the argument "
                               "'position' of 'NestedRows')."))
@@ -473,7 +473,7 @@ class InvoiceItems(Specification):
         for key in ('description', 'quantity', 'unit', 'unit_price', 'vat_rate'):
             fields.modify(key, editable=computer(self._editable))
         fields.append(Field('total', _("Total"), type=pd.Monetary(), virtual=True,
-                            editable=Editable.NEVER, width=10,
+                            editable=False, width=10,
                             computer=computer(self._total, validate=True, fallback=None),
                             descr=_("The total price of the item including VAT.  It is "
                                     "computed from the quantity, price and VAT rate and not "
@@ -555,9 +555,9 @@ class Invoices(Specification):
     )
 
     def _customize_fields(self, fields):
-        fields.modify('invoice_id', editable=Editable.NEVER)
+        fields.modify('invoice_id', editable=False)
         fields.set_property('width', number=10, customer_name=30)
-        fields.modify('number', editable=Editable.ONCE, nocopy=True,
+        fields.modify('number', editable=once, nocopy=True,
                       computer=computer(self._number),
                       style=lambda r: pp.Style(overstrike=True) if r['canceled'].value() else None,
                       descr=_("The next free number in the year of issue is assigned "
@@ -577,7 +577,7 @@ class Invoices(Specification):
                               "above (see the arguments 'codebook', 'selection_type' and "
                               "'runtime_filter' of 'Field')."))
         fields.append(Field('customer_address', _("Address"), virtual=True, height=3,
-                            width=30, editable=Editable.NEVER,
+                            width=30, editable=False,
                             computer=CbComputer('customer_id', 'address'),
                             descr=_("The address of the selected customer taken from the "
                                     "codebook (see 'CbComputer').")))
@@ -622,7 +622,7 @@ class Invoices(Specification):
                    "invoice and the total price below them is updated as they change (see the "
                    "argument 'nested_rows' of 'Field' and the class 'NestedRows', namely its "
                    "arguments 'position', 'footer' and 'inherit').")))
-        fields.modify('total', label=_("Total"), type=pd.Monetary(), editable=Editable.NEVER,
+        fields.modify('total', label=_("Total"), type=pd.Monetary(), editable=False,
                       width=10, computer=computer(self._total),
                       descr=_("The total price of the invoice including VAT.  It is computed "
                               "in the database view for the list of invoices (to allow sorting "
@@ -924,7 +924,7 @@ class LongTable(Specification):
     sorting = (('id', pd.ASCENDENT,),)
 
     def _customize_fields(self, fields):
-        fields.modify('id', fixed=True, editable=Editable.NEVER,
+        fields.modify('id', fixed=True, editable=False,
                       default=nextval('longtable_id_seq'))
 
     def actions(self):

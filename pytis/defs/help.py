@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019-2024 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2009-2015 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -23,7 +23,7 @@ import pytis.data as pd
 import pytis.presentation as pp
 import pytis.util
 from pytis.presentation import (
-    Specification, Field, CodebookSpec, Editable, Binding, computer,
+    Specification, Field, CodebookSpec, Binding, computer,
 )
 from pytis.util import nextval
 
@@ -64,8 +64,8 @@ class Help(Specification):
                   # we don't need to care about other kinds of help_id.  New
                   # record is always a new page.
                   computer=computer(lambda r, page_id: 'page/%d' % page_id)),
-            Field('fullname', _("Fullname"), width=50, editable=Editable.NEVER),
-            Field('spec_name', _("Specification Name"), width=50, editable=Editable.NEVER),
+            Field('fullname', _("Fullname"), width=50, editable=False),
+            Field('spec_name', _("Specification Name"), width=50, editable=False),
             Field('page_id', default=nextval('e_pytis_help_pages_page_id_seq')),
             Field('position'),
             Field('position_nsub'),
@@ -93,8 +93,8 @@ class Help(Specification):
                   descr=_("Enter a number denoting the order of the item in menu between "
                           "pages of the same hierarchy level.  Leave empty to put the item "
                           "automatically to bottom.")),
-            Field('removed', _("Removed"), editable=Editable.NEVER),
-            Field('changed', _("Changed"), editable=Editable.NEVER),
+            Field('removed', _("Removed"), editable=False),
+            Field('changed', _("Changed"), editable=False),
         )
 
     def row_style(self, row):
@@ -170,13 +170,13 @@ class ItemsHelp(Specification):
             Field('item_id'),
             Field('kind'),
             Field('spec_name', not_null=True, codebook='help.Help', value_column='spec_name'),
-            Field('identifier', _("Identifier"), width=30, editable=Editable.NEVER),
+            Field('identifier', _("Identifier"), width=30, editable=False),
             Field('content', _("Description"), width=80, height=15, compact=True,
                   text_format=pp.TextFormat.LCG, attachment_storage=self._attachment_storage),
             Field('label', _("Title"), width=30, virtual=True,
-                  editable=pp.Editable.NEVER, computer=computer(self._label)),
-            Field('removed', _("Removed"), editable=Editable.NEVER),
-            Field('changed', _("Changed"), editable=Editable.NEVER,
+                  editable=False, computer=computer(self._label)),
+            Field('removed', _("Removed"), editable=False),
+            Field('changed', _("Changed"), editable=False,
                   computer=computer(lambda r, content: True)),
         )
 
