@@ -57,3 +57,8 @@
 - Commit messages are in English, imperative.  The first line should fit in 50
   characters if possible.
 - No `Co-Authored-By:` in commit messages.
+- The translations (`make extract` in `translations/` and the new texts in
+  the `.po` files) are committed separately as "Update translations".
+  While the commits are not pushed, there is only one such commit, kept as
+  the last one: further updates are added to it and it is moved to the end
+  after new commits, not repeated for each step of the work.
