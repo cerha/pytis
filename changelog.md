@@ -125,6 +125,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the codebook and the links, with the field of the linked view matching
   the field value and the description given by the new argument `descr` of
   [`Link`](pytis/presentation/spec.py).
+- The titles of side forms in the help pages are plain text followed by
+  an icon linking to the help of the side form view.
 - The help of side forms describes which records the side form shows (from
   the binding column) and the help of the binding functions `condition`,
   `arguments`, `prefill` and `enabled`, see

@@ -353,16 +353,24 @@ class HelpGenerator(object):
             node = clone(node, 'help:pytis')
         return node
 
+    def _spec_title(self, spec_name):
+        resolver = pytis.config.resolver
+        try:
+            return resolver.get(spec_name, 'view_spec').title()
+        except pytis.util.ResolverError:
+            return spec_name
+
+    def _spec_title_link(self, spec_name, title):
+        """Return the title followed by an icon linking to the help of given specification."""
+        return lcg.Container((
+            lcg.TextContent(title + ' '),
+            lcg.link('help:spec/%s' % spec_name,
+                     lcg.HtmlContent('<span class="icon open-link-icon"></span>'),
+                     descr=_("Help of the view %s") % self._spec_title(spec_name)),
+        ))
+
     def _spec_link(self, spec_name, title=None):
-        if title is None:
-            resolver = pytis.config.resolver
-            try:
-                view_spec = resolver.get(spec_name, 'view_spec')
-            except pytis.util.ResolverError:
-                title = spec_name
-            else:
-                title = view_spec.title()
-        return lcg.link('help:spec/%s' % spec_name, title)
+        return lcg.link('help:spec/%s' % spec_name, title or self._spec_title(spec_name))
 
     def _description(self, kind, spec_name, identifier, default):
         if kind in ('description', 'help'):
@@ -444,7 +452,7 @@ class HelpGenerator(object):
                       for a in view_spec.actions(unnest=True)]),
                     (_("Side forms"), lcg.dl,
                      [(lcg.Container((lcg.Anchor('binding-' + b.id()),
-                                      self._spec_link(b.name(), b.title()))),
+                                      self._spec_title_link(b.name(), b.title()))),
                        binding_description(b))
                       for b in view_spec.bindings() if b.name()]),
                     (_("Access Rights"), lcg.dl,

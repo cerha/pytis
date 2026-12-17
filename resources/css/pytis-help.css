@@ -74,6 +74,13 @@ h5,h6,h7,h8,h9 { font-size: 1.1em; }
 .table-of-contents {
     clear: none;
 }
+/* A link to the help of a related view displayed as an icon after the title
+   (such as of a side form). */
+a .open-link-icon {
+    margin-left: .1em;
+    vertical-align: middle;
+}
+
 .foldable-tree-widget li .icon {
     position: relative;
     top: 2px;

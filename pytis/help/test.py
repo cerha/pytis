@@ -326,6 +326,28 @@ class TestReferences(object):
             'selected in the field “Customer” of the current record.'
         )
 
+    def _generator(self, cls):
+        # The constructor needs the application specification (for resource dirs).
+        return cls.__new__(cls)
+
+    def test_spec_title_link(self, references):
+        content = self._generator(help.SpecHelpGenerator)._spec_title_link('misc.InvoiceItems',
+                                                                            'Items')
+        exporter = lcg.HtmlExporter()
+        context = exporter.context(lcg.ContentNode('test', content=content), 'en')
+        assert content.export(context) == (
+            'Items <a href="help:spec/misc.InvoiceItems" title="Help of the view Invoice items">'
+            '<span class="icon open-link-icon"></span></a>'
+        )
+
+    @requires_markdown
+    def test_spec_title_link_markdown(self, references):
+        import pytis.help.markdown
+        generator = self._generator(pytis.help.markdown.MarkdownHelpGenerator)
+        link = generator._spec_title_link('misc.InvoiceItems', 'Items')
+        assert isinstance(link, lcg.Link)
+        assert link.target(None).uri() == 'help:spec/misc.InvoiceItems'
+
     @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2
                         reason="LCG for Python 2 doesn't support formatting")
     def test_formatted_text(self, references):
