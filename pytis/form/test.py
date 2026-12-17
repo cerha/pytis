@@ -314,6 +314,24 @@ class TestStructuredTextField:
         assert ('Attachment' in titles) == (storage is not None)
 
 
+class TestBrowser:
+
+    def test_local_anchor(self):
+        import pytis.form.screen as screen
+
+        class WebView:
+            def GetCurrentURL(self):
+                return 'help:spec/misc.Invoices'
+
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        assert browser._local_anchor('#field-a') == 'field-a'
+        assert browser._local_anchor('help:spec/misc.Invoices#field-a') == 'field-a'
+        assert browser._local_anchor('help:spec/misc.Invoices%23field-a') == 'field-a'
+        assert browser._local_anchor('help:spec/misc.Invoices') is None
+        assert browser._local_anchor('help:spec/misc.InvoiceItems#field-a') is None
+
+
 class TestDialogHelp:
 
     def test_keymap(self):

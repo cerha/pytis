@@ -1828,10 +1828,14 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             # own document, which would then be treated as further navigation).
             event.Skip()
             return
-        if uri.startswith('#'):
+        anchor = self._local_anchor(uri)
+        if anchor is not None:
             script = ("var x = document.getElementById('%s'); "
-                      "if (x) { x.scrollIntoView() };") % uri[1:]
-            self._webview.RunScript(script)
+                      "if (x) { x.scrollIntoView() };") % anchor
+            # Run the script only after the navigation event is processed.  The
+            # navigation may come from a script (see '_local_anchor()'), which
+            # doesn't let another script run until it finishes.
+            wx.CallAfter(self._webview.RunScript, script)
             event.Veto()
             return
         # The navigation timeout hack below prevents endless navigation loop when
@@ -1944,6 +1948,20 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             wx.CallAfter(proc, **kwargs)  # Call through CallAfter for the same reason as above.
         except Exception:
             top_level_exception()
+
+    def _local_anchor(self, uri):
+        # Return the anchor name if the URI only refers to a place within the
+        # current page or None otherwise.  The browser reports a link to an
+        # anchor as the anchor alone, but navigation from JavaScript (such as
+        # by the 'lcg.FoldableTree' table of contents) as the URI of the page
+        # with the anchor (with '#' escaped for custom schemes).
+        if uri.startswith('#'):
+            return uri[1:]
+        current = self._webview.GetCurrentURL().split('#')[0]
+        for separator in ('#', '%23'):
+            if current and uri.startswith(current + separator):
+                return uri[len(current) + len(separator):]
+        return None
 
     def _parse_uri(self, uri):
         def value(v):

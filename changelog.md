@@ -127,6 +127,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Link`](pytis/presentation/spec.py).
 - The titles of side forms in the help pages are plain text followed by
   an icon linking to the help of the side form view.
+- The browser scrolls to the anchor of the current page also when the
+  navigation comes from JavaScript (such as from a foldable table of
+  contents), instead of reporting a missing page.
 - The help of side forms describes which records the side form shows (from
   the binding column) and the help of the binding functions `condition`,
   `arguments`, `prefill` and `enabled`, see
