@@ -393,6 +393,11 @@ class HelpGenerator(object):
             (such as of a side form) linked from the title.
 
         """
+        if sys.version_info[0] < 3:
+            # TODO NOPY2: LCG for Python 2 doesn't support section labels.  The
+            # properties are described by sentences (see `_field_properties()`)
+            # and the link to the related view is left out.
+            return lcg.Section(title, lcg.coerce(content), id=anchor)
         labels = list(properties)
         if spec_name:
             labels.insert(0, lcg.link(
@@ -404,6 +409,9 @@ class HelpGenerator(object):
 
     def _field_properties(self, field):
         # Return the property labels of a field displayed next to its label.
+        if sys.version_info[0] < 3:
+            # TODO NOPY2: Labels are not supported (see `_item()`).
+            return ()
         return field_properties(field)
 
     def _details(self, content):
@@ -457,7 +465,9 @@ class HelpGenerator(object):
             # title directly, the table of contents serves the reference part.
             [x for x in (text('description', None, view_spec.description()),
                          text('help', None, view_spec.help())) if x] +
-            [lcg.TableOfContents(title=_("Contents"), foldable=1)] + [
+            # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
+            [lcg.TableOfContents(title=_("Contents"),
+                                 **({'foldable': 1} if sys.version_info[0] >= 3 else {}))] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),

@@ -351,6 +351,8 @@ class TestReferences(object):
         # The constructor needs the application specification (for resource dirs).
         return cls.__new__(cls)
 
+    @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2
+                        reason="LCG for Python 2 doesn't support section labels")
     def test_item(self, references):
         section = self._generator(help.SpecHelpGenerator)._item(
             'binding-a', 'A', lcg.p('Text.'), ('mandatory',), spec_name='misc.InvoiceItems')
