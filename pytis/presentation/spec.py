@@ -2841,14 +2841,29 @@ class NestedRows(object):
         return self._inherit
 
 
+def once(row):
+    """Computer function making a field editable only in a new record.
+
+    Pass it as the `editable` argument of `Field` to allow entering the field
+    value when the record is inserted but not changing it later.
+
+    """
+    return row.new()
+
+
 class Editable(object):
-    """Definition of available constants for field editability specification."""
-    ALWAYS = 'ALWAYS'
-    """The field is always editable."""
-    ONCE = 'ONCE'
-    """The field is only editable when a new record is being created."""
-    NEVER = 'NEVER'
-    """The field is never editable."""
+    """Constants for field editability specification.
+
+    The constants are kept only for backwards compatibility.  Pass a boolean
+    value or a computer directly as the `editable` argument of `Field`.
+
+    """
+    ALWAYS = True
+    """The field is always editable (same as True)."""
+    ONCE = staticmethod(once)
+    """The field is only editable when a new record is being created (same as `once`)."""
+    NEVER = False
+    """The field is never editable (same as False)."""
 
 
 class SelectionType(object):
@@ -3619,10 +3634,12 @@ class Field(object):
             table size changes is disabled.  By default, column widths are
             adjusted so that available space is evenly distributed.  Fixed
             columns keep their previous widths.
-          editable: One of the `Editable` constants or a `Computer` instance.
-            Constants define static editability; a computer may compute it
-            dynamically based on other field values and must return True if the
-            field is editable.  The default is `Editable.ALWAYS`.
+          editable: Boolean value or a `Computer` instance (or a function
+            automatically converted to one) computing editability dynamically
+            based on other field values.  The computer must return True if the
+            field is editable.  For example, `once` makes the field editable
+            only when a new record is inserted.  The constants `Editable` are
+            accepted for backwards compatibility.  The default is True.
           visible: Boolean or a `Computer` instance computing visibility
             dynamically.  Returning False excludes the field from all forms
             (tables and layouts).  For table columns, visibility is not computed
@@ -3877,7 +3894,7 @@ class Field(object):
     def _init(self, id, label=None, column_label=None, descr=None, virtual=False,
               dbcolumn=None, type=None, width=None, column_width=None,
               disable_column=False, fixed=False, height=None,
-              editable=Editable.ALWAYS, visible=True, compact=False, nocopy=False,
+              editable=True, visible=True, compact=False, nocopy=False,
               default=None, computer=None, formatter=None, line_separator=';',
               codebook=None, display=None, prefer_display=None, display_size=None,
               null_display=None, inline_display=None, inline_referer=None,
@@ -3908,8 +3925,8 @@ class Field(object):
         assert isinstance(virtual, bool), virtual
         assert isinstance(disable_column, bool), disable_column
         assert isinstance(fixed, bool), fixed
-        assert editable is None or isinstance(editable, Computer) \
-            or editable in public_attributes(Editable), editable
+        assert editable is None or isinstance(editable, (bool, Computer)) or callable(editable), \
+            editable
         assert isinstance(compact, bool), compact
         assert isinstance(nocopy, bool), nocopy
         assert computer is None or isinstance(computer, Computer), computer
@@ -4041,18 +4058,16 @@ class Field(object):
         self._default = default
         self._computer = computer
         self._height = height
-        if editable == Editable.ALWAYS or editable is None:
+        if editable is None:
             # None is for backwards compatibility - some specifications still use it...
             editable = True
-        elif editable == Editable.NEVER:
-            editable = False
-        elif editable == Editable.ONCE:
-            editable = Computer(lambda r: r.new(), depends=())
-        else:
+        elif isinstance(editable, Computer):
             e_func = editable.function()
             if len(argument_names(e_func)) == 2:
                 # Backwards compatibility: the editable function used to accept two arguments.
                 editable = Computer(lambda r: e_func(r, id), depends=editable.depends())
+        elif not isinstance(editable, bool):
+            editable = globals()['computer'](editable)
         self._editable = editable
         assert isinstance(visible, (bool, Computer)), visible
         self._visible = visible
@@ -6780,10 +6795,8 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
         self_spec_name = self._spec_name()
         i = 0
         for c in table.specification_fields():
-            editable = Editable.ALWAYS
             type_ = c.type()
-            if isinstance(type_, pytis.data.Serial):
-                editable = Editable.NEVER
+            editable = not isinstance(type_, pytis.data.Serial)
             codebook = None
             ref = c.references()
             if ref is not None:

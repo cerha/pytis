@@ -47,6 +47,35 @@ class TestField:
         unsorted = (fields[2], fields[0], fields[1], fields[3])
         assert tuple(sorted(unsorted)) == fields
 
+    def test_editable(self):
+        fields = (pp.Field('id', type=pd.Integer()),
+                  pp.Field('a', type=pd.Integer(), editable=pp.Editable.ALWAYS),
+                  pp.Field('b', type=pd.Integer(), editable=pp.Editable.NEVER),
+                  pp.Field('c', type=pd.Integer(), editable=pp.Editable.ONCE),
+                  pp.Field('d', type=pd.Integer(), editable=pp.once),
+                  pp.Field('e', type=pd.Integer(), editable=lambda row, a: a > 1),
+                  pp.Field('f', type=pd.Integer(), editable=None),
+                  pp.Field('g', type=pd.Integer(),
+                           editable=pp.Computer(lambda row, field_id: field_id == 'g',
+                                                depends=())))
+        assert fields[1].editable() is True
+        assert fields[2].editable() is False
+        assert fields[6].editable() is True
+        assert all(isinstance(f.editable(), pp.Computer) for f in fields[3:6] + fields[7:])
+        assert fields[3].editable().depends() == fields[4].editable().depends() == ()
+        assert fields[5].editable().depends() == ('a',)
+        data = pd.Data([pd.ColumnSpec(f.id(), f.type()) for f in fields],
+                       pd.ColumnSpec('id', pd.Integer()))
+        for new, a, editable in ((True, 1, (True, False, True, True, False, True, True)),
+                                 (False, 2, (True, False, False, False, True, True, True))):
+            row = pp.PresentedRow(fields, data, None, new=new, prefill={'a': a})
+            assert tuple(row.editable(f) for f in 'abcdefg') == editable
+
+    def test_invalid_editable(self):
+        for editable in ('ALWAYS', 'NEVER', 'ONCE', 1, 0):
+            with pytest.raises(AssertionError):
+                pp.Field('a', editable=editable)
+
 
 class TestText:
 

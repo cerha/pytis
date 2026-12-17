@@ -110,6 +110,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 
 ### Common
 - Requires LCG 0.9.6 under Python 3.
+- The argument `editable` of [`Field`](pytis/presentation/spec.py) accepts
+  True, False or a computer function (wrapped by `computer()`).  The new
+  function [`once()`](pytis/presentation/spec.py) makes a field editable only
+  in a new record.  The constants `Editable` remain for backwards
+  compatibility as aliases of True, False and `once`.
 - New argument `ignore_accents` of the operators `WM` and `NW` ignores the
   diacritical marks, so that 'capek' matches 'Čapek'
   ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension

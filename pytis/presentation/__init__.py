@@ -47,7 +47,7 @@ from .spec import (
     SAME_ORIGIN as SAME_ORIGIN, NO_NAVIGATION as NO_NAVIGATION,
     Editable as Editable, SelectionType as SelectionType,
     PostProcess as PostProcess,
-    TextFilter as TextFilter, Computer as Computer, computer as computer,
+    TextFilter as TextFilter, Computer as Computer, computer as computer, once as once,
     procedure as procedure, CbComputer as CbComputer, CodebookSpec as CodebookSpec,
     FormType as FormType, Link as Link, ListLayout as ListLayout,
     Enumeration as Enumeration, Field as Field, Fields as Fields,
