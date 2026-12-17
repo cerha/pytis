@@ -192,12 +192,35 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             checked when None.
 
         Returns a list of pairs (spec_name, reference), see
-        'References.references()'.
+        'References.references()'.  The references found in the agendas are
+        included when 'spec_names' is None, with the name of the agenda file
+        (such as 'help/statements.txt') in place of 'spec_name'.
 
         """
         for spec_name, title, content in self._spec_pages(spec_names):
             pass
-        return self._references.references()
+        result = self._references.references()
+        if spec_names is None:
+            result += self._agendas().references()
+        return result
+
+    def unassigned(self):
+        """Return the names of the views of the menu which belong to no agenda.
+
+        Only the views opened directly by the menu items are checked.  The
+        result is empty when the application has no agendas.
+
+        """
+        agendas = self._agendas()
+        if not agendas.names():
+            return []
+        spec_names = self._menu_spec_names(self._menu())
+        return [name for i, name in enumerate(spec_names)
+                if name not in spec_names[:i] and not agendas.agendas(name)]
+
+    def unindexed(self):
+        """Return the names of the agendas not referred from the index of agendas."""
+        return self._agendas().unindexed()
 
     def _dump(self, exporter, directory, node, lang):
         exporter.dump(node, directory, filename=exporter.filename(node.id()), variant=lang)
@@ -216,19 +239,28 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         if lang is None:
             lang = pytis.util.environment_language()
         exporter = MarkdownExporter(translations=pytis.util.translation_path())
+
+        def dump(node):
+            self._dump(exporter, directory, node, lang)
+            for child in node.children():
+                dump(child)
         if spec_names is None:
-            menu = self._menu()
+            content = self._menu_content(self._menu())
+            agendas = self._agendas_node()
+            if agendas:
+                content = (
+                    lcg.Section(_("Application menu"), content),
+                    lcg.Section(agendas.title(),
+                                lcg.ul([lcg.link(n.id(), n.title()) for n in agendas.children()]),
+                                heading=lcg.link(agendas.id(), agendas.title())),
+                )
             self._dump(exporter, directory, self.ContentNode(
                 'help:application', title=_("%s application help") % pytis.config.application_name,
-                content=self._menu_content(menu), resource_provider=self._resource_provider,
+                content=content, resource_provider=self._resource_provider,
             ), lang)
-            node = self._pytis_help_nodes()
-
-            def dump(node):
-                self._dump(exporter, directory, node, lang)
-                for child in node.children():
-                    dump(child)
-            dump(node)
+            if agendas:
+                dump(agendas)
+            dump(self._pytis_help_nodes())
         for spec_name, title, content in self._spec_pages(spec_names):
             self._dump(exporter, directory, self.ContentNode(
                 'help:spec/' + spec_name, title=title, content=content,

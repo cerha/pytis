@@ -149,6 +149,15 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the binding column) and the help of the binding functions `condition`,
   `arguments`, `prefill` and `enabled`, see
   [`binding_help()`](pytis/presentation/references.py).
+- New agendas of the application help: files of structured text
+  `help/*.txt` next to the configuration file describe the processes
+  spanning several views, the help browser displays them next to the
+  application menu and the help page of a view links the agendas it
+  belongs to.  The references to the views determine the views of the
+  agenda, `help/index.txt` introduces the agendas and determines their
+  order.  The Markdown export includes the agendas and the command
+  `references` reports the views of the menu belonging to no agenda
+  ([`Agendas`](pytis/help/help.py)).
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see

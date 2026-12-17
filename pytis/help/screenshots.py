@@ -65,6 +65,8 @@ import pytis.form
 from pytis.api import app
 from pytis.util import log, OPERATIONAL
 
+from .help import application_help_dir
+
 _RECIPES = []
 
 WIDTH = 920
@@ -303,7 +305,7 @@ def take(names):
     standard output.
 
     """
-    directory = os.path.join(os.path.dirname(os.path.abspath(pytis.config.config_file)), 'help')
+    directory = application_help_dir()
     recipes = load_recipes(os.path.join(directory, 'screenshots.py'))
     if names != 'all':
         names = [n.strip() for n in names.split(',')]

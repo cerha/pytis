@@ -30,7 +30,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
 | `Link(descr=...)` | Why the record opened by the link from the context menu of a field is related to the field. |
-| Application help pages | Processes spanning several views (agendas), automation running in the background, the overall concepts of the application. *(planned)* |
+| Agendas (`help/*.txt`) | Processes spanning several views, automation running in the background, the overall concepts of the application, see Agendas below. |
 | Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model. |
 
 The description of a view is written as the docstring of the specification,
@@ -58,6 +58,30 @@ Unlike the attribute `help`, the docstring and the decorator are not
 inherited, so a derived specification has no description unless it defines
 its own.  A variant which doesn't differ for the user takes over the
 docstring of its base explicitly (`__doc__ = Base.__doc__`).
+
+**Agendas**
+
+An agenda is a whole of views the users work with together (such as the
+processing of bank statements).  Each agenda is described by a file of
+LCG structured text `help/NAME.txt` next to the configuration file of the
+application (the directory of the screenshots).  The title is the first
+heading of the file (`= Title =`), the text describes the processes
+spanning the views of the agenda, the automation running in the
+background and the concepts.  It may start as a plain list of the views
+and grow into a continuous text later.
+
+The agenda refers to all its views by references to the views
+(`` `Module.Name` ``), which determine the views of the agenda.  The
+references to their fields, actions etc. don't count.  A view may belong
+to several agendas.  The help browser displays the agendas next to the
+application menu, the help page of a view links the agendas it belongs to.
+
+The file `help/index.txt` is the introduction of the agendas.  It refers
+to the agendas by their names (`` `NAME` ``, the agendas refer to each
+other the same way) and the references determine the order of the
+agendas.  Without the index, the agendas are ordered alphabetically.  The
+command `references` (see Export) reports the views of the menu which
+belong to no agenda and the agendas missing in the index.
 
 **What not to write**
 
@@ -136,6 +160,7 @@ A reference to a nonexistent object is an error of the help export.
 | `` `Module.Name.field_id` `` | a field of another view |
 | `` `actions.action_id` ``, `` `profiles.profile_id` ``, `` `bindings.binding_id` `` | an action, a profile or a side form of the current view |
 | `` `Module.Name.actions.action_id` `` (and so on) | an action, a profile or a side form of another view |
+| `` `NAME` `` | an agenda (in the agendas, see above) |
 
 The kind of the reference is given by the number of its parts after the
 name of the specification: one part is a field, two parts a kind
@@ -193,14 +218,17 @@ requires Python 3.
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications (may be
   repeated).
-- `references` checks the references, see above.
+- `references` checks the references, see above, and the completeness of
+  the agendas.
 - `html` prints the help page of a specification as displayed by the help
   browser.
 
 The exported directory contains `index.md` (the application menu with
-links to the help pages of the specifications), `spec/` (a page for each
-specification with its description, fields, profiles, actions, side forms
-and access rights), `pytis/` (the Pytis user guide) and `img/` (images).
+links to the help pages of the specifications and the list of agendas),
+`agenda.md` and `agenda/` (the introduction and the pages of the agendas),
+`spec/` (a page for each specification with its description, fields,
+profiles, actions, side forms and access rights), `pytis/` (the Pytis user
+guide) and `img/` (images).
 The links between the pages are relative, so the directory may be moved
 or handed over to an AI as a whole.  The existing files are overwritten,
 but no files are removed, so a clean export needs an empty directory.

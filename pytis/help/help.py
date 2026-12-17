@@ -37,8 +37,10 @@ is defined in `pytis.defs.help.Help` (and can be used as `help.Help` when
 from __future__ import print_function
 from __future__ import unicode_literals
 
-import sys
+import io
 import os
+import re
+import sys
 import lcg
 import pytis
 import pytis.data as pd
@@ -50,12 +52,139 @@ from pytis.api import app
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
-    References, action_help, binding_help, field_help, field_properties,
+    Reference, References, action_help, binding_help, field_help, field_properties,
 )
 
 _ = translations('pytis-data')
 
 unistr = type(u'')  # Python 2/3 transition hack.
+
+
+def application_help_dir():
+    """Return the directory of the application help files (or None).
+
+    It is the directory 'help' next to the configuration file.  It contains the
+    agendas (see `Agendas`) and the screenshots of the application (the
+    recipes in 'screenshots.py' and the images in 'img').
+
+    """
+    config_file = pytis.config.config_file
+    if not config_file:
+        return None
+    return os.path.join(os.path.dirname(os.path.abspath(config_file)), 'help')
+
+
+class Agendas(object):
+    """The agendas of the application help.
+
+    An agenda describes the work with several views forming a whole (a
+    process, the background automation, the concepts) in a file of LCG
+    structured text 'NAME.txt' in the application help directory (see
+    `application_help_dir()`).  The title is taken from the first heading of
+    the file (the file name when the file starts by no heading).  The agenda
+    refers to all its views by references to the views (such as
+    `` `module.View` ``, references to their fields or actions don't count).
+
+    The file 'index.txt' (if present) is the introduction of the agendas.  Its
+    references to the agendas by their names (such as `` `statements` ``)
+    determine their order, the agendas not referred from the index follow in
+    alphabetical order (all of them when there is no index).  Agendas may
+    refer to each other the same way.
+
+    """
+    _HEADING = re.compile(r'\A\s*(=+) +(.+?) +\1[ \t]*(?:\n|\Z)')
+
+    def __init__(self, directory):
+        """Arguments:
+
+          directory (Optional[str]): The application help directory.  There are
+            no agendas when it is None or doesn't exist.
+
+        """
+        pages = {}
+        if directory and os.path.isdir(directory):
+            for filename in os.listdir(directory):
+                name, ext = os.path.splitext(filename)
+                if ext == '.txt' and not name.startswith(('_', '.')):
+                    with io.open(os.path.join(directory, filename), encoding='utf-8') as f:
+                        pages[name] = self._split_title(f.read(), name)
+        self._index = pages.pop('index', None)
+        self._pages = pages
+        self._titles = dict((name, title) for name, (title, text) in pages.items())
+        if self._index:
+            indexed = [r.identifier for r in self._references(self._index[1])
+                       if r.kind == Reference.AGENDA]
+            indexed = [name for i, name in enumerate(indexed) if name not in indexed[:i]]
+        else:
+            indexed = []
+        self._indexed = indexed
+        self._names = indexed + sorted(name for name in pages if name not in indexed)
+        self._spec_names = dict(
+            (name, [r.spec_name for r in self._references(pages[name][1])
+                    if r.kind == Reference.VIEW])
+            for name in self._names
+        )
+
+    def _split_title(self, text, name):
+        # Return the title and the text without the heading.
+        match = self._HEADING.match(text)
+        if match:
+            return match.group(2), text[match.end():]
+        return name, text
+
+    def _references(self, text):
+        return [x for x in References(self._titles).split(text) if isinstance(x, Reference)]
+
+    def names(self):
+        """Return the names of the agendas in their order."""
+        return self._names
+
+    def title(self, name):
+        """Return the title of given agenda."""
+        return self._titles[name]
+
+    def index_title(self):
+        """Return the title of the index or None when there is no index."""
+        return self._index and self._index[0]
+
+    def unindexed(self):
+        """Return the names of the agendas not referred from the index (if any)."""
+        if self._index:
+            return [name for name in self._names if name not in self._indexed]
+        return []
+
+    def spec_names(self, name):
+        """Return the names of the specifications of the views of given agenda."""
+        return self._spec_names[name]
+
+    def agendas(self, spec_name):
+        """Return the names of the agendas containing given view."""
+        return [name for name in self._names if spec_name in self._spec_names[name]]
+
+    def _content(self, text):
+        return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
+
+    def content(self, name):
+        """Return the content of given agenda as 'lcg.Content'."""
+        return self._content(self._pages[name][1])
+
+    def index_content(self):
+        """Return the content of the index as 'lcg.Content' or None when there is no index."""
+        return self._index and self._content(self._index[1])
+
+    def references(self):
+        """Return the references found in the agendas and the index.
+
+        Returns a list of pairs (filename, reference), where 'filename' is
+        the name of the file containing the reference relative to the help
+        directory (such as 'help/statements.txt').
+
+        """
+        result = []
+        for name, page in ([('index', self._index)] if self._index else []) + [
+                (name, self._pages[name]) for name in self._names]:
+            result.extend(('help/%s.txt' % name, r) for r in self._references(page[1]))
+        return result
 
 
 class HelpUpdater(object):
@@ -320,15 +449,45 @@ class HelpGenerator(object):
         pass
 
     def __init__(self):
-        self._resource_provider = lcg.ResourceProvider(dirs=pytis.util.resource_dirs())
+        dirs = pytis.util.resource_dirs()
+        help_dir = application_help_dir()
+        if help_dir:
+            # The screenshots of the application.
+            dirs.append(os.path.join(help_dir, 'img'))
+        self._resource_provider = lcg.ResourceProvider(dirs=dirs)
         self._root_node = None
         self._references = References()
+        self._cached_agendas = None
 
     def _application_help_nodes(self):
         pass
 
     def _application_help_page_content(self, node, uri):
         pass
+
+    def _read_agendas(self):
+        # Return the agendas of the application help, see 'Agendas'.
+        return Agendas(None)
+
+    def _agendas(self):
+        if self._cached_agendas is None:
+            self._cached_agendas = self._read_agendas()
+        return self._cached_agendas
+
+    def _agendas_node(self):
+        # Return the help node of the agendas or None when there are none.
+        agendas = self._agendas()
+        if not agendas.names():
+            return None
+        return self.ContentNode(
+            'help:agenda', title=agendas.index_title() or _("Agendas"),
+            content=agendas.index_content() or lcg.NodeIndex(), foldable=True,
+            resource_provider=self._resource_provider,
+            children=[self.ContentNode('help:agenda/' + name, title=agendas.title(name),
+                                       content=agendas.content(name),
+                                       resource_provider=self._resource_provider)
+                      for name in agendas.names()],
+        )
 
     def _pytis_help_nodes(self):
         def clone(node, id):
@@ -468,11 +627,21 @@ class HelpGenerator(object):
             # The items of the access rights below are displayed as separate blocks.
             return lcg.Container(lcg.dl(items), name='help-items')
 
+        def agendas():
+            # The links to the agendas containing the view.
+            agendas = self._agendas()
+            content = []
+            for name in agendas.agendas(spec_name):
+                content.extend((', ' if content else ' ',
+                                lcg.link('help:agenda/' + name, agendas.title(name))))
+            return lcg.p(_("Agendas:"), *content) if content else None
+
         content = lcg.Container(
             # The overview and the description of the view follow the page
             # title directly, the table of contents serves the reference part.
             [x for x in (text('description', None, None),
-                         text('help', None, view_spec.help())) if x] +
+                         text('help', None, view_spec.help()),
+                         agendas()) if x] +
             # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
             [lcg.TableOfContents(title=_("Contents"),
                                  **({'foldable': 1} if sys.version_info[0] >= 3 else {}))] + [
@@ -590,6 +759,9 @@ class SpecHelpGenerator(HelpGenerator):
         # The application menu described by the help.
         return pytis.form.app.menu
 
+    def _read_agendas(self):
+        return Agendas(application_help_dir())
+
     def _application_help_nodes(self):
         counter = pytis.util.Counter()
 
@@ -613,8 +785,7 @@ class SpecHelpGenerator(HelpGenerator):
                              content=lcg.NodeIndex(), foldable=True,
                              children=[node(item) for item in self._menu()],
                              resource_provider=self._resource_provider),
-            # TODO: Read the static part of application help from the filesystem?
-        ]
+        ] + [x for x in (self._agendas_node(),) if x]
 
     def _application_help_page_content(self, node, uri):
         command = node.globals()['command']

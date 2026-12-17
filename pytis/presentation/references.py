@@ -42,13 +42,14 @@ _ = pytis.util.translations('pytis-data')
 
 
 class Reference(object):
-    """Resolved reference to a view or its part found in a help text."""
+    """Resolved reference to a view, its part or an agenda found in a help text."""
 
     VIEW = 'view'
     FIELD = 'field'
     ACTION = 'action'
     PROFILE = 'profile'
     BINDING = 'binding'
+    AGENDA = 'agenda'
 
     def __init__(self, source, target, text, spec_name=None, kind=None, identifier=None,
                  title=None, error=None):
@@ -59,11 +60,14 @@ class Reference(object):
           target (str): The target part of the reference (before the first space).
           text (Optional[str]): Custom text displayed instead of the title
             (after the first space) or None.
-          spec_name (Optional[str]): Name of the referred specification.
+          spec_name (Optional[str]): Name of the referred specification (None
+            for an agenda).
           kind (Optional[str]): One of the kind constants of this class.
           identifier (Optional[str]): Identifier of the field, action, profile
-            or binding within the specification (None for the view itself).
-          title (Optional[str]): Current title of the view or label of its part.
+            or binding within the specification (None for the view itself) or
+            the name of the agenda.
+          title (Optional[str]): Current title of the view, label of its part
+            or title of the agenda.
           error (Optional[str]): Error message when the reference can not be
             resolved (other attributes except for 'source', 'target' and
             'text' are None in this case).
@@ -83,12 +87,14 @@ class Reference(object):
 
     def anchor(self):
         """Return the anchor of the referred part on the help page of its view or None."""
-        if self.identifier:
+        if self.identifier and self.kind != self.AGENDA:
             return '%s-%s' % (self.kind, self.identifier)
         return None
 
     def uri(self):
-        """Return the help URI of the referred view or its part."""
+        """Return the help URI of the referred view, its part or agenda."""
+        if self.kind == self.AGENDA:
+            return 'help:agenda/' + self.identifier
         uri = 'help:spec/' + self.spec_name
         if self.identifier:
             uri += '#' + self.anchor()
@@ -107,6 +113,9 @@ class References(object):
     the resolved references, so that they can be checked afterwards, see
     'references()'.
 
+    The texts outside specifications (the agendas of the application help)
+    may also refer to the agendas by their names (see the constructor).
+
     """
     _MATCHER = re.compile(r'`([A-Za-z_][\w.]*)(?: +([^`]+?))? *`')
 
@@ -116,7 +125,15 @@ class References(object):
         'bindings': Reference.BINDING,
     }
 
-    def __init__(self):
+    def __init__(self, agendas=None):
+        """Arguments:
+
+          agendas (Optional[Dict[str, str]]): The titles of the agendas of the
+            application help by their names.  A reference to a single name in
+            a text outside specifications refers to the agenda of that name.
+
+        """
+        self._agendas = agendas or {}
         self._view_specs = {}
         self._references = []
 
@@ -163,6 +180,8 @@ class References(object):
         # Return a list of possible (spec_name, (kind, identifier, title)) resolutions.
         path = target.split('.')
         result = []
+        if not spec_name and target in self._agendas:
+            result.append((None, (Reference.AGENDA, target, self._agendas[target])))
         if spec_name and (len(path) == 1 or len(path) == 2 and path[0] in self._KINDS):
             item = self._item(spec_name, path)
             if item:

@@ -88,16 +88,29 @@ def references(args):
 
     The custom texts are printed together with the current titles, so that
     it can be checked whether they still correspond.  Returns nonzero exit
-    status when invalid references are found.
+    status when invalid references are found.  When the whole help is
+    checked, the views of the menu which belong to no agenda and the
+    agendas missing in the index of agendas are reported to stderr too
+    (without affecting the exit status).
 
     """
     if MarkdownHelpGenerator is None:  # TODO NOPY2
         sys.exit("The check of references requires Python 3.")
     with application():
-        result = MarkdownHelpGenerator().references(spec_names=args.spec_names)
+        generator = MarkdownHelpGenerator()
+        result = generator.references(spec_names=args.spec_names)
+        if args.spec_names:
+            unassigned = unindexed = ()
+        else:
+            unassigned = generator.unassigned()
+            unindexed = generator.unindexed()
     for spec_name, reference in result:
         if not reference.error and (reference.text or args.all):
             print("%s: `%s` -> %s" % (spec_name or '-', reference.source, reference.title))
+    for spec_name in unassigned:
+        print("%s: Not in any agenda" % spec_name, file=sys.stderr)
+    for name in unindexed:
+        print("help/%s.txt: Not in the index of agendas" % name, file=sys.stderr)
     return report_errors(result)
 
 
