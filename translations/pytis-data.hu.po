@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 18:41+0100\n"
+"POT-Creation-Date: 2026-12-18 00:02+0100\n"
 "PO-Revision-Date: 2011-12-29 14:56+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Hungarian <wiking@lists.freebsoft.org>\n"
@@ -274,7 +274,7 @@ msgstr ""
 msgid "JSON value doesn't match schema definition"
 msgstr ""
 
-#: ../pytis/help/help.py:216
+#: ../pytis/help/help.py:346
 #, python-format
 msgid ""
 "Forms are connected through the equality of values in column "
@@ -282,196 +282,204 @@ msgid ""
 "the side form."
 msgstr ""
 
-#: ../pytis/help/help.py:218
+#: ../pytis/help/help.py:348
 msgid "Opens a dual form:"
 msgstr ""
 
-#: ../pytis/help/help.py:219
+#: ../pytis/help/help.py:349
 msgid "Main form"
 msgstr ""
 
-#: ../pytis/help/help.py:221
+#: ../pytis/help/help.py:351
 msgid "Side form"
 msgstr ""
 
-#: ../pytis/help/help.py:233
+#: ../pytis/help/help.py:363
 #, python-format
 msgid "Opens %(form_type)s for %(spec_name)s"
 msgstr ""
 
-#: ../pytis/help/help.py:238
+#: ../pytis/help/help.py:368
 #, python-format
 msgid "Opens a form for new record insertion into %s."
 msgstr ""
 
-#: ../pytis/help/help.py:245
+#: ../pytis/help/help.py:375
 #, python-format
 msgid "Invokes command %s."
 msgstr ""
 
-#: ../pytis/help/help.py:249
+#: ../pytis/help/help.py:379
 msgid "Opens a dialog for customizing the application user interface."
 msgstr ""
 
-#: ../pytis/help/help.py:251
+#: ../pytis/help/help.py:381
 msgid "Opens a dialog for customizing data export."
 msgstr ""
 
-#: ../pytis/help/help.py:253
+#: ../pytis/help/help.py:383
 #, python-format
 msgid "Invokes procedure %s from %s."
 msgstr ""
 
-#: ../pytis/help/help.py:256
+#: ../pytis/help/help.py:386
 #, python-format
 msgid "Invokes %s."
 msgstr ""
 
-#: ../pytis/help/help.py:259
+#: ../pytis/help/help.py:389
 msgid "Reloads access rights."
 msgstr ""
 
-#: ../pytis/help/help.py:262
+#: ../pytis/help/help.py:392
 #, python-format
 msgid "Invokes form %s."
 msgstr ""
 
-#: ../pytis/help/help.py:265
+#: ../pytis/help/help.py:395
 msgid "Exits the application."
 msgstr ""
 
-#: ../pytis/help/help.py:351
+#: ../pytis/help/help.py:483
+msgid "Agendas"
+msgstr ""
+
+#: ../pytis/help/help.py:511
 msgid "Pytis User Guide"
 msgstr ""
 
-#: ../pytis/help/help.py:352
+#: ../pytis/help/help.py:512
 msgid "Help files not found!"
 msgstr ""
 
-#: ../pytis/help/help.py:372
+#: ../pytis/help/help.py:532
 msgid "Description not available."
 msgstr ""
 
-#: ../pytis/help/help.py:401
+#: ../pytis/help/help.py:566
 #, python-format
 msgid "Help of the view %s"
 msgstr ""
 
-#: ../pytis/help/help.py:411
+#: ../pytis/help/help.py:579
 msgid "Details"
 msgstr ""
 
-#: ../pytis/help/help.py:418
+#: ../pytis/help/help.py:586
 msgid "Access Denied"
 msgstr ""
 
-#: ../pytis/help/help.py:419
+#: ../pytis/help/help.py:587
 #, python-format
 msgid "You don't have permissions for specification '%s'."
 msgstr ""
 
-#: ../pytis/help/help.py:460
+#: ../pytis/help/help.py:637
+msgid "Agendas:"
+msgstr ""
+
+#: ../pytis/help/help.py:646
 msgid "Contents"
 msgstr ""
 
-#: ../pytis/help/help.py:462
+#: ../pytis/help/help.py:649
 msgid "Form fields"
 msgstr ""
 
-#: ../pytis/help/help.py:467
+#: ../pytis/help/help.py:654
 msgid "Profiles"
 msgstr ""
 
-#: ../pytis/help/help.py:470
+#: ../pytis/help/help.py:657
 msgid "Context menu actions"
 msgstr ""
 
-#: ../pytis/help/help.py:473 ../pytis/help/help.py:480
+#: ../pytis/help/help.py:660 ../pytis/help/help.py:667
 msgid "Access Rights"
 msgstr ""
 
-#: ../pytis/help/help.py:476
+#: ../pytis/help/help.py:663
 msgid "Side forms"
 msgstr ""
 
-#: ../pytis/help/help.py:497 ../pytis/help/markdown.py:222
+#: ../pytis/help/help.py:684 ../pytis/help/markdown.py:258
 #, python-format
 msgid "%s application help"
 msgstr ""
 
-#: ../pytis/help/help.py:555
+#: ../pytis/help/help.py:742
 msgid "Not Found"
 msgstr ""
 
-#: ../pytis/help/help.py:558
+#: ../pytis/help/help.py:745
 #, python-format
 msgid "The requested help page not found: %s"
 msgstr ""
 
-#: ../pytis/help/help.py:594
+#: ../pytis/help/help.py:784 ../pytis/help/markdown.py:252
 msgid "Application menu"
 msgstr ""
 
-#: ../pytis/help/help.py:609
+#: ../pytis/help/help.py:798
 #, python-format
 msgid "Opens the %s on specification"
 msgstr ""
 
-#: ../pytis/help/help.py:611
+#: ../pytis/help/help.py:800
 msgid "Opens the form"
 msgstr ""
 
-#: ../pytis/help/help.py:613
+#: ../pytis/help/help.py:802
 msgid "Inserts a new record into"
 msgstr ""
 
-#: ../pytis/help/help.py:617
+#: ../pytis/help/help.py:806
 #, python-format
 msgid "Runs the command: %s"
 msgstr ""
 
-#: ../pytis/help/help.py:625
+#: ../pytis/help/help.py:814
 msgid "View"
 msgstr ""
 
-#: ../pytis/help/help.py:626
+#: ../pytis/help/help.py:815
 msgid "Insert"
 msgstr ""
 
-#: ../pytis/help/help.py:627
+#: ../pytis/help/help.py:816
 msgid "Update"
 msgstr ""
 
-#: ../pytis/help/help.py:628
+#: ../pytis/help/help.py:817
 msgid "Delete"
 msgstr ""
 
-#: ../pytis/help/help.py:629
+#: ../pytis/help/help.py:818
 msgid "Call"
 msgstr ""
 
-#: ../pytis/help/help.py:630
+#: ../pytis/help/help.py:819
 msgid "Export"
 msgstr ""
 
-#: ../pytis/help/help.py:631
+#: ../pytis/help/help.py:820
 msgid "Print"
 msgstr ""
 
-#: ../pytis/help/help.py:646
+#: ../pytis/help/help.py:835
 #, fuzzy
 msgid "Column restrictions:"
 msgstr "Műveletek"
 
-#: ../pytis/help/help.py:649
+#: ../pytis/help/help.py:838
 msgid "no access"
 msgstr ""
 
-#: ../pytis/help/help.py:764
+#: ../pytis/help/help.py:953
 msgid "Expand/collapse complete menu hierarchy"
 msgstr ""
 
-#: ../pytis/help/help.py:765
+#: ../pytis/help/help.py:954
 #, fuzzy
 msgid "Navigation"
 msgstr "Műveletek"
@@ -488,139 +496,154 @@ msgstr ""
 msgid "unlimited"
 msgstr ""
 
-#: ../pytis/presentation/references.py:254
+#: ../pytis/presentation/references.py:273
 #, python-format
 msgid "“%s”"
 msgstr ""
 
-#: ../pytis/presentation/references.py:324
+#: ../pytis/presentation/references.py:343
 msgid "mandatory"
 msgstr ""
 
-#: ../pytis/presentation/references.py:325
+#: ../pytis/presentation/references.py:344
 msgid "read-only"
 msgstr ""
 
-#: ../pytis/presentation/references.py:326
+#: ../pytis/presentation/references.py:345
 msgid "insert only"
 msgstr ""
 
-#: ../pytis/presentation/references.py:327
+#: ../pytis/presentation/references.py:346
 msgid "codebook"
 msgstr ""
 
-#: ../pytis/presentation/references.py:328
+#: ../pytis/presentation/references.py:347
 msgid "computed"
 msgstr ""
 
-#: ../pytis/presentation/references.py:381
+#: ../pytis/presentation/references.py:392
+#, python-format
+msgid "Depends on the field %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:394
+#, python-format
+msgid "Depends on the fields %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:428
 #, python-format
 msgid ""
 "The value is taken from the column %(column)s of the record selected in the "
 "field %(field)s."
 msgstr ""
 
-#: ../pytis/presentation/references.py:384
+#: ../pytis/presentation/references.py:431
 #, python-format
 msgid "The value is taken from the record selected in the field %s."
 msgstr ""
 
-#: ../pytis/presentation/references.py:391
+#: ../pytis/presentation/references.py:438
 #, python-format
 msgid ""
 "The context menu of the field opens the record of the view %(view)s whose "
 "field %(column)s matches the value of this field."
 msgstr ""
 
-#: ../pytis/presentation/references.py:394
+#: ../pytis/presentation/references.py:441
 #, python-format
 msgid "The context menu of the field opens the related record of the view %s."
 msgstr ""
 
-#: ../pytis/presentation/references.py:404
+#: ../pytis/presentation/references.py:451
 msgid "The field is mandatory."
 msgstr ""
 
-#: ../pytis/presentation/references.py:412
+#: ../pytis/presentation/references.py:459
 msgid "Computation:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:413
-#: ../pytis/presentation/references.py:492
+#: ../pytis/presentation/references.py:460
+#: ../pytis/presentation/references.py:502
+#: ../pytis/presentation/references.py:562
 msgid "Availability:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:415
+#: ../pytis/presentation/references.py:462
 msgid "The value can not be changed."
 msgstr ""
 
-#: ../pytis/presentation/references.py:418
+#: ../pytis/presentation/references.py:465
 msgid "Visibility:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:419
+#: ../pytis/presentation/references.py:466
 #, fuzzy
 msgid "Selection restriction:"
 msgstr "Műveletek"
 
-#: ../pytis/presentation/references.py:420
+#: ../pytis/presentation/references.py:467
 msgid "Check:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:425
+#: ../pytis/presentation/references.py:473
+msgid "Values:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:476
 #, python-format
 msgid "The value is selected from the view %s."
 msgstr ""
 
-#: ../pytis/presentation/references.py:429
+#: ../pytis/presentation/references.py:480
 msgid "Related views:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:469
+#: ../pytis/presentation/references.py:539
 #, python-format
 msgid ""
 "The side form shows the record of the view %(view)s selected in the field "
 "%(field)s of the current record."
 msgstr ""
 
-#: ../pytis/presentation/references.py:470
+#: ../pytis/presentation/references.py:540
 #, python-format
 msgid "The side form shows the related record of the view %s."
 msgstr ""
 
-#: ../pytis/presentation/references.py:473
+#: ../pytis/presentation/references.py:543
 #, python-format
 msgid ""
 "The side form shows the records of the view %s related to the current record."
 msgstr ""
 
-#: ../pytis/presentation/references.py:481
+#: ../pytis/presentation/references.py:551
 #, python-format
 msgid ""
 "The side form shows the records of the view %(view)s whose field %(column)s "
 "refers to the field %(field)s of the current record."
 msgstr ""
 
-#: ../pytis/presentation/references.py:484
+#: ../pytis/presentation/references.py:554
 #, python-format
 msgid ""
 "The side form shows the records of the view %(view)s whose field %(column)s "
 "refers to the current record."
 msgstr ""
 
-#: ../pytis/presentation/references.py:489
+#: ../pytis/presentation/references.py:559
 msgid "Record selection:"
 msgstr ""
 
-#: ../pytis/presentation/references.py:491
+#: ../pytis/presentation/references.py:561
 msgid "Prefill:"
 msgstr ""
 
-#: ../pytis/presentation/spec.py:3138
+#: ../pytis/presentation/spec.py:3128
 msgid "The value can only be entered when the record is inserted."
 msgstr ""
 
-#: ../pytis/presentation/spec.py:6337
+#: ../pytis/presentation/spec.py:6327
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"

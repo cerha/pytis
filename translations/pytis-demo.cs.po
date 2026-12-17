@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 12:06+0100\n"
+"POT-Creation-Date: 2026-12-17 22:57+0100\n"
 "PO-Revision-Date: 2026-02-13 16:23+0100\n"
 "Last-Translator: Tomáš Cerha <t.cerha@gmail.com>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -161,7 +161,7 @@ msgstr "Obrázek"
 msgid "Filename"
 msgstr "Název souboru"
 
-#: ../pytis/dbdefs/demo.py:788 ../pytis/demo/cb.py:196
+#: ../pytis/dbdefs/demo.py:788 ../pytis/demo/cb.py:195
 msgid "Title"
 msgstr "Název"
 
@@ -273,7 +273,7 @@ msgstr "&Políčka dotazu"
 msgid "Continents"
 msgstr "Světadíly"
 
-#: ../pytis/demo/application.py:96 ../pytis/demo/cb.py:104
+#: ../pytis/demo/application.py:96 ../pytis/demo/cb.py:103
 msgid "Countries"
 msgstr "Země"
 
@@ -696,43 +696,43 @@ msgstr "Databázová šablona"
 msgid "Iterated table"
 msgstr "Iterace nad tabulkou"
 
-#: ../pytis/demo/cb.py:113
+#: ../pytis/demo/cb.py:112
 msgid "Continent name"
 msgstr "Název kontinentu"
 
-#: ../pytis/demo/cb.py:125
+#: ../pytis/demo/cb.py:124
 msgid "Continent details"
 msgstr "Podrobnosti o kontinentu"
 
-#: ../pytis/demo/cb.py:127
+#: ../pytis/demo/cb.py:126
 msgid "Shows the details of the currently selected main table record."
 msgstr "Zobrazuje detaily aktuálně vybraného řádku hlavního formuláře."
 
-#: ../pytis/demo/cb.py:128
+#: ../pytis/demo/cb.py:127
 msgid "Wikipedia"
 msgstr "Wikipedie"
 
-#: ../pytis/demo/cb.py:129
+#: ../pytis/demo/cb.py:128
 msgid "Shows Wikipedia information about the currently selected country."
 msgstr "Zobrazuje informace o aktuálně vybrané zemi z Wikipedie."
 
-#: ../pytis/demo/cb.py:167
+#: ../pytis/demo/cb.py:166
 msgid "Function Table"
 msgstr "Tabulka nad DB funkcí"
 
-#: ../pytis/demo/cb.py:182
+#: ../pytis/demo/cb.py:181
 msgid "Fees"
 msgstr "Poplatky"
 
-#: ../pytis/demo/cb.py:193
+#: ../pytis/demo/cb.py:192
 msgid "Really print?"
 msgstr "Opravdu tisknout?"
 
-#: ../pytis/demo/cb.py:195
+#: ../pytis/demo/cb.py:194
 msgid "Document title"
 msgstr "Název dokumentu"
 
-#: ../pytis/demo/cb.py:206 ../pytis/demo/cb.py:290
+#: ../pytis/demo/cb.py:205 ../pytis/demo/cb.py:289
 msgid "Printed!"
 msgstr "Vytištěno!"
 
