@@ -32,6 +32,8 @@
 - Each commit with a user visible change records it in `changelog.md` within
   the same commit, following [doc/standards/changelog.md](doc/standards/changelog.md).
 - Docstrings follow [doc/standards/docstrings.md](doc/standards/docstrings.md).
+- `TODO.org` is dead and not maintained.  Open tasks are noted in the
+  documentation of the area they concern, not in `TODO.org`.
 - User help texts (specification docstrings, `descr` of fields, actions
   etc.) follow [doc/standards/help.md](doc/standards/help.md).
 - A change of the look of the user interface (forms, dialogs, toolbars,
