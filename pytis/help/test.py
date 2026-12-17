@@ -130,7 +130,7 @@ def test_screenshot_recipes(tmp_path):
 class TestReferences(object):
 
     @pytest.fixture
-    def references(self, monkeypatch):
+    def references(self):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
         import pytis.util
@@ -164,8 +164,12 @@ class TestReferences(object):
                     return specs[name]
                 except KeyError:
                     raise pytis.util.ResolverError(name)
-        monkeypatch.setattr(pytis.config, 'resolver', Resolver())
-        return References()
+        # Not by monkeypatch, which in recent pytest versions deletes the
+        # attribute on undo, as it is not in the instance's __dict__.
+        resolver = pytis.config.resolver
+        pytis.config.resolver = Resolver()
+        yield References()
+        pytis.config.resolver = resolver
 
     @pytest.mark.parametrize(('source', 'spec_name', 'result'), (
         ('misc.Invoices', None, ('misc.Invoices', 'view', None, 'Invoices')),
