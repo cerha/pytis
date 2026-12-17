@@ -148,7 +148,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `arguments`, `prefill` and `enabled`, see
   [`binding_help()`](pytis/presentation/references.py).
 - The description of an action defaults to the help of its handler
-  function (its docstring or the decorator `help()`).
+  function (its docstring or the decorator `help()`) and the help of its
+  function `enabled` says when the action is available, see
+  [`action_help()`](pytis/presentation/references.py).
 
 ### Common
 - Requires LCG 0.9.7 under Python 3.

@@ -50,7 +50,7 @@ from pytis.api import app
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
-    References, binding_help, field_help, field_properties,
+    References, action_help, binding_help, field_help, field_properties,
 )
 
 _ = translations('pytis-data')
@@ -447,6 +447,13 @@ class HelpGenerator(object):
                 result = (result, self._details(self._text(details, spec_name)))
             return result
 
+        def action_description(a):
+            descr, details = action_help(a)
+            result = text('action', a.id(), descr)
+            if details:
+                result = (result, self._details(self._text(details, spec_name)))
+            return result
+
         def binding_description(b):
             descr, details = binding_help(b, spec_name)
             result = text('binding', b.id(), descr)
@@ -480,7 +487,7 @@ class HelpGenerator(object):
                       for p in view_spec.profiles().unnest()]),
                     (_("Context menu actions"), lambda x: x,
                      [self._item('action-' + a.id(), a.title(), (
-                         text('action', a.id(), a.descr()),
+                         action_description(a),
                          lcg.p(_("Access Rights"), ': ', ', '.join(a.access_groups()))
                          if a.access_groups() else None,
                      )) for a in view_spec.actions(unnest=True)]),

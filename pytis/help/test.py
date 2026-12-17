@@ -351,6 +351,26 @@ class TestReferences(object):
             'selected in the field “Customer” of the current record.'
         )
 
+    def test_action_help(self):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.references import action_help
+
+        def handler(row):
+            """Prints the invoice."""
+
+        @pp.help('Only for unpaid invoices.')
+        def enabled(row):
+            """Developer documentation."""
+
+        assert action_help(pp.Action('a', 'A', handler)) == ('Prints the invoice.', None)
+        assert action_help(pp.Action('a', 'A', handler, enabled=False)) == (
+            'Prints the invoice.', None
+        )
+        assert action_help(pp.Action('a', 'A', enabled=lambda row: True)) == (None, None)
+        assert action_help(pp.Action('a', 'A', handler, enabled=enabled)) == (
+            'Prints the invoice.', '*Availability:* Only for unpaid invoices.'
+        )
+
     def _generator(self, cls):
         # The constructor needs the application specification (for resource dirs).
         return cls.__new__(cls)

@@ -432,6 +432,25 @@ def field_help(field, spec_name=None, properties=True):
             _concat(*details, separator='\n\n') if details else None)
 
 
+def action_help(action):
+    """Return the help of an action as a pair of LCG structured texts.
+
+    Returns a pair (descr, details), where 'descr' is the action description
+    (`Action.descr()`) and 'details' are the additional details composed from
+    the help of the function 'enabled' defined by `pytis.presentation.help()`
+    or its docstring.  See also `field_help()`.
+
+    Arguments:
+      action (pytis.presentation.Action): The action specification.
+
+    """
+    from pytis.presentation.spec import _function_help
+    enabled = action.enabled()
+    availability = _function_help(enabled) if callable(enabled) else None
+    return (action.descr() or None,
+            _concat('*', _("Availability:"), '* ', availability) if availability else None)
+
+
 def binding_help(binding, spec_name=None):
     """Return the help of a side form as a pair of LCG structured texts.
 
