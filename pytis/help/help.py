@@ -49,7 +49,7 @@ from pytis.api import app
 
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
-from pytis.presentation.references import References
+from pytis.presentation.references import References, field_help
 
 _ = translations('pytis-wx')
 
@@ -401,7 +401,8 @@ class HelpGenerator(object):
             return label
 
         def field_description(f):
-            result = self._text(self._description('field', spec_name, f.id(), f.descr()),
+            result = self._text(self._description('field', spec_name, f.id(),
+                                                  field_help(f, spec_name)),
                                 spec_name)
             related_specnames = [name for name in
                                  [f.codebook()] + [link.name() for link in f.links()] if name]

@@ -47,6 +47,7 @@ import lcg
 import pytis.api
 import pytis.data
 import pytis.form
+import pytis.presentation.references
 import pytis.util
 from pytis.api import app
 from pytis.presentation import (
@@ -362,9 +363,10 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
     def _icons(self, parent):
         self._status_icon = wx.StaticBitmap(parent, bitmap=InputField.icon('field-ok'))
         icons = [(self._status_icon, 0, wx.LEFT, 4)]
-        if self._spec.descr():
+        descr = self._help_text()
+        if descr:
             icons.append((self._help_icon(parent, self._id, self._spec.label(),
-                                          self._spec.descr(), self._help_spec_name()),
+                                          descr, self._help_spec_name()),
                           0, wx.LEFT, 1))
         return icons
 
@@ -398,6 +400,10 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             guardian = guardian.guardian() if hasattr(guardian, 'guardian') else None
         return guardian.name() if guardian is not None else None
 
+    def _help_text(self):
+        # Return the complete help text of the field.
+        return pytis.presentation.references.field_help(self._spec, self._help_spec_name())
+
     def _get_value(self):
         # Return the external (string) representation of the current field value from the field UI
         # control.  This value must be validatable by the field data type.
@@ -414,7 +420,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         menu = (UICommand(Command(InputField.reset),
                           _("Restore the original value"),
                           _("Discard all changes.")),)
-        if self._spec.descr():
+        if self._help_text():
             menu += (UICommand(Command(InputField.show_help),
                                _("Field description"),
                                _("Display the complete description of the field.")),)
@@ -643,7 +649,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         """
         if field_id is None or field_id not in self._help_targets:
             field_id = self._id
-            label, descr, spec_name = (self._spec.label(), self._spec.descr(),
+            label, descr, spec_name = (self._spec.label(), self._help_text(),
                                        self._help_spec_name())
         else:
             label, descr, spec_name = self._help_targets[field_id]
@@ -659,7 +665,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
 
     def _can_show_help(self, field_id=None, browser=False):
         if field_id is None or field_id not in self._help_targets:
-            return bool(self._spec.descr()) and (not browser or bool(self._help_spec_name()))
+            return bool(self._help_text()) and (not browser or bool(self._help_spec_name()))
         return not browser or bool(self._help_targets[field_id][2])
 
     @Command.define
@@ -2958,7 +2964,9 @@ class NestedRowsField(InputField):
             fields = [specs[c] for c in columns]
         self._columns = columns
         self._column_labels = [f.column_label() for f in fields]
-        self._column_descriptions = [f.descr() for f in fields]
+        self._column_descriptions = [
+            pytis.presentation.references.field_help(f, spec.name()) for f in fields
+        ]
         # List of pairs (nested row, list of its InputField instances).
         self._nested_fields = []
         # Tuples of error messages of the nested rows as last displayed.
@@ -3050,7 +3058,7 @@ class NestedRowsField(InputField):
             label = field.label()
             if label:
                 if i > 0 and footer[i - 1] is None:
-                    descr = field.spec().descr()
+                    descr = field._help_text()
                     if descr:
                         help_icon = self._help_icon(panel, field_id, field.spec().label(), descr,
                                                     self._help_spec_name())

@@ -54,7 +54,7 @@ import pytis.presentation
 from pytis.util import (
     argument_names, camel_case_to_lower, find, is_sequence, sameclass,
     public_attributes, public_attr_values, split_camel_case, xtuple, nextval,
-    log, EVENT, OPERATIONAL, ProgramError, UNDEFINED,
+    log, EVENT, OPERATIONAL, ProgramError, UNDEFINED, translations,
 )
 
 try:
@@ -65,6 +65,8 @@ except ImportError:
 # Needed for urllib.request, urllib.error (urllib2 in Python 2).
 standard_library.install_aliases()
 unistr = type(u'')  # Python 2/3 transition hack.
+
+_ = translations('pytis-data')
 
 
 def specification_path(specification_name):
@@ -2841,31 +2843,6 @@ class NestedRows(object):
         return self._inherit
 
 
-def once(row):
-    """Computer function making a field editable only in a new record.
-
-    Pass it as the `editable` argument of `Field` to allow entering the field
-    value when the record is inserted but not changing it later.
-
-    """
-    return row.new()
-
-
-class Editable(object):
-    """Constants for field editability specification.
-
-    The constants are kept only for backwards compatibility.  Pass a boolean
-    value or a computer directly as the `editable` argument of `Field`.
-
-    """
-    ALWAYS = True
-    """The field is always editable (same as True)."""
-    ONCE = staticmethod(once)
-    """The field is only editable when a new record is being created (same as `once`)."""
-    NEVER = False
-    """The field is never editable (same as False)."""
-
-
 class SelectionType(object):
     """Definition of available selection types for enumeration fields."""
     CHOICE = 'CHOICE'
@@ -2964,7 +2941,7 @@ class Computer(object):
     """
 
     def __init__(self, function, depends=None, fallback=UNDEFINED, validate=False,
-                 novalidate=()):
+                 novalidate=(), descr=None):
         """Initialize the instance.
 
         Arguments:
@@ -2992,6 +2969,8 @@ class Computer(object):
             is returned instead.  If fallback is undefined, the previously
             computed value remains in effect until all input values become valid
             again.
+          descr (Optional[str]): Description of the computation for the user
+            as LCG structured text, see `descr()`.
 
         """
         assert callable(function), function
@@ -3017,6 +2996,7 @@ class Computer(object):
         self._depends = tuple(depends)
         self._validate = validate
         self._fallback = fallback
+        self._descr = descr
 
     def __call__(self, row):
         return self._function(row)
@@ -3041,8 +3021,52 @@ class Computer(object):
         """Return the fallback value passed to the constructor."""
         return self._fallback
 
+    def descr(self):
+        """Return the description of the computation for the user (or None).
 
-def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED):
+        The description explains in the user's terms what the computer does
+        for the field property it is used for (how the value is computed,
+        when the field is editable, how the codebook values are restricted
+        etc.).  It is displayed in the field help, see
+        `pytis.presentation.references.field_help()`.
+
+        """
+        return self._descr
+
+
+def help(text):
+    """Decorator defining the user help of a function or a specification class.
+
+    The help is normally taken from the docstring of the decorated object.
+    Use this decorator when the help must be translatable (docstrings are not
+    translated) or when the docstring is reserved for developer documentation.
+
+    Arguments:
+      text (str): The help text as LCG structured text.
+
+    Applies to computer functions (see `computer()`) and specification classes
+    (see `Specification`).  Like the docstring, the help of a class is not
+    inherited by derived classes.
+
+    """
+    def decorator(obj):
+        obj._pytis_help = text
+        return obj
+    return decorator
+
+
+def _function_help(function):
+    # Return the user help of a function defined by help() or its docstring.
+    # Other callable objects (such as instances with '__call__') have none.
+    if not (inspect.isfunction(function) or inspect.ismethod(function)):
+        return None
+    result = getattr(function, '_pytis_help', None)
+    if result is None and function.__doc__:
+        result = inspect.cleandoc(function.__doc__)
+    return result
+
+
+def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED, descr=None):
     """Return a `Computer` instance for the given function.
 
     If necessary, wrap function so that row values are converted to named
@@ -3062,7 +3086,11 @@ def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED):
     matching the argument names are passed as those arguments.
 
     The arguments validate, novalidate, and fallback correspond to the arguments
-    of the `Computer` constructor and are passed through unchanged.
+    of the `Computer` constructor and are passed through unchanged.  The
+    argument descr also corresponds to the `Computer` argument, but when not
+    given, the help of the function defined by `help()` or its docstring is
+    used, so that the description of the computation is written next to the
+    function.
 
     For example, `@computer def x(row, a, b):` or `x = computer(lambda r, a, b: a + b)`
     is equivalent to `def x(row):`.
@@ -3074,22 +3102,25 @@ def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED):
 
     Note: Pytis specifications accept `Computer` instances for many of its
     properties.  Some of them explicitly state in documentation, that they are
-    automatically wrapped by `computer`.  In this case you may define the
-    computer functions in the readable form and pass them directly to those
-    properties.  They will be automatically wrapped by `computer` behind the
-    scenes and converted to `Computer` instances if needed.  It is actually
-    planned to wrap by `computer` in all cases but it is added gradually so you
-    can rely on it only where documented.  In other cases use `computer`
-    explicitly or pass `Computer` instances directly.
+    automatically wrapped by `computer` (such as the field properties
+    `computer`, `editable`, `visible`, `runtime_filter`, `runtime_arguments`
+    and `check`).  In this case you may define the computer functions in the
+    readable form and pass them directly to those properties.  They will be
+    automatically wrapped by `computer` behind the scenes and converted to
+    `Computer` instances if needed.  In other cases use `computer` explicitly
+    or pass `Computer` instances directly.
 
     """
     if function is None and validate is not False:
         def result(function):
-            return computer(function, validate=validate, novalidate=novalidate, fallback=fallback)
+            return computer(function, validate=validate, novalidate=novalidate, fallback=fallback,
+                            descr=descr)
     elif function is None or isinstance(function, Computer):
         result = function
     else:
         assert callable(function), function
+        if descr is None:
+            descr = _function_help(function)
         depends = argument_names(function)[1:]
         if depends:
             original_function = function
@@ -3099,8 +3130,34 @@ def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED):
                 return original_function(row, **kwargs)
             function.__name__ = original_function.__name__
         result = Computer(function, depends=depends, validate=validate,
-                          novalidate=novalidate, fallback=fallback)
+                          novalidate=novalidate, fallback=fallback, descr=descr)
     return result
+
+
+@help(_("The value can only be entered when the record is inserted."))
+def once(row):
+    """Computer function making a field editable only in a new record.
+
+    Pass it as the `editable` argument of `Field` to allow entering the field
+    value when the record is inserted but not changing it later.
+
+    """
+    return row.new()
+
+
+class Editable(object):
+    """Constants for field editability specification.
+
+    The constants are kept only for backwards compatibility.  Pass a boolean
+    value or a computer directly as the `editable` argument of `Field`.
+
+    """
+    ALWAYS = True
+    """The field is always editable (same as True)."""
+    ONCE = staticmethod(once)
+    """The field is only editable when a new record is being created (same as `once`)."""
+    NEVER = False
+    """The field is never editable (same as False)."""
 
 
 def procedure(function):
@@ -3634,17 +3691,18 @@ class Field(object):
             table size changes is disabled.  By default, column widths are
             adjusted so that available space is evenly distributed.  Fixed
             columns keep their previous widths.
-          editable: Boolean value or a `Computer` instance (or a function
-            automatically converted to one) computing editability dynamically
-            based on other field values.  The computer must return True if the
-            field is editable.  For example, `once` makes the field editable
-            only when a new record is inserted.  The constants `Editable` are
-            accepted for backwards compatibility.  The default is True.
-          visible: Boolean or a `Computer` instance computing visibility
-            dynamically.  Returning False excludes the field from all forms
-            (tables and layouts).  For table columns, visibility is not computed
-            per row; the computer is called once with an empty initialized
-            `PresentedRow` instance.  Currently implemented only in web forms.
+          editable: Boolean value or a computer function (automatically
+            wrapped by `computer`) computing editability dynamically based on
+            other field values.  The computer must return True if the field is
+            editable.  For example, `once` makes the field editable only when a
+            new record is inserted.  The constants `Editable` are accepted for
+            backwards compatibility.  The default is True.
+          visible: Boolean or a computer function (automatically wrapped by
+            `computer`) computing visibility dynamically.  Returning False
+            excludes the field from all forms (tables and layouts).  For table
+            columns, visibility is not computed per row; the computer is called
+            once with an empty initialized `PresentedRow` instance.  Currently
+            implemented only in web forms.
           compact (bool): If True, the field label is displayed above the field
             instead of on the left, allowing the field to span the full width of
             its group.
@@ -3658,12 +3716,12 @@ class Field(object):
             arguments and its return value is used.  The value must be
             compatible with the field’s data type.  If not defined, the default
             is determined by the data type (usually None).
-          computer: A `Computer` instance computing the field value from other
-            fields of the same record.  The computation is only performed when
-            necessary (if the value is not available from the data source or if
-            one of this field’s dependencies changes). Dependencies between
-            computed fields may be transitive, but the dependency graph must be
-            acyclic.
+          computer: A computer function (automatically wrapped by `computer`)
+            computing the field value from other fields of the same record.
+            The computation is only performed when necessary (if the value is
+            not available from the data source or if one of this field’s
+            dependencies changes). Dependencies between computed fields may be
+            transitive, but the dependency graph must be acyclic.
           null_display (str): Display value used for the unselected state of an
             enumeration field.  Enumerations don’t define null values, but if
             the field is nullable, it will contain an item representing the null
@@ -3736,20 +3794,22 @@ class Field(object):
             as the `set_values` keyword argument; otherwise, the values are
             directly prefilled in the edit form.
           runtime_filter: Provider of a runtime enumeration filter as a
-            `Computer` instance.  The computer computes a filtering condition
-            based on the current row data.  The condition is used to filter
-            enumerator values for codebook fields and available completions when
-            autocompletion is enabled.  It is typically used to restrict
-            available codebook values based on other field values in the form.
-            The function must return a `pytis.data.Operator` when the enumerator
-            is a `pytis.data.DataEnumerator`, or a predicate function otherwise.
-            In both cases, None may be returned to indicate that no filtering
+            computer function (automatically wrapped by `computer`).  The
+            computer computes a filtering condition based on the current row
+            data.  The condition is used to filter enumerator values for
+            codebook fields and available completions when autocompletion is
+            enabled.  It is typically used to restrict available codebook
+            values based on other field values in the form.  The function must
+            return a `pytis.data.Operator` when the enumerator is a
+            `pytis.data.DataEnumerator`, or a predicate function otherwise.  In
+            both cases, None may be returned to indicate that no filtering
             should be applied.
-          runtime_arguments: Provider of arguments for a codebook table function
-            as a `Computer` instance.  Similar to `runtime_filter`, but the
-            computer returns a dictionary of table function arguments.  This may
-            be used only when the field is a codebook field and the codebook is
-            implemented as a row-returning function; otherwise it must be None.
+          runtime_arguments: Provider of arguments for a codebook table
+            function as a computer function (automatically wrapped by
+            `computer`).  Similar to `runtime_filter`, but the computer returns
+            a dictionary of table function arguments.  This may be used only
+            when the field is a codebook field and the codebook is implemented
+            as a row-returning function; otherwise it must be None.
           completer: Enumerator used for automatic completion.  If the field has
             an enumerator (defined by `enumerator` or `codebook`), it is used
             automatically unless disabled by the related `CodebookSpec`. This
@@ -3915,6 +3975,14 @@ class Field(object):
             filename, line = inspect.stack()[3][1:3]
             log(OPERATIONAL, "%s, line %s: %s" % (filename, line, msg % args))
 
+        make_computer = globals()['computer']
+        if callable(editable) and not isinstance(editable, Computer):
+            editable = make_computer(editable)
+        if callable(visible) and not isinstance(visible, Computer):
+            visible = make_computer(visible)
+        computer = make_computer(computer)
+        runtime_filter = make_computer(runtime_filter)
+        runtime_arguments = make_computer(runtime_arguments)
         assert isinstance(id, basestring)
         assert dbcolumn is None or isinstance(dbcolumn, basestring), dbcolumn
         assert label is None or isinstance(label, basestring), label
@@ -3925,8 +3993,7 @@ class Field(object):
         assert isinstance(virtual, bool), virtual
         assert isinstance(disable_column, bool), disable_column
         assert isinstance(fixed, bool), fixed
-        assert editable is None or isinstance(editable, (bool, Computer)) or callable(editable), \
-            editable
+        assert editable is None or isinstance(editable, (bool, Computer)), editable
         assert isinstance(compact, bool), compact
         assert isinstance(nocopy, bool), nocopy
         assert computer is None or isinstance(computer, Computer), computer
@@ -4065,9 +4132,8 @@ class Field(object):
             e_func = editable.function()
             if len(argument_names(e_func)) == 2:
                 # Backwards compatibility: the editable function used to accept two arguments.
-                editable = Computer(lambda r: e_func(r, id), depends=editable.depends())
-        elif not isinstance(editable, bool):
-            editable = globals()['computer'](editable)
+                editable = Computer(lambda r: e_func(r, id), depends=editable.depends(),
+                                    descr=editable.descr())
         self._editable = editable
         assert isinstance(visible, (bool, Computer)), visible
         self._visible = visible
@@ -6308,11 +6374,14 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
     and their meaning is documented in their docstrings. The class may also
     define attributes corresponding to the constructor arguments of `ViewSpec`.
     The default value of the `help` argument for `ViewSpec` is the docstring of
-    the specification class.  Define the `help` attribute explicitly only when
-    the text must be translatable (docstrings are not translated).  Unlike the
-    attribute, the docstring is not inherited, so a derived specification with
-    no docstring of its own has no help (assign `__doc__ = Base.__doc__` to
-    take over the help of the base class).
+    the specification class.  Use the `help()` decorator instead when the text
+    must be translatable (docstrings are not translated) or when the docstring
+    is reserved for developer documentation.  The decorator takes precedence
+    over the docstring as well as over the `help` attribute, which is still
+    supported for backwards compatibility.  Unlike the attribute, the docstring
+    and the decorator are not inherited, so a derived specification with
+    neither of its own has no help (assign `__doc__ = Base.__doc__` to take
+    over the docstring help of the base class).
 
     Set the `public` attribute to True in specifications intended to be used for
     opening forms or running procedures in the user interface.
@@ -6748,6 +6817,9 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
                                                 'columns', 'grouping'):
                     value = value()
                 self._view_spec_kwargs[attr] = value
+        if '_pytis_help' in self.__class__.__dict__:
+            # Defined by the help() decorator, which (like the docstring) is not inherited.
+            self._view_spec_kwargs['help'] = self.__class__._pytis_help
         if isinstance(self.bindings, (tuple, list)):
             # Only pass new style bindings to ViewSpec; old style bindings are accessed through the
             # 'binding_spec' resolver function.

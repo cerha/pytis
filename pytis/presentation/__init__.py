@@ -61,7 +61,7 @@ from .spec import (
     CommandHandler as CommandHandler,
     CommandHandlerMetaClass as CommandHandlerMetaClass, StatusField as StatusField,
     SpecificationBase as SpecificationBase, Application as Application,
-    HelpProc as HelpProc, help_proc as help_proc,
+    HelpProc as HelpProc, help_proc as help_proc, help as help,
     Specification as Specification, specification_path as specification_path, IN as IN,
     # Deprecated:
     ColumnLayout as ColumnLayout, VGroup as VGroup, LHGroup as LHGroup, LVGroup as LVGroup,

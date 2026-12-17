@@ -252,16 +252,10 @@ class References(object):
             if reference.error or reference.text:
                 return reference.text or reference.target
             return _("“%s”", reference.title)
-        parts = [label(part) if isinstance(part, Reference) else part
-                 for part in self.split(text, spec_name)]
-        try:
-            import lcg
-        except ImportError:
-            return ''.join(parts)
-        else:
-            # Keep translatable titles and quotation marks translatable (web forms
-            # translate them later to the language of the request).
-            return lcg.concat(*parts)
+        # Keep translatable titles and quotation marks translatable (web forms
+        # translate them later to the language of the request).
+        return _concat(*[label(part) if isinstance(part, Reference) else part
+                         for part in self.split(text, spec_name)])
 
     def references(self):
         """Return all references resolved so far.
@@ -289,6 +283,101 @@ def plain_text(text, spec_name=None):
     if not text or '`' not in text:
         return text
     return References().plain_text(text, spec_name)
+
+
+def field_help(field, spec_name=None):
+    """Return the complete help text of a field as LCG structured text.
+
+    The text is composed of the field description (`Field.descr()`), the
+    descriptions of its computers (`Computer.descr()`) for the field value,
+    editability, visibility, codebook selection restriction and integrity
+    check and texts generated automatically from the specification where
+    possible (a mandatory field, a value taken from a codebook, a field which
+    can not be edited).  Each computer description forms a paragraph starting
+    with a label of the property it describes.
+
+    Returns the text with references unresolved (to be processed by
+    `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed)
+    or None when there is nothing to say.
+
+    Arguments:
+      field (pytis.presentation.Field): The field specification.
+      spec_name (Optional[str]): Name of the specification containing the
+        field (needed to describe the codebook of a 'CbComputer' fully).
+
+    """
+    import pytis.presentation
+    import pytis.data
+
+    def descr(computer):
+        if isinstance(computer, pytis.presentation.Computer):
+            return computer.descr()
+        return None
+
+    def codebook_text(computer):
+        # Return the automatic description of a 'CbComputer'.
+        references = References()
+        codebook = None
+        view_spec = references._view_spec(spec_name) if spec_name else None
+        cbfield = view_spec and view_spec.field(computer.field())
+        if cbfield and cbfield.codebook():
+            cb_view_spec = references._view_spec(cbfield.codebook())
+            if cb_view_spec and cb_view_spec.field(computer.column()):
+                codebook = cbfield.codebook()
+        if codebook:
+            return _("The value is taken from the column %(column)s of the record selected "
+                     "in the field %(field)s.",
+                     column='`%s.%s`' % (codebook, computer.column()),
+                     field='`%s`' % computer.field())
+        else:
+            return _("The value is taken from the record selected in the field %s.",
+                     '`%s`' % computer.field())
+
+    paragraphs = []
+    if field.descr():
+        paragraphs.append(field.descr())
+    computer = field.computer()
+    editable = field.editable()
+    ftype = field.type()  # The type class or instance (if given).
+    if isinstance(ftype, pytis.data.Type):
+        not_null, ftype = ftype.not_null(), ftype.__class__
+    else:
+        not_null = field.type_kwargs().get('not_null', False)
+    if (not_null and computer is None and editable is not False and
+            not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean)))):
+        # A boolean field always has a value, a serial is assigned automatically.
+        paragraphs.append(_("The field is mandatory."))
+    if isinstance(computer, pytis.presentation.CbComputer) and not computer.descr():
+        computation = codebook_text(computer)
+    else:
+        computation = descr(computer)
+    restriction = [text for text in (descr(field.runtime_filter()),
+                                     descr(field.runtime_arguments())) if text]
+    for label, text in (
+            (_("Computation:"), computation),
+            (_("Availability:"), (
+                _("The value can not be changed.") if editable is False else
+                descr(editable)
+            )),
+            (_("Visibility:"), descr(field.visible())),
+            (_("Selection restriction:"), '\n\n'.join(restriction)),
+            (_("Check:"), descr(field.check())),
+    ):
+        if text:
+            paragraphs.append(_concat('*', label, '* ', text))
+    if not paragraphs:
+        return None
+    return _concat(*paragraphs, separator='\n\n')
+
+
+def _concat(*items, **kwargs):
+    # Concatenate texts keeping translatable texts translatable.
+    try:
+        import lcg
+    except ImportError:
+        return kwargs.get('separator', '').join(items)
+    else:
+        return lcg.concat(*items, **kwargs)
 
 
 def formatted_text(text, spec_name=None, width=60, max_lines=None):

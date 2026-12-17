@@ -107,9 +107,25 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `Application.help_menu()`, so applications with menus varying by user
   roles may document all the variants.  The new function
   [`merge_menus()`](pytis/presentation/spec.py) returns the union of menus.
+- The field help (help pages, tooltips, the field help dialog) also
+  describes the computers of the field: how the value is computed, when the
+  field can be edited or is displayed, which codebook values are offered
+  and what the check verifies.  The descriptions are taken from the new
+  argument `descr` of [`Computer`](pytis/presentation/spec.py), which
+  `computer()` takes from the docstring of the function by default.  The
+  help also says automatically that a field is mandatory, can't be edited
+  or takes its value from a codebook (`CbComputer`), see
+  [`field_help()`](pytis/presentation/references.py).
 
 ### Common
 - Requires LCG 0.9.6 under Python 3.
+- New decorator [`help()`](pytis/presentation/spec.py) defines the user
+  help of a computer function or a specification class instead of its
+  docstring (where the text must be translatable or the docstring is
+  reserved for developer documentation).
+- The field arguments `computer`, `visible`, `runtime_filter` and
+  `runtime_arguments` accept plain functions, which are wrapped by
+  `computer()` automatically (like `editable`).
 - The argument `editable` of [`Field`](pytis/presentation/spec.py) accepts
   True, False or a computer function (wrapped by `computer()`).  The new
   function [`once()`](pytis/presentation/spec.py) makes a field editable only

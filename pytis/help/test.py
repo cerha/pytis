@@ -140,12 +140,17 @@ class TestReferences(object):
                 'Invoices',
                 (pp.Field('date', 'Date'),
                  pp.Field('actions', 'Actions'),
-                 pp.Field('customer', 'Customer')),
+                 pp.Field('customer', 'Customer', codebook='misc.Customers'),
+                 pp.Field('customer_name', 'Customer name',
+                          computer=pp.CbComputer('customer', 'name')),
+                 pp.Field('customer_city', 'Customer city',
+                          computer=pp.CbComputer('customer', 'city'))),
                 actions=(pp.Action('pay', 'Pay invoice', lambda r: None),),
                 profiles=(pp.Profile('unpaid', 'Unpaid', filter=pd.EQ('date', pd.dval(None))),),
                 bindings=(pp.Binding('items', 'Invoice items', 'misc.InvoiceItems', 'invoice'),),
             ),
             'misc.InvoiceItems': pp.ViewSpec('Invoice items', (pp.Field('price', 'Price'),)),
+            'misc.Customers': pp.ViewSpec('Customers', (pp.Field('name', 'Name'),)),
         }
 
         class Resolver(object):
@@ -208,6 +213,55 @@ class TestReferences(object):
             ('misc.Invoices', 'date', None),
             ('misc.Invoices', 'unknown', "Unknown target"),
         ]
+
+    def test_field_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        import pytis
+        from pytis.presentation.references import field_help
+        view_spec = pytis.config.resolver.get('misc.Invoices', 'view_spec')
+
+        def text(field, spec_name='misc.Invoices'):
+            return references.plain_text(field_help(field, spec_name), spec_name)
+
+        @pp.help('Only the dates after `date`.')
+        def date_filter(row, date):
+            return None
+
+        def check(row, price):
+            """The price must be positive."""
+
+        assert field_help(pp.Field('a')) is None
+        assert text(pp.Field('a', descr='The field.', type=pd.String(not_null=True))) == (
+            'The field.\n\nThe field is mandatory.'
+        )
+        assert text(pp.Field('a', type=pd.String, not_null=True)) == 'The field is mandatory.'
+        assert field_help(pp.Field('a', type=pd.Boolean(not_null=True))) is None
+        assert text(pp.Field('a', type=pd.String(not_null=True), editable=False)) == (
+            '*Availability:* The value can not be changed.'
+        )
+        assert text(pp.Field('a', editable=pp.once)) == (
+            '*Availability:* The value can only be entered when the record is inserted.'
+        )
+        assert text(pp.Field('a', computer=lambda row: 1, visible=lambda row, date: True,
+                             runtime_filter=date_filter, runtime_arguments=lambda row: {},
+                             check=check)) == (
+            '*Selection restriction:* Only the dates after “Date”.\n\n'
+            '*Check:* The price must be positive.'
+        )
+        assert text(view_spec.field('customer_name')) == (
+            '*Computation:* The value is taken from the column “Name” of the record '
+            'selected in the field “Customer”.'
+        )
+        # The column 'city' is not in the codebook view.
+        assert text(view_spec.field('customer_city')) == (
+            '*Computation:* The value is taken from the record selected in the field '
+            '“Customer”.'
+        )
+        assert text(view_spec.field('customer_name'), None) == (
+            '*Computation:* The value is taken from the record selected in the field '
+            'customer.'
+        )
 
     @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2
                         reason="LCG for Python 2 doesn't support formatting")

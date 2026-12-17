@@ -47,6 +47,7 @@ import wx.grid
 import pytis.data
 import pytis.form
 import pytis.output
+import pytis.presentation.references
 import pytis.util
 
 from pytis.api import app
@@ -1158,8 +1159,12 @@ class ListForm(RecordForm, Refreshable):
             ) for v in aggregated_views]))
         return menu
 
+    def _column_help_text(self, column):
+        # Return the complete help text of given column.
+        return pytis.presentation.references.field_help(column, self._name)
+
     def _column_context_menu(self, col):
-        if self._columns[col].descr():
+        if self._column_help_text(self._columns[col]):
             menu = (
                 MenuItem(_("Column description"),
                          command=Command(ListForm.column_help, col=col)),
@@ -1321,7 +1326,7 @@ class ListForm(RecordForm, Refreshable):
                           aggregation=aggregation[1],
                           column=column.label())
             else:
-                descr = help_tooltip(column.descr(), self._name, hint=_(
+                descr = help_tooltip(self._column_help_text(column), self._name, hint=_(
                     "The complete description is available in the column heading context menu."
                 )) or column.label() or ''
         else:
@@ -1733,13 +1738,14 @@ class ListForm(RecordForm, Refreshable):
         """
         column = self._columns[self._current_cell()[1] if col is None else col]
         pytis.form.app.run_dialog(FieldHelp, column.column_label() or column.label() or column.id(),
-                                  column.descr(), spec_name=self._name,
+                                  self._column_help_text(column), spec_name=self._name,
                                   uri='help:spec/%s#field-%s' % (self._name, column.id()))
 
     def _can_column_help(self, col=None):
         if col is None:
             col = self._current_cell()[1]
-        return 0 <= col < len(self._columns) and bool(self._columns[col].descr())
+        return (0 <= col < len(self._columns) and
+                bool(self._column_help_text(self._columns[col])))
 
     @Command.define
     def toggle_column(self, column_id, position=None):

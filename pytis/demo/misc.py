@@ -346,7 +346,7 @@ class RuntimeFilter(Specification):
             Field('country', _("Country"), width=2,
                   type=pd.String, not_null=True, maxlen=2,
                   codebook='cb.Countries',
-                  runtime_filter=computer(self._country_filter),
+                  runtime_filter=self._country_filter,
                   descr=_("Lists countries filtered by the above two fields.")),
             Field('group', _("Group"),
                   enumerator=self._SystemGroups(), not_null=True,
@@ -357,6 +357,7 @@ class RuntimeFilter(Specification):
                   descr=_("Lists users of the above selected group.")),
         )
 
+    @pp.help(_("Only countries matching the above two fields are offered."))
     def _country_filter(self, row, filter, switch):
         """Return the validity condition as pd.Operator instance."""
         cond = pd.WM('name', pd.WMValue(pd.String(), filter or '*'))

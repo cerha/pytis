@@ -45,7 +45,10 @@ class GlobalOutputTemplates(pytis.presentation.Specification):
               text_format=pytis.presentation.TextFormat.LCG,
               width=80, height=20, compact=True),
         Field('help', _("Help"), virtual=True, editable=False,
-              computer=pytis.presentation.computer(pytis.output.Formatter.template_help),
+              computer=pytis.presentation.computer(
+                  pytis.output.Formatter.template_help,
+                  descr=_("Overview of the variables which may be used in the template."),
+              ),
               width=80, height=20, compact=True),
     )
     columns = ('module', 'specification', 'template',)
@@ -79,7 +82,10 @@ class UserOutputTemplates(pytis.presentation.Specification):
               width=80, height=25, compact=True),
         Field('username', _("User")),
         Field('help', _("Help"), virtual=True, editable=False,
-              computer=pytis.presentation.computer(pytis.output.Formatter.template_help),
+              computer=pytis.presentation.computer(
+                  pytis.output.Formatter.template_help,
+                  descr=_("Overview of the variables which may be used in the template."),
+              ),
               width=80, height=25, compact=True),
     )
     columns = ('module', 'specification', 'username', 'template',)

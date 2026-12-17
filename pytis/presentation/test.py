@@ -1516,6 +1516,76 @@ class TestMergeMenus:
 
 
 
+class TestHelp:
+
+    def test_computer_descr(self):
+        def f(row, a):
+            """The sum
+            of a."""
+            return a
+
+        @pp.help('Translatable help.')
+        def g(row):
+            """Developer documentation."""
+
+        assert pp.computer(f).descr() == 'The sum\nof a.'
+        assert pp.computer(g).descr() == 'Translatable help.'
+        assert pp.computer(f, descr='Explicit.').descr() == 'Explicit.'
+        assert pp.computer(validate=True, descr='Decorated.')(f).descr() == 'Decorated.'
+        assert pp.computer(lambda row: None).descr() is None
+        assert pp.Computer(f, depends=('a',)).descr() is None  # Only explicit.
+
+    def test_method_descr(self):
+        class Spec(object):
+            @pp.help('Method help.')
+            def _a(self, row, b):
+                return b
+
+            def _b(self, row):
+                """Docstring help."""
+
+        spec = Spec()
+        assert pp.computer(spec._a).descr() == 'Method help.'
+        assert pp.computer(spec._a).depends() == ('b',)
+        assert pp.computer(spec._b).descr() == 'Docstring help.'
+
+    def test_field_wraps_functions(self):
+        def f(row, b):
+            """Help."""
+            return b
+        field = pp.Field('a', computer=f, editable=f, visible=f, runtime_filter=f,
+                         runtime_arguments=f, check=f)
+        for computer in (field.computer(), field.editable(), field.visible(),
+                         field.runtime_filter(), field.runtime_arguments(), field.check()):
+            assert isinstance(computer, pp.Computer)
+            assert computer.depends() == ('b',)
+            assert computer.descr() == 'Help.'
+        assert pp.Field('a', editable=pp.Editable.NEVER).editable() is False
+        assert pp.Field('a', editable=pp.Editable.ONCE).editable().function() is pp.once
+        assert pp.Field('a', visible=False).visible() is False
+
+    def test_specification_help(self):
+        class Base(pp.Specification):
+            """Docstring help."""
+            fields = (pp.Field('a'),)
+
+        @pp.help('Decorator help.')
+        class Decorated(Base):
+            """Developer documentation."""
+            help = 'Attribute help.'
+
+        class Derived(Decorated):
+            pass
+
+        class Attribute(Base):
+            help = 'Attribute help.'
+
+        assert Base().view_spec().help() == 'Docstring help.'
+        assert Decorated().view_spec().help() == 'Decorator help.'
+        assert Derived().view_spec().help() == 'Attribute help.'
+        assert Attribute().view_spec().help() == 'Attribute help.'
+
+
 def test_formatted_text_lists():
     # TODO NOPY2: Remove, the lists are tested by test_formatted_text() in
     # pytis/help/test.py, which is skipped under Python 2.

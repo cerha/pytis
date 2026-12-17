@@ -24,23 +24,36 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 |-------|---------|
 | Docstring of the specification | Description of the view.  The first paragraph is a brief summary (what the view shows and what it is for), the following paragraphs the detailed description (how to work with it, processes, relations to other views). |
 | `Field(descr=...)` | Meaning of the field and how to fill it in.  The tooltip displays the beginning of the text formatted as plain text (about 20 lines), the whole text is displayed by the field help dialog (click on the help icon or `Shift-F1`), so the beginning should be understandable alone. |
-| `Computer(descr=...)` | How the value of a computed field is computed, in the user's terms. *(planned)* |
+| Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc.). |
 | `Action(descr=...)` | What the action does, its conditions and consequences. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it. |
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Application help pages | Processes spanning several views (agendas), automation running in the background, the overall concepts of the application. *(planned)* |
 | Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model. |
 
-The description of a view is written as the docstring of the specification.
-The specification attribute `help` overrides the docstring and is only used
-where the text must be translatable (`_("...")`) in applications supporting
-several languages, as docstrings are not translated.  Internal notes for
-developers go to `#` comments, not to the docstring.
+The description of a view is written as the docstring of the specification,
+the description of a computer as the docstring of its function (a function
+passed to a field property is wrapped by `computer()` automatically, which
+takes over its docstring).  The decorator `help()` defines the text instead
+of the docstring where the text must be translatable (`_("...")`) in
+applications supporting several languages, as docstrings are not translated,
+or where the author wants to keep developer documentation in the docstring:
 
-Unlike the attribute `help`, the docstring is not inherited, so a derived
-specification has no description unless it defines its own docstring.
-A variant which doesn't differ for the user takes over the docstring of its
-base explicitly (`__doc__ = Base.__doc__`).
+    @pp.help(_("Only the contracts of the selected client are offered."))
+    def _contract_filter(self, row, client):
+        """Return the condition of the contracts of given client."""
+        return pd.EQ('client', pd.ival(client))
+
+Otherwise internal notes for developers go to `#` comments, not to the
+docstring.  A computer may also be given its description explicitly as
+`computer(function, descr=...)`.  The specification attribute `help` is an
+older way to define a translatable description of a view, still supported
+for backwards compatibility.
+
+Unlike the attribute `help`, the docstring and the decorator are not
+inherited, so a derived specification has no description unless it defines
+its own.  A variant which doesn't differ for the user takes over the
+docstring of its base explicitly (`__doc__ = Base.__doc__`).
 
 **What not to write**
 
@@ -48,8 +61,9 @@ The help generator adds the following information automatically, so it is
 not repeated in the texts:
 
 - the codebook of a field and links to the related views,
-- the source of the values taken over from another view (`CbComputer`)
-  *(planned)*,
+- the source of the values taken over from another view (`CbComputer`),
+- that a field is mandatory or can not be edited at all (`editable=False`)
+  or only when inserting a record (`editable=pp.once`),
 - the fields a computed field depends on *(planned)*,
 - the values of enumerations and their labels *(planned)*,
 - the access rights to the view and its actions.
