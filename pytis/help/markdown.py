@@ -17,11 +17,12 @@
 
 """Export of the help of a Pytis application into Markdown files.
 
-The export is used by `python -m pytis.help` and requires LCG with
-`lcg.MarkdownExporter` (Python 3 only).  It is kept apart from
-`pytis.help.help`, so that the help browser works with older LCG versions.
+The export is used by `python -m pytis.help`.
 
 """
+# TODO NOPY2: The module can't be imported under Python 2 (LCG for Python 2
+# has no lcg.MarkdownExporter), so it is only imported by pytis.help.__main__
+# conditionally.
 
 from __future__ import unicode_literals
 

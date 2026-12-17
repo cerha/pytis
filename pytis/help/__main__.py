@@ -33,6 +33,13 @@ import pytis.util
 
 from .help import HelpExporter, help_page
 
+if sys.version_info[0] > 2:
+    from .markdown import MarkdownHelpGenerator
+else:
+    # TODO NOPY2: Import unconditionally.  LCG for Python 2 has no Markdown
+    # export, the commands using it are not available there.
+    MarkdownHelpGenerator = None
+
 cli = pytis.util.CLI(__doc__.splitlines()[0], config=True)
 
 
@@ -54,10 +61,10 @@ def application():
     cli.arg('--lang', help="Output language (the environment language by default)"),
 ))
 def markdown(args):
-    # Imported here, as it requires LCG with Markdown export (Python 3 only).
-    import pytis.help.markdown
+    if MarkdownHelpGenerator is None:  # TODO NOPY2
+        sys.exit("The Markdown export requires Python 3.")
     with application():
-        generator = pytis.help.markdown.MarkdownHelpGenerator()
+        generator = MarkdownHelpGenerator()
         generator.export(args.directory, spec_names=args.spec_names, lang=args.lang)
         return report_errors(generator.references())
 
@@ -84,11 +91,10 @@ def references(args):
     status when invalid references are found.
 
     """
-    import pytis.help.markdown
+    if MarkdownHelpGenerator is None:  # TODO NOPY2
+        sys.exit("The check of references requires Python 3.")
     with application():
-        result = pytis.help.markdown.MarkdownHelpGenerator().references(
-            spec_names=args.spec_names,
-        )
+        result = MarkdownHelpGenerator().references(spec_names=args.spec_names)
     for spec_name, reference in result:
         if not reference.error and (reference.text or args.all):
             print("%s: `%s` -> %s" % (spec_name or '-', reference.source, reference.title))

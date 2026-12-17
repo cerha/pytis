@@ -2084,7 +2084,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                                               restrict_navigation=restrict_navigation,
                                               on_navigation=on_navigation,
                                               resource_provider=resource_provider)
-        if sys.version_info[0] == 2 and isinstance(html, unistr):
+        if sys.version_info[0] == 2 and isinstance(html, unistr):  # TODO NOPY2
             html = html.encode('utf-8')
         self._resource_server.load_resources(resource_provider)
         self._restrict_navigation = restrict_navigation
@@ -2665,7 +2665,7 @@ def get_icon(icon_id, type='small', target=None):
     hidpi = target is not None and hasattr(wx, 'BitmapBundle')
     if icon_id is None:
         bitmap = None
-    elif (sys.version_info[0] == 2 and icon_id.startswith('wx') or
+    elif (sys.version_info[0] == 2 and icon_id.startswith('wx') or  # TODO NOPY2
           sys.version_info[0] > 2 and isinstance(icon_id, bytes)):
         if hidpi:
             bitmap = wx.ArtProvider.GetBitmapBundle(icon_id, client, size).GetBitmapFor(target)

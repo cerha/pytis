@@ -24,6 +24,7 @@ lcg = pytest.importorskip('lcg')
 help = pytest.importorskip('pytis.help.help')
 
 # The Markdown export requires LCG with Markdown export (Python 3 only).
+# TODO NOPY2: Remove the skipping and import pytis.help.markdown at the top.
 requires_markdown = pytest.mark.skipif(not hasattr(lcg, 'MarkdownExporter'),
                                        reason="LCG without MarkdownExporter")
 

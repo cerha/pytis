@@ -1488,7 +1488,8 @@ class TestMergeMenus:
 
 
 def test_formatted_text_lists():
-    # LCG for Python 2 failed to export lists to plain text.
+    # TODO NOPY2: Remove, the lists are tested by test_formatted_text() in
+    # pytis/help/test.py, which is skipped under Python 2.
     import pytis.presentation.references
     text, complete = pytis.presentation.references.formatted_text(
         '  * first\n  * second\n', width=40,
