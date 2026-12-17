@@ -1692,10 +1692,6 @@ class ViewSpec(object):
             argument (`PresentedRow` instance), which returns the field
             identifier.  When None, or None is returned by the function, the
             first form field is focused by default.
-          description (str): Brief description of the view.  A short text (one
-            or two sentences) without formatting.  Use the `help` argument below
-            to supply a detailed description.  But even if `help` is present,
-            this short description should still be defined.
           help (str): Detailed description of the view as a formatted text in
             the LCG Structured Text format.  This text is used for generating
             the on-line help and it is also possible to supply it in a separate
@@ -1812,7 +1808,7 @@ class ViewSpec(object):
     def _init(self, title, fields, singular=None, layout=None, list_layout=None, columns=None,
               actions=(), sorting=None, grouping=None, group_heading=None, check=(), cleanup=None,
               on_new_record=None, on_copy_record=None, on_edit_record=None, on_delete_record=None,
-              redirect=None, focus_field=None, description=None, help=None, row_style=None,
+              redirect=None, focus_field=None, help=None, row_style=None,
               profiles=(), filters=(), default_filter=None,
               aggregations=(), grouping_functions=(), aggregated_views=(), bindings=(),
               orientation=Orientation.HORIZONTAL, folding=None,
@@ -1969,7 +1965,6 @@ class ViewSpec(object):
                 isinstance(focus_field, basestring)), focus_field
         assert row_style is None or isinstance(row_style, Style) or callable(row_style), \
             row_style
-        assert description is None or isinstance(description, basestring)
         assert help is None or isinstance(help, basestring)
         assert argument_provider is None or callable(argument_provider)
         assert condition_provider is None or callable(condition_provider)
@@ -2001,7 +1996,6 @@ class ViewSpec(object):
         self._on_delete_record = on_delete_record
         self._redirect = redirect
         self._focus_field = focus_field
-        self._description = description
         self._help = help
         self._row_style = row_style
         self._profiles = profiles
@@ -2111,10 +2105,6 @@ class ViewSpec(object):
     def focus_field(self):
         """Return a field id or a function determining which form field gets initial focus."""
         return self._focus_field
-
-    def description(self):
-        """Return the brief view description."""
-        return self._description
 
     def help(self):
         """Return the detailed help text."""
@@ -6397,6 +6387,12 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
     neither of its own has no help (assign `__doc__ = Base.__doc__` to take
     over the docstring help of the base class).
 
+    The attribute `description` (a brief description of the view) is
+    deprecated.  It is still supported for backwards compatibility: when
+    defined, it is prepended to the help as its first paragraph (or used as
+    the help when the specification has no other help).  Write the
+    description as the first paragraph of the help instead.
+
     Set the `public` attribute to True in specifications intended to be used for
     opening forms or running procedures in the user interface.
 
@@ -6819,7 +6815,7 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
         for attr in ('title', 'singular', 'layout', 'list_layout', 'columns',
                      'actions', 'sorting', 'grouping', 'group_heading', 'check', 'cleanup',
                      'on_new_record', 'on_copy_record', 'on_edit_record', 'on_delete_record',
-                     'redirect', 'focus_field', 'description', 'help', 'row_style',
+                     'redirect', 'focus_field', 'help', 'row_style',
                      'profiles', 'filters', 'default_filter',
                      'aggregations', 'grouping_functions', 'aggregated_views',
                      'orientation', 'folding',
@@ -6834,6 +6830,13 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
         if '_pytis_help' in self.__class__.__dict__:
             # Defined by the help() decorator, which (like the docstring) is not inherited.
             self._view_spec_kwargs['help'] = self.__class__._pytis_help
+        description = getattr(self, 'description', None)
+        if description:
+            # The deprecated attribute 'description' is the first paragraph of the help.
+            import lcg
+            help_text = self._view_spec_kwargs['help']
+            self._view_spec_kwargs['help'] = (lcg.concat(description, help_text, separator='\n\n')
+                                              if help_text else description)
         if isinstance(self.bindings, (tuple, list)):
             # Only pass new style bindings to ViewSpec; old style bindings are accessed through the
             # 'binding_spec' resolver function.
@@ -6868,12 +6871,6 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
                         field.set_type(ftype.clone(ftype.__class__(**kwargs)))
         self._view_spec_kwargs['fields'] = fields
         self._fields = fields
-        # if self.__class__.__doc__:
-        #     parts = re.split('\n\s*\n', self.__class__.__doc__, maxsplit=2)
-        #     if 'description' not in self._view_spec_kwargs:
-        #        self._view_spec_kwargs['description'] = parts[0]
-        #     if 'help' not in self._view_spec_kwargs and len(parts) > 1:
-        #        self._view_spec_kwargs['help'] = parts[1]
 
     def _init_from_db_fields(self, table, fields):
         xfields = []

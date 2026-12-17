@@ -40,9 +40,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   help window was placed by the window and once more by its layout).
 - The toolbar of the help browser and web forms has 22x22 icons like the
   other toolbars, the icons Back, Forward, Reload and Stop are redrawn.
-- The toolbar and the menu "Help" no longer offer the brief description of
-  the current form, as the help of the form displays it too.  The command
-  `InnerForm.describe` remains for the applications using it in their menus.
+- **Incompatible:** The brief description of the current form is no longer
+  offered by the toolbar and the menu "Help", as the help of the form
+  displays it too.  The command `InnerForm.describe`, `UICommands.DESCRIBE`
+  and its icon are removed ([`form.py`](pytis/form/form.py)).
 - The help displays the admonitions `note`, `tip`, `warning`, `caution`
   and `example` of LCG structured text in colored frames with an icon (the
   styles come from LCG, see `lcg.Exporter.ADMONITIONS`).
@@ -167,6 +168,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   diacritical marks, so that 'capek' matches 'Čapek'
   ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension
   `unaccent` in the database for that.
+- **Incompatible:** `ViewSpec` no longer has the argument and the method
+  `description`, use `help`.  The specification attribute `description` is
+  deprecated, its text is prepended to the help as its first paragraph
+  ([`Specification`](pytis/presentation/spec.py)).  Write the brief
+  description of the view as the first paragraph of the help instead.
 
 ### Web
 - The page selection of browse forms over 100 pages offers about 100 main

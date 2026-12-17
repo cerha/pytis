@@ -160,7 +160,6 @@ COMMAND_ICONS = (
     # (Command(Application.run_form), 'run-form'),
     (Command(Form.help), 'help-book'),
     (Command(Form.leave_form), 'close'),
-    (Command(InnerForm.describe), 'describe'),
     (Command(InnerForm.aggregation_menu), 'aggregate'),
     (Command(InnerForm.print_menu), 'print'),
     (Command(BrowseForm.printout), 'print'),
@@ -250,10 +249,6 @@ class UICommands(object):
         Command(Form.help),
         _("Help for the current form"),
         _("Open the detailed description of the current form in the help browser"))
-    DESCRIBE = UICommand(
-        Command(InnerForm.describe),
-        _("Current form description"),
-        _("Display a brief description of the current form"))
     AGGREGATION_MENU = UICommand(
         Command(InnerForm.aggregation_menu),
         _("Show aggregation functions menu"),

@@ -90,8 +90,7 @@ class Continents(Specification):
 
 
 class Countries(Specification):
-    description = "Codebook of country codes and names."
-    help = """
+    help = """Codebook of country codes and names.
 
     This view is a codebook and it also uses another codebook -- the field
     'continent' refers to the codebook of continents.

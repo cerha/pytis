@@ -108,10 +108,11 @@ class HelpUpdater(object):
         except pytis.util.ResolverError as e:
             print(e)
             return
-        description = view_spec.description()
         help_text = (view_spec.help() or '').strip() or None
+        # The description is a part of the help now (the column is only kept
+        # for descriptions edited by hand in the database).
         self._update(self._spec_help_data, dict(spec_name=spec_name),
-                     description=description, help=help_text)
+                     description=None, help=help_text)
         data = self._spec_help_items_data
         for kind, items in (('field', view_spec.fields()),
                             ('profile', view_spec.profiles().unnest()),
@@ -463,7 +464,7 @@ class HelpGenerator(object):
         content = lcg.Container(
             # The overview and the description of the view follow the page
             # title directly, the table of contents serves the reference part.
-            [x for x in (text('description', None, view_spec.description()),
+            [x for x in (text('description', None, None),
                          text('help', None, view_spec.help())) if x] +
             # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
             [lcg.TableOfContents(title=_("Contents"),

@@ -1599,6 +1599,21 @@ class TestHelp:
         assert Derived().view_spec().help() == 'Attribute help.'
         assert Attribute().view_spec().help() == 'Attribute help.'
 
+    def test_specification_description(self):
+        # The deprecated attribute 'description' is the first paragraph of the help.
+        class Described(pp.Specification):
+            """Docstring help."""
+            description = 'Description.'
+            fields = (pp.Field('a'),)
+
+        class OnlyDescribed(pp.Specification):
+            description = 'Description.'
+            fields = (pp.Field('a'),)
+
+        assert Described().view_spec().help() == 'Description.\n\nDocstring help.'
+        assert OnlyDescribed().view_spec().help() == 'Description.'
+        assert not hasattr(Described().view_spec(), 'description')
+
 
 def test_formatted_text_lists():
     # TODO NOPY2: Remove, the lists are tested by test_formatted_text() in

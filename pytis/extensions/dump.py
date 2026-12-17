@@ -72,10 +72,6 @@ def dump_spec(spec_name, todo=None, path=None):
         if info:
             output.append(f"| {label:>20} | {info:<52} |")
 
-    description = view_spec.description()
-    if description:
-        output.append('\n> ' + description)
-
     help = view_spec.help()
     if help:
         output.append('\n>     ' + '\n> '.join(help.strip().splitlines()))

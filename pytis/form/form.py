@@ -71,7 +71,7 @@ except ImportError:
 from .event import UserBreakException, wx_callback
 from .command import CommandHandler
 from .screen import (
-    Browser, CallbackHandler, InfoWindow, KeyHandler,
+    Browser, CallbackHandler, KeyHandler,
     FileViewer, busy_cursor, dlg2px, char2px, orientation2wx,
     wx_button, wx_focused_window, wx_toolbar, field_size, help_tooltip,
     DEFAULT_WINDOW_BACKGROUND_COLOUR,
@@ -798,35 +798,6 @@ class InnerForm(Form):
 
     def _aggregation_menu(self):
         return None
-
-    def _spec_description(self):
-        try:
-            description = self._cached_spec_description
-        except AttributeError:
-            try:
-                data = pytis.data.dbtable('e_pytis_help_spec', ('spec_name', 'description', 'help'))
-            except pytis.data.DBException:
-                description = self._view.description()
-            else:
-                row = data.row((pytis.data.Value(data.find_column('spec_name').type(),
-                                                 self._name),))
-                if row:
-                    description = row['description'].value()
-                else:
-                    description = self._view.description()
-            self._cached_spec_description = description
-        return description
-
-    @Command.define
-    def describe(self):
-        """Show the form description in a separate window."""
-        title = self._view.title()
-        description = self._spec_description()
-        text = "= " + title + " =\n\n" + description
-        InfoWindow(title, text=text, format=TextFormat.LCG)
-
-    def _can_describe(self):
-        return self._spec_description() is not None
 
     @Command.define
     def aggregation_menu(self):
