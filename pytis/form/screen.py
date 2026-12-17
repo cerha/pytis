@@ -46,7 +46,6 @@ import wx
 import wx.html2
 import wx.lib.agw.supertooltip as supertooltip
 import wx.lib.buttons
-import wx.lib.pdfviewer
 
 import lcg
 
@@ -65,6 +64,19 @@ from pytis.util import find, xtuple, log, DEBUG, EVENT, OPERATIONAL, ProgramErro
 from .event import wx_callback, top_level_exception
 from .command import CommandHandler, UICommand
 from .managers import FormProfileManager
+
+# Suppress the message "pdfviewer using PyMuPDF (GPL)" printed on import by
+# wx.lib.pdfviewer (unconditionally, its VERBOSE flag can't be changed before
+# the import).  The module is imported only once, so this silences the
+# imports anywhere else in applications.
+_stdout = sys.stdout
+sys.stdout = open(os.devnull, 'w')
+try:
+    import wx.lib.pdfviewer
+finally:
+    sys.stdout.close()
+    sys.stdout = _stdout
+    del _stdout
 
 try:
     import darkdetect
