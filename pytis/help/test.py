@@ -266,9 +266,29 @@ class TestReferences(object):
         assert text(pp.Field('a', computer=lambda row: 1, visible=lambda row, date: True,
                              runtime_filter=date_filter, runtime_arguments=lambda row: {},
                              check=check)) == (
+            '*Visibility:* Depends on the field “Date”.\n\n'
             '*Selection restriction:* Only the dates after “Date”.\n\n'
             '*Check:* The price must be positive.'
         )
+        # The fields the undescribed computers depend on (the field itself left out).
+        assert text(pp.Field('price', computer=lambda row, date, customer: 1,
+                             editable=lambda row, date: True,
+                             check=lambda row, price: None)) == (
+            '*Computation:* Depends on the fields “Date”, “Customer”.\n\n'
+            '*Availability:* Depends on the field “Date”.'
+        )
+
+        class Status(pp.Enumeration):
+            enumeration = (('o', 'Open'), ('c', 'Closed'))
+
+        # The values of fixed enumerations (labels where possible).
+        assert text(pp.Field('a', enumerator=Status)) == (
+            '*Values:*\n\n  * Open\n  * Closed'
+        )
+        assert text(pp.Field('a', enumerator=(1, 2), display=lambda row: 'x')) == (
+            '*Values:*\n\n  * 1\n  * 2'
+        )
+        assert text(pp.Field('a', type=pd.Boolean)) is None
         assert text(view_spec.field('customer_name')) == (
             '*Computation:* The value is taken from the column “Name” of the record '
             'selected in the field “Customer”.'

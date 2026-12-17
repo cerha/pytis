@@ -70,8 +70,9 @@ not repeated in the texts:
 - the source of the values taken over from another view (`CbComputer`),
 - that a field is mandatory or can not be edited at all (`editable=False`)
   or only when inserting a record (`editable=pp.once`),
-- the fields a computed field depends on *(planned)*,
-- the values of enumerations and their labels *(planned)*,
+- the fields a computer depends on, when it has no description (the
+  description names them where it matters),
+- the values of fixed enumerations (their labels),
 - the access rights to the view and its actions.
 
 The general work with forms (filtering, sorting, searching, editing,

@@ -338,10 +338,11 @@ def field_help(field, spec_name=None, properties=True):
     the field computers (`Computer.descr()`) for the field value,
     editability, visibility, codebook selection restriction and integrity
     check and from texts generated automatically from the specification (a
-    value taken from a codebook, a field which can not be edited, the related
-    views: the codebook and the links of the field).  Each computer
-    description forms a paragraph starting with a label of the property it
-    describes.
+    value taken from a codebook, a field which can not be edited, the fields
+    a computer without a description depends on, the values of a fixed
+    enumeration, the related views: the codebook and the links of the field).
+    Each computer description forms a paragraph starting with a label of the
+    property it describes.
 
     The texts are returned with references unresolved (to be processed by
     `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed).
@@ -357,13 +358,40 @@ def field_help(field, spec_name=None, properties=True):
         `field_properties()`).
 
     """
+    import pytis.data
     import pytis.presentation
     references = References()
 
     def descr(computer):
-        if isinstance(computer, pytis.presentation.Computer):
+        # Return the description of the computer or name the fields it depends on.
+        if not isinstance(computer, pytis.presentation.Computer):
+            return None
+        if computer.descr():
             return computer.descr()
+        depends = ['`%s`' % x for x in computer.depends() if x != field.id()]
+        if len(depends) == 1:
+            return _("Depends on the field %s.", depends[0])
+        elif depends:
+            return _("Depends on the fields %s.", ', '.join(depends))
         return None
+
+    def values():
+        # Return the list of the values of a fixed enumeration (their labels if possible).
+        ftype = field.type()
+        enumerator = field.type_kwargs().get('enumerator')
+        if enumerator is None and isinstance(ftype, pytis.data.Type):
+            enumerator = ftype.enumerator()
+        if isinstance(ftype, pytis.data.Boolean) or ftype is pytis.data.Boolean:
+            # The values of a check box are obvious.
+            return None
+        if not isinstance(enumerator, pytis.data.FixedEnumerator):
+            return None
+        display = field.display()
+        if not callable(display) or pytis.util.argument_names(display) == ('row',):
+            def display(value):
+                return '%s' % value
+        return _concat(*[_concat('  * ', display(value)) for value in enumerator.values()],
+                       separator='\n')
 
     def has_field(spec_name, field_id):
         view_spec = references._view_spec(spec_name) if spec_name else None
@@ -421,6 +449,10 @@ def field_help(field, spec_name=None, properties=True):
     ):
         if text:
             details.append(_concat('*', label, '* ', text))
+    enumeration = values()
+    if enumeration:
+        details.append(_concat('*', _("Values:"), '*'))
+        details.append(enumeration)
     related = [_concat('  * ', text) for text in (
         [_("The value is selected from the view %s.", '`%s`' % field.codebook())]
         if field.codebook() else []
