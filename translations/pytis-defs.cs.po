@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 07:33+0100\n"
+"POT-Creation-Date: 2026-12-17 12:06+0100\n"
 "PO-Revision-Date: 2026-02-13 16:00+0100\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -462,7 +462,7 @@ msgstr "Cesta"
 
 #: ../pytis/cms/cms.py:610 ../pytis/defs/logging.py:81
 #: ../pytis/defs/logging.py:108 ../pytis/defs/logging.py:120
-#: ../pytis/defs/printing.py:80 ../pytis/defs/profiles.py:37
+#: ../pytis/defs/printing.py:83 ../pytis/defs/profiles.py:37
 #: ../pytis/defs/profiles.py:72
 msgid "User"
 msgstr "Uživatel"
@@ -835,7 +835,7 @@ msgid "Administrators cannot be deleted"
 msgstr "Administrátory mazat nelze"
 
 #: ../pytis/defs/help.py:58 ../pytis/defs/printing.py:47
-#: ../pytis/defs/printing.py:81 ../pytis/defs/printing.py:91
+#: ../pytis/defs/printing.py:84 ../pytis/defs/printing.py:97
 msgid "Help"
 msgstr "Nápověda"
 
@@ -1444,70 +1444,74 @@ msgstr "Chystané rozšířené menu uživatele"
 msgid "Predefined print templates"
 msgstr "Předdefinované tiskové šablony"
 
-#: ../pytis/defs/printing.py:39 ../pytis/defs/printing.py:60
+#: ../pytis/defs/printing.py:39 ../pytis/defs/printing.py:63
 msgid "Row identifier"
 msgstr "Identifikátor řádku"
 
-#: ../pytis/defs/printing.py:40 ../pytis/defs/printing.py:62
+#: ../pytis/defs/printing.py:40 ../pytis/defs/printing.py:65
 msgid "Form"
 msgstr "Formulář"
 
-#: ../pytis/defs/printing.py:41 ../pytis/defs/printing.py:63
+#: ../pytis/defs/printing.py:41 ../pytis/defs/printing.py:66
 msgid "Template name"
 msgstr "Název šablony"
 
-#: ../pytis/defs/printing.py:42 ../pytis/defs/printing.py:64
-#: ../pytis/defs/printing.py:86
+#: ../pytis/defs/printing.py:42 ../pytis/defs/printing.py:67
+#: ../pytis/defs/printing.py:92
 msgid "Template"
 msgstr "Šablona"
 
-#: ../pytis/defs/printing.py:44 ../pytis/defs/printing.py:66
-#: ../pytis/defs/printing.py:87
+#: ../pytis/defs/printing.py:44 ../pytis/defs/printing.py:69
+#: ../pytis/defs/printing.py:93
 msgid "Row template"
 msgstr "Šablona pro jednotlivé řádky"
 
-#: ../pytis/defs/printing.py:58
+#: ../pytis/defs/printing.py:50 ../pytis/defs/printing.py:87
+msgid "Overview of the variables which may be used in the template."
+msgstr "Přehled proměnných, které lze použít v šabloně."
+
+#: ../pytis/defs/printing.py:61
 msgid "User print templates"
 msgstr "Uživatelské tiskové šablony"
 
-#: ../pytis/defs/printing.py:69
+#: ../pytis/defs/printing.py:72
 msgid "Header"
 msgstr "Hlavička"
 
-#: ../pytis/defs/printing.py:72
+#: ../pytis/defs/printing.py:75
 msgid "First-page header (different)"
 msgstr "Odlišná hlavička první stránky"
 
-#: ../pytis/defs/printing.py:75
+#: ../pytis/defs/printing.py:78
 msgid "Footer"
 msgstr "Patička"
 
-#: ../pytis/defs/printing.py:78 ../pytis/defs/printing.py:90
+#: ../pytis/defs/printing.py:81 ../pytis/defs/printing.py:96
 msgid "Style"
 msgstr "Styl"
 
-#: ../pytis/defs/printing.py:88
+#: ../pytis/defs/printing.py:94
 msgid "Headers and footers"
 msgstr "Hlavičky a patičky"
 
-#: ../pytis/defs/printing.py:95
+#: ../pytis/defs/printing.py:101
 msgid "You can delete only your own records."
 msgstr "Můžete mazat pouze své vlastní záznamy."
 
-#: ../pytis/defs/printing.py:98
+#: ../pytis/defs/printing.py:104
 #, python-format
 msgid "Do you really want to delete the print report %s?"
 msgstr "Opravdu chcete vymazat tiskovou sestavu %s?"
 
-#: ../pytis/defs/printing.py:107
+#: ../pytis/defs/printing.py:113
 msgid "This template name already exists"
 msgstr "Tento název šablony již existuje"
 
-#: ../pytis/defs/printing.py:125
+#: ../pytis/defs/printing.py:131
 msgid "Print report does not exist: "
 msgstr "Tisková sestava neexistuje: "
 
-#: ../pytis/defs/printing.py:129
+#: ../pytis/defs/printing.py:135
 msgid "Print report exists in multiple copies: "
 msgstr "Tisková sestava se vyskytuje ve více exemplářích: "
 

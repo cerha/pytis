@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 07:33+0100\n"
+"POT-Creation-Date: 2026-12-17 12:06+0100\n"
 "PO-Revision-Date: 2020-10-02 18:10+0200\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -331,7 +331,7 @@ msgid "Ok"
 msgstr "Ok"
 
 #: ../javascript/pytis.js:1850 ../pytis/web/dialog.py:98
-#: ../pytis/web/form.py:666 ../pytis/web/form.py:2412
+#: ../pytis/web/form.py:674 ../pytis/web/form.py:2420
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -352,7 +352,7 @@ msgid "next year"
 msgstr "následující rok"
 
 #. Default edit form submit button label.
-#: ../pytis/web/dialog.py:46 ../pytis/web/form.py:631
+#: ../pytis/web/dialog.py:46 ../pytis/web/form.py:639
 msgid "Submit"
 msgstr "Odeslat"
 
@@ -438,108 +438,108 @@ msgstr "Přesunout dolů"
 msgid "Remove row"
 msgstr "Odstranit řádek"
 
-#: ../pytis/web/form.py:300
+#: ../pytis/web/form.py:308
 msgid "Export the contents of this field into PDF"
 msgstr "Exportovat obsah tohoto políčka do PDF"
 
-#: ../pytis/web/form.py:301
+#: ../pytis/web/form.py:309
 msgid "Print"
 msgstr "Tisknout"
 
-#: ../pytis/web/form.py:661
+#: ../pytis/web/form.py:669
 msgid "Submit the form"
 msgstr "Odeslat formulář"
 
-#: ../pytis/web/form.py:670
+#: ../pytis/web/form.py:678
 msgid "Reset"
 msgstr "Vrátit původní hodnoty"
 
-#: ../pytis/web/form.py:671
+#: ../pytis/web/form.py:679
 msgid "Undo all changes"
 msgstr "Zrušit všechny provedené změny"
 
-#: ../pytis/web/form.py:688
+#: ../pytis/web/form.py:696
 msgid "Integrity check failed."
 msgstr "Kontrola integrity selhala."
 
-#: ../pytis/web/form.py:734
+#: ../pytis/web/form.py:742
 msgid "Invalid subform values."
 msgstr "Neplatné hodnoty vnořeného formuláře."
 
-#: ../pytis/web/form.py:760
+#: ../pytis/web/form.py:768
 msgid "Confirm record deletion:"
 msgstr "Potvrďte smazání záznamu:"
 
-#: ../pytis/web/form.py:762
+#: ../pytis/web/form.py:770
 msgid "Confirm Deletion"
 msgstr "Potvrdit smazání"
 
-#: ../pytis/web/form.py:885
+#: ../pytis/web/form.py:893
 msgid "Fields marked by an asterisk are mandatory."
 msgstr "Políčka označená hvězdičkou jsou povinná."
 
-#: ../pytis/web/form.py:1085
+#: ../pytis/web/form.py:1093
 msgid "Profile"
 msgstr "Profil"
 
-#: ../pytis/web/form.py:1134
+#: ../pytis/web/form.py:1142
 msgid "Change filters"
 msgstr "Změnit filtry"
 
-#: ../pytis/web/form.py:1204
+#: ../pytis/web/form.py:1212
 msgid "Save"
 msgstr "Uložit"
 
-#: ../pytis/web/form.py:1218
+#: ../pytis/web/form.py:1226
 msgid "Filter"
 msgstr "Filtr"
 
-#: ../pytis/web/form.py:1220
+#: ../pytis/web/form.py:1228
 msgid "Apply Filter"
 msgstr "Aplikovat filtr"
 
-#: ../pytis/web/form.py:1435
+#: ../pytis/web/form.py:1443
 msgid "Open record detail"
 msgstr "Otevřít detail záznamu"
 
-#: ../pytis/web/form.py:1685
+#: ../pytis/web/form.py:1693
 msgid "Popup the menu of actions for this record"
 msgstr "Zobrazit menu akcí pro tento záznam"
 
-#: ../pytis/web/form.py:1797
+#: ../pytis/web/form.py:1805
 msgid "Sum"
 msgstr "Součet"
 
-#: ../pytis/web/form.py:1798
+#: ../pytis/web/form.py:1806
 msgid "Average"
 msgstr "Průměr"
 
-#: ../pytis/web/form.py:1799
+#: ../pytis/web/form.py:1807
 msgid "Minimum"
 msgstr "Minimum"
 
-#: ../pytis/web/form.py:1800
+#: ../pytis/web/form.py:1808
 msgid "Maximum"
 msgstr "Maximum"
 
-#: ../pytis/web/form.py:1868
+#: ../pytis/web/form.py:1876
 msgid "Loading form data..."
 msgstr "Načítám data formuláře..."
 
 #. Used in empty list forms.  "Records" refers to
 #. database records in the most generic senese possible.
-#: ../pytis/web/form.py:1969
+#: ../pytis/web/form.py:1977
 msgid "No records."
 msgstr "Žádné záznamy."
 
-#: ../pytis/web/form.py:2013
+#: ../pytis/web/form.py:2021
 msgid "Total records:"
 msgstr "Počet záznamů celkem:"
 
 #. The variables '%(first)s', '%(last)s' and
 #. '%(total)s' are replaced by the numbers corresponding to the
 #. current listing range.
-#: ../pytis/web/form.py:2021
+#: ../pytis/web/form.py:2029
 #, python-format
 msgid "Displayed records %(first)s-%(last)s of total %(total)s"
 msgstr "Zobrazené záznamy %(first)s-%(last)s z celkem %(total)s"
@@ -559,13 +559,13 @@ msgstr "Zobrazené záznamy %(first)s-%(last)s z celkem %(total)s"
 #. "beginning with".  Also take care to use the correct
 #. quotation marks for the target language (written as the
 #. corresponding unicode characters).
-#: ../pytis/web/form.py:2110
+#: ../pytis/web/form.py:2118
 #, python-format
 msgid "%(label)s on \"%(prefix)s\":"
 msgstr "%(label)s na „%(prefix)s“:"
 
 #. Index search controls link tooltip.
-#: ../pytis/web/form.py:2115
+#: ../pytis/web/form.py:2123
 #, python-format
 msgid "Skip to the first record beginning with \"%s\""
 msgstr "Přejít na první záznam začínající na „%s“"
@@ -573,7 +573,7 @@ msgstr "Přejít na první záznam začínající na „%s“"
 #. Label of a button displaying the index search
 #. controls (see above) in a dropdown.  The label is only
 #. presented by assistive technologies and as a tooltip.
-#: ../pytis/web/form.py:2129 ../pytis/web/form.py:2133
+#: ../pytis/web/form.py:2137 ../pytis/web/form.py:2141
 msgid "Alphabetical index"
 msgstr "Abecední rejstřík"
 
@@ -581,7 +581,7 @@ msgstr "Abecední rejstřík"
 #. the number and this number also denotes the plural form used.
 #. Please supply translations for all plural forms relevant for the
 #. target language.
-#: ../pytis/web/form.py:2227
+#: ../pytis/web/form.py:2235
 #, python-format
 msgid "Found %d record matching the search expression."
 msgid_plural "Found %d records matching the search expression."
@@ -594,55 +594,55 @@ msgstr[2] "Nalezeno %d záznamů odpovídajících hledanému výrazu."
 #. index.  The list is not filtered, it is only turned to the page
 #. of the record as when turning the pages of a book, so avoid the
 #. terms of searching (such as "found").
-#: ../pytis/web/form.py:2236
+#: ../pytis/web/form.py:2244
 #, python-format
 msgid "Skipped to record %(position)d of %(total)d."
 msgstr "Nalistován záznam %(position)d z %(total)d."
 
-#: ../pytis/web/form.py:2337
+#: ../pytis/web/form.py:2345
 msgid "Records per page"
 msgstr "Záznamů na stránku"
 
 #. Paging controls allow navigation in long lists which are
 #. split into several pages.  The user can select a specific page or
 #. browse forward/backwards.
-#: ../pytis/web/form.py:2351
+#: ../pytis/web/form.py:2359
 msgid "Page"
 msgstr "Strana"
 
 #. Displayed after the current page number, '%d' is replaced
 #. by the total number of pages.
-#: ../pytis/web/form.py:2355
+#: ../pytis/web/form.py:2363
 #, python-format
 msgid "of %d"
 msgstr "z %d"
 
-#: ../pytis/web/form.py:2372
+#: ../pytis/web/form.py:2380
 msgid "Previous"
 msgstr "Předchozí"
 
-#: ../pytis/web/form.py:2373
+#: ../pytis/web/form.py:2381
 msgid "Go to previous page"
 msgstr "Přejít na předchozí stránku výpisu"
 
-#: ../pytis/web/form.py:2375
+#: ../pytis/web/form.py:2383
 msgid "Next"
 msgstr "Další"
 
-#: ../pytis/web/form.py:2377
+#: ../pytis/web/form.py:2385
 msgid "Go to next page"
 msgstr "Přejít na následující stránku výpisu"
 
 #. Search button label.
-#: ../pytis/web/form.py:2381 ../pytis/web/form.py:2409
+#: ../pytis/web/form.py:2389 ../pytis/web/form.py:2417
 msgid "Search"
 msgstr "Hledat"
 
-#: ../pytis/web/form.py:2397
+#: ../pytis/web/form.py:2405
 msgid "Search expression"
 msgstr "Hledaný výraz"
 
-#: ../pytis/web/form.py:2891 ../pytis/web/form.py:2892
+#: ../pytis/web/form.py:2899 ../pytis/web/form.py:2900
 msgid "Remove this row"
 msgstr "Odstranit tento řádek"
 

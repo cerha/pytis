@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 07:33+0100\n"
+"POT-Creation-Date: 2026-12-17 18:41+0100\n"
 "PO-Revision-Date: 2022-05-13 14:08+0200\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -281,6 +281,212 @@ msgstr "Nepodporovaná JSON hodnota"
 msgid "JSON value doesn't match schema definition"
 msgstr "JSON hodnota neodpovídá definici schematu"
 
+#: ../pytis/help/help.py:216
+#, python-format
+msgid ""
+"Forms are connected through the equality of values in column "
+"'%(main_form_column)s' of the main form and column '%(side_form_column)s' of "
+"the side form."
+msgstr ""
+"Formuláře jsou propojeny přes shodu hodnot sloupce '%(main_form_column)s' "
+"hlavního formuláře a sloupce '%(side_form_column)s' vedlejšího formuláře."
+
+#: ../pytis/help/help.py:218
+msgid "Opens a dual form:"
+msgstr "Otevře duální formulář:"
+
+#: ../pytis/help/help.py:219
+msgid "Main form"
+msgstr "Hlavní formulář"
+
+#: ../pytis/help/help.py:221
+msgid "Side form"
+msgstr "Vedlejší formulář"
+
+#: ../pytis/help/help.py:233
+#, python-format
+msgid "Opens %(form_type)s for %(spec_name)s"
+msgstr "Otevře %(form_type)s pro %(spec_name)s"
+
+#: ../pytis/help/help.py:238
+#, python-format
+msgid "Opens a form for new record insertion into %s."
+msgstr "Vyvolá formulář pro vložení nového záznamu do náhledu %s."
+
+#: ../pytis/help/help.py:245
+#, python-format
+msgid "Invokes command %s."
+msgstr "Vyvolá příkaz %s."
+
+#: ../pytis/help/help.py:249
+msgid "Opens a dialog for customizing the application user interface."
+msgstr "Vyvolá dialog pro přizpůsobení uživatelského rozhraní aplikace."
+
+#: ../pytis/help/help.py:251
+msgid "Opens a dialog for customizing data export."
+msgstr "Vyvolá dialog uživatelského nastavení exportu dat."
+
+#: ../pytis/help/help.py:253
+#, python-format
+msgid "Invokes procedure %s from %s."
+msgstr "Vyvolá proceduru %s z %s."
+
+#: ../pytis/help/help.py:256
+#, python-format
+msgid "Invokes %s."
+msgstr "Vyvolá %s."
+
+#: ../pytis/help/help.py:259
+msgid "Reloads access rights."
+msgstr "Vyvolá přenačtení přístupových práv."
+
+#: ../pytis/help/help.py:262
+#, python-format
+msgid "Invokes form %s."
+msgstr "Vyvolá formulář %s."
+
+#: ../pytis/help/help.py:265
+msgid "Exits the application."
+msgstr "Ukončí běh aplikace."
+
+#: ../pytis/help/help.py:351
+msgid "Pytis User Guide"
+msgstr "Příručka uživatele systému Pytis"
+
+#: ../pytis/help/help.py:352
+msgid "Help files not found!"
+msgstr "Soubory s nápovědou nebyly nalezeny!"
+
+#: ../pytis/help/help.py:372
+msgid "Description not available."
+msgstr "Popis není k dispozici."
+
+#: ../pytis/help/help.py:401
+#, python-format
+msgid "Help of the view %s"
+msgstr "Nápověda náhledu %s"
+
+#: ../pytis/help/help.py:411
+msgid "Details"
+msgstr "Podrobnosti"
+
+#: ../pytis/help/help.py:418
+msgid "Access Denied"
+msgstr "Přístup odepřen"
+
+#: ../pytis/help/help.py:419
+#, python-format
+msgid "You don't have permissions for specification '%s'."
+msgstr "Nemáte přístup ke specifikaci „%s“."
+
+#: ../pytis/help/help.py:460
+msgid "Contents"
+msgstr "Obsah"
+
+#: ../pytis/help/help.py:462
+msgid "Form fields"
+msgstr "Políčka formuláře"
+
+#: ../pytis/help/help.py:467
+msgid "Profiles"
+msgstr "Profily"
+
+#: ../pytis/help/help.py:470
+msgid "Context menu actions"
+msgstr "Akce kontextového menu"
+
+#: ../pytis/help/help.py:473 ../pytis/help/help.py:480
+msgid "Access Rights"
+msgstr "Přístupová práva"
+
+#: ../pytis/help/help.py:476
+msgid "Side forms"
+msgstr "Vedlejší formuláře"
+
+#: ../pytis/help/help.py:497 ../pytis/help/markdown.py:222
+#, python-format
+msgid "%s application help"
+msgstr "Nápověda aplikace %s"
+
+#: ../pytis/help/help.py:555
+msgid "Not Found"
+msgstr "Nenalezeno"
+
+#: ../pytis/help/help.py:558
+#, python-format
+msgid "The requested help page not found: %s"
+msgstr "Požadovaná stránka nápovědy nenalezena: %s"
+
+#: ../pytis/help/help.py:594
+msgid "Application menu"
+msgstr "Menu aplikace"
+
+#: ../pytis/help/help.py:609
+#, python-format
+msgid "Opens the %s on specification"
+msgstr "Otevře %s nad specifikací"
+
+#: ../pytis/help/help.py:611
+msgid "Opens the form"
+msgstr "Otevře formulář"
+
+#: ../pytis/help/help.py:613
+msgid "Inserts a new record into"
+msgstr "Vloží nový záznam do"
+
+#: ../pytis/help/help.py:617
+#, python-format
+msgid "Runs the command: %s"
+msgstr "Vyvolá příkaz: %s"
+
+#: ../pytis/help/help.py:625
+msgid "View"
+msgstr "Zobrazit"
+
+#: ../pytis/help/help.py:626
+msgid "Insert"
+msgstr "Vložit nový záznam"
+
+#: ../pytis/help/help.py:627
+msgid "Update"
+msgstr "Upravit záznam"
+
+#: ../pytis/help/help.py:628
+msgid "Delete"
+msgstr "Smazat"
+
+#: ../pytis/help/help.py:629
+msgid "Call"
+msgstr "Vyvolat akci"
+
+#: ../pytis/help/help.py:630
+msgid "Export"
+msgstr "Exportovat do souboru"
+
+#: ../pytis/help/help.py:631
+msgid "Print"
+msgstr "Vytisknout"
+
+#: ../pytis/help/help.py:646
+msgid "Column restrictions:"
+msgstr "Omezení pro jednotlivé sloupce:"
+
+#: ../pytis/help/help.py:649
+msgid "no access"
+msgstr "žádný přístup"
+
+#: ../pytis/help/help.py:764
+msgid "Expand/collapse complete menu hierarchy"
+msgstr "Rozbalit/sbalit celou hierarchii menu"
+
+#: ../pytis/help/help.py:765
+msgid "Navigation"
+msgstr "Navigace"
+
+#: ../pytis/help/markdown.py:125
+msgid "Details:"
+msgstr "Podrobnosti:"
+
 #: ../pytis/presentation/field.py:759
 msgid "Such value already exists."
 msgstr "Taková hodnota již existuje"
@@ -289,7 +495,150 @@ msgstr "Taková hodnota již existuje"
 msgid "unlimited"
 msgstr "neomezeno"
 
-#: ../pytis/presentation/spec.py:6182
+#: ../pytis/presentation/references.py:254
+#, python-format
+msgid "“%s”"
+msgstr "„%s“"
+
+#: ../pytis/presentation/references.py:324
+msgid "mandatory"
+msgstr "povinné"
+
+#: ../pytis/presentation/references.py:325
+msgid "read-only"
+msgstr "jen pro čtení"
+
+#: ../pytis/presentation/references.py:326
+msgid "insert only"
+msgstr "jen při vložení"
+
+#: ../pytis/presentation/references.py:327
+msgid "codebook"
+msgstr "číselník"
+
+#: ../pytis/presentation/references.py:328
+msgid "computed"
+msgstr "počítané"
+
+#: ../pytis/presentation/references.py:381
+#, python-format
+msgid ""
+"The value is taken from the column %(column)s of the record selected in the "
+"field %(field)s."
+msgstr ""
+"Hodnota je převzata ze sloupce %(column)s záznamu vybraného v políčku "
+"%(field)s."
+
+#: ../pytis/presentation/references.py:384
+#, python-format
+msgid "The value is taken from the record selected in the field %s."
+msgstr "Hodnota je převzata ze záznamu vybraného v políčku %s."
+
+#: ../pytis/presentation/references.py:391
+#, python-format
+msgid ""
+"The context menu of the field opens the record of the view %(view)s whose "
+"field %(column)s matches the value of this field."
+msgstr ""
+"Kontextová nabídka políčka otevře záznam náhledu %(view)s, jehož políčko "
+"%(column)s odpovídá hodnotě tohoto políčka."
+
+#: ../pytis/presentation/references.py:394
+#, python-format
+msgid "The context menu of the field opens the related record of the view %s."
+msgstr "Kontextová nabídka políčka otevře související záznam náhledu %s."
+
+#: ../pytis/presentation/references.py:404
+msgid "The field is mandatory."
+msgstr "Políčko je povinné."
+
+#: ../pytis/presentation/references.py:412
+msgid "Computation:"
+msgstr "Výpočet:"
+
+#: ../pytis/presentation/references.py:413
+#: ../pytis/presentation/references.py:492
+msgid "Availability:"
+msgstr "Dostupnost:"
+
+#: ../pytis/presentation/references.py:415
+msgid "The value can not be changed."
+msgstr "Hodnotu nelze měnit."
+
+#: ../pytis/presentation/references.py:418
+msgid "Visibility:"
+msgstr "Viditelnost:"
+
+#: ../pytis/presentation/references.py:419
+msgid "Selection restriction:"
+msgstr "Omezení výběru:"
+
+#: ../pytis/presentation/references.py:420
+msgid "Check:"
+msgstr "Kontrola:"
+
+#: ../pytis/presentation/references.py:425
+#, python-format
+msgid "The value is selected from the view %s."
+msgstr "Hodnota se vybírá z náhledu %s."
+
+#: ../pytis/presentation/references.py:429
+msgid "Related views:"
+msgstr "Související náhledy:"
+
+#: ../pytis/presentation/references.py:469
+#, python-format
+msgid ""
+"The side form shows the record of the view %(view)s selected in the field "
+"%(field)s of the current record."
+msgstr ""
+"Vedlejší formulář zobrazuje záznam náhledu %(view)s vybraný v políčku "
+"%(field)s aktuálního záznamu."
+
+#: ../pytis/presentation/references.py:470
+#, python-format
+msgid "The side form shows the related record of the view %s."
+msgstr "Vedlejší formulář zobrazuje související záznam náhledu %s."
+
+#: ../pytis/presentation/references.py:473
+#, python-format
+msgid ""
+"The side form shows the records of the view %s related to the current record."
+msgstr ""
+"Vedlejší formulář zobrazuje záznamy náhledu %s související s aktuálním "
+"záznamem."
+
+#: ../pytis/presentation/references.py:481
+#, python-format
+msgid ""
+"The side form shows the records of the view %(view)s whose field %(column)s "
+"refers to the field %(field)s of the current record."
+msgstr ""
+"Vedlejší formulář zobrazuje záznamy náhledu %(view)s, jejichž políčko "
+"%(column)s odkazuje na políčko %(field)s aktuálního záznamu."
+
+#: ../pytis/presentation/references.py:484
+#, python-format
+msgid ""
+"The side form shows the records of the view %(view)s whose field %(column)s "
+"refers to the current record."
+msgstr ""
+"Vedlejší formulář zobrazuje záznamy náhledu %(view)s, jejichž políčko "
+"%(column)s odkazuje na aktuální záznam."
+
+#: ../pytis/presentation/references.py:489
+msgid "Record selection:"
+msgstr "Výběr záznamů:"
+
+#: ../pytis/presentation/references.py:491
+msgid "Prefill:"
+msgstr "Předvyplnění:"
+
+#: ../pytis/presentation/spec.py:3138
+msgid "The value can only be entered when the record is inserted."
+msgstr "Hodnotu lze zadat jen při vložení záznamu."
+
+#: ../pytis/presentation/spec.py:6337
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"
@@ -298,15 +647,12 @@ msgstr ""
 "Nemáte oprávnění pro vyvolání akce '%s'.\n"
 "Kontaktujte prosím správce přístupových práv."
 
-#: ../pytis/presentation/references.py
-#, python-format
-msgid "“%s”"
-msgstr "„%s“"
 
+#~ msgid "Overview"
+#~ msgstr "Shrnutí"
 
-
-
-
+#~ msgid "Description"
+#~ msgstr "Popis"
 
 #~ msgid "Invalid date or time"
 #~ msgstr "Chybné datum nebo čas"

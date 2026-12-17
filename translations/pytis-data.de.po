@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 07:33+0100\n"
+"POT-Creation-Date: 2026-12-17 18:41+0100\n"
 "PO-Revision-Date: 2025-01-17 20:05+0100\n"
 "Last-Translator: Pavel Vohnout <vohnout@officehouse.cz>\n"
 "Language-Team: German <wiking@lists.freebsoft.org>\n"
@@ -286,6 +286,217 @@ msgstr ""
 msgid "JSON value doesn't match schema definition"
 msgstr ""
 
+#: ../pytis/help/help.py:216
+#, python-format
+msgid ""
+"Forms are connected through the equality of values in column "
+"'%(main_form_column)s' of the main form and column '%(side_form_column)s' of "
+"the side form."
+msgstr ""
+
+#: ../pytis/help/help.py:218
+msgid "Opens a dual form:"
+msgstr ""
+
+#: ../pytis/help/help.py:219
+#, fuzzy
+msgid "Main form"
+msgstr "Ungültiges Format"
+
+#: ../pytis/help/help.py:221
+#, fuzzy
+msgid "Side form"
+msgstr "Formular senden"
+
+#: ../pytis/help/help.py:233
+#, python-format
+msgid "Opens %(form_type)s for %(spec_name)s"
+msgstr ""
+
+#: ../pytis/help/help.py:238
+#, python-format
+msgid "Opens a form for new record insertion into %s."
+msgstr ""
+
+#: ../pytis/help/help.py:245
+#, python-format
+msgid "Invokes command %s."
+msgstr ""
+
+#: ../pytis/help/help.py:249
+msgid "Opens a dialog for customizing the application user interface."
+msgstr ""
+
+#: ../pytis/help/help.py:251
+msgid "Opens a dialog for customizing data export."
+msgstr ""
+
+#: ../pytis/help/help.py:253
+#, python-format
+msgid "Invokes procedure %s from %s."
+msgstr ""
+
+#: ../pytis/help/help.py:256
+#, python-format
+msgid "Invokes %s."
+msgstr ""
+
+#: ../pytis/help/help.py:259
+msgid "Reloads access rights."
+msgstr ""
+
+#: ../pytis/help/help.py:262
+#, python-format
+msgid "Invokes form %s."
+msgstr ""
+
+#: ../pytis/help/help.py:265
+msgid "Exits the application."
+msgstr ""
+
+#: ../pytis/help/help.py:351
+msgid "Pytis User Guide"
+msgstr ""
+
+#: ../pytis/help/help.py:352
+msgid "Help files not found!"
+msgstr ""
+
+#: ../pytis/help/help.py:372
+msgid "Description not available."
+msgstr ""
+
+#: ../pytis/help/help.py:401
+#, python-format
+msgid "Help of the view %s"
+msgstr ""
+
+#: ../pytis/help/help.py:411
+msgid "Details"
+msgstr ""
+
+#: ../pytis/help/help.py:418
+msgid "Access Denied"
+msgstr ""
+
+#: ../pytis/help/help.py:419
+#, python-format
+msgid "You don't have permissions for specification '%s'."
+msgstr ""
+
+#: ../pytis/help/help.py:460
+msgid "Contents"
+msgstr ""
+
+#: ../pytis/help/help.py:462
+msgid "Form fields"
+msgstr ""
+
+#: ../pytis/help/help.py:467
+#, fuzzy
+msgid "Profiles"
+msgstr "Datei"
+
+#: ../pytis/help/help.py:470
+msgid "Context menu actions"
+msgstr ""
+
+#: ../pytis/help/help.py:473 ../pytis/help/help.py:480
+msgid "Access Rights"
+msgstr ""
+
+#: ../pytis/help/help.py:476
+#, fuzzy
+msgid "Side forms"
+msgstr "Formular senden"
+
+#: ../pytis/help/help.py:497 ../pytis/help/markdown.py:222
+#, python-format
+msgid "%s application help"
+msgstr ""
+
+#: ../pytis/help/help.py:555
+msgid "Not Found"
+msgstr ""
+
+#: ../pytis/help/help.py:558
+#, python-format
+msgid "The requested help page not found: %s"
+msgstr ""
+
+#: ../pytis/help/help.py:594
+msgid "Application menu"
+msgstr ""
+
+#: ../pytis/help/help.py:609
+#, python-format
+msgid "Opens the %s on specification"
+msgstr ""
+
+#: ../pytis/help/help.py:611
+#, fuzzy
+msgid "Opens the form"
+msgstr "Formular senden"
+
+#: ../pytis/help/help.py:613
+msgid "Inserts a new record into"
+msgstr ""
+
+#: ../pytis/help/help.py:617
+#, python-format
+msgid "Runs the command: %s"
+msgstr ""
+
+#: ../pytis/help/help.py:625
+msgid "View"
+msgstr ""
+
+#: ../pytis/help/help.py:626
+msgid "Insert"
+msgstr ""
+
+#: ../pytis/help/help.py:627
+msgid "Update"
+msgstr ""
+
+#: ../pytis/help/help.py:628
+msgid "Delete"
+msgstr ""
+
+#: ../pytis/help/help.py:629
+msgid "Call"
+msgstr ""
+
+#: ../pytis/help/help.py:630
+msgid "Export"
+msgstr ""
+
+#: ../pytis/help/help.py:631
+msgid "Print"
+msgstr ""
+
+#: ../pytis/help/help.py:646
+#, fuzzy
+msgid "Column restrictions:"
+msgstr "Aktion"
+
+#: ../pytis/help/help.py:649
+msgid "no access"
+msgstr ""
+
+#: ../pytis/help/help.py:764
+msgid "Expand/collapse complete menu hierarchy"
+msgstr ""
+
+#: ../pytis/help/help.py:765
+#, fuzzy
+msgid "Navigation"
+msgstr "Aktion"
+
+#: ../pytis/help/markdown.py:125
+msgid "Details:"
+msgstr ""
+
 #: ../pytis/presentation/field.py:759
 msgid "Such value already exists."
 msgstr ""
@@ -294,12 +505,148 @@ msgstr ""
 msgid "unlimited"
 msgstr ""
 
-#: ../pytis/presentation/spec.py:6182
+#: ../pytis/presentation/references.py:254
+#, python-format
+msgid "“%s”"
+msgstr ""
+
+#: ../pytis/presentation/references.py:324
+msgid "mandatory"
+msgstr ""
+
+#: ../pytis/presentation/references.py:325
+msgid "read-only"
+msgstr ""
+
+#: ../pytis/presentation/references.py:326
+msgid "insert only"
+msgstr ""
+
+#: ../pytis/presentation/references.py:327
+msgid "codebook"
+msgstr ""
+
+#: ../pytis/presentation/references.py:328
+msgid "computed"
+msgstr ""
+
+#: ../pytis/presentation/references.py:381
+#, python-format
+msgid ""
+"The value is taken from the column %(column)s of the record selected in the "
+"field %(field)s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:384
+#, python-format
+msgid "The value is taken from the record selected in the field %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:391
+#, python-format
+msgid ""
+"The context menu of the field opens the record of the view %(view)s whose "
+"field %(column)s matches the value of this field."
+msgstr ""
+
+#: ../pytis/presentation/references.py:394
+#, python-format
+msgid "The context menu of the field opens the related record of the view %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:404
+msgid "The field is mandatory."
+msgstr ""
+
+#: ../pytis/presentation/references.py:412
+msgid "Computation:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:413
+#: ../pytis/presentation/references.py:492
+msgid "Availability:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:415
+msgid "The value can not be changed."
+msgstr ""
+
+#: ../pytis/presentation/references.py:418
+msgid "Visibility:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:419
+#, fuzzy
+msgid "Selection restriction:"
+msgstr "Aktion"
+
+#: ../pytis/presentation/references.py:420
+msgid "Check:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:425
+#, python-format
+msgid "The value is selected from the view %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:429
+msgid "Related views:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:469
+#, python-format
+msgid ""
+"The side form shows the record of the view %(view)s selected in the field "
+"%(field)s of the current record."
+msgstr ""
+
+#: ../pytis/presentation/references.py:470
+#, python-format
+msgid "The side form shows the related record of the view %s."
+msgstr ""
+
+#: ../pytis/presentation/references.py:473
+#, python-format
+msgid ""
+"The side form shows the records of the view %s related to the current record."
+msgstr ""
+
+#: ../pytis/presentation/references.py:481
+#, python-format
+msgid ""
+"The side form shows the records of the view %(view)s whose field %(column)s "
+"refers to the field %(field)s of the current record."
+msgstr ""
+
+#: ../pytis/presentation/references.py:484
+#, python-format
+msgid ""
+"The side form shows the records of the view %(view)s whose field %(column)s "
+"refers to the current record."
+msgstr ""
+
+#: ../pytis/presentation/references.py:489
+msgid "Record selection:"
+msgstr ""
+
+#: ../pytis/presentation/references.py:491
+msgid "Prefill:"
+msgstr ""
+
+#: ../pytis/presentation/spec.py:3138
+msgid "The value can only be entered when the record is inserted."
+msgstr ""
+
+#: ../pytis/presentation/spec.py:6337
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"
 "Please contact the access rights administrator."
 msgstr ""
+
+#, fuzzy
+#~ msgid "Description"
+#~ msgstr "Aktion"
 
 #~ msgid "Invalid date or time"
 #~ msgstr "Falsches Datum oder Zeit "
@@ -326,9 +673,6 @@ msgstr ""
 #~ msgid "Undo all changes"
 #~ msgstr "Alle durchgeführten Änderungen zurücksetzen."
 
-#~ msgid "Submit the form"
-#~ msgstr "Formular senden"
-
 #~ msgid "Reset"
 #~ msgstr "Ursprungswerte wiederherstellen"
 
@@ -341,10 +685,6 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Apply Filter"
-#~ msgstr "Datei"
-
-#, fuzzy
-#~ msgid "Profile"
 #~ msgstr "Datei"
 
 #, fuzzy
@@ -393,14 +733,6 @@ msgstr ""
 
 #, fuzzy
 #~ msgid "Instructions"
-#~ msgstr "Aktion"
-
-#, fuzzy
-#~ msgid "Selections"
-#~ msgstr "Aktion"
-
-#, fuzzy
-#~ msgid "Dictation"
 #~ msgstr "Aktion"
 
 #, fuzzy
