@@ -116,8 +116,7 @@ class References(object):
         'bindings': Reference.BINDING,
     }
 
-    def __init__(self, resolver=None):
-        self._resolver = resolver
+    def __init__(self):
         self._view_specs = {}
         self._references = []
 
@@ -125,9 +124,8 @@ class References(object):
         try:
             return self._view_specs[spec_name]
         except KeyError:
-            resolver = self._resolver or pytis.config.resolver
             try:
-                view_spec = resolver.get(spec_name, 'view_spec')
+                view_spec = pytis.config.resolver.get(spec_name, 'view_spec')
             except pytis.util.ResolverError:
                 view_spec = None
             except Exception:
@@ -276,7 +274,7 @@ class References(object):
         return self._references
 
 
-def plain_text(text, spec_name=None, resolver=None):
+def plain_text(text, spec_name=None):
     """Return help text with references replaced by plain text titles.
 
     Intended for displaying help texts outside the help (tooltips, status
@@ -286,16 +284,14 @@ def plain_text(text, spec_name=None, resolver=None):
       text (Optional[str]): The help text (returned unchanged when empty).
       spec_name (Optional[str]): Name of the specification whose help text it
         is, see `References.resolve()`.
-      resolver (Optional[pytis.util.Resolver]): Resolver of the specification
-        names, `pytis.config.resolver` by default.
 
     """
     if not text or '`' not in text:
         return text
-    return References(resolver=resolver).plain_text(text, spec_name)
+    return References().plain_text(text, spec_name)
 
 
-def formatted_text(text, spec_name=None, resolver=None, width=60, max_lines=None):
+def formatted_text(text, spec_name=None, width=60, max_lines=None):
     """Return help text formatted as plain text for display outside the help.
 
     The text is parsed as LCG structured text and exported into plain text
@@ -308,8 +304,6 @@ def formatted_text(text, spec_name=None, resolver=None, width=60, max_lines=None
       text (str): The help text.
       spec_name (Optional[str]): Name of the specification whose help text it
         is, see `References.resolve()`.
-      resolver (Optional[pytis.util.Resolver]): Resolver of the specification
-        names, `pytis.config.resolver` by default.
       width (int): Maximal line width in characters.
       max_lines (Optional[int]): The text is shortened to given number of
         lines when longer (the last line ends with an ellipsis).
@@ -321,7 +315,7 @@ def formatted_text(text, spec_name=None, resolver=None, width=60, max_lines=None
 
     """
     import lcg
-    references = References(resolver=resolver)
+    references = References()
     complete = [not any(isinstance(part, Reference) and not part.error
                         for part in references.split(text, spec_name))]
 

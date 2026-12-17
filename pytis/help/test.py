@@ -130,7 +130,7 @@ def test_screenshot_recipes(tmp_path):
 class TestReferences(object):
 
     @pytest.fixture
-    def references(self):
+    def references(self, monkeypatch):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
         import pytis.util
@@ -154,7 +154,8 @@ class TestReferences(object):
                     return specs[name]
                 except KeyError:
                     raise pytis.util.ResolverError(name)
-        return References(resolver=Resolver())
+        monkeypatch.setattr(pytis.config, 'resolver', Resolver())
+        return References()
 
     @pytest.mark.parametrize(('source', 'spec_name', 'result'), (
         ('misc.Invoices', None, ('misc.Invoices', 'view', None, 'Invoices')),
@@ -216,8 +217,7 @@ class TestReferences(object):
                 '>> .tip\nPay in time.\n<<\n\n'
                 '  * first item which is long enough to be wrapped onto the next line\n'
                 '  * second\n')
-        result, complete = formatted_text(text, 'misc.Invoices', width=40,
-                                          resolver=references._resolver)
+        result, complete = formatted_text(text, 'misc.Invoices', width=40)
         assert result == ('The “Date” of payment.\n'
                           '\n'
                           'Tip: Pay in time.\n'
@@ -228,6 +228,5 @@ class TestReferences(object):
         assert complete is False  # Contains a reference.
         assert formatted_text('Plain text.', width=40) == ('Plain text.', True)
         assert formatted_text('[http://www.example.com Link] text.') == ('Link text.', False)
-        assert formatted_text(text, 'misc.Invoices', width=40, max_lines=3,
-                              resolver=references._resolver) == (
+        assert formatted_text(text, 'misc.Invoices', width=40, max_lines=3) == (
             'The “Date” of payment.\n\nTip: Pay in time. …', False)

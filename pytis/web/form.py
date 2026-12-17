@@ -159,8 +159,7 @@ class Form(lcg.Content):
         # Return help text with references replaced by titles, see pytis.help.references.
         if not text:
             return text
-        return pytis.presentation.references.plain_text(text, self._name,
-                                                        resolver=self._row.resolver())
+        return pytis.presentation.references.plain_text(text, self._name)
 
     def _export_body(self, context):
         return []
