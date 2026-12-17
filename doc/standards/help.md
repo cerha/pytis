@@ -25,7 +25,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstring of the specification | Description of the view.  The first paragraph is a brief summary (what the view shows and what it is for), the following paragraphs the detailed description (how to work with it, processes, relations to other views). |
 | `Field(descr=...)` | Meaning of the field and how to fill it in.  The tooltip displays the beginning of the text formatted as plain text (about 20 lines), the whole text is displayed by the field help dialog (click on the help icon or `Shift-F1`), so the beginning should be understandable alone. |
 | Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc.). |
-| `Action(descr=...)` | What the action does, its conditions and consequences. |
+| Docstring of the action handler or `Action(descr=...)` | What the action does, its conditions and consequences. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it. |
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Application help pages | Processes spanning several views (agendas), automation running in the background, the overall concepts of the application. *(planned)* |

@@ -519,9 +519,10 @@ class Action(object):
           id (str): Action identifier.  It must be unique among all objects
             identifiers within a given form.
           title (str): Action title displayed in the user interface.
-          descr (str): Brief textual description of the action to be displayed
-            in the user interface (for example as a tooltip).  Should be more
-            descriptive than title, but should not exceed one or two sentences.
+          descr (str): Description of the action for the user (LCG structured
+            text) displayed in the help and in tooltips (the beginning of the
+            text).  The help of the handler function defined by `help()` or its
+            docstring is used when not given.
           handler: Callable object implementing the action.  This argument is
             only applicable for wx forms (fat client).  Web interface (based on
             Wiking) implements actions as Wiking module's methods of the name
@@ -598,7 +599,7 @@ class Action(object):
         self._enabled = enabled
         self._visible = visible
         self._access_groups = access_groups
-        self._descr = descr
+        self._descr = descr if descr is not None else _function_help(handler)
         self._hotkey = hotkey
         self._icon = icon
         self._kwargs = kwargs or kwargs_

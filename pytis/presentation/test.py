@@ -1564,6 +1564,20 @@ class TestHelp:
         assert pp.Field('a', editable=pp.Editable.ONCE).editable().function() is pp.once
         assert pp.Field('a', visible=False).visible() is False
 
+    def test_action_descr(self):
+        def handler(row):
+            """Docstring help."""
+
+        @pp.help('Decorator help.')
+        def handler2(row):
+            """Developer documentation."""
+
+        assert pp.Action('a', 'A', handler).descr() == 'Docstring help.'
+        assert pp.Action('a', 'A', handler2).descr() == 'Decorator help.'
+        assert pp.Action('a', 'A', handler, descr='Explicit.').descr() == 'Explicit.'
+        assert pp.Action('a', 'A', lambda row: None).descr() is None
+        assert pp.Action('a', 'A').descr() is None
+
     def test_specification_help(self):
         class Base(pp.Specification):
             """Docstring help."""

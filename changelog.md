@@ -118,6 +118,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   help also says automatically that a field is mandatory, can't be edited
   or takes its value from a codebook (`CbComputer`), see
   [`field_help()`](pytis/presentation/references.py).
+- The description of an action defaults to the help of its handler
+  function (its docstring or the decorator `help()`).
 
 ### Common
 - Requires LCG 0.9.6 under Python 3.
