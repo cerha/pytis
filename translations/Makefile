@@ -34,13 +34,15 @@ ifeq ($(MAKECMDGOALS),extract)
 # we define the recognized keywords explicitly.
 keywords := --no-default-keywords -k _ -k N_ -k ngettext:1,2 -k pgettext:1c,2
 
-pytis-data.pot: $(foreach dir, data presentation help, $(shell find ../pytis/$(dir) -name "*.py"))
-pytis-defs.pot: $(foreach dir, defs cms, $(shell find ../pytis/$(dir) -name "*.py"))
-pytis-web.pot:  $(shell find ../pytis/web -name "*.py") \
-		$(shell find ../javascript -name "*.js")
-pytis-wx.pot:   $(foreach dir, form util extensions output remote, \
-	   	  $(shell find ../pytis/$(dir) -name "*.py"))
-pytis-demo.pot: $(shell find ../pytis/demo -name "*.py") ../pytis/dbdefs/demo.py
+# Find the source files matching pattern $(2) in directories $(1), ignoring the
+# lock files of Emacs ('.#name' symbolic links to nonexistent targets).
+sources = $(shell find $(1) -name '$(strip $(2))' ! -name '.\#*')
+
+pytis-data.pot: $(call sources, $(addprefix ../pytis/, data presentation help), *.py)
+pytis-defs.pot: $(call sources, $(addprefix ../pytis/, defs cms), *.py)
+pytis-web.pot:  $(call sources, ../pytis/web, *.py) $(call sources, ../javascript, *.js)
+pytis-wx.pot:   $(call sources, $(addprefix ../pytis/, form util extensions output remote), *.py)
+pytis-demo.pot: $(call sources, ../pytis/demo, *.py) ../pytis/dbdefs/demo.py
 $(pot_files):
 	pybabel extract -F babel.cfg --add-comments=Translators: $(keywords) -s $(sort $^) -o $@
 
