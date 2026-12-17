@@ -157,6 +157,40 @@ their recipes.  The export reports missing images as warnings.  A change
 of the look of the user interface is checked against the screenshots and
 the screenshots showing it are regenerated in the same commit.
 
+**Export**
+
+The help is exported by `python -m pytis.help`, run in the same
+environment and the same way as the application (with its `PYTHONPATH`
+and `PYTIS_TRANSLATION_PATH`), as it runs the application without showing
+any windows and connects to its database.  The export into Markdown
+requires Python 3.
+
+    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME]
+    python -m pytis.help --config=config.py references [--spec NAME] [--all]
+    python -m pytis.help --config=config.py html NAME
+
+- `markdown` exports the help into Markdown files in the given directory.
+  `--spec` exports only the pages of given specifications (may be
+  repeated).
+- `references` checks the references, see above.
+- `html` prints the help page of a specification as displayed by the help
+  browser.
+
+The exported directory contains `index.md` (the application menu with
+links to the help pages of the specifications), `spec/` (a page for each
+specification with its description, fields, profiles, actions, side forms
+and access rights), `pytis/` (the Pytis user guide) and `img/` (images).
+The links between the pages are relative, so the directory may be moved
+or handed over to an AI as a whole.  The existing files are overwritten,
+but no files are removed, so a clean export needs an empty directory.
+
+The export covers all specifications reachable from the menu returned by
+`pytis.presentation.Application.help_menu()` (the union of the menus of
+all user roles in applications where they differ) together with their
+side forms, codebooks and links, regardless of the access rights of the
+user running the export.  Both `markdown` and `references` exit with a
+nonzero status when invalid references are found.
+
 **Terminology of the user interface**
 
 The application help refers to the operations of the user interface by the
