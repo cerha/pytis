@@ -9,6 +9,9 @@
 # which make would consider up to date on the next run.
 .DELETE_ON_ERROR:
 
+# TODO: Rename pytis-data to pytis-common (or pytis-core).  It is the domain of
+# the texts common to all user interfaces (data, presentation, help), not only
+# of the data layer.
 domains := pytis-data pytis-defs pytis-web pytis-wx pytis-demo
 web_domains := pytis-data pytis-web
 mo_dir := ../pytis/assets/translations
@@ -31,11 +34,11 @@ ifeq ($(MAKECMDGOALS),extract)
 # we define the recognized keywords explicitly.
 keywords := --no-default-keywords -k _ -k N_ -k ngettext:1,2 -k pgettext:1c,2
 
-pytis-data.pot: $(foreach dir, data presentation, $(shell find ../pytis/$(dir) -name "*.py"))
+pytis-data.pot: $(foreach dir, data presentation help, $(shell find ../pytis/$(dir) -name "*.py"))
 pytis-defs.pot: $(foreach dir, defs cms, $(shell find ../pytis/$(dir) -name "*.py"))
 pytis-web.pot:  $(shell find ../pytis/web -name "*.py") \
 		$(shell find ../javascript -name "*.js")
-pytis-wx.pot:   $(foreach dir, form util extensions output help remote, \
+pytis-wx.pot:   $(foreach dir, form util extensions output remote, \
 	   	  $(shell find ../pytis/$(dir) -name "*.py"))
 pytis-demo.pot: $(shell find ../pytis/demo -name "*.py") ../pytis/dbdefs/demo.py
 $(pot_files):

@@ -51,7 +51,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import References, field_help
 
-_ = translations('pytis-wx')
+_ = translations('pytis-data')
 
 unistr = type(u'')  # Python 2/3 transition hack.
 

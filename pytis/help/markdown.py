@@ -38,7 +38,7 @@ from pytis.util import log, OPERATIONAL, translations
 
 from .help import SpecHelpGenerator
 
-_ = translations('pytis-wx')
+_ = translations('pytis-data')
 
 
 class MarkdownExporter(lcg.MarkdownExporter):
