@@ -2,39 +2,52 @@
 /*csslint ids:false */
 #body {
     font-size: 16px;
-    font-family: helvetica, arial, sans-serif;
 }
 
-/* The menu stays in place and scrolls separately from the page content. */
+/* The menu is a panel along the whole left side of the window.  It stays in
+   place and scrolls separately from the page content. */
 #menu {
     box-sizing: border-box;
     position: fixed;
-    top: 8px;
-    bottom: 8px;
-    left: 8px;
-    width: 230px;
-    padding-right: 8px;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 240px;
+    background-color: #f6f7f8;
+    border-right: 1px solid #e6e6e6;
     overflow-y: auto;
     /* Don't pass the scrolling to the page when the menu reaches its end. */
     overscroll-behavior: contain;
 }
 #menu .menu-panel  {
     position: relative;
-    border: 1px solid #888;
-    border-radius: 3px;
+    padding: 8px 0;
+    font-size: .9375em;
 }
 #menu .menu-heading {
     margin: 0;
-    font-weight: bold;
-    font-size: 1.1em;
-    padding: 0.1em 0.2em;
-    background-color: #ccc;
-    border-bottom: 1px solid #888;
+    font-size: .85em;
+    color: #666;
+    padding: .4em .8em .2em .8em;
+}
+#menu .foldable-tree-widget .item {
+    color: #333;
+}
+#menu .foldable-tree-widget .item:hover .label {
+    background-color: rgba(0, 0, 0, .05);
+}
+/* The current page is marked by a line on the left side of its label. */
+#menu .foldable-tree-widget .current .label,
+#menu .foldable-tree-widget .current:hover .label {
+    background-color: #e3eefa;
+    box-shadow: inset 3px 0 #1a5fa8;
+    border-radius: 0 4px 4px 0;
+    padding-left: .4em;
 }
 #menu .toggle-menu-expansion {
     position: absolute;
-    top: 7px;
-    right: 5px;
+    top: 11px;
+    right: 8px;
 }
 
 #heading,
@@ -45,34 +58,68 @@
 /* Leave space for the menu (not present in the field help dialog). */
 #menu ~ #heading,
 #menu ~ #content {
-    margin-left: 230px;
+    margin-left: 240px;
+    padding-left: 24px;
 }
 
 /* Limit the width of the text for readability.  The images are not limited
    by the text width (they may overflow the paragraph), so they get larger
    when the window is enlarged (up to their natural size). */
 #content p, #content ul, #content ol, #content dl, #content pre, #content table,
-#content .admonition {
+#content .admonition, #content .table-of-contents {
     max-width: 45em;
+}
+#content .table-of-contents {
+    box-sizing: border-box;
 }
 /* Shrink the screenshots to the width of the window (without the menu, with
    a reserve for the scroll bar). */
 #content img.lcg-image {
     max-width: calc(100vw - 48px);
     height: auto;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
 }
 #menu ~ #content img.lcg-image {
-    max-width: calc(100vw - 278px);
+    max-width: calc(100vw - 304px);
 }
-
-h1 { font-size: 2em; }
-h2 { font-size: 1.7em; }
-h3 { font-size: 1.4em; }
-h4 { font-size: 1.2em; }
-h5,h6,h7,h8,h9 { font-size: 1.1em; }
 
 .table-of-contents {
     clear: none;
+}
+/* The chapters of the page (fields, actions etc.) are separated by lines. */
+#content .section-heading.section-level-2 {
+    max-width: 45em;
+    border-top: 1px solid #e6e6e6;
+    margin-top: 2em;
+}
+#content .section-heading.section-level-2 h2 {
+    margin-top: .8em;
+}
+/* Leave some space above the heading when navigating to a section. */
+#content section {
+    scroll-margin-top: 8px;
+}
+/* The items of the chapters (fields, actions etc.) are subsections with
+   modest headings. */
+#content .section-heading.section-level-3 h3 {
+    font-size: 1em;
+    margin: 1.2em 0 .25em 0;
+}
+#content .section-content.section-level-3 > .section-content-wrapper > :first-child {
+    margin-top: 0;
+}
+.help-items dl {
+    margin: 0;
+}
+.help-items dt {
+    margin-bottom: .25em;
+}
+.help-items dd {
+    margin: 0 0 1.2em 0;
+}
+.help-items dd > :first-child {
+    margin-top: 0;
 }
 /* A link to the help of a related view displayed as an icon after the title
    (such as of a side form). */
@@ -84,9 +131,4 @@ a .open-link-icon {
 .foldable-tree-widget li .icon {
     position: relative;
     top: 2px;
-}
-
-code {
-    background-color: #ddd;
-    padding: 3px;
 }

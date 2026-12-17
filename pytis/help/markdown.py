@@ -110,9 +110,15 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         # The placeholder for missing descriptions is just noise in the export.
         return default or ''
 
-    def _spec_title_link(self, spec_name, title):
-        # The title itself is the link (an icon makes no sense in Markdown).
-        return self._spec_link(spec_name, title)
+    def _item(self, anchor, title, content, properties=(), spec_name=None):
+        # The properties are described by sentences, links to the item itself
+        # make no sense in Markdown and the title itself links to the related
+        # view (an icon makes no sense in Markdown).
+        return lcg.Section(title, lcg.coerce(content), id=anchor,
+                           heading=self._spec_link(spec_name, title) if spec_name else None)
+
+    def _field_properties(self, field):
+        return ()
 
     def _details(self, content):
         # Markdown can't collapse content, the details just follow the description.

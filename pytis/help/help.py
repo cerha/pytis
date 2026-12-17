@@ -49,7 +49,9 @@ from pytis.api import app
 
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
-from pytis.presentation.references import References, binding_help, field_help
+from pytis.presentation.references import (
+    References, binding_help, field_help, field_properties,
+)
 
 _ = translations('pytis-data')
 
@@ -360,15 +362,6 @@ class HelpGenerator(object):
         except pytis.util.ResolverError:
             return spec_name
 
-    def _spec_title_link(self, spec_name, title):
-        """Return the title followed by an icon linking to the help of given specification."""
-        return lcg.Container((
-            lcg.TextContent(title + ' '),
-            lcg.link('help:spec/%s' % spec_name,
-                     lcg.HtmlContent('<span class="icon open-link-icon"></span>'),
-                     descr=_("Help of the view %s") % self._spec_title(spec_name)),
-        ))
-
     def _spec_link(self, spec_name, title=None):
         return lcg.link('help:spec/%s' % spec_name, title or self._spec_title(spec_name))
 
@@ -386,6 +379,32 @@ class HelpGenerator(object):
         if not text:
             return text
         return lcg.Container(lcg.Parser().parse(self._references.lcg_text(text, spec_name)))
+
+    def _item(self, anchor, title, content, properties=(), spec_name=None):
+        """Return an item of a help page chapter (a field, an action...) as a section.
+
+        Arguments:
+          anchor (str): Identifier of the section (to refer to the item).
+          title (str): The title of the item.
+          content: The description of the item (anything accepted by `lcg.coerce()`).
+          properties (Sequence[str]): Labels of the properties of the item
+            displayed after the title (see `field_properties()`).
+          spec_name (Optional[str]): Name of the specification of a related view
+            (such as of a side form) linked from the title.
+
+        """
+        labels = list(properties)
+        if spec_name:
+            labels.insert(0, lcg.link(
+                'help:spec/%s' % spec_name,
+                lcg.HtmlContent('<span class="icon open-link-icon"></span>'),
+                descr=_("Help of the view %s") % self._spec_title(spec_name),
+            ))
+        return lcg.Section(title, lcg.coerce(content), id=anchor, labels=labels)
+
+    def _field_properties(self, field):
+        # Return the property labels of a field displayed next to its label.
+        return field_properties(field)
 
     def _details(self, content):
         # Return the details of a field description (initially collapsed).
@@ -413,7 +432,7 @@ class HelpGenerator(object):
             return label
 
         def field_description(f):
-            descr, details = field_help(f, spec_name)
+            descr, details = field_help(f, spec_name, properties=not self._field_properties(f))
             result = self._text(self._description('field', spec_name, f.id(), descr), spec_name)
             if details:
                 result = (result, self._details(self._text(details, spec_name)))
@@ -429,33 +448,36 @@ class HelpGenerator(object):
         def text(kind, identifier, default):
             return self._text(self._description(kind, spec_name, identifier, default), spec_name)
 
+        def items(items):
+            # The items of the access rights below are displayed as separate blocks.
+            return lcg.Container(lcg.dl(items), name='help-items')
+
         content = lcg.Container(
-            [lcg.TableOfContents(title=_("Contents"))] + [
+            # The overview and the description of the view follow the page
+            # title directly, the table of contents serves the reference part.
+            [x for x in (text('description', None, view_spec.description()),
+                         text('help', None, view_spec.help())) if x] +
+            [lcg.TableOfContents(title=_("Contents"), foldable=1)] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
-                    (_("Overview"), lambda x: x,
-                     text('description', None, view_spec.description())),
-                    (_("Description"), lambda x: x,
-                     text('help', None, view_spec.help())),
-                    (_("Form fields"), lcg.dl,
-                     [(lcg.Anchor('field-' + f.id(), label), field_description(f))
+                    (_("Form fields"), lambda x: x,
+                     [self._item('field-' + f.id(), label, field_description(f),
+                                 self._field_properties(f))
                       for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
                                              key=lambda x: x[0])]),
-                    (_("Profiles"), lcg.dl,
-                     [(lcg.Anchor('profile-' + p.id(), p.title()),
-                       text('profile', p.id(), p.descr()))
+                    (_("Profiles"), lambda x: x,
+                     [self._item('profile-' + p.id(), p.title(), text('profile', p.id(), p.descr()))
                       for p in view_spec.profiles().unnest()]),
-                    (_("Context menu actions"), lcg.dl,
-                     [(lcg.Anchor('action-' + a.id(), a.title()),
-                       (text('action', a.id(), a.descr()),
-                        (' ', _("Access Rights"), ': ', ', '.join(a.access_groups()))
-                        if a.access_groups() else ''))
-                      for a in view_spec.actions(unnest=True)]),
-                    (_("Side forms"), lcg.dl,
-                     [(lcg.Container((lcg.Anchor('binding-' + b.id()),
-                                      self._spec_title_link(b.name(), b.title()))),
-                       binding_description(b))
+                    (_("Context menu actions"), lambda x: x,
+                     [self._item('action-' + a.id(), a.title(), (
+                         text('action', a.id(), a.descr()),
+                         lcg.p(_("Access Rights"), ': ', ', '.join(a.access_groups()))
+                         if a.access_groups() else None,
+                     )) for a in view_spec.actions(unnest=True)]),
+                    (_("Side forms"), lambda x: x,
+                     [self._item('binding-' + b.id(), b.title(), binding_description(b),
+                                 spec_name=b.name())
                       for b in view_spec.bindings() if b.name()]),
-                    (_("Access Rights"), lcg.dl,
+                    (_("Access Rights"), items,
                      self._access_rights(spec_name, view_spec)),
                 ) if content
             ],

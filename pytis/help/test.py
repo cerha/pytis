@@ -253,6 +253,12 @@ class TestReferences(object):
         assert text(pp.Field('a', editable=pp.once)) == (
             '*Availability:* The value can only be entered when the record is inserted.'
         )
+        # The properties displayed separately (see field_properties()) are left out.
+        assert field_help(pp.Field('a', descr='The field.', type=pd.String(not_null=True)),
+                          properties=False) == ('The field.', None)
+        assert field_help(pp.Field('a', editable=False), properties=False) == (None, None)
+        assert field_help(pp.Field('a', editable=pp.once), properties=False) == (None, None)
+        assert text(pp.Field('a', editable=lambda row: True), None) is None
         assert text(pp.Field('a', computer=lambda row: 1, visible=lambda row, date: True,
                              runtime_filter=date_filter, runtime_arguments=lambda row: {},
                              check=check)) == (
@@ -285,6 +291,21 @@ class TestReferences(object):
             '  * The context menu of the field opens the related record of the view '
             '“Customers”.'
         )
+
+    def test_field_properties(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_properties
+        assert field_properties(pp.Field('a')) == []
+        assert field_properties(pp.Field('a', type=pd.String(not_null=True))) == ['mandatory']
+        assert field_properties(pp.Field('a', type=pd.Boolean(not_null=True))) == []
+        assert field_properties(pp.Field('a', editable=False)) == ['read-only']
+        assert field_properties(pp.Field('a', editable=pp.once)) == ['insert only']
+        assert field_properties(pp.Field('a', type=pd.String(not_null=True),
+                                         codebook='misc.Customers')) == ['mandatory', 'codebook']
+        assert field_properties(pp.Field('a', computer=lambda row: 1, editable=False)) == [
+            'read-only', 'computed'
+        ]
 
     def test_binding_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
@@ -330,21 +351,28 @@ class TestReferences(object):
         # The constructor needs the application specification (for resource dirs).
         return cls.__new__(cls)
 
-    def test_spec_title_link(self, references):
-        content = self._generator(help.SpecHelpGenerator)._spec_title_link('misc.InvoiceItems',
-                                                                            'Items')
+    def test_item(self, references):
+        section = self._generator(help.SpecHelpGenerator)._item(
+            'binding-a', 'A', lcg.p('Text.'), ('mandatory',), spec_name='misc.InvoiceItems')
+        assert section.id() == 'binding-a'
+        assert section.title() == 'A'
         exporter = lcg.HtmlExporter()
-        context = exporter.context(lcg.ContentNode('test', content=content), 'en')
-        assert content.export(context) == (
-            'Items <a href="help:spec/misc.InvoiceItems" title="Help of the view Invoice items">'
+        context = exporter.context(lcg.ContentNode('test', content=section), 'en')
+        link, label = section.labels()
+        assert link.export(context) == (
+            '<a href="help:spec/misc.InvoiceItems" title="Help of the view Invoice items">'
             '<span class="icon open-link-icon"></span></a>'
         )
+        assert label == 'mandatory'
 
     @requires_markdown
-    def test_spec_title_link_markdown(self, references):
+    def test_item_markdown(self, references):
         import pytis.help.markdown
         generator = self._generator(pytis.help.markdown.MarkdownHelpGenerator)
-        link = generator._spec_title_link('misc.InvoiceItems', 'Items')
+        section = generator._item('binding-a', 'A', lcg.p('Text.'), ('mandatory',),
+                                  spec_name='misc.InvoiceItems')
+        assert section.labels() == ()
+        link = section.heading().content()[0]
         assert isinstance(link, lcg.Link)
         assert link.target(None).uri() == 'help:spec/misc.InvoiceItems'
 

@@ -285,7 +285,51 @@ def plain_text(text, spec_name=None):
     return References().plain_text(text, spec_name)
 
 
-def field_help(field, spec_name=None):
+def _mandatory(field):
+    # Return true if the user must fill in the field.
+    import pytis.data
+    ftype = field.type()  # The type class or instance (if given).
+    if isinstance(ftype, pytis.data.Type):
+        not_null, ftype = ftype.not_null(), ftype.__class__
+    else:
+        not_null = field.type_kwargs().get('not_null', False)
+    # A boolean field always has a value, a serial is assigned automatically.
+    return bool(not_null and field.computer() is None and field.editable() is not False and
+                not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean))))
+
+
+def _insert_only(field):
+    # Return true if the field can only be edited when inserting a record.
+    import pytis.presentation
+    editable = field.editable()
+    return (isinstance(editable, pytis.presentation.Computer) and
+            editable.function() is pytis.presentation.once)
+
+
+def field_properties(field):
+    """Return brief labels of the basic properties of a field for the user.
+
+    Returns a list of translated labels of the properties which apply to the
+    field: mandatory, read-only (can not be edited at all), insert only (can
+    only be edited when inserting a record), codebook (the value is selected
+    from a codebook) and computed (the value is computed).  The help page
+    displays them next to the field label (see the argument 'properties' of
+    `field_help()`).
+
+    Arguments:
+      field (pytis.presentation.Field): The field specification.
+
+    """
+    return [label for label, condition in (
+        (_("mandatory"), _mandatory(field)),
+        (_("read-only"), field.editable() is False),
+        (_("insert only"), _insert_only(field)),
+        (_("codebook"), field.codebook() is not None),
+        (_("computed"), field.computer() is not None),
+    ) if condition]
+
+
+def field_help(field, spec_name=None, properties=True):
     """Return the help of a field as a pair of LCG structured texts.
 
     Returns a pair (descr, details), where 'descr' is the field description
@@ -295,8 +339,9 @@ def field_help(field, spec_name=None):
     editability, visibility, codebook selection restriction and integrity
     check and from texts generated automatically from the specification (a
     value taken from a codebook, a field which can not be edited, the related
-    views: the codebook and the links of the field).  Each computer description forms a paragraph starting with
-    a label of the property it describes.
+    views: the codebook and the links of the field).  Each computer
+    description forms a paragraph starting with a label of the property it
+    describes.
 
     The texts are returned with references unresolved (to be processed by
     `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed).
@@ -306,10 +351,13 @@ def field_help(field, spec_name=None):
       field (pytis.presentation.Field): The field specification.
       spec_name (Optional[str]): Name of the specification containing the
         field (needed to describe the codebook of a 'CbComputer' fully).
+      properties (bool): If false, the texts saying that the field is
+        mandatory, read-only or editable only when inserting a record are left
+        out, as these properties are displayed separately (see
+        `field_properties()`).
 
     """
     import pytis.presentation
-    import pytis.data
     references = References()
 
     def descr(computer):
@@ -352,14 +400,7 @@ def field_help(field, spec_name=None):
     details = []
     computer = field.computer()
     editable = field.editable()
-    ftype = field.type()  # The type class or instance (if given).
-    if isinstance(ftype, pytis.data.Type):
-        not_null, ftype = ftype.not_null(), ftype.__class__
-    else:
-        not_null = field.type_kwargs().get('not_null', False)
-    if (not_null and computer is None and editable is not False and
-            not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean)))):
-        # A boolean field always has a value, a serial is assigned automatically.
+    if properties and _mandatory(field):
         descriptions.append(_("The field is mandatory."))
     if isinstance(computer, pytis.presentation.CbComputer) and not computer.descr():
         computation = codebook_text(computer)
@@ -370,6 +411,7 @@ def field_help(field, spec_name=None):
     for label, text in (
             (_("Computation:"), computation),
             (_("Availability:"), (
+                None if not properties and (editable is False or _insert_only(field)) else
                 _("The value can not be changed.") if editable is False else
                 descr(editable)
             )),

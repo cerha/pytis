@@ -23,7 +23,7 @@ dependencies = [
     "cachetools",
     "future",
     "gnupg",
-    "lcg-framework>=0.9.6; python_version >= '3'",
+    "lcg-framework>=0.9.7; python_version >= '3'",
     "psycopg2-binary",
     "sqlalchemy>=1.4,<2.1",
     "standard-cgitb; python_version >= '3.13'",

@@ -127,6 +127,18 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Link`](pytis/presentation/spec.py).
 - The titles of side forms in the help pages are plain text followed by
   an icon linking to the help of the side form view.
+- The help pages have a new look: the chapters (fields, actions etc.) are
+  separated by lines, the labels of fields are followed by the labels of
+  their properties (mandatory, read-only, codebook etc., see
+  [`field_properties()`](pytis/presentation/references.py)) instead of the
+  sentences in the description and the navigation menu is a light panel
+  along the left side of the window.  The
+  overview and the description of a view follow the page title directly
+  (without headings), the table of contents only covers the chapters
+  below.  The items of the chapters (fields, actions etc.) are subsections,
+  so the table of contents can be expanded to navigate to them directly
+  (and so can screen readers by headings and the Markdown export has a
+  heading for each item).
 - The browser scrolls to the anchor of the current page also when the
   navigation comes from JavaScript (such as from a foldable table of
   contents), instead of reporting a missing page.
@@ -138,7 +150,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   function (its docstring or the decorator `help()`).
 
 ### Common
-- Requires LCG 0.9.6 under Python 3.
+- Requires LCG 0.9.7 under Python 3.
 - New decorator [`help()`](pytis/presentation/spec.py) defines the user
   help of a function (a computer, an action handler, a binding function)
   or a specification class instead of its docstring (where the text must be
