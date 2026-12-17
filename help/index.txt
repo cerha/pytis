@@ -1,0 +1,8 @@
+= Agendas =
+
+The agendas describe the work with the views of Pytis Demo which belong
+together:
+
+  * `invoicing` -- the customers, the invoices and their payments,
+  * `codebooks` -- the geographical codebooks used by other views,
+  * `files` -- storing files, images and URLs in the database.

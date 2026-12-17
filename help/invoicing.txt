@@ -1,0 +1,24 @@
+= Invoicing =
+
+The invoicing covers these views:
+
+  * `misc.Customers` -- the customers to whom the invoices are issued,
+  * `misc.Invoices` -- the invoices themselves,
+  * `misc.InvoiceItems` -- the items of the invoices.
+
+== Issuing an invoice ==
+
+Insert the customer in `misc.Customers` first, unless it is already there.
+Then insert a new invoice in `misc.Invoices`, select the customer in the field
+`misc.Invoices.customer_id` and fill in the items directly in the invoice form.
+The field `misc.Invoices.total` is computed from the items.
+
+== Payments ==
+
+When an invoice is paid, mark it by the action
+`misc.Invoices.actions.toggle_paid`.  Several selected invoices may be marked
+at once by `misc.Invoices.actions.mark_selected_paid`.  The overdue invoices
+are highlighted in the list of invoices.
+
+The codebook of countries of the customers is described in the agenda
+`codebooks`.

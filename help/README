@@ -6,4 +6,4 @@ configuration option help_dir is correctly set to the absolute path to this
 directory.
 
 The manual is distributed under the terms of the GNU Free Documentation
-License.  See the file fdl.txt for more information.
+License.  See the file LICENSE for more information.

@@ -1,0 +1,7 @@
+= Files =
+
+Pytis Demo stores files of several kinds in the database:
+
+  * `binary.BinaryData` -- arbitrary binary files,
+  * `binary.Images` -- images with their thumbnails,
+  * `misc.Files` -- files and URLs.

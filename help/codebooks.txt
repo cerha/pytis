@@ -1,0 +1,10 @@
+= Geographical codebooks =
+
+The codebooks of continents and countries are used by other views to select
+the country (such as the customers in the agenda `invoicing`):
+
+  * `cb.Continents` -- the continents with their islands in a side form,
+  * `cb.Countries` -- the countries with their codes.
+
+Each country belongs to a continent selected in the field
+`cb.Countries.continent`.

@@ -83,6 +83,17 @@ agendas.  Without the index, the agendas are ordered alphabetically.  The
 command `references` (see Export) reports the views of the menu which
 belong to no agenda and the agendas missing in the index.
 
+The directory `help/` of Pytis is both the Pytis user guide (`help/src`,
+`help/img`, the default of the configuration option `help_dir` and the
+assets of the package) and the application help directory of Pytis Demo
+(its `config.py` is in the root of Pytis), so it contains the agendas of
+the demo too.  The recipes of the screenshots (`help/screenshots.py`)
+belong to the user guide, but they are found as the screenshots of the
+application.  The two should be separated, such as into `help/pytis` and
+`help/demo` (or by moving the configuration of the demo), which concerns
+the default of `help_dir`, `make sync-assets`, the screenshot recipes and
+this documentation.  *(to do)*
+
 **What not to write**
 
 The help generator adds the following information automatically, so it is
