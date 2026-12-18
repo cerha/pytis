@@ -49,7 +49,7 @@ import unicodedata
 
 import pytis.util
 from pytis.util import (
-    EVENT, DEBUG, InvalidAccessError, LimitedCache, NotImplementedException, ProgramError,
+    DEBUG, InvalidAccessError, LimitedCache, NotImplementedException, ProgramError,
     find, log, object_2_5, sameclass, translations, xtuple,
 )
 from .types_ import DateTime, Number, Type, Value, WMValue
@@ -2359,28 +2359,24 @@ class DataFactory(object):
         _kwargs = copy.copy(self._kwargs)
         _kwargs.update(kwargs)
         cache = DataFactory._data_object_cache
-        cacheable = cache is not None
-        if cacheable:
+        # TODO: Stále ještě máme problém, nyní u validity_condition, takže
+        # cache zůstává vypnutá (klíč se ani nesestavuje).
+        if False and cache is not None:
             key = (self._class_, self._args, tuple(_kwargs.items()),)
             try:
-                {key: True}
+                hash(key)
             except TypeError:
-                cacheable = False
-                log(EVENT, "Non-cacheable data object cache key: %s" % (key,))
-        # TODO: Stále ještě máme problém, nyní u validity_condition
-        # if cacheable:
-        if False:
-            data_object = cache[key]
-            result = copy.copy(data_object)
-            for attr in result.__dict__.keys():
-                try:
-                    result.__dict__[attr] = copy.copy(result.__dict__[attr])
-                except Exception:
-                    pass
-            result.after_init()
-        else:
-            result = self._class_(*self._args, **_kwargs)
-        return result
+                log(DEBUG, "Non-cacheable data object cache key: %s" % (key,))
+            else:
+                result = copy.copy(cache[key])
+                for attr in result.__dict__.keys():
+                    try:
+                        result.__dict__[attr] = copy.copy(result.__dict__[attr])
+                    except Exception:
+                        pass
+                result.after_init()
+                return result
+        return self._class_(*self._args, **_kwargs)
 
     def access_rights(self):
         return self._kwargs.get('access_rights')
