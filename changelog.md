@@ -161,7 +161,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see
-  [`action_help()`](pytis/presentation/references.py).
+  [`action_help()`](pytis/presentation/references.py).  The functions
+  `enabled` of actions and the binding functions given as `Computer`
+  instances are described by their description or the fields they depend
+  on.
 
 ### Common
 - Requires LCG 0.9.7 under Python 3.

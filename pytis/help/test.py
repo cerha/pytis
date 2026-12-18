@@ -413,6 +413,11 @@ class TestReferences(object):
             'Only the unpaid items.\n\n'
             '*Prefill:* The price is prefilled.'
         )
+        assert binding_help(pp.Binding('b', 'B', 'misc.InvoiceItems', condition=condition,
+                                       enabled=pp.computer(lambda row, paid: True))) == (
+            None, '*Record selection:* Only the unpaid items.\n\n'
+            '*Availability:* Depends on the field `paid`.'
+        )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice_date')) == (
             '*Record selection:* The side form shows the records of the view “Invoice items” '
             'whose field “Invoice date” refers to the field “Date” of the current record.'
@@ -445,6 +450,12 @@ class TestReferences(object):
         assert action_help(pp.Action('a', 'A', handler, enabled=enabled)) == (
             'Prints the invoice.', '*Availability:* Only for unpaid invoices.'
         )
+        assert action_help(pp.Action('a', 'A', enabled=pp.computer(
+            lambda row, paid: not paid, descr='Only for unpaid invoices.'
+        ))) == (None, '*Availability:* Only for unpaid invoices.')
+        assert action_help(pp.Action('a', 'A', enabled=pp.computer(
+            lambda row, paid, total: not paid and total
+        ))) == (None, '*Availability:* Depends on the fields `paid`, `total`.')
 
     def _generator(self, cls):
         # The constructor needs the application specification (for resource dirs).

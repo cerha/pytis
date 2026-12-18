@@ -382,17 +382,7 @@ def field_help(field, spec_name=None, properties=True):
     references = References()
 
     def descr(computer):
-        # Return the description of the computer or name the fields it depends on.
-        if not isinstance(computer, pytis.presentation.Computer):
-            return None
-        if computer.descr():
-            return computer.descr()
-        depends = ['`%s`' % x for x in computer.depends() if x != field.id()]
-        if len(depends) == 1:
-            return _("Depends on the field %s.", depends[0])
-        elif depends:
-            return _("Depends on the fields %s.", ', '.join(depends))
-        return None
+        return _function_descr(computer, exclude=field.id())
 
     def values():
         # Return the list of the values of a fixed enumeration (their labels if possible).
@@ -483,21 +473,39 @@ def field_help(field, spec_name=None, properties=True):
             _concat(*details, separator='\n\n') if details else None)
 
 
+def _function_descr(function, exclude=None):
+    # Return the user help of a specification function or None.  The help of a
+    # 'Computer' is its description or, if not given, the list of the fields it
+    # depends on (except for the field 'exclude'), the help of a plain function
+    # is defined by help() or its docstring.
+    import pytis.presentation
+    from pytis.presentation.spec import _function_help
+    if not isinstance(function, pytis.presentation.Computer):
+        return _function_help(function)
+    if function.descr():
+        return function.descr()
+    depends = ['`%s`' % x for x in function.depends() if x != exclude]
+    if len(depends) == 1:
+        return _("Depends on the field %s.", depends[0])
+    elif depends:
+        return _("Depends on the fields %s.", ', '.join(depends))
+    return None
+
+
 def action_help(action):
     """Return the help of an action as a pair of LCG structured texts.
 
     Returns a pair (descr, details), where 'descr' is the action description
     (`Action.descr()`) and 'details' are the additional details composed from
     the help of the function 'enabled' defined by `pytis.presentation.help()`
-    or its docstring.  See also `field_help()`.
+    or its docstring (the description of a `Computer` or the fields it depends
+    on).  See also `field_help()`.
 
     Arguments:
       action (pytis.presentation.Action): The action specification.
 
     """
-    from pytis.presentation.spec import _function_help
-    enabled = action.enabled()
-    availability = _function_help(enabled) if callable(enabled) else None
+    availability = _function_descr(action.enabled())
     return (action.descr() or None,
             _concat('*', _("Availability:"), '* ', availability) if availability else None)
 
@@ -510,14 +518,14 @@ def binding_help(binding, spec_name=None):
     the relation of the side form records to the main form record generated
     from the binding column and from the help of the binding functions
     ('condition', 'arguments', 'prefill' and 'enabled') defined by
-    `pytis.presentation.help()` or their docstrings.  See also `field_help()`.
+    `pytis.presentation.help()` or their docstrings (the description of a
+    `Computer` or the fields it depends on).  See also `field_help()`.
 
     Arguments:
       binding (pytis.presentation.Binding): The binding specification.
       spec_name (Optional[str]): Name of the main form specification.
 
     """
-    from pytis.presentation.spec import _function_help
     references = References()
 
     def field(spec_name, field_id):
@@ -553,13 +561,12 @@ def binding_help(binding, spec_name=None):
                  "%(column)s refers to the current record.",
                  view=view, column=ref(name, column))
 
-    enabled = binding.enabled()
     details = []
     for label, texts in (
-            (_("Record selection:"), (relation(), _function_help(binding.condition()),
-                                      _function_help(binding.arguments()))),
-            (_("Prefill:"), (_function_help(binding.prefill()),)),
-            (_("Availability:"), (_function_help(enabled) if callable(enabled) else None,)),
+            (_("Record selection:"), (relation(), _function_descr(binding.condition()),
+                                      _function_descr(binding.arguments()))),
+            (_("Prefill:"), (_function_descr(binding.prefill()),)),
+            (_("Availability:"), (_function_descr(binding.enabled()),)),
     ):
         texts = [text for text in texts if text]
         if texts:
