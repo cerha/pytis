@@ -48,7 +48,7 @@ _ = pytis.util.translations('pytis-wx')
 
 
 DEFAULT_KEYMAP = (
-    ('F1', Command(Application.help, topic='pytis')),
+    ('F1', Command(Application.help, uri='help:pytis')),
     ('Ctrl-g', Command(Application.stop)),
     ('Ctrl-Alt-Right', Command(Application.activate_next_form)),
     ('Ctrl-Alt-Left', Command(Application.activate_next_form, back=True)),
@@ -242,7 +242,7 @@ COMMAND_ICONS = (
 
 class UICommands(object):
     PYTIS_HELP = UICommand(
-        Command(Application.help, topic='pytis'),
+        Command(Application.help, uri='help:pytis'),
         _("User interface handbook"),
         _("Open the user's manual describing work with the application in general"))
     HELP = UICommand(

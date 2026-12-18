@@ -655,16 +655,16 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         else:
             label, help, spec_name = self._help_targets[field_id]
         if spec_name:
-            topic = 'spec/%s#field-%s' % (spec_name, field_id)
+            uri = 'help:spec/%s#field-%s' % (spec_name, field_id)
         else:
-            topic = None
-        if browser and topic:
-            pytis.form.app.help(topic)
+            uri = None
+        if browser and uri:
+            pytis.form.app.help(uri)
         else:
             pytis.form.app.run_dialog(FieldHelp, label or field_id,
                                       '\n\n'.join(text for text in help if text),
                                       spec_name=spec_name,
-                                      uri='help:' + topic if topic else None)
+                                      uri=uri)
 
     def _can_show_help(self, field_id=None, browser=False):
         if field_id is None or field_id not in self._help_targets:

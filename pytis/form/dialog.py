@@ -69,11 +69,11 @@ class Dialog(KeyHandler, CommandHandler, object):
     created at that point.  Those are created by calling `run` on the instance.
 
     """
-    _HELP_TOPIC = None
-    """Identifier of the page of the Pytis user guide describing the dialog.
+    _HELP_URI = 'help:pytis'
+    """URI of the page of the Pytis user guide describing the dialog.
 
-    The command `help` (F1 in the dialog) opens the given page or the whole
-    guide if None.
+    The command `help` (F1 in the dialog) opens the given page (the whole
+    guide by default).
 
     """
 
@@ -108,7 +108,7 @@ class Dialog(KeyHandler, CommandHandler, object):
 
     @Command.define
     def help(self):
-        pytis.form.app.help('pytis/' + self._HELP_TOPIC if self._HELP_TOPIC else 'pytis')
+        pytis.form.app.help(self._HELP_URI)
 
 
 class GenericDialog(Dialog):
