@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:57+0100\n"
+"POT-Creation-Date: 2026-12-18 17:58+0100\n"
 "PO-Revision-Date: 2026-06-25 13:14+0200\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
 "Language: cs\n"
@@ -123,11 +123,11 @@ msgid "Commands"
 msgstr "Příkazy"
 
 #: ../pytis/form/application.py:438 ../pytis/form/application.py:441
-#: ../pytis/form/application.py:1250
+#: ../pytis/form/application.py:1258
 msgid "Help"
 msgstr "Nápověda"
 
-#: ../pytis/form/application.py:571 ../pytis/form/application.py:2729
+#: ../pytis/form/application.py:571 ../pytis/form/application.py:2737
 msgid "Password"
 msgstr "Heslo"
 
@@ -240,7 +240,7 @@ msgstr "Formulář \"%s\" nalezen mezi otevřenými okny."
 msgid "Form creation failed: %s"
 msgstr "Formulář se nepodařilo vytvořit: %s"
 
-#: ../pytis/form/application.py:1504
+#: ../pytis/form/application.py:1512
 msgid ""
 "This operation requires remote client connection which is currently not "
 "available.\n"
@@ -254,192 +254,192 @@ msgstr ""
 "indikátoru stavu spojení ve stavové řádce.\n"
 "Operace bude nyní zrušena."
 
-#: ../pytis/form/application.py:1531
+#: ../pytis/form/application.py:1539
 msgid "Protocol"
 msgstr "Protokol"
 
-#: ../pytis/form/application.py:1532
+#: ../pytis/form/application.py:1540
 msgid "Client version"
 msgstr "Verze klienta"
 
-#: ../pytis/form/application.py:1533
+#: ../pytis/form/application.py:1541
 msgid "Client OS"
 msgstr "OS klienta"
 
-#: ../pytis/form/application.py:1535
+#: ../pytis/form/application.py:1543
 msgid "Backend"
 msgstr "Backend"
 
-#: ../pytis/form/application.py:1536
+#: ../pytis/form/application.py:1544
 msgid "Remote display"
 msgstr "Vzdálený displej"
 
-#: ../pytis/form/application.py:1537
+#: ../pytis/form/application.py:1545
 msgid "X2Go session ID"
 msgstr "ID sezení X2Go"
 
-#: ../pytis/form/application.py:1538
+#: ../pytis/form/application.py:1546
 msgid "X2Go version"
 msgstr "Verze X2Go"
 
-#: ../pytis/form/application.py:1539
+#: ../pytis/form/application.py:1547
 msgid "Local Python version"
 msgstr "Místní verze Pythonu"
 
-#: ../pytis/form/application.py:1540
+#: ../pytis/form/application.py:1548
 msgid "Remote Python version"
 msgstr "Vzdálená verze Pythonu"
 
-#: ../pytis/form/application.py:1541
+#: ../pytis/form/application.py:1549
 msgid "Local RPyC version"
 msgstr "Místní verze RPyC"
 
-#: ../pytis/form/application.py:1544
+#: ../pytis/form/application.py:1552
 msgid "Remote RPyC version"
 msgstr "Vzdálená verze RPyC"
 
-#: ../pytis/form/application.py:1555
+#: ../pytis/form/application.py:1563
 msgid "N/A"
 msgstr "N/A"
 
-#: ../pytis/form/application.py:1557
+#: ../pytis/form/application.py:1565
 msgid "Running locally."
 msgstr "Lokální spuštění."
 
-#: ../pytis/form/application.py:1560 ../pytis/form/dialog.py:157
+#: ../pytis/form/application.py:1568 ../pytis/form/dialog.py:157
 #: ../pytis/form/form.py:3717
 msgid "Ok"
 msgstr "Ok"
 
-#: ../pytis/form/application.py:1562
+#: ../pytis/form/application.py:1570
 msgid "Connected."
 msgstr "Spojeno."
 
-#: ../pytis/form/application.py:1565 ../pytis/form/application.py:1905
+#: ../pytis/form/application.py:1573 ../pytis/form/application.py:1913
 #: ../pytis/form/dialog.py:481
 msgid "Error"
 msgstr "Chyba"
 
-#: ../pytis/form/application.py:1569
+#: ../pytis/form/application.py:1577
 msgid "Connection lost."
 msgstr "Spojení ztraceno."
 
-#: ../pytis/form/application.py:1569
+#: ../pytis/form/application.py:1577
 #, python-format
 msgid "Last available: %s"
 msgstr "Naposledy k dispozici: %s"
 
-#: ../pytis/form/application.py:1571
+#: ../pytis/form/application.py:1579
 msgid "Connection not established."
 msgstr "Spojení nebylo navázáno."
 
-#: ../pytis/form/application.py:1572
+#: ../pytis/form/application.py:1580
 msgid "Not available"
 msgstr "Není k dispozici"
 
-#: ../pytis/form/application.py:1577
+#: ../pytis/form/application.py:1585
 #, python-format
 msgid "Username: %s"
 msgstr "Uživatelské jméno: %s"
 
-#: ../pytis/form/application.py:1578
+#: ../pytis/form/application.py:1586
 #, python-format
 msgid "Database name: %s"
 msgstr "Název databáze: %s"
 
-#: ../pytis/form/application.py:1579
+#: ../pytis/form/application.py:1587
 #, python-format
 msgid "Database host: %s"
 msgstr "Databázový server: %s"
 
-#: ../pytis/form/application.py:1592
+#: ../pytis/form/application.py:1600
 msgid "List position"
 msgstr "Pozice v seznamu"
 
-#: ../pytis/form/application.py:1594
+#: ../pytis/form/application.py:1602
 msgid "User and database parameters"
 msgstr "Uživatel a databázové parametry"
 
-#: ../pytis/form/application.py:1596
+#: ../pytis/form/application.py:1604
 msgid "Remote communication status"
 msgstr "Stav vzdálené komunikace"
 
-#: ../pytis/form/application.py:1622 ../pytis/remote/remote.py:533
+#: ../pytis/form/application.py:1630 ../pytis/remote/remote.py:533
 #: ../pytis/remote/remote.py:557 ../pytis/remote/remote.py:604
 msgid "Files of the required type"
 msgstr "Soubory požadovaného typu"
 
-#: ../pytis/form/application.py:1624 ../pytis/form/dialog.py:1392
+#: ../pytis/form/application.py:1632 ../pytis/form/dialog.py:1392
 msgid "All files"
 msgstr "Všechny soubory"
 
-#: ../pytis/form/application.py:1897 ../pytis/form/dialog.py:418
+#: ../pytis/form/application.py:1905 ../pytis/form/dialog.py:418
 msgid "Message"
 msgstr "Zpráva"
 
-#: ../pytis/form/application.py:1901 ../pytis/form/dialog.py:474
+#: ../pytis/form/application.py:1909 ../pytis/form/dialog.py:474
 msgid "Warning"
 msgstr "Varování"
 
-#: ../pytis/form/application.py:1909 ../pytis/form/dialog.py:501
+#: ../pytis/form/application.py:1917 ../pytis/form/dialog.py:501
 msgid "Question"
 msgstr "Otázka"
 
-#: ../pytis/form/application.py:1914 ../pytis/form/dialog.py:1038
+#: ../pytis/form/application.py:1922 ../pytis/form/dialog.py:1038
 #: ../pytis/form/inputfield.py:1491 ../pytis/form/inputfield.py:1959
 #: ../pytis/form/list.py:2935
 msgid "Select"
 msgstr "Vybrat"
 
-#: ../pytis/form/application.py:1918 ../pytis/form/application.py:2124
+#: ../pytis/form/application.py:1926 ../pytis/form/application.py:2132
 msgid "Are you sure to delete the record permanently?"
 msgstr "Opravdu chcete záznam zcela vymazat?"
 
-#: ../pytis/form/application.py:1960
+#: ../pytis/form/application.py:1968
 msgid "Date"
 msgstr "Datum"
 
-#: ../pytis/form/application.py:2018
+#: ../pytis/form/application.py:2026
 msgid "This form doesn't allow insertion."
 msgstr "Do tohoto formuláře nelze vkládat."
 
-#: ../pytis/form/application.py:2053 ../pytis/form/application.py:2093
+#: ../pytis/form/application.py:2061 ../pytis/form/application.py:2101
 #: ../pytis/form/form.py:1271 ../pytis/form/form.py:2659
 #: ../pytis/form/form.py:2664
 msgid "Record not found"
 msgstr "Záznam nenalezen"
 
-#: ../pytis/form/application.py:2077
+#: ../pytis/form/application.py:2085
 msgid "This form is read-only."
 msgstr "Tento formulář je pouze pro čtení."
 
-#: ../pytis/form/application.py:2120
+#: ../pytis/form/application.py:2128
 msgid "This form doesn't allow deletion."
 msgstr "V tomto formuláři nelze mazat."
 
-#: ../pytis/form/application.py:2171
+#: ../pytis/form/application.py:2179
 msgid "Running procedure..."
 msgstr "Spouštím proceduru..."
 
-#: ../pytis/form/application.py:2237 ../pytis/form/dialog.py:582
+#: ../pytis/form/application.py:2245 ../pytis/form/dialog.py:582
 msgid "Operation in progress"
 msgstr "Provádí se operace"
 
-#: ../pytis/form/application.py:2238 ../pytis/form/dialog.py:582
+#: ../pytis/form/application.py:2246 ../pytis/form/dialog.py:582
 msgid "Please wait..."
 msgstr "Čekejte prosím..."
 
-#: ../pytis/form/application.py:2269
+#: ../pytis/form/application.py:2277
 #, python-format
 msgid "Unable to create temporary file: %s"
 msgstr "Nelze vytvořit pomocný soubor: %s"
 
-#: ../pytis/form/application.py:2311
+#: ../pytis/form/application.py:2319
 #, python-format
 msgid "Viewer for '%s' (%s) not found."
 msgstr "Prohlížeč pro '%s' (%s) nebyl nalezen."
 
-#: ../pytis/form/application.py:2316
+#: ../pytis/form/application.py:2324
 #, python-format
 msgid ""
 "MIME type for '%s' not found.\n"
@@ -448,11 +448,11 @@ msgstr ""
 "MIME typ pro '%s' nenalezen.\n"
 "Váš systém nezná MIME typ tohoto souboru."
 
-#: ../pytis/form/application.py:2536
+#: ../pytis/form/application.py:2544
 msgid "Print specification not found: {}"
 msgstr "Tisková sestava nenalezena: {}"
 
-#: ../pytis/form/application.py:2571
+#: ../pytis/form/application.py:2579
 msgid ""
 "Invalid use of identifier `data' in print specification.\n"
 "Maybe use `current_row' instead?"
@@ -460,39 +460,39 @@ msgstr ""
 "Chybné použití identifikátoru `data' v tiskové sestavě.\n"
 "Možná jste místo něj chtěli použít `current_row'?"
 
-#: ../pytis/form/application.py:2635
+#: ../pytis/form/application.py:2643
 msgid "Opening form refused."
 msgstr "Spuštění formuláře zamítnuto."
 
-#: ../pytis/form/application.py:2687
+#: ../pytis/form/application.py:2695
 msgid "Access denied"
 msgstr "Přístup odepřen"
 
-#: ../pytis/form/application.py:2726
+#: ../pytis/form/application.py:2734
 msgid "Log in for database access"
 msgstr "Přihlášení pro přístup do databáze"
 
-#: ../pytis/form/application.py:2727
+#: ../pytis/form/application.py:2735
 msgid "Login"
 msgstr "Uživatelské jméno"
 
-#: ../pytis/form/application.py:2745 ../pytis/form/application.py:2747
+#: ../pytis/form/application.py:2753 ../pytis/form/application.py:2755
 msgid "Database error"
 msgstr "Databázová chyba"
 
-#: ../pytis/form/application.py:2747
+#: ../pytis/form/application.py:2755
 msgid "Try again?"
 msgstr "Zkusit znovu?"
 
-#: ../pytis/form/application.py:2754
+#: ../pytis/form/application.py:2762
 msgid "Recently opened forms"
 msgstr "Posledně otevřené formuláře"
 
-#: ../pytis/form/application.py:2758 ../pytis/form/dialog.py:966
+#: ../pytis/form/application.py:2766 ../pytis/form/dialog.py:966
 msgid "User interface settings"
 msgstr "Nastavení uživatelského rozhraní"
 
-#: ../pytis/form/application.py:2760
+#: ../pytis/form/application.py:2768
 msgid "Export settings"
 msgstr "Nastavení exportu"
 
@@ -3317,23 +3317,23 @@ msgstr ""
 "tmavší než bílá, o tolik bude výsledná barva skupiny tmavší, než výchozí "
 "barva.  Barva je reprezentována řetězcem '#RRGGBB'."
 
-#: ../pytis/util/util.py:2119
+#: ../pytis/util/util.py:2122
 msgid "Colors"
 msgstr "Barvy"
 
-#: ../pytis/util/util.py:2120
+#: ../pytis/util/util.py:2123
 msgid "Legends"
 msgstr "Legenda"
 
-#: ../pytis/util/util.py:2121
+#: ../pytis/util/util.py:2124
 msgid "Added"
 msgstr "Přidáno"
 
-#: ../pytis/util/util.py:2122
+#: ../pytis/util/util.py:2125
 msgid "Changed"
 msgstr "Změněno"
 
-#: ../pytis/util/util.py:2123
+#: ../pytis/util/util.py:2126
 msgid "Deleted"
 msgstr "Smazáno"
 

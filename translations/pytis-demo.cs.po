@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 22:57+0100\n"
+"POT-Creation-Date: 2026-12-18 14:37+0100\n"
 "PO-Revision-Date: 2026-02-13 16:23+0100\n"
 "Last-Translator: Tomáš Cerha <t.cerha@gmail.com>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: ../pytis/dbdefs/demo.py:394 ../pytis/dbdefs/demo.py:503
 #: ../pytis/dbdefs/demo.py:552 ../pytis/dbdefs/demo.py:603
 #: ../pytis/dbdefs/demo.py:722 ../pytis/dbdefs/demo.py:858
-#: ../pytis/demo/misc.py:886 ../pytis/demo/misc.py:913
+#: ../pytis/demo/misc.py:892 ../pytis/demo/misc.py:919
 msgid "ID"
 msgstr "ID"
 
@@ -28,7 +28,7 @@ msgid "Value"
 msgstr "Hodnota"
 
 #: ../pytis/dbdefs/demo.py:504 ../pytis/dbdefs/demo.py:749
-#: ../pytis/demo/misc.py:888 ../pytis/demo/misc.py:913
+#: ../pytis/demo/misc.py:894 ../pytis/demo/misc.py:919
 msgid "Name"
 msgstr "Název"
 
@@ -54,13 +54,13 @@ msgid "Number"
 msgstr "Číslo"
 
 #: ../pytis/dbdefs/demo.py:554 ../pytis/demo/misc.py:523
-#: ../pytis/demo/misc.py:585 ../pytis/demo/misc.py:707
+#: ../pytis/demo/misc.py:585 ../pytis/demo/misc.py:713
 #: ../pytis/demo/output/Invoices.py:73 ../pytis/demo/output/Invoices.py:112
 #: ../pytis/demo/web.py:112
 msgid "Customer"
 msgstr "Odběratel"
 
-#: ../pytis/dbdefs/demo.py:556 ../pytis/demo/misc.py:708
+#: ../pytis/dbdefs/demo.py:556 ../pytis/demo/misc.py:714
 #: ../pytis/demo/output/Invoices.py:74
 msgid "Issued"
 msgstr "Vystaveno"
@@ -69,7 +69,7 @@ msgstr "Vystaveno"
 msgid "Tax date"
 msgstr "Datum zdanitelného plnění"
 
-#: ../pytis/dbdefs/demo.py:558 ../pytis/demo/misc.py:709
+#: ../pytis/dbdefs/demo.py:558 ../pytis/demo/misc.py:715
 #: ../pytis/demo/output/Invoices.py:75
 msgid "Due date"
 msgstr "Datum splatnosti"
@@ -83,13 +83,13 @@ msgid "Canceled"
 msgstr "Stornováno"
 
 #: ../pytis/dbdefs/demo.py:562 ../pytis/demo/misc.py:529
-#: ../pytis/demo/misc.py:721
+#: ../pytis/demo/misc.py:727
 msgid "Notes"
 msgstr "Poznámky"
 
 #: ../pytis/dbdefs/demo.py:604 ../pytis/demo/misc.py:504
 #: ../pytis/demo/misc.py:522 ../pytis/demo/misc.py:525
-#: ../pytis/demo/misc.py:732
+#: ../pytis/demo/misc.py:738
 msgid "Invoice"
 msgstr "Faktura"
 
@@ -99,13 +99,13 @@ msgstr "Pořadí"
 
 #: ../pytis/dbdefs/demo.py:607 ../pytis/dbdefs/demo.py:768
 #: ../pytis/dbdefs/demo.py:789 ../pytis/demo/misc.py:243
-#: ../pytis/demo/misc.py:699 ../pytis/demo/misc.py:890
-#: ../pytis/demo/misc.py:914 ../pytis/demo/output/Invoices.py:63
+#: ../pytis/demo/misc.py:705 ../pytis/demo/misc.py:896
+#: ../pytis/demo/misc.py:920 ../pytis/demo/output/Invoices.py:63
 msgid "Description"
 msgstr "Popis"
 
 #: ../pytis/dbdefs/demo.py:608 ../pytis/demo/misc.py:247
-#: ../pytis/demo/misc.py:700 ../pytis/demo/output/Invoices.py:64
+#: ../pytis/demo/misc.py:706 ../pytis/demo/output/Invoices.py:64
 msgid "Quantity"
 msgstr "Množství"
 
@@ -114,12 +114,12 @@ msgid "Unit"
 msgstr "Jednotka"
 
 #: ../pytis/dbdefs/demo.py:611 ../pytis/demo/misc.py:249
-#: ../pytis/demo/misc.py:700 ../pytis/demo/output/Invoices.py:65
+#: ../pytis/demo/misc.py:706 ../pytis/demo/output/Invoices.py:65
 msgid "Unit price"
 msgstr "Jednotková cena"
 
 #: ../pytis/dbdefs/demo.py:612 ../pytis/demo/misc.py:245
-#: ../pytis/demo/misc.py:701 ../pytis/demo/output/Invoices.py:66
+#: ../pytis/demo/misc.py:707 ../pytis/demo/output/Invoices.py:66
 msgid "VAT rate"
 msgstr "Sazba DPH"
 
@@ -314,19 +314,19 @@ msgstr "Políčka pro zadání hesla"
 msgid "Tree Order"
 msgstr "Stromové řazení"
 
-#: ../pytis/demo/application.py:116 ../pytis/demo/misc.py:905
+#: ../pytis/demo/application.py:116 ../pytis/demo/misc.py:911
 msgid "Foldable Tree"
 msgstr "Sbalovací strom"
 
-#: ../pytis/demo/application.py:118 ../pytis/demo/misc.py:923
+#: ../pytis/demo/application.py:118 ../pytis/demo/misc.py:929
 msgid "Long Table"
 msgstr "Dlouhá tabulka"
 
-#: ../pytis/demo/application.py:120 ../pytis/demo/misc.py:950
+#: ../pytis/demo/application.py:120 ../pytis/demo/misc.py:956
 msgid "Slow Long Table"
 msgstr "Pomalá dlouhá tabulka"
 
-#: ../pytis/demo/application.py:122 ../pytis/demo/misc.py:966
+#: ../pytis/demo/application.py:122 ../pytis/demo/misc.py:972
 msgid "Fast Long Table"
 msgstr "Rychlá dlouhá tabulka"
 
@@ -553,7 +553,7 @@ msgid "Period"
 msgstr "Období"
 
 #: ../pytis/demo/application.py:257 ../pytis/demo/misc.py:614
-#: ../pytis/demo/misc.py:680
+#: ../pytis/demo/misc.py:686
 msgid "Items"
 msgstr "Položky"
 
@@ -919,13 +919,13 @@ msgid "Invoice items"
 msgstr "Položky faktury"
 
 #: ../pytis/demo/misc.py:241 ../pytis/demo/misc.py:460
-#: ../pytis/demo/misc.py:699 ../pytis/demo/output/Invoices.py:62
+#: ../pytis/demo/misc.py:705 ../pytis/demo/output/Invoices.py:62
 msgid "No."
 msgstr "Č."
 
 #: ../pytis/demo/misc.py:251 ../pytis/demo/misc.py:476
-#: ../pytis/demo/misc.py:626 ../pytis/demo/misc.py:701
-#: ../pytis/demo/misc.py:710 ../pytis/demo/output/Invoices.py:67
+#: ../pytis/demo/misc.py:626 ../pytis/demo/misc.py:707
+#: ../pytis/demo/misc.py:716 ../pytis/demo/output/Invoices.py:67
 #: ../pytis/demo/output/Invoices.py:113
 msgid "Total"
 msgstr "Celkem"
@@ -1288,17 +1288,29 @@ msgstr ""
 "aby se aktualizovala při změnách položek (viz argument 'computer' třídy "
 "'Field')."
 
-#: ../pytis/demo/misc.py:681
+#: ../pytis/demo/misc.py:657
+msgid ""
+"The due date must not precede the date of issue (see the argument 'check' of "
+"'ViewSpec')."
+msgstr ""
+"Datum splatnosti nesmí předcházet datu vystavení (viz argument 'check' třídy "
+"'ViewSpec')."
+
+#: ../pytis/demo/misc.py:661
+msgid "The due date precedes the date of issue."
+msgstr "Datum splatnosti předchází datu vystavení."
+
+#: ../pytis/demo/misc.py:687
 msgid ""
 "The items of the current invoice displayed in a side form (see 'Binding')."
 msgstr ""
 "Položky aktuální faktury zobrazené ve vedlejším formuláři (viz 'Binding')."
 
-#: ../pytis/demo/misc.py:683
+#: ../pytis/demo/misc.py:689
 msgid "Other invoices of the customer"
 msgstr "Další faktury odběratele"
 
-#: ../pytis/demo/misc.py:687
+#: ../pytis/demo/misc.py:693
 msgid ""
 "The other invoices of the customer of the current invoice.  The side form "
 "has no binding column, as it is not related to the current invoice by its "
@@ -1311,11 +1323,11 @@ msgstr ""
 "odběratele.  Vztah proto určuje 'condition' a nová faktura vložená ve "
 "vedlejším formuláři dostane odběratele z 'prefill' (viz 'Binding')."
 
-#: ../pytis/demo/misc.py:692
+#: ../pytis/demo/misc.py:698
 msgid "Preview"
 msgstr "Náhled"
 
-#: ../pytis/demo/misc.py:693
+#: ../pytis/demo/misc.py:699
 msgid ""
 "The invoice displayed as a web page generated by LCG (see the argument "
 "'content' of 'Binding')."
@@ -1323,20 +1335,20 @@ msgstr ""
 "Faktura zobrazená jako webová stránka generovaná pomocí LCG (viz argument "
 "'content' třídy 'Binding')."
 
-#: ../pytis/demo/misc.py:724 ../pytis/demo/output/Invoices.py:78
+#: ../pytis/demo/misc.py:730 ../pytis/demo/output/Invoices.py:78
 #, python-format
 msgid "Invoice %s"
 msgstr "Faktura %s"
 
-#: ../pytis/demo/misc.py:734
+#: ../pytis/demo/misc.py:740
 msgid "Invoice summary in two languages"
 msgstr "Souhrn faktury ve dvou jazycích"
 
-#: ../pytis/demo/misc.py:767
+#: ../pytis/demo/misc.py:773
 msgid "Mark as paid/unpaid"
 msgstr "Označit jako zaplacenou/nezaplacenou"
 
-#: ../pytis/demo/misc.py:769
+#: ../pytis/demo/misc.py:775
 msgid ""
 "Set the payment date of the current invoice to today or clear it.  The "
 "action calls a function, which updates the data and may be also called from "
@@ -1346,11 +1358,11 @@ msgstr ""
 "volá funkci, která aktualizuje data a lze ji volat i ze samostatného skriptu "
 "(viz 'mark_paid()' a 'demo/script.py')."
 
-#: ../pytis/demo/misc.py:773
+#: ../pytis/demo/misc.py:779
 msgid "Mark selected as paid"
 msgstr "Označit vybrané jako zaplacené"
 
-#: ../pytis/demo/misc.py:775
+#: ../pytis/demo/misc.py:781
 msgid ""
 "Mark all selected invoices as paid today (see the argument 'context' of "
 "'Action')."
@@ -1358,11 +1370,11 @@ msgstr ""
 "Označit všechny vybrané faktury jako dnes zaplacené (viz argument 'context' "
 "třídy 'Action')."
 
-#: ../pytis/demo/misc.py:777
+#: ../pytis/demo/misc.py:783
 msgid "Mark selected as unpaid"
 msgstr "Označit vybrané jako nezaplacené"
 
-#: ../pytis/demo/misc.py:779
+#: ../pytis/demo/misc.py:785
 msgid ""
 "Clear the payment date of all selected invoices (see the argument 'context' "
 "of 'Action')."
@@ -1370,11 +1382,11 @@ msgstr ""
 "Vymazat datum zaplacení všech vybraných faktur (viz argument 'context' třídy "
 "'Action')."
 
-#: ../pytis/demo/misc.py:781
+#: ../pytis/demo/misc.py:787
 msgid "Edit unpaid invoices"
 msgstr "Upravit nezaplacené faktury"
 
-#: ../pytis/demo/misc.py:782
+#: ../pytis/demo/misc.py:788
 msgid ""
 "Edit all unpaid invoices one by one.  All the changes are saved at the end "
 "or discarded when you cancel editing of any of them, as the forms run in a "
@@ -1386,100 +1398,100 @@ msgstr ""
 "běží ve společné uživatelské transakci (viz argument 'transaction' funkce "
 "'app.edit_record()')."
 
-#: ../pytis/demo/misc.py:786
+#: ../pytis/demo/misc.py:792
 msgid "Print payment reminder"
 msgstr "Tisknout upomínku"
 
-#: ../pytis/demo/misc.py:787
+#: ../pytis/demo/misc.py:793
 msgid ""
 "Print the payment reminder of the current invoice (see 'app.printout()')."
 msgstr "Vytisknout upomínku k aktuální faktuře (viz 'app.printout()')."
 
-#: ../pytis/demo/misc.py:823
+#: ../pytis/demo/misc.py:829
 msgid "XInvoices"
 msgstr "XFaktury"
 
-#: ../pytis/demo/misc.py:827
+#: ../pytis/demo/misc.py:833
 msgid "Total without VAT"
 msgstr "Celkem bez DPH"
 
-#: ../pytis/demo/misc.py:868
+#: ../pytis/demo/misc.py:874
 #, python-format
 msgid "Marked %d invoices as paid"
 msgstr "Počet faktur označených jako zaplacené: %d"
 
-#: ../pytis/demo/misc.py:870
+#: ../pytis/demo/misc.py:876
 #, python-format
 msgid "Marked %d invoices as unpaid"
 msgstr "Počet faktur označených jako nezaplacené: %d"
 
-#: ../pytis/demo/misc.py:883
+#: ../pytis/demo/misc.py:889
 msgid "Tree"
 msgstr "Strom"
 
-#: ../pytis/demo/misc.py:887
+#: ../pytis/demo/misc.py:893
 msgid "Tree ID"
 msgstr "ID stromu"
 
-#: ../pytis/demo/misc.py:889 ../pytis/demo/misc.py:913
+#: ../pytis/demo/misc.py:895 ../pytis/demo/misc.py:919
 msgid "Amount"
 msgstr "Množství"
 
-#: ../pytis/demo/misc.py:933
+#: ../pytis/demo/misc.py:939
 msgid "Process selection"
 msgstr "Zpracovat výběr"
 
-#: ../pytis/demo/misc.py:939
+#: ../pytis/demo/misc.py:945
 msgid "Processing row {}: {}"
 msgstr "Zpracovávám řádek {}: {}"
 
-#: ../pytis/demo/misc.py:974
+#: ../pytis/demo/misc.py:980
 msgid "Files and URLs"
 msgstr "Soubory a URL adresy"
 
-#: ../pytis/demo/misc.py:982
+#: ../pytis/demo/misc.py:988
 msgid "Open file"
 msgstr "Otevřít soubor"
 
-#: ../pytis/demo/misc.py:983
+#: ../pytis/demo/misc.py:989
 msgid "Open URL"
 msgstr "Otevřít URL"
 
-#: ../pytis/demo/misc.py:1002
+#: ../pytis/demo/misc.py:1008
 msgid "Payment Reminder"
 msgstr "Upomínka"
 
-#: ../pytis/demo/misc.py:1005 ../pytis/demo/output/Invoices.py:50
+#: ../pytis/demo/misc.py:1011 ../pytis/demo/output/Invoices.py:50
 #: ../pytis/demo/web.py:61
 msgid "Pytis Demo"
 msgstr "Pytis Demo"
 
-#: ../pytis/demo/misc.py:1016
+#: ../pytis/demo/misc.py:1022
 #, python-format
 msgid "Invoice %(number)s of %(total)s was due on %(due_date)s."
 msgstr "Faktura %(number)s na částku %(total)s byla splatná %(due_date)s."
 
-#: ../pytis/demo/misc.py:1030
+#: ../pytis/demo/misc.py:1036
 msgid "Random numbers controlled by query fields"
 msgstr "Náhodná čísla ovládaná políčky dotazu"
 
-#: ../pytis/demo/misc.py:1033
+#: ../pytis/demo/misc.py:1039
 msgid "Row Count"
 msgstr "Počet řádků"
 
-#: ../pytis/demo/misc.py:1034
+#: ../pytis/demo/misc.py:1040
 msgid "Min"
 msgstr "Minimum"
 
-#: ../pytis/demo/misc.py:1035
+#: ../pytis/demo/misc.py:1041
 msgid "Max"
 msgstr "Maximum"
 
-#: ../pytis/demo/misc.py:1036
+#: ../pytis/demo/misc.py:1042
 msgid "Max must be greater than Min!"
 msgstr "Maximum musí být vyšší než minimum!"
 
-#: ../pytis/demo/misc.py:1048
+#: ../pytis/demo/misc.py:1054
 msgid "RangeTypes"
 msgstr "Rozsahové typy"
 
