@@ -163,6 +163,17 @@ class HelpTopics(object):
     def _content(self, text):
         return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
 
+    def text(self, name=None):
+        """Return the source text of given topic (without the heading).
+
+        Returns the text of the index when 'name' is None (None when there is
+        no index).
+
+        """
+        if name is None:
+            return self._index and self._index[1]
+        return self._pages[name][1]
+
     def content(self, name):
         """Return the content of given topic as 'lcg.Content'."""
         return self._content(self._pages[name][1])
@@ -188,6 +199,24 @@ class HelpTopics(object):
         if self._index and names is None:
             pages.insert(0, ('index', self._index[1]))
         return [('help/%s.txt' % name, r) for name, text in pages for r in self._references(text)]
+
+
+def related_spec_names(spec_name):
+    """Return the names of the views directly related to given view.
+
+    The related views are the side forms, the codebooks and the views linked
+    from the fields.
+
+    """
+    try:
+        view_spec = pytis.config.resolver.get(spec_name, 'view_spec')
+    except pytis.util.ResolverError:
+        return []
+    names = [b.name() for b in view_spec.bindings()]
+    for f in view_spec.fields():
+        names.append(f.codebook())
+        names.extend(link.name() for link in f.links())
+    return [name for name in names if name]
 
 
 class HelpUpdater(object):

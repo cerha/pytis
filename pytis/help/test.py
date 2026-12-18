@@ -311,6 +311,8 @@ class TestReferences(object):
             'payments', 'Invoicing', 'Archive'
         ]
         assert topics.spec_names('invoicing') == ['misc.Invoices', 'misc.InvoiceItems']
+        assert topics.text('payments') == 'Paying `misc.Invoices`.\n'
+        assert topics.text() == '\nSee `payments` and `invoicing`.\n'
         assert topics.topics('misc.Invoices') == ['payments', 'invoicing']
         assert topics.topics('misc.Customers') == []
         assert [(filename, r.source, r.kind) for filename, r in topics.references()] == [
@@ -353,6 +355,37 @@ class TestReferences(object):
         assert topics.names() == ['a', 'b']
         assert topics.unindexed() == []
         assert topics.index_content() is None
+        assert topics.text() is None
+
+    def test_help_texts(self, references):
+        import pytis.help.review
+        texts = pytis.help.review.help_texts(spec_names=['misc.Invoices', 'misc.Customers',
+                                                         'misc.Invoices'], lang='en')
+        assert [(x['source'], x['kind'], x['id'], x['title']) for x in texts] == [
+            ('misc.Invoices', 'view', None, 'Invoices'),
+            ('misc.Invoices', 'field', 'date', 'Date'),
+            ('misc.Invoices', 'field', 'actions', 'Actions'),
+            ('misc.Invoices', 'field', 'customer', 'Customer'),
+            ('misc.Invoices', 'field', 'customer_name', 'Customer name'),
+            ('misc.Invoices', 'field', 'customer_city', 'Customer city'),
+            ('misc.Invoices', 'checks', None, None),
+            ('misc.Invoices', 'profile', 'unpaid', 'Unpaid'),
+            ('misc.Invoices', 'profile', 'paid-late', 'Paid late'),
+            ('misc.Invoices', 'action', 'pay', 'Pay invoice'),
+            ('misc.Invoices', 'action', 'send-reminder', 'Send reminder'),
+            ('misc.Invoices', 'binding', 'items', 'Invoice items'),
+            ('misc.Invoices', 'binding', 'customer-items', 'Customer items'),
+            ('misc.Customers', 'view', None, 'Customers'),
+            ('misc.Customers', 'field', 'name', 'Name'),
+            ('misc.Customers', 'checks', None, None),
+        ]
+        # The texts are those of the help page with the references unresolved.
+        assert texts[4]['text'] == (
+            '*Computation:* The value is taken from the column `misc.Customers.name` '
+            'of the record selected in the field `customer`.'
+        )
+        assert texts[1]['text'] == ''
+        assert texts[1]['column_label'] is None
 
     def test_references(self, references):
         references.lcg_text('`date` and `unknown`', 'misc.Invoices')
@@ -654,3 +687,56 @@ class TestReferences(object):
         assert formatted_text('[http://www.example.com Link] text.') == ('Link text.', False)
         assert formatted_text(text, 'misc.Invoices', width=40, max_lines=3) == (
             'The “Date” of payment.\n\nTip: Pay in time. …', False)
+
+
+def test_diff_html():
+    import pytis.help.review
+
+    def item(source, kind, identifier, text, title=None, column_label=None):
+        return dict(source=source, kind=kind, id=identifier, title=title or identifier,
+                    column_label=column_label, text=text)
+    old = [
+        item('a.Base', 'field', 'x', 'The old <text>.'),
+        item('a.Derived', 'field', 'x', 'The old <text>.'),
+        item('a.Base', 'field', 'y', 'Unchanged.'),
+        item('a.Base', 'field', 'w', 'Unchanged.', title='Old label', column_label='Old'),
+        item('a.Base', 'action', 'gone', 'Removed.'),
+        item('a.Base', 'field', 'z', ''),
+        item('a.Base', 'checks', None, 'Old check.', title=None),
+    ]
+    new = [
+        item('a.Base', 'field', 'x', 'The new <text>.'),
+        item('a.Derived', 'field', 'x', 'The new <text>.'),
+        item('a.Base', 'field', 'y', 'Unchanged.'),
+        item('a.Base', 'field', 'w', 'Unchanged.', title='New label', column_label='New'),
+        item('a.Base', 'field', 'z', 'Added.'),
+        item('help/topic.txt', 'topic', None, 'New topic.'),
+        item('a.Base', 'checks', None, 'New check.', title=None),
+    ]
+    html = pytis.help.review.diff_html(old, new, lang='en')
+    rows = html.split('<tbody>')[1].split('</tbody>')[0].strip().split('\n')
+    assert rows == [
+        '<tr class="changed"><td class="source"><div class="title">x</div>'
+        '<div class="reference">a.Base.x<br>a.Derived.x</div></td>'
+        '<td class="text old">The <del>old</del> &lt;text&gt;.</td>'
+        '<td class="text new">The <ins>new</ins> &lt;text&gt;.</td></tr>',
+        # Only the labels changed.
+        '<tr class="changed"><td class="source"><div class="title">'
+        '<del>Old</del><ins>New</ins> label<br>'
+        '<span class="column-label">Column: <del>Old</del><ins>New</ins></span></div>'
+        '<div class="reference">a.Base.w</div></td>'
+        '<td class="text old">Unchanged.</td><td class="text new">Unchanged.</td></tr>',
+        '<tr class="added"><td class="source"><div class="title">z</div>'
+        '<div class="reference">a.Base.z</div></td>'
+        '<td class="text old"></td><td class="text new"><ins>Added.</ins></td></tr>',
+        '<tr class="added"><td class="source"><div class="title"></div>'
+        '<div class="reference">help/topic.txt</div></td>'
+        '<td class="text old"></td><td class="text new"><ins>New topic.</ins></td></tr>',
+        '<tr class="changed"><td class="source"><div class="title">Record checks</div>'
+        '<div class="reference">a.Base</div></td>'
+        '<td class="text old"><del>Old</del> check.</td>'
+        '<td class="text new"><ins>New</ins> check.</td></tr>',
+        '<tr class="removed"><td class="source"><div class="title"><del>gone</del></div>'
+        '<div class="reference">a.Base.actions.gone</div></td>'
+        '<td class="text old"><del>Removed.</del></td><td class="text new"></td></tr>',
+    ]

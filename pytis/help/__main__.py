@@ -25,12 +25,15 @@ from __future__ import print_function
 from __future__ import unicode_literals
 
 import contextlib
+import io
+import json
 import sys
 
 import pytis
 import pytis.form
 import pytis.util
 
+from .review import diff_html, help_texts
 from .static import export_html
 
 if sys.version_info[0] > 2:
@@ -148,6 +151,48 @@ def html(args):
     for source, uri in missing:
         print("%s: Page not found: %s" % (source, uri), file=sys.stderr)
     return 1 if missing else 0
+
+
+@cli.command("Dump the help texts to a JSON file.", (
+    cli.arg('file', help="Output file"),
+    cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
+            help="Dump only the help texts of given specification (may be repeated)"),
+    cli.arg('--topic', action='append', dest='topic_names', metavar='NAME',
+            help="Dump only given topic and the help texts of its views (may be repeated)"),
+    cli.arg('--lang', help="Language of the translatable texts "
+            "(the environment language by default)"),
+))
+def dump(args):
+    """Dump the help texts written in the specifications and topics.
+
+    The dumps of two versions of the application (such as two commits of
+    its repository) are compared by the command 'diff'.  No database
+    access is needed.  See `pytis.help.review.help_texts()` for the
+    contents.
+
+    """
+    texts = help_texts(spec_names=args.spec_names, topic_names=args.topic_names,
+                       lang=args.lang)
+    with io.open(args.file, 'w', encoding='utf-8') as f:
+        f.write(type('')(json.dumps(texts, ensure_ascii=False, indent=1)))
+    return 0
+
+
+@cli.command("Compare two dumps of the help texts to an HTML file.", (
+    cli.arg('old', help="The dump of the original texts (see the command 'dump')"),
+    cli.arg('new', help="The dump of the new texts"),
+    cli.arg('output', help="Output HTML file"),
+    cli.arg('--lang', help="Language of the page (the environment language by default)"),
+))
+def diff(args):
+    """Write a table of the changed help texts with the changes marked by color."""
+    def load(filename):
+        with io.open(filename, encoding='utf-8') as f:
+            return json.load(f)
+    html = diff_html(load(args.old), load(args.new), lang=args.lang)
+    with io.open(args.output, 'w', encoding='utf-8') as f:
+        f.write(html)
+    return 0
 
 
 if __name__ == '__main__':
