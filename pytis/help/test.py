@@ -77,6 +77,51 @@ def test_markdown_images(tmp_path):
     )
 
 
+@pytest.mark.parametrize(('uri', 'filename'), (
+    ('help:application', 'index.html'),
+    ('help:application/menu', 'application/menu.html'),
+    ('help:application/3', 'application/3.html'),
+    ('help:pytis', 'pytis.html'),
+    ('help:pytis/filtering', 'pytis/filtering.html'),
+    ('help:spec/cb.Countries#fields', 'spec/cb.Countries.html'),
+    ('help:topic/invoicing', 'topic/invoicing.html'),
+))
+def test_static_filename(uri, filename):
+    import pytis.help.static
+    assert pytis.help.static.StaticHelpExporter.filename(uri) == filename
+
+
+def test_static_links(tmp_path):
+    import pytis.help.static
+    (tmp_path / 'filter-dialog.png').write_bytes(b'')
+    provider = lcg.ResourceProvider(dirs=[str(tmp_path)])
+    node = lcg.ContentNode('help:spec/misc.Customers', title='Customers',
+                           resource_provider=provider, content=lcg.p(
+                               lcg.link('help:spec/cb.Countries#field-x', 'Countries'), ' ',
+                               lcg.link('help:spec/misc.Invoices', 'Invoices'), ' ',
+                               lcg.link('help:pytis/filtering', 'filtering'), ' ',
+                               lcg.link('form:misc.Invoices', 'open'), ' ',
+                               lcg.link('http://www.example.com', 'web'), ' ',
+                               lcg.InlineImage('filter-dialog.png'),
+                           ))
+    # Invoices are displayed within a menu item.
+    exporter = pytis.help.static.StaticHelpExporter(
+        lambda uri: 'help:application/3' if uri == 'help:spec/misc.Invoices' else uri.split('#')[0]
+    )
+    html = exporter.export(exporter.context(node, None))
+    for link in ('<a href="cb.Countries.html#field-x">Countries</a>',
+                 '<a href="../application/3.html">Invoices</a>',
+                 '<a href="../pytis/filtering.html">filtering</a>',
+                 '<a>open</a>',
+                 '<a href="http://www.example.com">web</a>',
+                 'src="../_resources/images/filter-dialog.png"'):
+        assert link in html
+    assert exporter.targets() == ['help:spec/cb.Countries', 'help:application/3',
+                                  'help:pytis/filtering']
+    assert exporter.targets() == []
+    assert '_resources/images/filter-dialog.png' in dict(exporter.resources())
+
+
 def test_guide_section_anchors():
     # Section anchors equal to the ids of the parts of the help page (such as
     # 'menu') break its layout and the links to the section.

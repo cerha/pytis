@@ -69,6 +69,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   of all views reachable from it and the Pytis user guide) to a directory of
   Markdown files including the images, the command `html` replaces the
   removed script `tools/help-generator.py`.
+- The command `html` of `python -m pytis.help` exports the whole help into
+  a directory of static HTML files looking the same as in the help browser
+  (the menu, the pages of the views and the Pytis user guide), so it can
+  be browsed by an ordinary web browser without running the application
+  ([`static.py`](pytis/help/static.py)).  It printed a single help page.
 - Rewritten Pytis user guide ([`help/src`](help/src)) covering all general
   functions of the user interface, with corrected keyboard shortcuts and
   without the removed inline editing and print preview.  The screenshots are

@@ -408,8 +408,8 @@ class HelpUpdater(object):
 generator = None
 
 
-def help_page(uri):
-    """Return a help page for given URI as an `lcg.ContentNode` instance."""
+def help_generator():
+    """Return the `HelpGenerator` instance generating the help of the current application."""
     global generator
     if not generator:
         # TODO: decide which one to use without trying...
@@ -421,7 +421,12 @@ def help_page(uri):
                 continue
         else:
             raise ProgramError("No usable help generator available.")
-    return generator.help_page(uri)
+    return generator
+
+
+def help_page(uri):
+    """Return a help page for given URI as an `lcg.ContentNode` instance."""
+    return help_generator().help_page(uri)
 
 
 class HelpGenerator(object):
@@ -692,6 +697,26 @@ class HelpGenerator(object):
             self._root_node = node
         return node
 
+    def _spec_menu_node(self, spec_name):
+        # Return the menu item node opening given specification or None.
+        return find(spec_name, self._root().linear(), key=lambda n: n.globals().get('spec_name'))
+
+    def page_uri(self, uri):
+        """Return the URI of the page displaying given help URI.
+
+        The help page of a specification is displayed within the menu item
+        which opens it (if any), so the URI of the menu item is returned for
+        it.  Other URIs are returned without changes.  The fragment of 'uri'
+        (if any) is left out.
+
+        """
+        uri = uri.split('#')[0]
+        if uri.startswith('help:spec/'):
+            node = self._spec_menu_node(uri[10:])
+            if node:
+                return node.id()
+        return uri
+
     def help_page(self, uri):
         """Return the complete help structure of LCG nodes with content for given uri.
 
@@ -711,7 +736,7 @@ class HelpGenerator(object):
         if uri.startswith('help:spec/'):
             # Display the specification description within the menu item which
             # opens it (if any), so that the item is highlighted in the menu.
-            node = find(uri[10:], root.linear(), key=lambda n: n.globals().get('spec_name'))
+            node = self._spec_menu_node(uri[10:])
         else:
             node = None
         if node:
