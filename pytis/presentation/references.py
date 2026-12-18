@@ -117,7 +117,7 @@ class References(object):
     may also refer to the topics by their names (see the constructor).
 
     """
-    _MATCHER = re.compile(r'`([A-Za-z_][\w.]*)(?: +([^`]+?))? *`')
+    _MATCHER = re.compile(r'`([A-Za-z_][\w.-]*)(?: +([^`]+?))? *`')
 
     _KINDS = {
         'actions': Reference.ACTION,

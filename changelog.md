@@ -80,8 +80,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   taken in Pytis Demo ([`help/screenshots.py`](help/screenshots.py)).
 - References to views, fields, actions, profiles and side forms in the help
   texts written in backticks (`` `Module.Name` ``, `` `field_id` ``,
-  `` `actions.action_id` `` etc.) are replaced by the current titles linking to
-  their help ([`references.py`](pytis/presentation/references.py)).  The help texts of
+  `` `actions.action_id` `` etc., the identifiers may contain hyphens) are
+  replaced by the current titles linking to their help
+  ([`references.py`](pytis/presentation/references.py)).  The help texts of
   fields, actions, profiles and side forms are now parsed as LCG structured
   text like the specification help.  The help pages have anchors of fields,
   actions, profiles and side forms and the new command `references` of

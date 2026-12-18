@@ -191,9 +191,13 @@ class TestReferences(object):
                           computer=pp.CbComputer('customer', 'name')),
                  pp.Field('customer_city', 'Customer city',
                           computer=pp.CbComputer('customer', 'city'))),
-                actions=(pp.Action('pay', 'Pay invoice', lambda r: None),),
-                profiles=(pp.Profile('unpaid', 'Unpaid', filter=pd.EQ('date', pd.dval(None))),),
-                bindings=(pp.Binding('items', 'Invoice items', 'misc.InvoiceItems', 'invoice'),),
+                actions=(pp.Action('pay', 'Pay invoice', lambda r: None),
+                         pp.Action('send-reminder', 'Send reminder', lambda r: None)),
+                profiles=(pp.Profile('unpaid', 'Unpaid', filter=pd.EQ('date', pd.dval(None))),
+                          pp.Profile('paid-late', 'Paid late')),
+                bindings=(pp.Binding('items', 'Invoice items', 'misc.InvoiceItems', 'invoice'),
+                          pp.Binding('customer-items', 'Customer items', 'misc.InvoiceItems',
+                                     'invoice')),
             ),
             'misc.InvoiceItems': pp.ViewSpec('Invoice items', (
                 pp.Field('price', 'Price'),
@@ -229,6 +233,13 @@ class TestReferences(object):
         ('bindings.items', 'misc.Invoices',
          ('misc.Invoices', 'binding', 'items', 'Invoice items')),
         ('price', 'misc.InvoiceItems', ('misc.InvoiceItems', 'field', 'price', 'Price')),
+        # Identifiers with a hyphen.
+        ('actions.send-reminder', 'misc.Invoices',
+         ('misc.Invoices', 'action', 'send-reminder', 'Send reminder')),
+        ('profiles.paid-late', 'misc.Invoices',
+         ('misc.Invoices', 'profile', 'paid-late', 'Paid late')),
+        ('misc.Invoices.bindings.customer-items', None,
+         ('misc.Invoices', 'binding', 'customer-items', 'Customer items')),
     ))
     def test_resolve(self, references, source, spec_name, result):
         r = references.resolve(source, spec_name)
@@ -242,6 +253,8 @@ class TestReferences(object):
         ('misc.Invoices.unknown', None, "Unknown target"),
         ('misc.Invoices.actions.unknown', None, "Unknown target"),
         ('misc.Invoices.items.pay', None, "Unknown target"),
+        ('actions.send-unknown', 'misc.Invoices', "Unknown target"),
+        ('--spec', None, "Invalid reference"),
     ))
     def test_resolve_errors(self, references, source, spec_name, error):
         assert references.resolve(source, spec_name).error == error
@@ -257,6 +270,16 @@ class TestReferences(object):
             'misc.Invoices',
         ) == ('See [help:spec/misc.Invoices Invoices], [help:spec/misc.Invoices#field-date '
               'the date], [help:spec/misc.Invoices#action-pay Pay invoice] and unknown.')
+
+    def test_lcg_text_hyphen(self, references):
+        assert references.lcg_text(
+            'See `bindings.customer-items items of the customer`, `profiles.paid-late` '
+            'and `misc.Invoices.actions.send-reminder`, not `--spec` nor `-x`.',
+            'misc.Invoices',
+        ) == ('See [help:spec/misc.Invoices#binding-customer-items items of the customer], '
+              '[help:spec/misc.Invoices#profile-paid-late Paid late] and '
+              '[help:spec/misc.Invoices#action-send-reminder Send reminder], '
+              'not `--spec` nor `-x`.')
 
     def test_plain_text(self, references):
         assert references.plain_text('See `misc.Invoices` and `date the date`.',
@@ -308,6 +331,20 @@ class TestReferences(object):
         assert 'Invoicing' not in html  # The heading is the title, not a part of the content.
         assert '<a href="help:topic/payments">payments</a>' in html
         assert help.HelpTopics(str(tmp_path / 'none')).names() == []
+
+    def test_topic_with_hyphen(self, references, tmp_path):
+        tmp_path.joinpath('index.txt').write_text('See `bank-statements statements`.\n',
+                                                  encoding='utf-8')
+        tmp_path.joinpath('bank-statements.txt').write_text(
+            '= Bank statements =\n\n  * `misc.Invoices`\n', encoding='utf-8')
+        topics = help.HelpTopics(str(tmp_path))
+        assert topics.names() == ['bank-statements']
+        assert topics.unindexed() == []
+        assert topics.topics('misc.Invoices') == ['bank-statements']
+        exporter = lcg.HtmlExporter()
+        node = lcg.ContentNode('test', content=topics.index_content())
+        html = exporter.export(exporter.context(node, 'en'))
+        assert '<a href="help:topic/bank-statements">statements</a>' in html
 
     def test_topics_without_index(self, references, tmp_path):
         tmp_path.joinpath('b.txt').write_text('B', encoding='utf-8')
