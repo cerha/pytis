@@ -64,14 +64,16 @@ docstring of its base explicitly (`__doc__ = Base.__doc__`).
 
 The topics are the general chapters of the application help, each a file
 of LCG structured text `help/NAME.txt` next to the configuration file of
-the application (the directory of the screenshots).  Typically, a topic
-describes an agenda, a whole of views the users work with together (such
-as the processing of bank statements): the processes spanning the views,
-the automation running in the background and the concepts.  But a topic
-may also describe the concepts of the whole application, the background
-processing, the terms etc.  The title is the first heading of the file
-(`= Title =`).  An agenda may start as a plain list of its views and grow
-into a continuous text later.
+the application (the directory of the screenshots).  The name starts with
+a letter and may contain letters, digits, underscores and hyphens (such as
+`bank-statements`), the files starting with `_` are ignored.  Typically, a
+topic describes an agenda, a whole of views the users work with together
+(such as the processing of bank statements): the processes spanning the
+views, the automation running in the background and the concepts.  But a
+topic may also describe the concepts of the whole application, the
+background processing, the terms etc.  The title is the first heading of
+the file (`= Title =`).  An agenda may start as a plain list of its views
+and grow into a continuous text later.
 
 A topic refers to the views it describes by references to the views
 (`` `Module.Name` ``).  The references to their fields, actions etc.
@@ -186,7 +188,11 @@ The kind of the reference is given by the number of its parts after the
 name of the specification: one part is a field, two parts a kind
 (`actions`, `profiles`, `bindings`) and an identifier.  A relative reference
 is resolved within the current view first, the name of a specification is
-tried only when that fails.
+tried only when that fails.  The parts are separated by dots, the reference
+starts with a letter or an underscore and may further contain letters,
+digits, underscores and hyphens, so the identifiers of actions, profiles and
+side forms with hyphens are referred to as they are
+(`` `profiles.paid-late` ``).
 
 The text displayed instead of the title follows the target after a space,
 for example where the title must be declined in Czech or shortened:
