@@ -31,7 +31,7 @@ import pytis
 import pytis.form
 import pytis.util
 
-from .help import HelpExporter, help_page
+from .static import export_html
 
 if sys.version_info[0] > 2:
     from .markdown import MarkdownHelpGenerator
@@ -131,15 +131,23 @@ def references(args):
     return report_errors(result)
 
 
-@cli.command("Print the HTML help page of given specification.", (
-    cli.arg('spec_name', help="Specification name"),
+@cli.command("Export the help to a directory of static HTML files.", (
+    cli.arg('directory', help="Output directory"),
+    cli.arg('--lang', help="Output language (the environment language by default)"),
 ))
 def html(args):
+    """Export the whole help as it is displayed by the help browser of the application.
+
+    The file 'index.html' in the output directory is the help of the
+    application.  The links to missing pages are reported to stderr and
+    nonzero exit status is returned when there are any.
+
+    """
     with application():
-        node = help_page('help:spec/' + args.spec_name)
-        exporter = HelpExporter(resource_base_uri='', translations=pytis.util.translation_path())
-        context = exporter.context(node, pytis.util.environment_language())
-        print(exporter.export(context))
+        missing = export_html(args.directory, lang=args.lang)
+    for source, uri in missing:
+        print("%s: Page not found: %s" % (source, uri), file=sys.stderr)
+    return 1 if missing else 0
 
 
 if __name__ == '__main__':

@@ -231,7 +231,7 @@ requires Python 3.
 
     python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME]
     python -m pytis.help --config=config.py references [--spec NAME] [--topic NAME] [--all]
-    python -m pytis.help --config=config.py html NAME
+    python -m pytis.help --config=config.py html DIRECTORY [--lang LANG]
 
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications, `--topic` only
@@ -240,8 +240,14 @@ requires Python 3.
 - `references` checks the references, see above, and the completeness of
   the topics.  `--spec` and `--topic` limit the check the same way as
   the export (the completeness of the topics is then not checked).
-- `html` prints the help page of a specification as displayed by the help
-  browser.
+- `html` exports the whole help into static HTML files in the given
+  directory, as displayed by the help browser of the application (the
+  same menu, pages and look), to be browsed by any web browser without
+  running the application.  `index.html` is the application help.  The
+  pages are those of the menu of the help browser of the user running the
+  export and the pages linked from them, the resources (style sheets,
+  scripts and images) are in `_resources/`.  Links opening forms work only
+  in the application, so they are exported without the target.
 
 The exported directory contains `index.md` (the introduction of the
 application help from `help/index.txt` or the list of topics, followed
@@ -259,7 +265,8 @@ The export covers all specifications reachable from the menu returned by
 all user roles in applications where they differ) together with their
 side forms, codebooks and links, regardless of the access rights of the
 user running the export.  Both `markdown` and `references` exit with a
-nonzero status when invalid references are found.
+nonzero status when invalid references are found, `html` when some of the
+linked pages are not found.
 
 **Terminology of the user interface**
 
