@@ -117,7 +117,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         return lcg.Section(title, lcg.coerce(content), id=anchor,
                            heading=self._spec_link(spec_name, title) if spec_name else None)
 
-    def _field_properties(self, field):
+    def _field_properties(self, field, data_type):
         return ()
 
     def _details(self, content):

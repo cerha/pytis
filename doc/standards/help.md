@@ -104,6 +104,8 @@ this documentation.  *(to do)*
 The help generator adds the following information automatically, so it is
 not repeated in the texts:
 
+- the kind of the value of a field (text, number, amount, date, yes/no
+  etc.), as given by the type of the field or of its data column,
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,
 - which records a side form shows according to its binding column,
