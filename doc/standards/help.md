@@ -74,11 +74,13 @@ and grow into a continuous text later.
 The agenda refers to all its views by references to the views
 (`` `Module.Name` ``), which determine the views of the agenda.  The
 references to their fields, actions etc. don't count.  A view may belong
-to several agendas.  The help browser displays the agendas next to the
-application menu, the help page of a view links the agendas it belongs to.
+to several agendas.  The help browser displays the agendas directly under
+the application help, followed by the application menu, the help page of a
+view links the agendas it belongs to.
 
-The file `help/index.txt` is the introduction of the agendas.  It refers
-to the agendas by their names (`` `NAME` ``, the agendas refer to each
+The file `help/index.txt` is the introduction of the application help
+(its page has the title of the application help, so the index starts by no
+heading).  It refers to the agendas by their names (`` `NAME` ``, the agendas refer to each
 other the same way) and the references determine the order of the
 agendas.  Without the index, the agendas are ordered alphabetically.  The
 command `references` (see Export) reports the views of the menu which
@@ -237,9 +239,10 @@ requires Python 3.
 - `html` prints the help page of a specification as displayed by the help
   browser.
 
-The exported directory contains `index.md` (the application menu with
-links to the help pages of the specifications and the list of agendas),
-`agenda.md` and `agenda/` (the introduction and the pages of the agendas),
+The exported directory contains `index.md` (the introduction of the
+application help from `help/index.txt` or the list of agendas, followed
+by the application menu with links to the help pages of the
+specifications), `agenda/` (the pages of the agendas),
 `spec/` (a page for each specification with its description, fields,
 profiles, actions, side forms and access rights), `pytis/` (the Pytis user
 guide) and `img/` (images).

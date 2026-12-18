@@ -86,11 +86,12 @@ class Agendas(object):
     refers to all its views by references to the views (such as
     `` `module.View` ``, references to their fields or actions don't count).
 
-    The file 'index.txt' (if present) is the introduction of the agendas.  Its
-    references to the agendas by their names (such as `` `statements` ``)
-    determine their order, the agendas not referred from the index follow in
-    alphabetical order (all of them when there is no index).  Agendas may
-    refer to each other the same way.
+    The file 'index.txt' (if present) is the introduction of the application
+    help (the title of the page is the title of the application help, so the
+    index starts by no heading).  Its references to the agendas by their
+    names (such as `` `statements` ``) determine their order, the agendas not
+    referred from the index follow in alphabetical order (all of them when
+    there is no index).  Agendas may refer to each other the same way.
 
     """
     _HEADING = re.compile(r'\A\s*(=+) +(.+?) +\1[ \t]*(?:\n|\Z)')
@@ -143,10 +144,6 @@ class Agendas(object):
     def title(self, name):
         """Return the title of given agenda."""
         return self._titles[name]
-
-    def index_title(self):
-        """Return the title of the index or None when there is no index."""
-        return self._index and self._index[0]
 
     def unindexed(self):
         """Return the names of the agendas not referred from the index (if any)."""
@@ -479,20 +476,13 @@ class HelpGenerator(object):
             self._cached_agendas = self._read_agendas()
         return self._cached_agendas
 
-    def _agendas_node(self):
-        # Return the help node of the agendas or None when there are none.
+    def _agenda_nodes(self):
+        # Return the help nodes of the agendas.
         agendas = self._agendas()
-        if not agendas.names():
-            return None
-        return self.ContentNode(
-            'help:agenda', title=agendas.index_title() or _("Agendas"),
-            content=agendas.index_content() or lcg.NodeIndex(), foldable=True,
-            resource_provider=self._resource_provider,
-            children=[self.ContentNode('help:agenda/' + name, title=agendas.title(name),
-                                       content=agendas.content(name),
-                                       resource_provider=self._resource_provider)
-                      for name in agendas.names()],
-        )
+        return [self.ContentNode('help:agenda/' + name, title=agendas.title(name),
+                                 content=agendas.content(name),
+                                 resource_provider=self._resource_provider)
+                for name in agendas.names()]
 
     def _pytis_help_nodes(self):
         def clone(node, id):
@@ -689,7 +679,7 @@ class HelpGenerator(object):
             node = self.ContentNode('help:', content=lcg.Content(), hidden=True, children=(
                 self.ContentNode('help:application',
                                  title=_("%s application help") % pytis.config.application_name,
-                                 content=lcg.NodeIndex(),
+                                 content=self._agendas().index_content() or lcg.NodeIndex(),
                                  foldable=True,
                                  resource_provider=self._resource_provider,
                                  children=self._application_help_nodes()),
@@ -787,12 +777,13 @@ class SpecHelpGenerator(HelpGenerator):
                 content=content, children=children, foldable=True, globals=globs,
                 resource_provider=self._resource_provider,
             )
-        return [
+        # The agendas (if any) precede the application menu.
+        return self._agenda_nodes() + [
             self.ContentNode('help:application/menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
                              children=[node(item) for item in self._menu()],
                              resource_provider=self._resource_provider),
-        ] + [x for x in (self._agendas_node(),) if x]
+        ]
 
     def _application_help_page_content(self, node, uri):
         command = node.globals()['command']

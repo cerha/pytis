@@ -275,25 +275,25 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
                 dump(child)
         if spec_names is None and agenda_names is None:
             content = self._menu_content(self._menu())
-            agendas = self._agendas_node()
+            agendas = self._agenda_nodes()
             if agendas:
+                # The introduction (or the list of the agendas) precedes the menu.
                 content = (
+                    self._agendas().index_content() or
+                    lcg.ul([lcg.link(node.id(), node.title()) for node in agendas]),
                     lcg.Section(_("Application menu"), content),
-                    lcg.Section(agendas.title(),
-                                lcg.ul([lcg.link(n.id(), n.title()) for n in agendas.children()]),
-                                heading=lcg.link(agendas.id(), agendas.title())),
                 )
             self._dump(exporter, directory, self.ContentNode(
                 'help:application', title=_("%s application help") % pytis.config.application_name,
                 content=content, resource_provider=self._resource_provider,
             ), lang)
-            if agendas:
-                dump(agendas)
+            for node in agendas:
+                self._dump(exporter, directory, node, lang)
             dump(self._pytis_help_nodes())
             pages = self._spec_pages()
         else:
             if agenda_names:
-                for node in self._agendas_node().children():
+                for node in self._agenda_nodes():
                     if node.id()[len('help:agenda/'):] in agenda_names:
                         self._dump(exporter, directory, node, lang)
             pages = self._spec_pages(self._selected_spec_names(spec_names, agenda_names))

@@ -153,11 +153,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`binding_help()`](pytis/presentation/references.py).
 - New agendas of the application help: files of structured text
   `help/*.txt` next to the configuration file describe the processes
-  spanning several views, the help browser displays them next to the
-  application menu and the help page of a view links the agendas it
-  belongs to.  The references to the views determine the views of the
-  agenda, `help/index.txt` introduces the agendas and determines their
-  order.  The Markdown export includes the agendas and the command
+  spanning several views, the help browser displays them directly under
+  the application help followed by the application menu and the help page
+  of a view links the agendas it belongs to.  The references to the views
+  determine the views of the agenda, `help/index.txt` is the introduction
+  of the application help and determines the order of the agendas.  The Markdown export includes the agendas and the command
   `references` reports the views of the menu belonging to no agenda
   ([`Agendas`](pytis/help/help.py)).  The option `--agenda` of the commands
   `markdown` and `references` limits them to given agendas, their views and

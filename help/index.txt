@@ -1,5 +1,3 @@
-= Agendas =
-
 The agendas describe the work with the views of Pytis Demo which belong
 together:
 

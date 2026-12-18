@@ -41,7 +41,6 @@ def markdown_exporter():
     ('help:pytis/filtering', 'pytis/filtering.md'),
     ('help:spec/cb.Countries', 'spec/cb.Countries.md'),
     ('help:spec/cb.Countries#fields', 'spec/cb.Countries.md'),
-    ('help:agenda', 'agenda.md'),
     ('help:agenda/invoicing', 'agenda/invoicing.md'),
 ))
 @requires_markdown
@@ -243,7 +242,6 @@ class TestReferences(object):
         assert [agendas.title(name) for name in agendas.names()] == [
             'payments', 'Invoicing', 'Archive'
         ]
-        assert agendas.index_title() == 'Agendas'
         assert agendas.spec_names('invoicing') == ['misc.Invoices', 'misc.InvoiceItems']
         assert agendas.agendas('misc.Invoices') == ['payments', 'invoicing']
         assert agendas.agendas('misc.Customers') == []
@@ -272,7 +270,7 @@ class TestReferences(object):
         agendas = help.Agendas(str(tmp_path))
         assert agendas.names() == ['a', 'b']
         assert agendas.unindexed() == []
-        assert agendas.index_title() is None and agendas.index_content() is None
+        assert agendas.index_content() is None
 
     def test_references(self, references):
         references.lcg_text('`date` and `unknown`', 'misc.Invoices')
