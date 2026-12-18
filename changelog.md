@@ -190,6 +190,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- The help of a field taking its value from a codebook (`CbComputer`)
+  describes it as "Source:" instead of "Computation:" and names the
+  codebook view the value is taken from, see
+  [`field_help()`](pytis/presentation/references.py).
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see
