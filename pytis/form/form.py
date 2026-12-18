@@ -394,7 +394,7 @@ class Form(pytis.api.APIImplementation, wx.Panel, KeyHandler, CallbackHandler,
     @Command.define
     def help(self):
         """Show the form help in the help browser."""
-        pytis.form.app.help('spec/' + self._name)
+        pytis.form.app.help('help:spec/' + self._name)
 
     @Command.define
     def leave_form(self):

@@ -339,8 +339,8 @@ class TestDialogHelp:
         commands = [(c.definer, c.name) for key, c in defaults.DEFAULT_KEYMAP if key == 'F1']
         assert (pf.Dialog, 'Dialog.help') in commands
 
-    def test_topics(self):
-        # Help topics of dialogs must exist in the Pytis user guide.
+    def test_help_uris(self):
+        # The help pages of dialogs must exist in the Pytis user guide.
         import pytis.form.search as search
         import pytis.form.dialog as dialog
         srcdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
@@ -351,8 +351,10 @@ class TestDialogHelp:
                     for f in files if f.endswith('.txt'))
         for module in (dialog, search):
             for cls in vars(module).values():
-                if isinstance(cls, type) and issubclass(cls, pf.Dialog) and cls._HELP_TOPIC:
-                    assert cls._HELP_TOPIC in pages, cls
+                if isinstance(cls, type) and issubclass(cls, pf.Dialog):
+                    assert cls._HELP_URI.startswith('help:pytis'), cls
+                    page = cls._HELP_URI[len('help:pytis/'):]
+                    assert not page or page in pages, cls
 
 
 class TestDualFormAPI:

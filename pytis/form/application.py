@@ -1232,8 +1232,16 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         return enabled is None and True or enabled(**kwargs)
 
     @Command.define
-    def help(self, topic='pytis'):
-        """Open given help topic in help browser."""
+    def help(self, uri='help:pytis'):
+        """Open given help page in the help browser.
+
+        Arguments:
+          uri (str): The URI of the help page, it must use the scheme 'help:'
+            (such as 'help:pytis', 'help:spec/NAME#field-x' or
+            'help:topic/NAME').
+
+        """
+        assert uri.startswith('help:'), uri
         browser = self._help_browser
         if not browser:
             frame = wx.Frame(None)
@@ -1256,7 +1264,7 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         frame.Enable()
         frame.Show()
         frame.Raise()
-        browser.load_uri('help:' + topic)
+        browser.load_uri(uri)
 
     @Command.define
     def reload_rights(self):

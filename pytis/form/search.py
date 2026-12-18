@@ -172,7 +172,7 @@ class SortingDialog(SFSDialog):
                pytis.data.DESCENDANT: _("Descending"),
                None: _("No sorting")}
 
-    _HELP_TOPIC = 'sorting'
+    _HELP_URI = 'help:pytis/sorting'
 
     def __init__(self, parent, columns, sorting, direction=None, **kwargs):
         """Initialize the dialog.
@@ -626,7 +626,7 @@ class SearchDialog(SFDialog):
     _BUTTONS = (BUTTON_NEXT, BUTTON_PREVIOUS) + SFSDialog._BUTTONS
     _DEFAULT_BUTTON = BUTTON_NEXT
     _TITLE = _("Search")
-    _HELP_TOPIC = 'searching'
+    _HELP_URI = 'help:pytis/searching'
 
     def _recompute_condition_for_button(self, button):
         return button in (self.BUTTON_NEXT, self.BUTTON_PREVIOUS)
@@ -677,7 +677,7 @@ class FilterDialog(SFDialog):
                    pytis.data.Data.AGG_SUM: _("Sum"),
                    pytis.data.Data.AGG_AVG: _("Average")}
     _TITLE = _("Filter")
-    _HELP_TOPIC = 'filtering'
+    _HELP_URI = 'help:pytis/filtering'
 
     def __init__(self, parent, columns, row, compute_aggregate, **kwargs):
         """Initialize the dialog.
