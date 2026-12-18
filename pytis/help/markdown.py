@@ -36,7 +36,7 @@ import pytis.presentation
 import pytis.util
 from pytis.util import log, OPERATIONAL, translations
 
-from .help import SpecHelpGenerator
+from .help import SpecHelpGenerator, related_spec_names
 
 _ = translations('pytis-data')
 
@@ -149,17 +149,6 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
                     result.append(spec_name)
         return result
 
-    def _related_spec_names(self, spec_name):
-        try:
-            view_spec = pytis.config.resolver.get(spec_name, 'view_spec')
-        except pytis.util.ResolverError:
-            return []
-        names = [b.name() for b in view_spec.bindings()]
-        for f in view_spec.fields():
-            names.append(f.codebook())
-            names.extend(link.name() for link in f.links())
-        return [name for name in names if name]
-
     def _spec_pages(self, spec_names=None):
         # Generate (spec_name, title, content) of the help pages of given
         # specifications or of all specifications reachable from the menu.
@@ -181,7 +170,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
                 continue
             yield spec_name, title, content
             if recursive:
-                todo.extend(self._related_spec_names(spec_name))
+                todo.extend(related_spec_names(spec_name))
 
     def _selected_spec_names(self, spec_names, topic_names):
         # Return the names of given specifications and of the views of given
@@ -190,7 +179,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
         for name in topic_names or ():
             for spec_name in self._topics().spec_names(name):
                 result.append(spec_name)
-                result.extend(self._related_spec_names(spec_name))
+                result.extend(related_spec_names(spec_name))
         return result
 
     def topic_names(self):

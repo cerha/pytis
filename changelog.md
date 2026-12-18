@@ -74,6 +74,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   (the menu, the pages of the views and the Pytis user guide), so it can
   be browsed by an ordinary web browser without running the application
   ([`static.py`](pytis/help/static.py)).  It printed a single help page.
+- The commands `dump` and `diff` of `python -m pytis.help` help to review
+  the changes of the help texts: `dump` saves the texts of the help of the
+  views, fields, actions etc. and of the topics to a JSON file without
+  database access, `diff` writes an HTML table of the texts changed
+  between two dumps (such as of two commits of the application) with the
+  changes marked by color ([`review.py`](pytis/help/review.py)).
 - Rewritten Pytis user guide ([`help/src`](help/src)) covering all general
   functions of the user interface, with corrected keyboard shortcuts and
   without the removed inline editing and print preview.  The screenshots are

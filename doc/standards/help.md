@@ -240,6 +240,8 @@ requires Python 3.
     python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME]
     python -m pytis.help --config=config.py references [--spec NAME] [--topic NAME] [--all]
     python -m pytis.help --config=config.py html DIRECTORY [--lang LANG]
+    python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
+    python -m pytis.help --config=config.py diff OLD NEW OUTPUT [--lang LANG]
 
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications, `--topic` only
@@ -256,6 +258,21 @@ requires Python 3.
   export and the pages linked from them, the resources (style sheets,
   scripts and images) are in `_resources/`.  Links opening forms work only
   in the application, so they are exported without the target.
+- `dump` saves the help texts to a JSON file: the help of the views, the
+  descriptions of fields (including the generated details, such as the
+  descriptions of computers), record checks, profiles, actions and side
+  forms and the topics, with references unresolved.  It needs no database,
+  only the specifications, so it is cheap to run for another version of
+  the application.  Without `--spec` and `--topic` it covers all topics
+  and all public specifications.
+- `diff` writes an HTML page with a table of the texts changed between
+  two dumps, the original and the new text side by side with the changes
+  marked by color.  The same change of a text in several specifications
+  (typically inherited from a common base class) forms one row.
+
+To review the changes of the help since a commit, dump the texts of the
+commit (exported by `git archive COMMIT | tar -x -C DIR`, with
+`config.py` copied there) and of the working tree and pass them to `diff`.
 
 The exported directory contains `index.md` (the introduction of the
 application help from `help/index.txt` or the list of topics, followed
