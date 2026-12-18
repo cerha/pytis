@@ -138,7 +138,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`field_properties()`](pytis/presentation/references.py)) instead of the
   sentences in the description and the navigation menu is a light panel
   along the left side of the window.  The
-  page of a view starts by the agendas it belongs to and the table of
+  page of a view starts by the topics describing it and the table of
   contents, followed by the description of the view (without a heading)
   with its own chapters and by the generated chapters at the same level.
   The items of the chapters (fields, actions etc.) are subsections,
@@ -152,17 +152,19 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the binding column) and the help of the binding functions `condition`,
   `arguments`, `prefill` and `enabled`, see
   [`binding_help()`](pytis/presentation/references.py).
-- New agendas of the application help: files of structured text
-  `help/*.txt` next to the configuration file describe the processes
-  spanning several views, the help browser displays them directly under
+- New topics of the application help: files of structured text
+  `help/*.txt` next to the configuration file are the general chapters of
+  the application help (typically agendas describing the processes
+  spanning several views).  The help browser displays them directly under
   the application help followed by the application menu and the help page
-  of a view links the agendas it belongs to.  The references to the views
-  determine the views of the agenda, `help/index.txt` is the introduction
-  of the application help and determines the order of the agendas.  The Markdown export includes the agendas and the command
-  `references` reports the views of the menu belonging to no agenda
-  ([`Agendas`](pytis/help/help.py)).  The option `--agenda` of the commands
-  `markdown` and `references` limits them to given agendas, their views and
-  the views directly related to them.
+  of a view links the topics describing it ("Related topics").  The references
+  to the views determine the views described by a topic, `help/index.txt`
+  is the introduction of the application help and determines the order of
+  the topics.  The Markdown export includes the topics and the command
+  `references` reports the views of the menu described by no topic
+  ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
+  commands `markdown` and `references` limits them to given topics, their
+  views and the views directly related to them.
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see

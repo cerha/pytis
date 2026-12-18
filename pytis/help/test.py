@@ -41,7 +41,7 @@ def markdown_exporter():
     ('help:pytis/filtering', 'pytis/filtering.md'),
     ('help:spec/cb.Countries', 'spec/cb.Countries.md'),
     ('help:spec/cb.Countries#fields', 'spec/cb.Countries.md'),
-    ('help:agenda/invoicing', 'agenda/invoicing.md'),
+    ('help:topic/invoicing', 'topic/invoicing.md'),
 ))
 @requires_markdown
 def test_markdown_filename(uri, filename):
@@ -217,60 +217,60 @@ class TestReferences(object):
         assert references.plain_text('See `misc.Invoices` and `date the date`.',
                                      'misc.Invoices') == 'See “Invoices” and the date.'
 
-    def test_agenda_references(self, references):
+    def test_topic_references(self, references):
         from pytis.presentation.references import References
-        references = References(agendas={'invoicing': 'Invoicing'})
+        references = References(topics={'invoicing': 'Invoicing'})
         r = references.resolve('invoicing')
         assert (r.spec_name, r.kind, r.identifier, r.title, r.uri()) == (
-            None, 'agenda', 'invoicing', 'Invoicing', 'help:agenda/invoicing')
-        # Agendas are only referred from the texts outside specifications.
+            None, 'topic', 'invoicing', 'Invoicing', 'help:topic/invoicing')
+        # Topics are only referred from the texts outside specifications.
         assert references.resolve('invoicing', 'misc.Invoices').error == "Unknown target"
 
-    def test_agendas(self, references, tmp_path):
+    def test_topics(self, references, tmp_path):
         def write(name, text):
             tmp_path.joinpath(name).write_text(text, encoding='utf-8')
-        write('index.txt', '= Agendas =\n\nSee `payments` and `invoicing`.\n')
+        write('index.txt', '= Topics =\n\nSee `payments` and `invoicing`.\n')
         write('invoicing.txt', '= Invoicing =\n\n  * `misc.Invoices`\n  * `misc.InvoiceItems`\n\n'
-              'The field `misc.Customers.name` and the agenda `payments`.\n')
+              'The field `misc.Customers.name` and the topic `payments`.\n')
         write('payments.txt', 'Paying `misc.Invoices`.\n')
         write('archive.txt', '== Archive ==\n\nNothing.\n')
         write('_draft.txt', 'Ignored.')
         write('screenshots.py', '')
-        agendas = help.Agendas(str(tmp_path))
-        assert agendas.names() == ['payments', 'invoicing', 'archive']
-        assert agendas.unindexed() == ['archive']
-        assert [agendas.title(name) for name in agendas.names()] == [
+        topics = help.HelpTopics(str(tmp_path))
+        assert topics.names() == ['payments', 'invoicing', 'archive']
+        assert topics.unindexed() == ['archive']
+        assert [topics.title(name) for name in topics.names()] == [
             'payments', 'Invoicing', 'Archive'
         ]
-        assert agendas.spec_names('invoicing') == ['misc.Invoices', 'misc.InvoiceItems']
-        assert agendas.agendas('misc.Invoices') == ['payments', 'invoicing']
-        assert agendas.agendas('misc.Customers') == []
-        assert [(filename, r.source, r.kind) for filename, r in agendas.references()] == [
-            ('help/index.txt', 'payments', 'agenda'),
-            ('help/index.txt', 'invoicing', 'agenda'),
+        assert topics.spec_names('invoicing') == ['misc.Invoices', 'misc.InvoiceItems']
+        assert topics.topics('misc.Invoices') == ['payments', 'invoicing']
+        assert topics.topics('misc.Customers') == []
+        assert [(filename, r.source, r.kind) for filename, r in topics.references()] == [
+            ('help/index.txt', 'payments', 'topic'),
+            ('help/index.txt', 'invoicing', 'topic'),
             ('help/payments.txt', 'misc.Invoices', 'view'),
             ('help/invoicing.txt', 'misc.Invoices', 'view'),
             ('help/invoicing.txt', 'misc.InvoiceItems', 'view'),
             ('help/invoicing.txt', 'misc.Customers.name', 'field'),
-            ('help/invoicing.txt', 'payments', 'agenda'),
+            ('help/invoicing.txt', 'payments', 'topic'),
         ]
-        assert [(filename, r.source) for filename, r in agendas.references(['payments'])] == [
+        assert [(filename, r.source) for filename, r in topics.references(['payments'])] == [
             ('help/payments.txt', 'misc.Invoices'),
         ]
         exporter = lcg.HtmlExporter()
-        node = lcg.ContentNode('test', content=agendas.content('invoicing'))
+        node = lcg.ContentNode('test', content=topics.content('invoicing'))
         html = exporter.export(exporter.context(node, 'en'))
         assert 'Invoicing' not in html  # The heading is the title, not a part of the content.
-        assert '<a href="help:agenda/payments">payments</a>' in html
-        assert help.Agendas(str(tmp_path / 'none')).names() == []
+        assert '<a href="help:topic/payments">payments</a>' in html
+        assert help.HelpTopics(str(tmp_path / 'none')).names() == []
 
-    def test_agendas_without_index(self, references, tmp_path):
+    def test_topics_without_index(self, references, tmp_path):
         tmp_path.joinpath('b.txt').write_text('B', encoding='utf-8')
         tmp_path.joinpath('a.txt').write_text('A', encoding='utf-8')
-        agendas = help.Agendas(str(tmp_path))
-        assert agendas.names() == ['a', 'b']
-        assert agendas.unindexed() == []
-        assert agendas.index_content() is None
+        topics = help.HelpTopics(str(tmp_path))
+        assert topics.names() == ['a', 'b']
+        assert topics.unindexed() == []
+        assert topics.index_content() is None
 
     def test_references(self, references):
         references.lcg_text('`date` and `unknown`', 'misc.Invoices')

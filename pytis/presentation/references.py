@@ -42,14 +42,14 @@ _ = pytis.util.translations('pytis-data')
 
 
 class Reference(object):
-    """Resolved reference to a view, its part or an agenda found in a help text."""
+    """Resolved reference to a view, its part or a topic found in a help text."""
 
     VIEW = 'view'
     FIELD = 'field'
     ACTION = 'action'
     PROFILE = 'profile'
     BINDING = 'binding'
-    AGENDA = 'agenda'
+    TOPIC = 'topic'
 
     def __init__(self, source, target, text, spec_name=None, kind=None, identifier=None,
                  title=None, error=None):
@@ -61,13 +61,13 @@ class Reference(object):
           text (Optional[str]): Custom text displayed instead of the title
             (after the first space) or None.
           spec_name (Optional[str]): Name of the referred specification (None
-            for an agenda).
+            for a topic).
           kind (Optional[str]): One of the kind constants of this class.
           identifier (Optional[str]): Identifier of the field, action, profile
             or binding within the specification (None for the view itself) or
-            the name of the agenda.
+            the name of the topic.
           title (Optional[str]): Current title of the view, label of its part
-            or title of the agenda.
+            or title of the topic.
           error (Optional[str]): Error message when the reference can not be
             resolved (other attributes except for 'source', 'target' and
             'text' are None in this case).
@@ -87,14 +87,14 @@ class Reference(object):
 
     def anchor(self):
         """Return the anchor of the referred part on the help page of its view or None."""
-        if self.identifier and self.kind != self.AGENDA:
+        if self.identifier and self.kind != self.TOPIC:
             return '%s-%s' % (self.kind, self.identifier)
         return None
 
     def uri(self):
-        """Return the help URI of the referred view, its part or agenda."""
-        if self.kind == self.AGENDA:
-            return 'help:agenda/' + self.identifier
+        """Return the help URI of the referred view, its part or topic."""
+        if self.kind == self.TOPIC:
+            return 'help:topic/' + self.identifier
         uri = 'help:spec/' + self.spec_name
         if self.identifier:
             uri += '#' + self.anchor()
@@ -113,8 +113,8 @@ class References(object):
     the resolved references, so that they can be checked afterwards, see
     'references()'.
 
-    The texts outside specifications (the agendas of the application help)
-    may also refer to the agendas by their names (see the constructor).
+    The texts outside specifications (the topics of the application help)
+    may also refer to the topics by their names (see the constructor).
 
     """
     _MATCHER = re.compile(r'`([A-Za-z_][\w.]*)(?: +([^`]+?))? *`')
@@ -125,15 +125,15 @@ class References(object):
         'bindings': Reference.BINDING,
     }
 
-    def __init__(self, agendas=None):
+    def __init__(self, topics=None):
         """Arguments:
 
-          agendas (Optional[Dict[str, str]]): The titles of the agendas of the
+          topics (Optional[Dict[str, str]]): The titles of the topics of the
             application help by their names.  A reference to a single name in
-            a text outside specifications refers to the agenda of that name.
+            a text outside specifications refers to the topic of that name.
 
         """
-        self._agendas = agendas or {}
+        self._topics = topics or {}
         self._view_specs = {}
         self._references = []
 
@@ -180,8 +180,8 @@ class References(object):
         # Return a list of possible (spec_name, (kind, identifier, title)) resolutions.
         path = target.split('.')
         result = []
-        if not spec_name and target in self._agendas:
-            result.append((None, (Reference.AGENDA, target, self._agendas[target])))
+        if not spec_name and target in self._topics:
+            result.append((None, (Reference.TOPIC, target, self._topics[target])))
         if spec_name and (len(path) == 1 or len(path) == 2 and path[0] in self._KINDS):
             item = self._item(spec_name, path)
             if item:

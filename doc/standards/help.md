@@ -31,7 +31,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
 | `Link(descr=...)` | Why the record opened by the link from the context menu of a field is related to the field. |
-| Agendas (`help/*.txt`) | Processes spanning several views, automation running in the background, the overall concepts of the application, see Agendas below. |
+| Topics (`help/*.txt`) | The chapters of the application help: typically agendas (processes spanning several views), but also the automation running in the background, the overall concepts of the application etc., see Topics below. |
 | Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model.  For backwards compatibility, `doc` of a column is still used as `descr` of the fields without their own (also through database views), so applications which used it for user descriptions keep them.  Such texts may be moved to `descr` gradually, new user descriptions are written to `descr`. |
 
 The description of a view is written as the docstring of the specification,
@@ -60,36 +60,38 @@ inherited, so a derived specification has no description unless it defines
 its own.  A variant which doesn't differ for the user takes over the
 docstring of its base explicitly (`__doc__ = Base.__doc__`).
 
-**Agendas**
+**Topics**
 
-An agenda is a whole of views the users work with together (such as the
-processing of bank statements).  Each agenda is described by a file of
-LCG structured text `help/NAME.txt` next to the configuration file of the
-application (the directory of the screenshots).  The title is the first
-heading of the file (`= Title =`), the text describes the processes
-spanning the views of the agenda, the automation running in the
-background and the concepts.  It may start as a plain list of the views
-and grow into a continuous text later.
+The topics are the general chapters of the application help, each a file
+of LCG structured text `help/NAME.txt` next to the configuration file of
+the application (the directory of the screenshots).  Typically, a topic
+describes an agenda, a whole of views the users work with together (such
+as the processing of bank statements): the processes spanning the views,
+the automation running in the background and the concepts.  But a topic
+may also describe the concepts of the whole application, the background
+processing, the terms etc.  The title is the first heading of the file
+(`= Title =`).  An agenda may start as a plain list of its views and grow
+into a continuous text later.
 
-The agenda refers to all its views by references to the views
-(`` `Module.Name` ``), which determine the views of the agenda.  The
-references to their fields, actions etc. don't count.  A view may belong
-to several agendas.  The help browser displays the agendas directly under
-the application help, followed by the application menu, the help page of a
-view links the agendas it belongs to.
+A topic refers to the views it describes by references to the views
+(`` `Module.Name` ``).  The references to their fields, actions etc.
+don't count.  A view may be described by several topics.  The help
+browser displays the topics directly under the application help,
+followed by the application menu, the help page of a view links the
+topics describing it ("Related topics").
 
 The file `help/index.txt` is the introduction of the application help
-(its page has the title of the application help, so the index starts by no
-heading).  It refers to the agendas by their names (`` `NAME` ``, the agendas refer to each
-other the same way) and the references determine the order of the
-agendas.  Without the index, the agendas are ordered alphabetically.  The
-command `references` (see Export) reports the views of the menu which
-belong to no agenda and the agendas missing in the index.
+(its page has the title of the application help, so the index starts by
+no heading).  It refers to the topics by their names (`` `NAME` ``, the
+topics refer to each other the same way) and the references determine
+the order of the topics.  Without the index, the topics are ordered
+alphabetically.  The command `references` (see Export) reports the views
+of the menu described by no topic and the topics missing in the index.
 
 The directory `help/` of Pytis is both the Pytis user guide (`help/src`,
 `help/img`, the default of the configuration option `help_dir` and the
 assets of the package) and the application help directory of Pytis Demo
-(its `config.py` is in the root of Pytis), so it contains the agendas of
+(its `config.py` is in the root of Pytis), so it contains the topics of
 the demo too.  The recipes of the screenshots (`help/screenshots.py`)
 belong to the user guide, but they are found as the screenshots of the
 application.  The two should be separated, such as into `help/pytis` and
@@ -176,7 +178,7 @@ A reference to a nonexistent object is an error of the help export.
 | `` `Module.Name.field_id` `` | a field of another view |
 | `` `actions.action_id` ``, `` `profiles.profile_id` ``, `` `bindings.binding_id` `` | an action, a profile or a side form of the current view |
 | `` `Module.Name.actions.action_id` `` (and so on) | an action, a profile or a side form of another view |
-| `` `NAME` `` | an agenda (in the agendas, see above) |
+| `` `NAME` `` | a topic (in the topics, see above) |
 
 The kind of the reference is given by the number of its parts after the
 name of the specification: one part is a field, two parts a kind
@@ -227,24 +229,24 @@ and `PYTIS_TRANSLATION_PATH`), as it runs the application without showing
 any windows and connects to its database.  The export into Markdown
 requires Python 3.
 
-    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--agenda NAME]
-    python -m pytis.help --config=config.py references [--spec NAME] [--agenda NAME] [--all]
+    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME]
+    python -m pytis.help --config=config.py references [--spec NAME] [--topic NAME] [--all]
     python -m pytis.help --config=config.py html NAME
 
 - `markdown` exports the help into Markdown files in the given directory.
-  `--spec` exports only the pages of given specifications, `--agenda` only
-  the pages of given agendas, of their views and of the views directly
+  `--spec` exports only the pages of given specifications, `--topic` only
+  the pages of given topics, of their views and of the views directly
   related to them (both may be repeated and combined).
 - `references` checks the references, see above, and the completeness of
-  the agendas.  `--spec` and `--agenda` limit the check the same way as
-  the export (the completeness of the agendas is then not checked).
+  the topics.  `--spec` and `--topic` limit the check the same way as
+  the export (the completeness of the topics is then not checked).
 - `html` prints the help page of a specification as displayed by the help
   browser.
 
 The exported directory contains `index.md` (the introduction of the
-application help from `help/index.txt` or the list of agendas, followed
+application help from `help/index.txt` or the list of topics, followed
 by the application menu with links to the help pages of the
-specifications), `agenda/` (the pages of the agendas),
+specifications), `topic/` (the pages of the topics),
 `spec/` (a page for each specification with its description, fields,
 profiles, actions, side forms and access rights), `pytis/` (the Pytis user
 guide) and `img/` (images).

@@ -183,83 +183,83 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             if recursive:
                 todo.extend(self._related_spec_names(spec_name))
 
-    def _selected_spec_names(self, spec_names, agenda_names):
+    def _selected_spec_names(self, spec_names, topic_names):
         # Return the names of given specifications and of the views of given
-        # agendas together with the views directly related to them.
+        # topics together with the views directly related to them.
         result = list(spec_names or ())
-        for name in agenda_names or ():
-            for spec_name in self._agendas().spec_names(name):
+        for name in topic_names or ():
+            for spec_name in self._topics().spec_names(name):
                 result.append(spec_name)
                 result.extend(self._related_spec_names(spec_name))
         return result
 
-    def agenda_names(self):
-        """Return the names of the agendas of the application (see `Agendas`)."""
-        return self._agendas().names()
+    def topic_names(self):
+        """Return the names of the topics of the application (see `HelpTopics`)."""
+        return self._topics().names()
 
-    def references(self, spec_names=None, agenda_names=None):
+    def references(self, spec_names=None, topic_names=None):
         """Return the references found in the help texts of given specifications.
 
         Arguments:
           spec_names (Sequence[str]): Check only the help texts of given
             specifications.
-          agenda_names (Sequence[str]): Check only given agendas and the help
+          topic_names (Sequence[str]): Check only given topics and the help
             texts of their views and of the views directly related to them
-            (together with 'spec_names' if given).  All agendas and all
+            (together with 'spec_names' if given).  All topics and all
             specifications reachable from the menu are checked when both
-            'spec_names' and 'agenda_names' are None.
+            'spec_names' and 'topic_names' are None.
 
         Returns a list of pairs (spec_name, reference), see
-        'References.references()'.  The references found in the agendas are
-        included with the name of the agenda file (such as
+        'References.references()'.  The references found in the topics are
+        included with the name of the topic file (such as
         'help/statements.txt') in place of 'spec_name'.
 
         """
-        if spec_names is None and agenda_names is None:
+        if spec_names is None and topic_names is None:
             pages = self._spec_pages()
         else:
-            pages = self._spec_pages(self._selected_spec_names(spec_names, agenda_names))
+            pages = self._spec_pages(self._selected_spec_names(spec_names, topic_names))
         for spec_name, title, content in pages:
             pass
         result = self._references.references()
-        if spec_names is None and agenda_names is None:
-            result += self._agendas().references()
-        elif agenda_names:
-            result += self._agendas().references(agenda_names)
+        if spec_names is None and topic_names is None:
+            result += self._topics().references()
+        elif topic_names:
+            result += self._topics().references(topic_names)
         return result
 
     def unassigned(self):
-        """Return the names of the views of the menu which belong to no agenda.
+        """Return the names of the views of the menu described by no topic.
 
         Only the views opened directly by the menu items are checked.  The
-        result is empty when the application has no agendas.
+        result is empty when the application has no topics.
 
         """
-        agendas = self._agendas()
-        if not agendas.names():
+        topics = self._topics()
+        if not topics.names():
             return []
         spec_names = self._menu_spec_names(self._menu())
         return [name for i, name in enumerate(spec_names)
-                if name not in spec_names[:i] and not agendas.agendas(name)]
+                if name not in spec_names[:i] and not topics.topics(name)]
 
     def unindexed(self):
-        """Return the names of the agendas not referred from the index of agendas."""
-        return self._agendas().unindexed()
+        """Return the names of the topics not referred from the index."""
+        return self._topics().unindexed()
 
     def _dump(self, exporter, directory, node, lang):
         exporter.dump(node, directory, filename=exporter.filename(node.id()), variant=lang)
 
-    def export(self, directory, spec_names=None, agenda_names=None, lang=None):
+    def export(self, directory, spec_names=None, topic_names=None, lang=None):
         """Export the help into Markdown files in 'directory'.
 
         Arguments:
           directory (str): Output directory, created when it does not exist.
           spec_names (Sequence[str]): Export only the help pages of given
             specifications.
-          agenda_names (Sequence[str]): Export only the pages of given agendas
+          topic_names (Sequence[str]): Export only the pages of given topics
             and the help pages of their views and of the views directly
             related to them (together with 'spec_names' if given).  The whole
-            help is exported when both 'spec_names' and 'agenda_names' are
+            help is exported when both 'spec_names' and 'topic_names' are
             None.
           lang (str): Language of the output, the current environment language
             by default.
@@ -273,30 +273,30 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             self._dump(exporter, directory, node, lang)
             for child in node.children():
                 dump(child)
-        if spec_names is None and agenda_names is None:
+        if spec_names is None and topic_names is None:
             content = self._menu_content(self._menu())
-            agendas = self._agenda_nodes()
-            if agendas:
-                # The introduction (or the list of the agendas) precedes the menu.
+            topics = self._topic_nodes()
+            if topics:
+                # The introduction (or the list of the topics) precedes the menu.
                 content = (
-                    self._agendas().index_content() or
-                    lcg.ul([lcg.link(node.id(), node.title()) for node in agendas]),
+                    self._topics().index_content() or
+                    lcg.ul([lcg.link(node.id(), node.title()) for node in topics]),
                     lcg.Section(_("Application menu"), content),
                 )
             self._dump(exporter, directory, self.ContentNode(
                 'help:application', title=_("%s application help") % pytis.config.application_name,
                 content=content, resource_provider=self._resource_provider,
             ), lang)
-            for node in agendas:
+            for node in topics:
                 self._dump(exporter, directory, node, lang)
             dump(self._pytis_help_nodes())
             pages = self._spec_pages()
         else:
-            if agenda_names:
-                for node in self._agenda_nodes():
-                    if node.id()[len('help:agenda/'):] in agenda_names:
+            if topic_names:
+                for node in self._topic_nodes():
+                    if node.id()[len('help:topic/'):] in topic_names:
                         self._dump(exporter, directory, node, lang)
-            pages = self._spec_pages(self._selected_spec_names(spec_names, agenda_names))
+            pages = self._spec_pages(self._selected_spec_names(spec_names, topic_names))
         for spec_name, title, content in pages:
             self._dump(exporter, directory, self.ContentNode(
                 'help:spec/' + spec_name, title=title, content=content,

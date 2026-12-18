@@ -65,7 +65,7 @@ def application_help_dir():
     """Return the directory of the application help files (or None).
 
     It is the directory 'help' next to the configuration file.  It contains the
-    agendas (see `Agendas`) and the screenshots of the application (the
+    topics (see `HelpTopics`) and the screenshots of the application (the
     recipes in 'screenshots.py' and the images in 'img').
 
     """
@@ -75,23 +75,24 @@ def application_help_dir():
     return os.path.join(os.path.dirname(os.path.abspath(config_file)), 'help')
 
 
-class Agendas(object):
-    """The agendas of the application help.
+class HelpTopics(object):
+    """The topics of the application help.
 
-    An agenda describes the work with several views forming a whole (a
-    process, the background automation, the concepts) in a file of LCG
+    A topic is a general chapter of the application help, typically
+    describing an agenda (the work with several views forming a whole), but
+    also the background automation, the concepts etc.  It is a file of LCG
     structured text 'NAME.txt' in the application help directory (see
     `application_help_dir()`).  The title is taken from the first heading of
-    the file (the file name when the file starts by no heading).  The agenda
-    refers to all its views by references to the views (such as
+    the file (the file name when the file starts by no heading).  The topic
+    refers to the views it describes by references to the views (such as
     `` `module.View` ``, references to their fields or actions don't count).
 
     The file 'index.txt' (if present) is the introduction of the application
     help (the title of the page is the title of the application help, so the
-    index starts by no heading).  Its references to the agendas by their
-    names (such as `` `statements` ``) determine their order, the agendas not
+    index starts by no heading).  Its references to the topics by their
+    names (such as `` `statements` ``) determine their order, the topics not
     referred from the index follow in alphabetical order (all of them when
-    there is no index).  Agendas may refer to each other the same way.
+    there is no index).  Topics may refer to each other the same way.
 
     """
     _HEADING = re.compile(r'\A\s*(=+) +(.+?) +\1[ \t]*(?:\n|\Z)')
@@ -100,7 +101,7 @@ class Agendas(object):
         """Arguments:
 
           directory (Optional[str]): The application help directory.  There are
-            no agendas when it is None or doesn't exist.
+            no topics when it is None or doesn't exist.
 
         """
         pages = {}
@@ -115,7 +116,7 @@ class Agendas(object):
         self._titles = dict((name, title) for name, (title, text) in pages.items())
         if self._index:
             indexed = [r.identifier for r in self._references(self._index[1])
-                       if r.kind == Reference.AGENDA]
+                       if r.kind == Reference.TOPIC]
             indexed = [name for i, name in enumerate(indexed) if name not in indexed[:i]]
         else:
             indexed = []
@@ -138,32 +139,32 @@ class Agendas(object):
         return [x for x in References(self._titles).split(text) if isinstance(x, Reference)]
 
     def names(self):
-        """Return the names of the agendas in their order."""
+        """Return the names of the topics in their order."""
         return self._names
 
     def title(self, name):
-        """Return the title of given agenda."""
+        """Return the title of given topic."""
         return self._titles[name]
 
     def unindexed(self):
-        """Return the names of the agendas not referred from the index (if any)."""
+        """Return the names of the topics not referred from the index (if any)."""
         if self._index:
             return [name for name in self._names if name not in self._indexed]
         return []
 
     def spec_names(self, name):
-        """Return the names of the specifications of the views of given agenda."""
+        """Return the names of the specifications of the views of given topic."""
         return self._spec_names[name]
 
-    def agendas(self, spec_name):
-        """Return the names of the agendas containing given view."""
+    def topics(self, spec_name):
+        """Return the names of the topics describing given view."""
         return [name for name in self._names if spec_name in self._spec_names[name]]
 
     def _content(self, text):
         return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
 
     def content(self, name):
-        """Return the content of given agenda as 'lcg.Content'."""
+        """Return the content of given topic as 'lcg.Content'."""
         return self._content(self._pages[name][1])
 
     def index_content(self):
@@ -171,11 +172,11 @@ class Agendas(object):
         return self._index and self._content(self._index[1])
 
     def references(self, names=None):
-        """Return the references found in the agendas and the index.
+        """Return the references found in the topics and the index.
 
         Arguments:
-          names (Optional[Sequence[str]]): Names of the agendas to check.  All
-            agendas and the index are checked when None.
+          names (Optional[Sequence[str]]): Names of the topics to check.  All
+            topics and the index are checked when None.
 
         Returns a list of pairs (filename, reference), where 'filename' is
         the name of the file containing the reference relative to the help
@@ -459,7 +460,7 @@ class HelpGenerator(object):
         self._resource_provider = lcg.ResourceProvider(dirs=dirs)
         self._root_node = None
         self._references = References()
-        self._cached_agendas = None
+        self._cached_topics = None
 
     def _application_help_nodes(self):
         pass
@@ -467,22 +468,22 @@ class HelpGenerator(object):
     def _application_help_page_content(self, node, uri):
         pass
 
-    def _read_agendas(self):
-        # Return the agendas of the application help, see 'Agendas'.
-        return Agendas(None)
+    def _read_topics(self):
+        # Return the topics of the application help, see 'HelpTopics'.
+        return HelpTopics(None)
 
-    def _agendas(self):
-        if self._cached_agendas is None:
-            self._cached_agendas = self._read_agendas()
-        return self._cached_agendas
+    def _topics(self):
+        if self._cached_topics is None:
+            self._cached_topics = self._read_topics()
+        return self._cached_topics
 
-    def _agenda_nodes(self):
-        # Return the help nodes of the agendas.
-        agendas = self._agendas()
-        return [self.ContentNode('help:agenda/' + name, title=agendas.title(name),
-                                 content=agendas.content(name),
+    def _topic_nodes(self):
+        # Return the help nodes of the topics.
+        topics = self._topics()
+        return [self.ContentNode('help:topic/' + name, title=topics.title(name),
+                                 content=topics.content(name),
                                  resource_provider=self._resource_provider)
-                for name in agendas.names()]
+                for name in topics.names()]
 
     def _pytis_help_nodes(self):
         def clone(node, id):
@@ -622,21 +623,21 @@ class HelpGenerator(object):
             # The items of the access rights below are displayed as separate blocks.
             return lcg.Container(lcg.dl(items), name='help-items')
 
-        def agendas():
-            # The links to the agendas containing the view.
-            agendas = self._agendas()
+        def topics():
+            # The links to the topics describing the view.
+            topics = self._topics()
             content = []
-            for name in agendas.agendas(spec_name):
+            for name in topics.topics(spec_name):
                 content.extend((', ' if content else ' ',
-                                lcg.link('help:agenda/' + name, agendas.title(name))))
-            return lcg.p(_("Agendas:"), *content) if content else None
+                                lcg.link('help:topic/' + name, topics.title(name))))
+            return lcg.p(_("Related topics:"), *content) if content else None
 
         content = lcg.Container(
-            # The agendas and the table of contents give an overview at the
+            # The topics and the table of contents give an overview at the
             # top, the chapters of the help text are followed by the generated
             # chapters at the same level.
             [x for x in (
-                agendas(),
+                topics(),
                 # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
                 lcg.TableOfContents(title=_("Contents"),
                                     **({'foldable': 1} if sys.version_info[0] >= 3 else {})),
@@ -682,7 +683,7 @@ class HelpGenerator(object):
             node = self.ContentNode('help:', content=lcg.Content(), hidden=True, children=(
                 self.ContentNode('help:application',
                                  title=_("%s application help") % pytis.config.application_name,
-                                 content=self._agendas().index_content() or lcg.NodeIndex(),
+                                 content=self._topics().index_content() or lcg.NodeIndex(),
                                  foldable=True,
                                  resource_provider=self._resource_provider,
                                  children=self._application_help_nodes()),
@@ -759,8 +760,8 @@ class SpecHelpGenerator(HelpGenerator):
         # The application menu described by the help.
         return pytis.form.app.menu
 
-    def _read_agendas(self):
-        return Agendas(application_help_dir())
+    def _read_topics(self):
+        return HelpTopics(application_help_dir())
 
     def _application_help_nodes(self):
         counter = pytis.util.Counter()
@@ -780,8 +781,8 @@ class SpecHelpGenerator(HelpGenerator):
                 content=content, children=children, foldable=True, globals=globs,
                 resource_provider=self._resource_provider,
             )
-        # The agendas (if any) precede the application menu.
-        return self._agenda_nodes() + [
+        # The topics (if any) precede the application menu.
+        return self._topic_nodes() + [
             self.ContentNode('help:application/menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
                              children=[node(item) for item in self._menu()],
