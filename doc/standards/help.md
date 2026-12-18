@@ -139,7 +139,9 @@ application help only refers to it, see the terminology below.
 
 The texts use the LCG structured text.  The most important constructs:
 
-- sections `= Title =`, `== Subtitle ==`,
+- sections `= Title =`, `== Subtitle ==` (the chapters of the help of a
+  view are followed by the generated chapters, such as "Form fields", at
+  the same level and the table of contents at the top covers both),
 - itemized lists ` * item`, numbered lists ` 1. item`,
 - emphasis `*bold*`, `/italic/`, `=code=`,
 - links to the Pytis user guide `[help:pytis/filtering filtrování]`,

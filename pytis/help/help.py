@@ -632,14 +632,17 @@ class HelpGenerator(object):
             return lcg.p(_("Agendas:"), *content) if content else None
 
         content = lcg.Container(
-            # The overview and the description of the view follow the page
-            # title directly, the table of contents serves the reference part.
-            [x for x in (text('description', None, None),
-                         text('help', None, view_spec.help()),
-                         agendas()) if x] +
-            # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
-            [lcg.TableOfContents(title=_("Contents"),
-                                 **({'foldable': 1} if sys.version_info[0] >= 3 else {}))] + [
+            # The agendas and the table of contents give an overview at the
+            # top, the chapters of the help text are followed by the generated
+            # chapters at the same level.
+            [x for x in (
+                agendas(),
+                # TODO NOPY2: LCG for Python 2 doesn't support foldable contents.
+                lcg.TableOfContents(title=_("Contents"),
+                                    **({'foldable': 1} if sys.version_info[0] >= 3 else {})),
+                text('description', None, None),
+                text('help', None, view_spec.help()),
+            ) if x] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),

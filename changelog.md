@@ -138,9 +138,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`field_properties()`](pytis/presentation/references.py)) instead of the
   sentences in the description and the navigation menu is a light panel
   along the left side of the window.  The
-  overview and the description of a view follow the page title directly
-  (without headings), the table of contents only covers the chapters
-  below.  The items of the chapters (fields, actions etc.) are subsections,
+  page of a view starts by the agendas it belongs to and the table of
+  contents, followed by the description of the view (without a heading)
+  with its own chapters and by the generated chapters at the same level.
+  The items of the chapters (fields, actions etc.) are subsections,
   so the table of contents can be expanded to navigate to them directly
   (and so can screen readers by headings and the Markdown export has a
   heading for each item).
