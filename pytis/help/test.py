@@ -457,6 +457,26 @@ class TestReferences(object):
             lambda row, paid, total: not paid and total
         ))) == (None, '*Availability:* Depends on the fields `paid`, `total`.')
 
+    def test_record_check_help(self):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.references import record_check_help
+
+        def check1(row, start, end):
+            """The end must not precede the start."""
+
+        @pp.help('The total must be positive.')
+        def check2(row, total):
+            """Developer documentation."""
+
+        fields = (pp.Field('start'), pp.Field('end'), pp.Field('total'))
+        assert record_check_help(pp.ViewSpec('T', fields)) == []
+        assert record_check_help(pp.ViewSpec('T', fields, check=check1)) == [
+            'The end must not precede the start.'
+        ]
+        assert record_check_help(pp.ViewSpec('T', fields, check=(
+            check1, lambda row, total: None, check2,
+        ))) == ['The end must not precede the start.', 'The total must be positive.']
+
     def _generator(self, cls):
         # The constructor needs the application specification (for resource dirs).
         return cls.__new__(cls)

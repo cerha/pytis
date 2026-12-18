@@ -52,7 +52,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   they remained in English.
 - Pytis Demo: the side form "Other invoices of the customer" of invoices
   demonstrates a binding by a condition with a prefill instead of the
-  artificial side form of countries of the same continent.
+  artificial side form of countries of the same continent.  Invoices
+  demonstrate a record check (the due date must not precede the date of
+  issue).
 - New option `--screenshots=all` of `pytis.run` takes the screenshots of
   the help by performing the recipes from `help/screenshots.py` next to the
   configuration file and exits ([`screenshots.py`](pytis/help/screenshots.py)).
@@ -165,6 +167,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `enabled` of actions and the binding functions given as `Computer`
   instances are described by their description or the fields they depend
   on.
+- The help pages list the record integrity checks of the view (`check`) by
+  their descriptions, see
+  [`record_check_help()`](pytis/presentation/references.py).
 
 ### Common
 - Requires LCG 0.9.7 under Python 3.

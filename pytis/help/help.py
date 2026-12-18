@@ -53,6 +53,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
     Reference, References, action_help, binding_help, field_help, field_properties,
+    record_check_help,
 )
 
 _ = translations('pytis-data')
@@ -651,6 +652,8 @@ class HelpGenerator(object):
                                  self._field_properties(f))
                       for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
                                              key=lambda x: x[0])]),
+                    (_("Record checks"), lcg.ul,
+                     [self._text(x, spec_name) for x in record_check_help(view_spec)]),
                     (_("Profiles"), lambda x: x,
                      [self._item('profile-' + p.id(), p.title(), text('profile', p.id(), p.descr()))
                       for p in view_spec.profiles().unnest()]),

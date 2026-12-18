@@ -510,6 +510,21 @@ def action_help(action):
             _concat('*', _("Availability:"), '* ', availability) if availability else None)
 
 
+def record_check_help(view_spec):
+    """Return the descriptions of the record integrity checks of a view.
+
+    Returns a list of LCG structured texts, one for each check function
+    (`ViewSpec.check()`) with a description (`Computer.descr()`, defined by
+    `pytis.presentation.help()` or the docstring of the function).  The
+    checks without a description are left out.
+
+    Arguments:
+      view_spec (pytis.presentation.ViewSpec): The view specification.
+
+    """
+    return [check.descr() for check in view_spec.check() if check.descr()]
+
+
 def binding_help(binding, spec_name=None):
     """Return the help of a side form as a pair of LCG structured texts.
 

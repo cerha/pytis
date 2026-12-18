@@ -654,6 +654,12 @@ class Invoices(Specification):
             return None
         return date_issued + datetime.timedelta(days=14)
 
+    @pp.help(_("The due date must not precede the date of issue (see the argument 'check' "
+               "of 'ViewSpec')."))
+    def check(self, row, date_issued, due_date):
+        if date_issued and due_date and due_date < date_issued:
+            return _("The due date precedes the date of issue.")
+
     def _total(self, row, items):
         return sum(item['total'].value() or 0 for item in items)
 
