@@ -422,15 +422,57 @@ class TestReferences(object):
         pd = pytest.importorskip('pytis.data')
         from pytis.presentation.references import field_properties
         assert field_properties(pp.Field('a')) == []
-        assert field_properties(pp.Field('a', type=pd.String(not_null=True))) == ['mandatory']
-        assert field_properties(pp.Field('a', type=pd.Boolean(not_null=True))) == []
+        assert field_properties(pp.Field('a', type=pd.String(not_null=True))) == [
+            'text', 'mandatory'
+        ]
+        assert field_properties(pp.Field('a', type=pd.Boolean(not_null=True))) == ['yes/no']
+        # The type of the data column is used when the specification gives none.
+        assert field_properties(pp.Field('a'), pd.Date(not_null=True)) == ['date', 'mandatory']
+        assert field_properties(pp.Field('a', not_null=False), pd.Date(not_null=True)) == [
+            'date'
+        ]
+        assert field_properties(pp.Field('a', type=pd.Integer), pd.String()) == ['number']
         assert field_properties(pp.Field('a', editable=False)) == ['read-only']
         assert field_properties(pp.Field('a', editable=pp.once)) == ['insert only']
         assert field_properties(pp.Field('a', type=pd.String(not_null=True),
-                                         codebook='misc.Customers')) == ['mandatory', 'codebook']
+                                         codebook='misc.Customers')) == ['codebook', 'mandatory']
         assert field_properties(pp.Field('a', computer=lambda row: 1, editable=False)) == [
             'read-only', 'computed'
         ]
+
+    @pytest.mark.parametrize(('ftype', 'label'), (
+        ('Boolean', 'yes/no'),
+        ('Monetary', 'amount'),
+        ('Float', 'number'),
+        ('Serial', 'number'),
+        ('DateRange', 'period'),
+        ('IntegerRange', 'range'),
+        ('Date', 'date'),
+        ('Time', 'time'),
+        ('DateTime', 'date and time'),
+        ('Iban', 'IBAN'),
+        ('Image', 'image'),
+        ('Binary', 'file'),
+        ('String', 'text'),
+        ('JSON', None),
+    ))
+    def test_field_type_label(self, references, ftype, label):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_type_label
+        assert field_type_label(pp.Field('a', type=getattr(pd, ftype))) == label
+        assert field_type_label(pp.Field('a'), getattr(pd, ftype)()) == label
+
+    def test_field_type_label_special(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_type_label
+        assert field_type_label(pp.Field('a')) is None
+        assert field_type_label(pp.Field('a', type=pd.String, codebook='misc.Customers')) is None
+        assert field_type_label(pp.Field('a', type=pd.String,
+                                         enumerator=pd.FixedEnumerator(('x', 'y')))) == 'selection'
+        assert field_type_label(pp.Field('a', type=pd.Boolean,
+                                         enumerator=pd.FixedEnumerator((True, False)))) == 'yes/no'
 
     def test_binding_help(self, references):
         pp = pytest.importorskip('pytis.presentation')

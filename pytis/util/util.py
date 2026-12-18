@@ -1260,7 +1260,7 @@ def load_module(module_name):
 
 # TODO: kwargs -> **kwargs
 
-def data_object(spec, kwargs=None):
+def data_object(spec, kwargs=None, quiet=False):
     # type: (...) -> pytis.data.Data
     """Create a data object for given specification.
 
@@ -1272,6 +1272,9 @@ def data_object(spec, kwargs=None):
       kwargs (dict): Keyword arguments passed to the data object constructor.
         The argument connection_data is added automatically if the data class is
         derived from `pytis.data.DBData`.
+      quiet (bool): If true, database errors are not reported to the user (the
+        wx application otherwise asks whether to try again), just
+        `ProgramError` is raised.
 
     Raises:
       `ResolverError`: If data object creation fails due to name resolution.
@@ -1302,7 +1305,7 @@ def data_object(spec, kwargs=None):
     except Exception:
         return operation(*args, **kwargs)
     else:
-        success, data = pytis.form.db_operation(operation, *args, **kwargs)
+        success, data = pytis.form.db_operation(operation, *args, quiet=quiet, **kwargs)
         if success:
             return data
         else:

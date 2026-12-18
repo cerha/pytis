@@ -139,6 +139,15 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   the codebook and the links, with the field of the linked view matching
   the field value and the description given by the new argument `descr` of
   [`Link`](pytis/presentation/spec.py).
+- The help pages label the fields by the kind of their value (text,
+  number, amount, date, yes/no, selection etc., see
+  [`field_type_label()`](pytis/presentation/references.py)), the Markdown
+  export says it by a sentence.  The type is taken from the data object
+  when the specification gives none, which also makes the label of
+  mandatory fields reliable (it only considered `not_null` given in the
+  specification).  New argument `quiet` of
+  [`data_object()`](pytis/util/util.py) suppresses the database error
+  dialog.
 - The titles of side forms in the help pages are plain text followed by
   an icon linking to the help of the side form view.
 - The help pages have a new look: the chapters (fields, actions etc.) are

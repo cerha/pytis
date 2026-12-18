@@ -53,7 +53,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
     Reference, References, action_help, binding_help, field_help, field_properties,
-    record_check_help,
+    field_type_label, record_check_help,
 )
 
 _ = translations('pytis-data')
@@ -568,12 +568,23 @@ class HelpGenerator(object):
             ))
         return lcg.Section(title, lcg.coerce(content), id=anchor, labels=labels)
 
-    def _field_properties(self, field):
+    def _field_properties(self, field, data_type):
         # Return the property labels of a field displayed next to its label.
+        # The properties are described by sentences when there are none.
         if sys.version_info[0] < 3:
             # TODO NOPY2: Labels are not supported (see `_item()`).
             return ()
-        return field_properties(field)
+        return field_properties(field, data_type)
+
+    def _column_types(self, spec_name):
+        # Return the types of the data columns of given specification as a
+        # dictionary by column id (empty when the data object is not available).
+        try:
+            data = pytis.util.data_object(spec_name, quiet=True)
+        except (pytis.util.ResolverError, ProgramError, pd.DBException) as e:
+            log(OPERATIONAL, "Data types of %s not available:" % spec_name, e)
+            return {}
+        return {c.id(): c.type() for c in data.columns()}
 
     def _details(self, content):
         # Return the details of a field description (initially collapsed).
@@ -591,6 +602,7 @@ class HelpGenerator(object):
             view_spec = resolver.get(spec_name, 'view_spec')
         except pytis.util.ResolverError:
             return None, None
+        column_types = self._column_types(spec_name)
 
         def field_label(f):
             label = f.column_label()
@@ -601,8 +613,13 @@ class HelpGenerator(object):
             return label
 
         def field_description(f):
-            descr, details = field_help(f, spec_name, properties=not self._field_properties(f))
+            properties = self._field_properties(f, column_types.get(f.id()))
+            descr, details = field_help(f, spec_name, properties=not properties,
+                                        data_type=column_types.get(f.id()))
             result = self._text(self._description('field', spec_name, f.id(), descr), spec_name)
+            type_label = field_type_label(f, column_types.get(f.id()))
+            if not properties and type_label:
+                result = (lcg.p(_("Value type: %s.", type_label)), result)
             if details:
                 result = (result, self._details(self._text(details, spec_name)))
             return result
@@ -652,7 +669,7 @@ class HelpGenerator(object):
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
-                                 self._field_properties(f))
+                                 self._field_properties(f, column_types.get(f.id())))
                       for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
                                              key=lambda x: x[0])]),
                     (_("Record checks"), lcg.ul,

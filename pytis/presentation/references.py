@@ -304,17 +304,81 @@ def plain_text(text, spec_name=None):
     return References().plain_text(text, spec_name)
 
 
-def _mandatory(field):
-    # Return true if the user must fill in the field.
+def _field_type(field, data_type=None):
+    # Return the pair (type class, not null) of the field.  The type given in
+    # the specification takes precedence over 'data_type' (the type of the
+    # data column), as it does in the forms.
     import pytis.data
     ftype = field.type()  # The type class or instance (if given).
     if isinstance(ftype, pytis.data.Type):
-        not_null, ftype = ftype.not_null(), ftype.__class__
-    else:
-        not_null = field.type_kwargs().get('not_null', False)
+        return ftype.__class__, ftype.not_null()
+    kwargs = field.type_kwargs()
+    if isinstance(data_type, pytis.data.Type):
+        return (ftype or data_type.__class__,
+                kwargs['not_null'] if 'not_null' in kwargs else data_type.not_null())
+    return ftype, kwargs.get('not_null', False)
+
+
+def _mandatory(field, data_type=None):
+    # Return true if the user must fill in the field.
+    import pytis.data
+    ftype, not_null = _field_type(field, data_type)
     # A boolean field always has a value, a serial is assigned automatically.
     return bool(not_null and field.computer() is None and field.editable() is not False and
                 not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean))))
+
+
+def field_type_label(field, data_type=None):
+    """Return a brief label of the kind of the value of a field for the user.
+
+    Returns a translated label, such as "date", "number" or "text", or None
+    when the type is unknown or the label would not help the user: the value
+    of a codebook field is described by the codebook (see
+    `field_properties()`), the type of other fields with an enumeration is
+    labeled "selection".
+
+    Arguments:
+      field (pytis.presentation.Field): The field specification.
+      data_type (Optional[pytis.data.Type]): The type of the data column of
+        the field (from the data object) used when the specification gives
+        no type.
+
+    """
+    import pytis.data
+    if field.codebook() is not None:
+        return None
+    ftype = _field_type(field, data_type)[0]
+    if ftype is None:
+        return None
+    if not issubclass(ftype, pytis.data.Boolean):
+        spec_type = field.type()
+        enumerator = field.type_kwargs().get('enumerator')
+        if enumerator is None and isinstance(spec_type, pytis.data.Type):
+            enumerator = spec_type.enumerator()
+        if enumerator is not None:
+            return _("selection")
+    for cls, label in (
+            (pytis.data.Boolean, _("yes/no")),
+            (pytis.data.DateRange, _("period")),
+            (pytis.data.DateTimeRange, _("period")),
+            (pytis.data.Range, _("range")),
+            (pytis.data.Monetary, _("amount")),
+            (pytis.data.Number, _("number")),
+            (pytis.data.Date, _("date")),
+            (pytis.data.Time, _("time")),
+            (pytis.data.DateTime, _("date and time")),
+            (pytis.data.TimeInterval, _("duration")),
+            (pytis.data.Iban, _("IBAN")),
+            (pytis.data.Email, _("e-mail")),
+            (pytis.data.Color, _("color")),
+            (pytis.data.Password, _("password")),
+            (pytis.data.Image, _("image")),
+            (pytis.data.Binary, _("file")),
+            (pytis.data.String, _("text")),
+    ):
+        if issubclass(ftype, cls):
+            return label
+    return None
 
 
 def _insert_only(field):
@@ -325,30 +389,35 @@ def _insert_only(field):
             editable.function() is pytis.presentation.once)
 
 
-def field_properties(field):
+def field_properties(field, data_type=None):
     """Return brief labels of the basic properties of a field for the user.
 
     Returns a list of translated labels of the properties which apply to the
-    field: mandatory, read-only (can not be edited at all), insert only (can
-    only be edited when inserting a record), codebook (the value is selected
-    from a codebook) and computed (the value is computed).  The help page
-    displays them next to the field label (see the argument 'properties' of
-    `field_help()`).
+    field: the kind of the value (see `field_type_label()`) or codebook (the
+    value is selected from a codebook, in place of the kind of the value),
+    mandatory, read-only (can not be edited at all), insert only (can only be
+    edited when inserting a record) and computed (the value is computed).  The
+    help page displays them next to the field label (see the argument
+    'properties' of `field_help()`).
 
     Arguments:
       field (pytis.presentation.Field): The field specification.
+      data_type (Optional[pytis.data.Type]): The type of the data column of
+        the field, see `field_type_label()`.
 
     """
+    type_label = field_type_label(field, data_type)
     return [label for label, condition in (
-        (_("mandatory"), _mandatory(field)),
+        (type_label, type_label is not None),
+        (_("codebook"), field.codebook() is not None),
+        (_("mandatory"), _mandatory(field, data_type)),
         (_("read-only"), field.editable() is False),
         (_("insert only"), _insert_only(field)),
-        (_("codebook"), field.codebook() is not None),
         (_("computed"), field.computer() is not None),
     ) if condition]
 
 
-def field_help(field, spec_name=None, properties=True):
+def field_help(field, spec_name=None, properties=True, data_type=None):
     """Return the help of a field as a pair of LCG structured texts.
 
     Returns a pair (descr, details), where 'descr' is the field description
@@ -375,6 +444,9 @@ def field_help(field, spec_name=None, properties=True):
         mandatory, read-only or editable only when inserting a record are left
         out, as these properties are displayed separately (see
         `field_properties()`).
+      data_type (Optional[pytis.data.Type]): The type of the data column of
+        the field (from the data object) used to find out whether the field
+        is mandatory when the specification gives no type.
 
     """
     import pytis.data
@@ -437,7 +509,7 @@ def field_help(field, spec_name=None, properties=True):
     details = []
     computer = field.computer()
     editable = field.editable()
-    if properties and _mandatory(field):
+    if properties and _mandatory(field, data_type):
         descriptions.append(_("The field is mandatory."))
     if isinstance(computer, pytis.presentation.CbComputer) and not computer.descr():
         computation = codebook_text(computer)
