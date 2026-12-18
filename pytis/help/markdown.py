@@ -183,25 +183,49 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             if recursive:
                 todo.extend(self._related_spec_names(spec_name))
 
-    def references(self, spec_names=None):
+    def _selected_spec_names(self, spec_names, agenda_names):
+        # Return the names of given specifications and of the views of given
+        # agendas together with the views directly related to them.
+        result = list(spec_names or ())
+        for name in agenda_names or ():
+            for spec_name in self._agendas().spec_names(name):
+                result.append(spec_name)
+                result.extend(self._related_spec_names(spec_name))
+        return result
+
+    def agenda_names(self):
+        """Return the names of the agendas of the application (see `Agendas`)."""
+        return self._agendas().names()
+
+    def references(self, spec_names=None, agenda_names=None):
         """Return the references found in the help texts of given specifications.
 
         Arguments:
           spec_names (Sequence[str]): Check only the help texts of given
-            specifications.  All specifications reachable from the menu are
-            checked when None.
+            specifications.
+          agenda_names (Sequence[str]): Check only given agendas and the help
+            texts of their views and of the views directly related to them
+            (together with 'spec_names' if given).  All agendas and all
+            specifications reachable from the menu are checked when both
+            'spec_names' and 'agenda_names' are None.
 
         Returns a list of pairs (spec_name, reference), see
         'References.references()'.  The references found in the agendas are
-        included when 'spec_names' is None, with the name of the agenda file
-        (such as 'help/statements.txt') in place of 'spec_name'.
+        included with the name of the agenda file (such as
+        'help/statements.txt') in place of 'spec_name'.
 
         """
-        for spec_name, title, content in self._spec_pages(spec_names):
+        if spec_names is None and agenda_names is None:
+            pages = self._spec_pages()
+        else:
+            pages = self._spec_pages(self._selected_spec_names(spec_names, agenda_names))
+        for spec_name, title, content in pages:
             pass
         result = self._references.references()
-        if spec_names is None:
+        if spec_names is None and agenda_names is None:
             result += self._agendas().references()
+        elif agenda_names:
+            result += self._agendas().references(agenda_names)
         return result
 
     def unassigned(self):
@@ -225,13 +249,18 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
     def _dump(self, exporter, directory, node, lang):
         exporter.dump(node, directory, filename=exporter.filename(node.id()), variant=lang)
 
-    def export(self, directory, spec_names=None, lang=None):
+    def export(self, directory, spec_names=None, agenda_names=None, lang=None):
         """Export the help into Markdown files in 'directory'.
 
         Arguments:
           directory (str): Output directory, created when it does not exist.
           spec_names (Sequence[str]): Export only the help pages of given
-            specifications.  The whole help is exported when None.
+            specifications.
+          agenda_names (Sequence[str]): Export only the pages of given agendas
+            and the help pages of their views and of the views directly
+            related to them (together with 'spec_names' if given).  The whole
+            help is exported when both 'spec_names' and 'agenda_names' are
+            None.
           lang (str): Language of the output, the current environment language
             by default.
 
@@ -244,7 +273,7 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             self._dump(exporter, directory, node, lang)
             for child in node.children():
                 dump(child)
-        if spec_names is None:
+        if spec_names is None and agenda_names is None:
             content = self._menu_content(self._menu())
             agendas = self._agendas_node()
             if agendas:
@@ -261,7 +290,14 @@ class MarkdownHelpGenerator(SpecHelpGenerator):
             if agendas:
                 dump(agendas)
             dump(self._pytis_help_nodes())
-        for spec_name, title, content in self._spec_pages(spec_names):
+            pages = self._spec_pages()
+        else:
+            if agenda_names:
+                for node in self._agendas_node().children():
+                    if node.id()[len('help:agenda/'):] in agenda_names:
+                        self._dump(exporter, directory, node, lang)
+            pages = self._spec_pages(self._selected_spec_names(spec_names, agenda_names))
+        for spec_name, title, content in pages:
             self._dump(exporter, directory, self.ContentNode(
                 'help:spec/' + spec_name, title=title, content=content,
                 resource_provider=self._resource_provider,

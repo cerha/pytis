@@ -58,6 +58,9 @@ def application():
     cli.arg('directory', help="Output directory"),
     cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
             help="Export only the help page of given specification (may be repeated)"),
+    cli.arg('--agenda', action='append', dest='agenda_names', metavar='NAME',
+            help="Export only the page of given agenda and the help pages of its views "
+            "(may be repeated)"),
     cli.arg('--lang', help="Output language (the environment language by default)"),
 ))
 def markdown(args):
@@ -65,8 +68,18 @@ def markdown(args):
         sys.exit("The Markdown export requires Python 3.")
     with application():
         generator = MarkdownHelpGenerator()
-        generator.export(args.directory, spec_names=args.spec_names, lang=args.lang)
-        return report_errors(generator.references())
+        check_agendas(generator, args.agenda_names)
+        generator.export(args.directory, spec_names=args.spec_names,
+                         agenda_names=args.agenda_names, lang=args.lang)
+        return report_errors(generator.references(spec_names=args.spec_names,
+                                                  agenda_names=args.agenda_names))
+
+
+def check_agendas(generator, agenda_names):
+    """Exit with an error message when some of 'agenda_names' is not an agenda."""
+    unknown = [name for name in agenda_names or () if name not in generator.agenda_names()]
+    if unknown:
+        sys.exit("Unknown agenda: %s" % ', '.join(unknown))
 
 
 def report_errors(references):
@@ -80,6 +93,8 @@ def report_errors(references):
 @cli.command("Check the references in the help texts.", (
     cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
             help="Check only the help texts of given specification (may be repeated)"),
+    cli.arg('--agenda', action='append', dest='agenda_names', metavar='NAME',
+            help="Check only given agenda and the help texts of its views (may be repeated)"),
     cli.arg('--all', action='store_true',
             help="List all references, not only those with a custom text"),
 ))
@@ -89,17 +104,19 @@ def references(args):
     The custom texts are printed together with the current titles, so that
     it can be checked whether they still correspond.  Returns nonzero exit
     status when invalid references are found.  When the whole help is
-    checked, the views of the menu which belong to no agenda and the
-    agendas missing in the index of agendas are reported to stderr too
-    (without affecting the exit status).
+    checked (neither '--spec' nor '--agenda' given), the views of the menu
+    which belong to no agenda and the agendas missing in the index of
+    agendas are reported to stderr too (without affecting the exit status).
 
     """
     if MarkdownHelpGenerator is None:  # TODO NOPY2
         sys.exit("The check of references requires Python 3.")
     with application():
         generator = MarkdownHelpGenerator()
-        result = generator.references(spec_names=args.spec_names)
-        if args.spec_names:
+        check_agendas(generator, args.agenda_names)
+        result = generator.references(spec_names=args.spec_names,
+                                      agenda_names=args.agenda_names)
+        if args.spec_names or args.agenda_names:
             unassigned = unindexed = ()
         else:
             unassigned = generator.unassigned()

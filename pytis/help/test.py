@@ -256,6 +256,9 @@ class TestReferences(object):
             ('help/invoicing.txt', 'misc.Customers.name', 'field'),
             ('help/invoicing.txt', 'payments', 'agenda'),
         ]
+        assert [(filename, r.source) for filename, r in agendas.references(['payments'])] == [
+            ('help/payments.txt', 'misc.Invoices'),
+        ]
         exporter = lcg.HtmlExporter()
         node = lcg.ContentNode('test', content=agendas.content('invoicing'))
         html = exporter.export(exporter.context(node, 'en'))

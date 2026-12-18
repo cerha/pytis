@@ -173,19 +173,23 @@ class Agendas(object):
         """Return the content of the index as 'lcg.Content' or None when there is no index."""
         return self._index and self._content(self._index[1])
 
-    def references(self):
+    def references(self, names=None):
         """Return the references found in the agendas and the index.
+
+        Arguments:
+          names (Optional[Sequence[str]]): Names of the agendas to check.  All
+            agendas and the index are checked when None.
 
         Returns a list of pairs (filename, reference), where 'filename' is
         the name of the file containing the reference relative to the help
         directory (such as 'help/statements.txt').
 
         """
-        result = []
-        for name, page in ([('index', self._index)] if self._index else []) + [
-                (name, self._pages[name]) for name in self._names]:
-            result.extend(('help/%s.txt' % name, r) for r in self._references(page[1]))
-        return result
+        pages = [(name, self._pages[name][1])
+                 for name in (self._names if names is None else names)]
+        if self._index and names is None:
+            pages.insert(0, ('index', self._index[1]))
+        return [('help/%s.txt' % name, r) for name, text in pages for r in self._references(text)]
 
 
 class HelpUpdater(object):

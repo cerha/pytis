@@ -223,15 +223,17 @@ and `PYTIS_TRANSLATION_PATH`), as it runs the application without showing
 any windows and connects to its database.  The export into Markdown
 requires Python 3.
 
-    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME]
-    python -m pytis.help --config=config.py references [--spec NAME] [--all]
+    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--agenda NAME]
+    python -m pytis.help --config=config.py references [--spec NAME] [--agenda NAME] [--all]
     python -m pytis.help --config=config.py html NAME
 
 - `markdown` exports the help into Markdown files in the given directory.
-  `--spec` exports only the pages of given specifications (may be
-  repeated).
+  `--spec` exports only the pages of given specifications, `--agenda` only
+  the pages of given agendas, of their views and of the views directly
+  related to them (both may be repeated and combined).
 - `references` checks the references, see above, and the completeness of
-  the agendas.
+  the agendas.  `--spec` and `--agenda` limit the check the same way as
+  the export (the completeness of the agendas is then not checked).
 - `html` prints the help page of a specification as displayed by the help
   browser.
 

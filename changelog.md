@@ -159,7 +159,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   agenda, `help/index.txt` introduces the agendas and determines their
   order.  The Markdown export includes the agendas and the command
   `references` reports the views of the menu belonging to no agenda
-  ([`Agendas`](pytis/help/help.py)).
+  ([`Agendas`](pytis/help/help.py)).  The option `--agenda` of the commands
+  `markdown` and `references` limits them to given agendas, their views and
+  the views directly related to them.
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see
