@@ -270,9 +270,29 @@ requires Python 3.
   marked by color.  The same change of a text in several specifications
   (typically inherited from a common base class) forms one row.
 
-To review the changes of the help since a commit, dump the texts of the
-commit (exported by `git archive COMMIT | tar -x -C DIR`, with
-`config.py` copied there) and of the working tree and pass them to `diff`.
+`dump` and `diff` are the recommended way of reviewing the help texts
+written or completed by AI.  The texts are spread over many
+specifications, docstrings and computers, so the diff of the sources is
+hard to read, while the table shows each changed text as the user sees it
+(with its label and the generated details, such as the descriptions of
+computers), once even when inherited by many views.  The reviewer checks
+that the texts are true (they correspond to the behavior of the
+application), that the existing texts were not reworded without a reason
+and that the labels and texts follow the rules above.  Dump the texts of
+the commit preceding the changes (exported by `git archive COMMIT | tar
+-x -C DIR`, with `config.py` copied there) and of the working tree:
+
+    git archive HEAD | tar -x -C /tmp/old
+    cp config.py /tmp/old/
+    (cd /tmp/old && python -m pytis.help --config=config.py dump /tmp/old.json)
+    python -m pytis.help --config=config.py dump /tmp/new.json
+    python -m pytis.help --config=config.py diff /tmp/old.json /tmp/new.json /tmp/changes.html
+
+Both dumps must be made by the same version of Pytis, otherwise the
+changes of the generated texts appear as changes too.  Dumping the
+specifications from a different directory (`/tmp/old`) requires its
+modules to be found before those of the working tree (`PYTHONPATH`
+relative to the current directory, such as `lib`).
 
 The exported directory contains `index.md` (the introduction of the
 application help from `help/index.txt` or the list of topics, followed
