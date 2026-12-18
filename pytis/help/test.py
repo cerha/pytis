@@ -381,8 +381,8 @@ class TestReferences(object):
         ]
         # The texts are those of the help page with the references unresolved.
         assert texts[4]['text'] == (
-            '*Computation:* The value is taken from the column `misc.Customers.name` '
-            'of the record selected in the field `customer`.'
+            '*Source:* The value is taken from the column `misc.Customers.name` '
+            'of the record of the view `misc.Customers` selected in the field `customer`.'
         )
         assert texts[1]['text'] == ''
         assert texts[1]['column_label'] is None
@@ -461,16 +461,16 @@ class TestReferences(object):
         )
         assert text(pp.Field('a', type=pd.Boolean)) is None
         assert text(view_spec.field('customer_name')) == (
-            '*Computation:* The value is taken from the column “Name” of the record '
-            'selected in the field “Customer”.'
+            '*Source:* The value is taken from the column “Name” of the record '
+            'of the view “Customers” selected in the field “Customer”.'
         )
         # The column 'city' is not in the codebook view.
         assert text(view_spec.field('customer_city')) == (
-            '*Computation:* The value is taken from the record selected in the field '
-            '“Customer”.'
+            '*Source:* The value is taken from the record of the view “Customers” '
+            'selected in the field “Customer”.'
         )
         assert text(view_spec.field('customer_name'), None) == (
-            '*Computation:* The value is taken from the record selected in the field '
+            '*Source:* The value is taken from the record selected in the field '
             'customer.'
         )
         assert text(view_spec.field('customer')) == (

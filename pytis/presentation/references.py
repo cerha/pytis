@@ -430,7 +430,8 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     a computer without a description depends on, the values of a fixed
     enumeration, the related views: the codebook and the links of the field).
     Each computer description forms a paragraph starting with a label of the
-    property it describes.
+    property it describes ("Source" for a 'CbComputer', as the value is not
+    computed, but taken from the codebook).
 
     The texts are returned with references unresolved (to be processed by
     `References.lcg_text()`, `plain_text()` or `formatted_text()` as needed).
@@ -484,10 +485,14 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         cbfield = view_spec and view_spec.field(computer.field())
         codebook = cbfield and cbfield.codebook()
         if codebook and has_field(codebook, computer.column()):
-            return _("The value is taken from the column %(column)s of the record selected "
-                     "in the field %(field)s.",
+            return _("The value is taken from the column %(column)s of the record of the "
+                     "view %(view)s selected in the field %(field)s.",
                      column='`%s.%s`' % (codebook, computer.column()),
-                     field='`%s`' % computer.field())
+                     view='`%s`' % codebook, field='`%s`' % computer.field())
+        elif codebook:
+            return _("The value is taken from the record of the view %(view)s selected in "
+                     "the field %(field)s.",
+                     view='`%s`' % codebook, field='`%s`' % computer.field())
         else:
             return _("The value is taken from the record selected in the field %s.",
                      '`%s`' % computer.field())
@@ -511,14 +516,16 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     editable = field.editable()
     if properties and _mandatory(field, data_type):
         descriptions.append(_("The field is mandatory."))
-    if isinstance(computer, pytis.presentation.CbComputer) and not computer.descr():
-        computation = codebook_text(computer)
+    if isinstance(computer, pytis.presentation.CbComputer):
+        # The value is not computed, it is taken from a codebook.
+        computation = (_("Source:"), descr(computer) if computer.descr() else
+                       codebook_text(computer))
     else:
-        computation = descr(computer)
+        computation = (_("Computation:"), descr(computer))
     restriction = [text for text in (descr(field.runtime_filter()),
                                      descr(field.runtime_arguments())) if text]
     for label, text in (
-            (_("Computation:"), computation),
+            computation,
             (_("Availability:"), (
                 None if not properties and (editable is False or _insert_only(field)) else
                 _("The value can not be changed.") if editable is False else
