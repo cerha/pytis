@@ -75,8 +75,9 @@ def markdown(args):
         check_topics(generator, args.topic_names)
         generator.export(args.directory, spec_names=args.spec_names,
                          topic_names=args.topic_names, lang=args.lang)
-        return report_errors(generator.references(spec_names=args.spec_names,
-                                                  topic_names=args.topic_names))
+        return max(report_data_object_errors(generator),
+                   report_errors(generator.references(spec_names=args.spec_names,
+                                                      topic_names=args.topic_names)))
 
 
 def check_topics(generator, topic_names):
@@ -91,6 +92,13 @@ def report_errors(references):
     for spec_name, reference in errors:
         print("%s: %s: `%s`" % (spec_name or '-', reference.error, reference.source),
               file=sys.stderr)
+    return 1 if errors else 0
+
+
+def report_data_object_errors(generator):
+    errors = generator.data_object_errors()
+    for spec_name, error in errors:
+        print("%s: Data object not available: %s" % (spec_name, error), file=sys.stderr)
     return 1 if errors else 0
 
 
@@ -150,16 +158,18 @@ def html(args):
     current user (as in the help browser), with '--all' the same pages
     as the command 'markdown' (the union of the menus of all users and all
     views regardless of the access rights, see `CompleteHelpGenerator`).
-    The links to missing pages are reported to stderr and nonzero exit
-    status is returned when there are any.
+    The links to missing pages and, with '--all', the views whose data
+    object is not available are reported to stderr and nonzero exit status
+    is returned when there are any.
 
     """
     with application():
-        missing = export_html(args.directory, lang=args.lang,
-                              generator=CompleteHelpGenerator() if args.all else None)
+        generator = CompleteHelpGenerator() if args.all else None
+        missing = export_html(args.directory, lang=args.lang, generator=generator)
     for source, uri in missing:
         print("%s: Page not found: %s" % (source, uri), file=sys.stderr)
-    return 1 if missing else 0
+    return max(1 if missing else 0,
+               report_data_object_errors(generator) if generator else 0)
 
 
 @cli.command("Dump the help texts to a JSON file.", (

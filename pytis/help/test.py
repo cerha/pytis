@@ -710,6 +710,21 @@ class TestReferences(object):
         assert generator._menu() is menu
         assert generator._has_access('misc.Invoices') is True
 
+    def test_complete_generator_data_object_errors(self, monkeypatch):
+        import pytis.util
+        # Skip the initialization of the base class needing the application specification.
+        monkeypatch.setattr(help.HelpGenerator, '__init__', lambda self: None)
+        generator = help.CompleteHelpGenerator()
+
+        def data_object(spec_name, quiet=False):
+            raise pytis.util.ResolverError("No table")
+        monkeypatch.setattr(pytis.util, 'data_object', data_object)
+        assert generator._column_types('misc.Invoices') == {}
+        assert generator._column_types('misc.Customers') == {}
+        assert [(name, str(e)) for name, e in generator.data_object_errors()] == [
+            ('misc.Customers', 'No table'), ('misc.Invoices', 'No table'),
+        ]
+
     @requires_markdown
     def test_item_markdown(self, references):
         import pytis.help.markdown

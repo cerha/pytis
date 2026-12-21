@@ -611,9 +611,13 @@ class HelpGenerator(object):
         try:
             data = pytis.util.data_object(spec_name, quiet=True)
         except (pytis.util.ResolverError, ProgramError, pd.DBException) as e:
-            log(OPERATIONAL, "Data types of %s not available:" % spec_name, e)
+            self._data_object_error(spec_name, e)
             return {}
         return {c.id(): c.type() for c in data.columns()}
+
+    def _data_object_error(self, spec_name, error):
+        # Handle the failure of the creation of the data object of a specification.
+        log(OPERATIONAL, "Data types of %s not available:" % spec_name, error)
 
     def _details(self, content):
         # Return the details of a field description (initially collapsed).
@@ -924,13 +928,35 @@ class CompleteHelpGenerator(SpecHelpGenerator):
     generated regardless of the access rights of the current user.  It is
     used by the exports of the help (see `pytis.help.__main__`).
 
+    The views whose data object is not available are recorded (see
+    `data_object_errors()`), as their help lacks the information given by
+    the types of the data columns (mandatory fields, value types and
+    constraints), so that the exports may report them.
+
     """
+
+    def __init__(self):
+        super(CompleteHelpGenerator, self).__init__()
+        self._data_object_errors = {}
+
+    def _data_object_error(self, spec_name, error):
+        super(CompleteHelpGenerator, self)._data_object_error(spec_name, error)
+        self._data_object_errors[spec_name] = error
 
     def _menu(self):
         return pytis.form.app.help_menu
 
     def _has_access(self, spec_name):
         return True
+
+    def data_object_errors(self):
+        """Return the views whose data object was not available during generation.
+
+        Returns a list of pairs (specification name, exception) sorted by
+        the specification name.
+
+        """
+        return sorted(self._data_object_errors.items(), key=lambda x: x[0])
 
 
 class DmpHelpGenerator(HelpGenerator):

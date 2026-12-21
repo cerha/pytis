@@ -318,7 +318,11 @@ all user roles in applications where they differ) together with their
 side forms, codebooks and links, regardless of the access rights of the
 user running the export.  Both `markdown` and `references` exit with a
 nonzero status when invalid references are found, `html` when some of the
-linked pages are not found.
+linked pages are not found.  The complete exports (`markdown` and `html
+--all`) also report the views whose data object is not available
+(such as a missing database table) and exit with a nonzero status, as the
+help of their fields lacks the information given by the data types
+(mandatory fields, value types and constraints).
 
 **Terminology of the user interface**
 

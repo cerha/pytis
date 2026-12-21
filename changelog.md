@@ -76,7 +76,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`static.py`](pytis/help/static.py)).  It printed a single help page.
   With `--all` it exports the same pages as the Markdown export,
   regardless of the menu and the access rights of the user running it
-  ([`CompleteHelpGenerator`](pytis/help/help.py)).
+  ([`CompleteHelpGenerator`](pytis/help/help.py)).  The complete exports
+  (`markdown` and `html --all`) report the views whose data object is
+  not available, as their help lacks the information given by the data
+  types, and exit with a nonzero status.
 - The commands `dump` and `diff` of `python -m pytis.help` help to review
   the changes of the help texts: `dump` saves the texts of the help of the
   views, fields, actions etc. and of the topics to a JSON file without
