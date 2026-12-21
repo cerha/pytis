@@ -49,6 +49,17 @@ documentation in the docstring:
         """Return the condition of the contracts of given client."""
         return pd.EQ('client', pd.ival(client))
 
+A condition (`pd.Operator`) has no docstring, so its description is only
+given by `help()`, with the condition passed as the second argument or to
+the returned decorator.  The second argument also describes a function in
+the place where it is used, such as a method shared by several fields,
+which then has a description specific to each field (the function itself
+is not modified):
+
+    validity_condition=pp.help(_("Only the persons not cancelled are offered."),
+                               pd.EQ('cancelled', pd.dval(None))),
+    style=pp.help(_("Negative amounts are red."), self._style),
+
 Otherwise internal notes for developers go to `#` comments, not to the
 docstring.  A computer may also be given its description explicitly as
 `computer(function, descr=...)`.  The specification attribute `help` is an

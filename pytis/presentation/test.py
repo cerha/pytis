@@ -1549,6 +1549,42 @@ class TestHelp:
         assert pp.computer(spec._a).depends() == ('b',)
         assert pp.computer(spec._b).descr() == 'Docstring help.'
 
+    def test_help_of_shared_functions(self):
+        class Spec(object):
+            def _a(self, row, b):
+                """Docstring help."""
+                return b
+
+        def f(row, c):
+            """Function help."""
+            return c
+
+        spec = Spec()
+        a = pp.help('Field help.', spec._a)
+        assert pp.computer(a).descr() == 'Field help.'
+        assert pp.computer(a).depends() == ('b',)
+        assert a(None, 3) == 3
+        # The described function is not modified.
+        assert pp.computer(spec._a).descr() == 'Docstring help.'
+        g = pp.help('Wrapped.', f)
+        assert g is not f and g(None, 2) == 2
+        assert pp.computer(g).descr() == 'Wrapped.'
+        assert pp.computer(g).depends() == ('c',)
+        assert pp.computer(f).descr() == 'Function help.'
+        # The decorator wraps bound methods too.
+        assert pp.computer(pp.help('Decorated.')(spec._a)).descr() == 'Decorated.'
+
+    def test_help_of_conditions(self):
+        condition = pd.EQ('a', pd.ival(1))
+        described = pp.help('Condition help.', condition)
+        assert described is not condition and described == condition
+        assert hash(described) == hash(condition)
+        assert pp.help('Decorated.')(condition) == condition
+        from pytis.presentation.spec import _function_help
+        assert _function_help(described) == 'Condition help.'
+        assert _function_help(pp.help('Decorated.')(condition)) == 'Decorated.'
+        assert _function_help(condition) is None
+
     def test_field_wraps_functions(self):
         def f(row, b):
             """Help."""

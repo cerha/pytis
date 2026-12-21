@@ -196,6 +196,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- `help()` describes also conditions (`pytis.data.Operator`), such as the
+  validity condition of a codebook field, and accepts the described object
+  as the second argument, so a shared function may be described where it
+  is used without modifying it
+  ([`help()`](pytis/presentation/spec.py)).
 - The help of a field describes the constraints of its value given by its
   data type (the length of a text, the range and the decimal places of a
   number, a unique value) under "Constraints:", see

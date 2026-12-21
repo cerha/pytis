@@ -937,6 +937,9 @@ def argument_names(callable, var_positional=False, var_keyword=False):
 
     """
     if sys.version_info[0] == 2:
+        # Follow the wrapped function as inspect.signature() does in Python 3.
+        while getattr(callable, '__wrapped__', None):
+            callable = callable.__wrapped__
         spec = inspect.getargspec(callable)
         args = spec.args
         if var_positional and spec.varargs:

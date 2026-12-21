@@ -38,6 +38,7 @@ from future.utils import with_metaclass, python_2_unicode_compatible
 
 import http.server
 import copy
+import functools
 import inspect
 import os
 import re
@@ -3025,34 +3026,85 @@ class Computer(object):
         return self._descr
 
 
-def help(text):
-    """Decorator defining the user help of a function or a specification class.
+def help(text, obj=None):
+    """Define the user help of a function, a condition or a specification class.
 
-    The help is normally taken from the docstring of the decorated object.
-    Use this decorator when the help must be translatable (docstrings are not
-    translated) or when the docstring is reserved for developer documentation.
+    The help of functions and classes is normally taken from their
+    docstring.  Use this decorator when the help must be translatable
+    (docstrings are not translated) or when the docstring is reserved for
+    developer documentation:
+
+      @pp.help(_("The value is computed from the price and the quantity."))
+      def _total(self, row, price, quantity):
+          ...
+
+    Conditions (`pytis.data.Operator` instances) have no docstring, so their
+    help can only be defined by this function.  The condition may be passed
+    as the second argument or to the returned decorator, so the following
+    are equivalent:
+
+      validity_condition=pp.help(_("Only active persons are offered."),
+                                 pd.EQ('cancelled', pd.dval(None)))
+      validity_condition=pp.help(_("Only active persons are offered."))(
+          pd.EQ('cancelled', pd.dval(None)))
+
+    The second argument also allows to describe a function in the place
+    where it is used rather than where it is defined, such as a method shared
+    by several fields:
+
+      Field('price', style=pp.help(_("Negative prices are red."), self._style))
 
     Arguments:
       text (str): The help text as LCG structured text.
+      obj: The function, condition or class to describe.  If None, the
+        decorator is returned.
 
-    Applies to computer functions (see `computer()`) and specification classes
-    (see `Specification`).  Like the docstring, the help of a class is not
-    inherited by derived classes.
+    Applies to the functions of the specification (such as computers, see
+    `computer()`, the style functions or the functions computing the default
+    value), conditions (such as the validity condition of a codebook field)
+    and specification classes (see `Specification`).  Like the docstring,
+    the help of a class is not inherited by derived classes.
+
+    The decorator sets the help of a function or a class defined in place
+    (the function itself is returned).  Conditions and functions passed as
+    the second argument or bound methods are not modified, as they may be
+    shared by other parts of the specification.  A copy of a condition is
+    returned and a function is wrapped by a function with the same name and
+    arguments.
 
     """
-    def decorator(obj):
+    def decorator(obj, wrap=False):
+        if isinstance(obj, pytis.data.Operator):
+            obj = copy.copy(obj)
+        elif inspect.ismethod(obj) or wrap and inspect.isfunction(obj):
+            function = obj
+
+            @functools.wraps(function)
+            def obj(*args, **kwargs):
+                return function(*args, **kwargs)
+            # Python 2 functools.wraps() doesn't set it.
+            obj.__wrapped__ = function
         obj._pytis_help = text
         return obj
-    return decorator
+    if obj is None:
+        return decorator
+    return decorator(obj, wrap=True)
 
 
 def _function_help(function):
-    # Return the user help of a function defined by help() or its docstring.
-    # Other callable objects (such as instances with '__call__') have none.
+    # Return the user help of a function or a condition defined by help() or
+    # the docstring of a function.  Other callable objects (such as instances
+    # with '__call__') have none.  The docstrings of the functions of the
+    # data layer and utilities of Pytis (such as 'pytis.data.Value.value'
+    # passed as a default value) are developer documentation.
+    if isinstance(function, pytis.data.Operator):
+        return getattr(function, '_pytis_help', None)
     if not (inspect.isfunction(function) or inspect.ismethod(function)):
         return None
     result = getattr(function, '_pytis_help', None)
-    if result is None and function.__doc__:
+    module = getattr(function, '__module__', None) or ''
+    if (result is None and function.__doc__ and
+            not module.startswith(('pytis.data.', 'pytis.util.'))):
         result = inspect.cleandoc(function.__doc__)
     return result
 
