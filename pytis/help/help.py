@@ -53,7 +53,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
     Reference, References, action_help, binding_help, field_help, field_properties,
-    field_type_label, record_check_help, style_help,
+    field_type_label, profile_help, record_check_help, style_help,
 )
 
 _ = translations('pytis-data')
@@ -679,6 +679,13 @@ class HelpGenerator(object):
                 result = (result, self._details(self._text(details, spec_name)))
             return result
 
+        def profile_description(p):
+            descr, details = profile_help(p, spec_name)
+            result = text('profile', p.id(), descr)
+            if details:
+                result = (result, self._details(self._text(details, spec_name)))
+            return result
+
         def binding_description(b):
             descr, details = binding_help(b, spec_name)
             result = text('binding', b.id(), descr)
@@ -726,7 +733,7 @@ class HelpGenerator(object):
                     (_("Record checks"), lcg.ul,
                      [self._text(x, spec_name) for x in record_check_help(view_spec)]),
                     (_("Profiles"), lambda x: x,
-                     [self._item('profile-' + p.id(), p.title(), text('profile', p.id(), p.descr()))
+                     [self._item('profile-' + p.id(), p.title(), profile_description(p))
                       for p in view_spec.profiles().unnest()]),
                     (_("Context menu actions"), lambda x: x,
                      [self._item('action-' + a.id(), a.title(), (

@@ -36,7 +36,7 @@ import pytis.presentation
 import pytis.util
 
 from pytis.presentation.references import (
-    action_help, binding_help, field_help, record_check_help, style_help,
+    action_help, binding_help, field_help, profile_help, record_check_help, style_help,
 )
 from pytis.util import log, OPERATIONAL, translations
 
@@ -68,7 +68,7 @@ def _spec_texts(spec_name, localize):
         [item('checks', None, None, *record_check_help(view_spec))] +
         [item('row-styles', None, None,
               style_help(view_spec.row_styles() or view_spec.row_style(), spec_name))] +
-        [item('profile', p.id(), p.title(), p.descr())
+        [item('profile', p.id(), p.title(), *profile_help(p, spec_name))
          for p in view_spec.profiles().unnest()] +
         [item('action', a.id(), a.title(), *action_help(a))
          for a in view_spec.actions(unnest=True)] +

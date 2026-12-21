@@ -408,10 +408,12 @@ def _constraints(field, data_type=None):
     return result
 
 
-def _condition_text(condition, spec_name):
+def _condition_node(condition, spec_name):
     # Return the description of a simple condition (an Operator) on the
-    # fields of the view 'spec_name' (to be used in a sentence) or None when
-    # the condition is not simple enough to be described automatically.
+    # fields of the view 'spec_name' or None when the condition is not simple
+    # enough to be described automatically.  The description is a tree: the
+    # text of a comparison or a pair (NAME, NODES) for the operators 'AND'
+    # and 'OR' (see '_condition_clause()').
     import pytis.data
     view_spec = References()._view_spec(spec_name) if spec_name else None
 
@@ -432,18 +434,22 @@ def _condition_text(condition, spec_name):
             return display(value)
         return '%s' % value
 
-    def describe(operator, nested=False):
+    def describe(operator):
         name, args = operator.name(), operator.args()
         if name == 'NOT' and args[0].name() == 'EQ':
-            return describe(pytis.data.NE(*args[0].args()), nested=nested)
+            return describe(pytis.data.NE(*args[0].args()))
         elif name in ('AND', 'OR'):
-            texts = [describe(arg, nested=True) for arg in args]
-            if not texts:
+            nodes = []
+            for arg in args:
+                node = describe(arg)
+                if isinstance(node, tuple) and node[0] == name:
+                    # Nested operands of the same operator are its operands.
+                    nodes.extend(node[1])
+                else:
+                    nodes.append(node)
+            if not nodes:
                 raise ValueError(operator)
-            elif name == 'AND':
-                return _concat(*texts, separator=', ')
-            text = _concat(*texts, separator=_(" or "))
-            return _concat('(', text, ')') if nested and len(texts) > 1 else text
+            return nodes[0] if len(nodes) == 1 else (name, nodes)
         elif (name in ('EQ', 'NE', 'LT', 'LE', 'GT', 'GE') and len(args) == 2 and
               isinstance(args[0], basestring) and isinstance(args[1], pytis.data.Value)):
             field, reference = field_and_reference(args[0])
@@ -473,6 +479,50 @@ def _condition_text(condition, spec_name):
         return describe(condition)
     except ValueError:
         return None
+
+
+def _condition_clause(node, indent='  '):
+    # Return the description of a condition tree (see '_condition_node()') as
+    # a pair (CLAUSE, ITEMS).  CLAUSE is the clause "where ..." to be used in a
+    # sentence, ITEMS is None when the condition is described by the clause
+    # itself, otherwise the clause ends by a colon in the sentence and ITEMS
+    # is the (nested) bulleted list of the operands with given indentation.
+    # A list is used for 'AND' and 'OR' with more than two operands or with
+    # nested 'AND' and 'OR' operands.
+    def needs_list(node):
+        return isinstance(node, tuple) and (len(node[1]) > 2 or
+                                            any(isinstance(n, tuple) for n in node[1]))
+
+    def inline(node, nested=False):
+        if not isinstance(node, tuple):
+            return node
+        name, nodes = node
+        texts = [inline(n, nested=True) for n in nodes]
+        if name == 'AND':
+            text = _concat(_concat(*texts[:-1], separator=', '), _(" and "), texts[-1])
+        else:
+            text = _concat(*texts, separator=_(" or "))
+        return _concat('(', text, ')') if nested else text
+
+    def intro(node):
+        if node[0] == 'AND':
+            return _("all of the following conditions hold")
+        else:
+            return _("at least one of the following conditions holds")
+
+    def items(node, indent):
+        lines = []
+        for n in node[1]:
+            if needs_list(n):
+                lines.append(_concat(indent, '* ', intro(n), ':'))
+                lines.append(items(n, indent + '    '))
+            else:
+                lines.append(_concat(indent, '* ', inline(n)))
+        return _concat(*lines, separator='\n')
+
+    if needs_list(node):
+        return _("where %s", intro(node)), items(node, indent)
+    return _("where %s", inline(node)), None
 
 
 def _color_name(color):
@@ -572,9 +622,14 @@ def style_help(style, spec_name=None):
                 descr = condition.descr()
             elif isinstance(condition, pytis.data.Operator):
                 descr = _function_descr(condition)
-                if not descr:
-                    text = _condition_text(condition, spec_name)
-                    descr = text and _("When %s.", text)
+                node = not descr and _condition_node(condition, spec_name)
+                if node:
+                    # The list of the conditions is nested in the item.
+                    clause, conditions = _condition_clause(node, indent='      ')
+                    if conditions:
+                        descr = _concat(_("Records %s:", clause), '\n', conditions)
+                    else:
+                        descr = _("Records %s.", clause)
             else:
                 descr = None
             descr = rule.descr() or descr or rule.style().descr()
@@ -768,20 +823,20 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         if text or not codebook:
             return text or None
 
-        texts = [_("the field %s is checked", '`%s.%s`' % (codebook, field.validity_column()))
-                 ] if field.validity_column() and has_field(codebook, field.validity_column()) \
-            else []
-        if field.validity_column() and not texts:
+        column = field.validity_column()
+        if column:
+            # The validity column and condition can't be combined.
+            node = has_field(codebook, column) and _("the field %s is checked",
+                                                     '`%s.%s`' % (codebook, column))
+        else:
+            node = condition is not None and _condition_node(condition, codebook)
+        if not node:
+            # No condition or not simple enough to be described automatically.
             return None
-        if condition is not None:
-            text = _condition_text(condition, codebook)
-            if text is None:
-                # The condition is not simple enough to be described automatically.
-                return None
-            texts.append(text)
-        if texts:
-            return _("Only the records where %s are offered.", _concat(*texts, separator=', '))
-        return None
+        clause, items = _condition_clause(node)
+        if items:
+            return _concat(_("Only the records %s are offered:", clause), '\n\n', items)
+        return _("Only the records %s are offered.", clause)
 
     def has_field(spec_name, field_id):
         view_spec = references._view_spec(spec_name) if spec_name else None
@@ -908,6 +963,36 @@ def action_help(action):
     availability = _function_descr(action.enabled())
     return (action.descr() or None,
             _concat('*', _("Availability:"), '* ', availability) if availability else None)
+
+
+def profile_help(profile, spec_name=None):
+    """Return the help of a profile as a pair of LCG structured texts.
+
+    Returns a pair (descr, details), where 'descr' is the profile description
+    (`Profile.descr()`) and 'details' describe its filter: the help of the
+    condition defined by `pytis.presentation.help()` or the automatic
+    description of a simple condition (comparisons of the fields of the view
+    with constants, see `field_help()`).  See also `action_help()`.
+
+    Arguments:
+      profile (pytis.presentation.Profile): The profile specification.
+      spec_name (str): Name of the specification of the view, whose fields
+        the filter refers to.
+
+    """
+    condition = profile.filter()
+    text = None
+    if condition is not None:
+        text = _function_descr(condition)
+        node = not text and _condition_node(condition, spec_name)
+        if node:
+            clause, items = _condition_clause(node)
+            if items:
+                text = _concat(_("Shows the records %s:", clause), '\n\n', items)
+            else:
+                text = _("Shows the records %s.", clause)
+    return (profile.descr() or None,
+            _concat('*', _("Filter:"), '* ', text) if text else None)
 
 
 def record_check_help(view_spec):

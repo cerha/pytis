@@ -534,9 +534,9 @@ class TestReferences(object):
             pp.StyleRule(pp.Style(slanted=True)),
         )
         assert text(style_help(rules, 'misc.Invoices')) == (
-            '  * Inactive (light gray background): When the field “Date” is empty.\n'
+            '  * Inactive (light gray background): Records where the field “Date” is empty.\n'
             '  * red text, bold: The main customer.\n'
-            '  * red text, bold: When the field “Customer” is greater than 5.\n'
+            '  * red text, bold: Records where the field “Customer” is greater than 5.\n'
             '  * red text, bold: Late invoices.'
         )
         # The description of the style is used when the condition has none.
@@ -552,6 +552,65 @@ class TestReferences(object):
         )
         details = field_help(pp.Field('a', style=date_style), 'misc.Invoices')[1]
         assert text(details) == '*Highlighting:* Old invoices are gray.'
+
+    def test_profile_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import profile_help
+
+        def text(profile):
+            descr, details = profile_help(profile, 'misc.Invoices')
+            return descr, details and references.plain_text(details, 'misc.Invoices')
+
+        assert text(pp.Profile('a', 'A')) == (None, None)
+        assert text(pp.Profile('a', 'A', descr='Unpaid.',
+                               filter=pd.EQ('date', pd.dval(None)))) == (
+            'Unpaid.', '*Filter:* Shows the records where the field “Date” is empty.'
+        )
+        assert text(pp.Profile('a', 'A', filter=pd.AND(pd.NE('date', pd.dval(None)),
+                                                       pd.GE('customer', pd.ival(3))))) == (
+            None, '*Filter:* Shows the records where the field “Date” is not empty '
+            'and the field “Customer” is at least 3.'
+        )
+        assert text(pp.Profile('a', 'A', filter=pp.help(
+            'Paid invoices.', pd.NE('date', pd.dval(None))))) == (
+            None, '*Filter:* Paid invoices.'
+        )
+        # More than two operands and nested AND/OR operators are listed.
+        assert text(pp.Profile('a', 'A', filter=pd.AND(
+            pd.EQ('date', pd.dval(None)),
+            pd.OR(pd.EQ('customer', pd.ival(1)), pd.EQ('customer', pd.ival(2)),
+                  pd.AND(pd.GT('customer', pd.ival(5)), pd.LT('customer', pd.ival(9)))),
+        ))) == (None, (
+            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
+            '  * the field “Date” is empty\n'
+            '  * at least one of the following conditions holds:\n'
+            '      * the field “Customer” has the value 1\n'
+            '      * the field “Customer” has the value 2\n'
+            '      * the field “Customer” is greater than 5 and the field “Customer” '
+            'is less than 9'
+        ))
+        assert text(pp.Profile('a', 'A', filter=pd.AND(
+            pd.EQ('date', pd.dval(None)),
+            pd.OR(pd.EQ('customer', pd.ival(1)), pd.EQ('customer', pd.ival(2))),
+        ))) == (None, (
+            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
+            '  * the field “Date” is empty\n'
+            '  * the field “Customer” has the value 1 or the field “Customer” has the value 2'
+        ))
+        # Nested operands of the same operator are merged.
+        assert text(pp.Profile('a', 'A', filter=pd.AND(
+            pd.EQ('date', pd.dval(None)),
+            pd.AND(pd.GT('customer', pd.ival(5)), pd.LT('customer', pd.ival(9))),
+        ))) == (None, (
+            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
+            '  * the field “Date” is empty\n'
+            '  * the field “Customer” is greater than 5\n'
+            '  * the field “Customer” is less than 9'
+        ))
+        # Conditions which can not be described automatically.
+        assert text(pp.Profile('a', 'A', filter=pd.EQ('unknown', pd.ival(1)))) == (None, None)
+        assert text(pp.Profile('a', 'A', filter=pd.GE('date', 'customer'))) == (None, None)
 
     def test_field_validity_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
@@ -574,8 +633,8 @@ class TestReferences(object):
         )
         assert text(validity_condition=pd.AND(pd.NE('date', pd.dval(None)),
                                               pd.EQ('customer', pd.ival(5)))) == (
-            '*Selection restriction:* Only the records where the field “Date” is not empty, '
-            'the field “Customer” has the value 5 are offered.' + related
+            '*Selection restriction:* Only the records where the field “Date” is not empty '
+            'and the field “Customer” has the value 5 are offered.' + related
         )
         # Conditions which can not be described automatically.
         assert text(validity_condition=pd.EQ('unknown', pd.ival(1))) == related.strip()

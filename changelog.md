@@ -196,6 +196,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- The help of a profile describes its filter by `help()` of the condition
+  or automatically when it is simple ("Filter:" in the details of the
+  profile), see [`profile_help()`](pytis/presentation/references.py).  The
+  automatic descriptions of conditions (also in style rules and selection
+  restrictions) list the operands of `AND` and `OR` with more than two
+  operands or with nested `AND` and `OR` as a (nested) bulleted list.
 - The style of a row or a field may be given by a sequence of style rules
   (`StyleRule`, created by `Style.when()`) with the condition as a
   function or an operator evaluated in Python (`Operator.evaluator()`)
