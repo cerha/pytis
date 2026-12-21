@@ -394,6 +394,50 @@ class TestReferences(object):
             ('misc.Invoices', 'unknown', "Unknown target"),
         ]
 
+    def test_field_constraints(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_help
+
+        def text(field, data_type=None):
+            details = field_help(field, data_type=data_type)[1]
+            return details and references.plain_text(details)
+
+        assert text(pp.Field('a', type=pd.String(maxlen=20))) == (
+            '*Constraints:* At most 20 characters.'
+        )
+        assert text(pp.Field('a', type=pd.String(maxlen=1))) == (
+            '*Constraints:* At most 1 character.'
+        )
+        assert text(pp.Field('a', type=pd.String(minlen=3, maxlen=20, unique=True))) == (
+            '*Constraints:* Length 3 to 20 characters. The value must be unique within '
+            'the whole view (it can\'t repeat in another record).'
+        )
+        assert text(pp.Field('a', type=pd.Integer(minimum=0, maximum=100))) == (
+            '*Constraints:* The value is from 0 to 100.'
+        )
+        assert text(pp.Field('a', type=pd.Float(minimum=0.0, precision=3))) == (
+            '*Constraints:* The value is at least 0. Decimal places: 3.'
+        )
+        # The type of the data column is used when the specification gives none
+        # and the type arguments of the specification take precedence.
+        assert text(pp.Field('a'), pd.String(maxlen=20)) == '*Constraints:* At most 20 characters.'
+        assert text(pp.Field('a', maxlen=10), pd.String(maxlen=20)) == (
+            '*Constraints:* At most 10 characters.'
+        )
+        # Amounts have obvious decimal places, the values which are not entered
+        # by the user have no constraints.
+        assert text(pp.Field('a', type=pd.Monetary(precision=2))) is None
+        assert text(pp.Field('a', type=pd.String(maxlen=20), editable=False)) == (
+            '*Availability:* The value can not be changed.'
+        )
+        assert text(pp.Field('a', type=pd.String(maxlen=20), codebook='misc.Customers')) == (
+            '*Related views:*\n\n  * The value is selected from the view “Customers”.'
+        )
+        assert text(pp.Field('a', type=pd.String(maxlen=1), enumerator=('a', 'b'))) == (
+            '*Values:*\n\n  * a\n  * b'
+        )
+
     def test_field_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')

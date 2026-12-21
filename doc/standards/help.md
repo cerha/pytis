@@ -108,6 +108,9 @@ not repeated in the texts:
 
 - the kind of the value of a field (text, number, amount, date, yes/no
   etc.), as given by the type of the field or of its data column,
+- the constraints of the value entered by the user given by the data type
+  (the length of a text, the range and the decimal places of a number,
+  a value unique in the whole view),
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,
 - which records a side form shows according to its binding column,

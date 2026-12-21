@@ -193,6 +193,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- The help of a field describes the constraints of its value given by its
+  data type (the length of a text, the range and the decimal places of a
+  number, a unique value) under "Constraints:", see
+  [`field_help()`](pytis/presentation/references.py).
 - The help of a field taking its value from a codebook (`CbComputer`)
   describes it as "Source:" instead of "Computation:" and names the
   codebook view the value is taken from, see

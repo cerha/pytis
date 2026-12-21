@@ -328,6 +328,57 @@ def _mandatory(field, data_type=None):
                 not (ftype and issubclass(ftype, (pytis.data.Serial, pytis.data.Boolean))))
 
 
+def _constraints(field, data_type=None):
+    # Return the descriptions of the constraints of the value of an editable field.
+    import pytis.data
+    ftype = field.type()
+    if not isinstance(ftype, pytis.data.Type):
+        ftype = data_type if isinstance(data_type, pytis.data.Type) else None
+    kwargs = field.type_kwargs()
+
+    def value(name):
+        if name in kwargs:
+            return kwargs[name]
+        method = getattr(ftype, name, None)
+        return method() if method else None
+
+    def number(value):
+        return int(value) if isinstance(value, float) and value.is_integer() else value
+
+    cls = _field_type(field, data_type)[0]
+    if field.editable() is False or field.codebook() or value('enumerator') or cls is None:
+        # The value is not entered by the user (it is selected or not edited at all).
+        return []
+    result = []
+    if issubclass(cls, pytis.data.String):
+        minlen, maxlen = value('minlen'), value('maxlen')
+        if minlen and maxlen:
+            result.append(_.ngettext("Length %(min)d to %(n)d character.",
+                                     "Length %(min)d to %(n)d characters.",
+                                     n=maxlen, min=minlen))
+        elif maxlen:
+            result.append(_.ngettext("At most %d character.", "At most %d characters.", maxlen))
+        elif minlen:
+            result.append(_.ngettext("At least %d character.", "At least %d characters.", minlen))
+    if issubclass(cls, pytis.data.Number):
+        minimum, maximum = number(value('minimum')), number(value('maximum'))
+        if minimum is not None and maximum is not None:
+            result.append(_("The value is from %(min)s to %(max)s.", min=minimum, max=maximum))
+        elif minimum is not None:
+            result.append(_("The value is at least %s.", minimum))
+        elif maximum is not None:
+            result.append(_("The value is at most %s.", maximum))
+    if issubclass(cls, pytis.data.Float) and not issubclass(cls, pytis.data.Monetary):
+        # The two decimal places of an amount are obvious.
+        precision = value('precision')
+        if precision is not None:
+            result.append(_("Decimal places: %d.", precision))
+    if value('unique'):
+        result.append(_("The value must be unique within the whole view "
+                        "(it can't repeat in another record)."))
+    return result
+
+
 def field_type_label(field, data_type=None):
     """Return a brief label of the kind of the value of a field for the user.
 
@@ -427,8 +478,11 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     editability, visibility, codebook selection restriction and integrity
     check and from texts generated automatically from the specification (a
     value taken from a codebook, a field which can not be edited, the fields
-    a computer without a description depends on, the values of a fixed
-    enumeration, the related views: the codebook and the links of the field).
+    a computer without a description depends on, the constraints of the
+    value given by its data type (the length of a text, the range and the
+    decimal places of a number, a unique value) when the user enters it, the
+    values of a fixed enumeration, the related views: the codebook and the
+    links of the field).
     Each computer description forms a paragraph starting with a label of the
     property it describes ("Source" for a 'CbComputer', as the value is not
     computed, but taken from the codebook).
@@ -447,7 +501,8 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         `field_properties()`).
       data_type (Optional[pytis.data.Type]): The type of the data column of
         the field (from the data object) used to find out whether the field
-        is mandatory when the specification gives no type.
+        is mandatory and the constraints of its value when the specification
+        gives no type.
 
     """
     import pytis.data
@@ -522,6 +577,7 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
                        codebook_text(computer))
     else:
         computation = (_("Computation:"), descr(computer))
+    constraints = _constraints(field, data_type)
     restriction = [text for text in (descr(field.runtime_filter()),
                                      descr(field.runtime_arguments())) if text]
     for label, text in (
@@ -534,6 +590,7 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
             (_("Visibility:"), descr(field.visible())),
             (_("Selection restriction:"), '\n\n'.join(restriction)),
             (_("Check:"), descr(field.check())),
+            (_("Constraints:"), _concat(*constraints, separator=' ') if constraints else None),
     ):
         if text:
             details.append(_concat('*', label, '* ', text))
