@@ -438,6 +438,104 @@ class TestReferences(object):
             '*Values:*\n\n  * a\n  * b'
         )
 
+    def test_field_input_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_help
+
+        def text(field):
+            details = field_help(field, 'misc.InvoiceItems')[1]
+            return details and references.plain_text(details, 'misc.InvoiceItems')
+
+        def normalize(value):
+            """Remove the spaces around the value."""
+            return value.strip()
+
+        def undescribed(value):
+            return value.strip()
+
+        assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC)) == (
+            '*Constraints:* Only digits can be entered.'
+        )
+        assert text(pp.Field('a', filter=pp.TextFilter.INCLUDE_LIST,
+                             filter_list=('a', 'b', 'c'))) == (
+            '*Constraints:* Only the following characters can be entered: a b c'
+        )
+        assert text(pp.Field('a', post_process=pp.PostProcess.UPPER)) == (
+            '*Constraints:* Letters are converted to uppercase.'
+        )
+        assert text(pp.Field('a', post_process=normalize)) == (
+            '*Constraints:* Remove the spaces around the value.'
+        )
+        assert text(pp.Field('a', post_process=pp.help("Spaces are removed.", undescribed))) == (
+            '*Constraints:* Spaces are removed.'
+        )
+        assert text(pp.Field('a', post_process=undescribed)) is None
+        assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC, editable=False)) == (
+            '*Availability:* The value can not be changed.'
+        )
+        # Default values.
+        assert text(pp.Field('a', default=5)) == '*Default value:* 5'
+        assert text(pp.Field('a', default='')) is None
+        assert text(pp.Field('a', type=pd.Boolean, default=True)) == '*Default value:* checked'
+        assert text(pp.Field('a', type=pd.Boolean, default=False)) is None
+        assert text(pp.Field('a', default=undescribed)) is None
+        # The docstrings of the data layer are not user help.
+        assert text(pp.Field('a', default=pd.ival(5).value)) is None
+        assert text(pp.Field('a', default=pp.help("Today.", undescribed))) == (
+            '*Default value:* Today.'
+        )
+        assert text(pp.Field('a', enumerator=('x', 'y'), default='y',
+                             display=lambda v: v.upper())) == (
+            '*Default value:* Y\n\n*Values:*\n\n  * X\n  * Y'
+        )
+        assert text(pp.Field('a', default=5, editable=False)) == (
+            '*Availability:* The value can not be changed.'
+        )
+        # Copy of the record.
+        assert text(pp.Field('a', nocopy=True)) == (
+            '*Copy of the record:* The value is not taken over to a copy of the record.'
+        )
+        assert text(pp.Field('a', nocopy=True, computer=pp.CbComputer('b', 'c'))) == (
+            '*Source:* The value is taken from the record selected in the field b.'
+        )
+
+    def test_field_validity_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_help
+
+        def text(**kwargs):
+            field = pp.Field('a', codebook='misc.Invoices', **kwargs)
+            details = field_help(field, 'misc.InvoiceItems')[1]
+            return details and references.plain_text(details, 'misc.InvoiceItems')
+
+        related = '\n\n*Related views:*\n\n  * The value is selected from the view “Invoices”.'
+        assert text(validity_condition=pd.EQ('date', pd.dval(None))) == (
+            '*Selection restriction:* Only the records where the field “Date” is empty '
+            'are offered.' + related
+        )
+        assert text(validity_column='actions') == (
+            '*Selection restriction:* Only the records where the field “Actions” is checked '
+            'are offered.' + related
+        )
+        assert text(validity_condition=pd.AND(pd.NE('date', pd.dval(None)),
+                                              pd.EQ('customer', pd.ival(5)))) == (
+            '*Selection restriction:* Only the records where the field “Date” is not empty, '
+            'the field “Customer” has the value 5 are offered.' + related
+        )
+        # Conditions which can not be described automatically.
+        assert text(validity_condition=pd.EQ('unknown', pd.ival(1))) == related.strip()
+        assert text(validity_condition=pd.GT('date', pd.dval(None))) == related.strip()
+        # The help of the condition takes precedence.
+        condition = pd.EQ('date', pd.dval(None))
+        assert text(validity_condition=pp.help("Only unpaid invoices.", condition)) == (
+            '*Selection restriction:* Only unpaid invoices.' + related
+        )
+        assert text(validity_condition=pp.help("Only unpaid invoices.")(condition)) == (
+            '*Selection restriction:* Only unpaid invoices.' + related
+        )
+
     def test_field_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')

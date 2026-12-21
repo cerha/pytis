@@ -3767,7 +3767,9 @@ class Field(object):
             precedence over the default.  A callable is invoked with no
             arguments and its return value is used.  The value must be
             compatible with the field’s data type.  If not defined, the default
-            is determined by the data type (usually None).
+            is determined by the data type (usually None).  The field help
+            names a constant default value of an editable field and describes
+            a function by its help (see `help()`).
           computer: A computer function (automatically wrapped by `computer`)
             computing the field value from other fields of the same record.
             The computation is only performed when necessary (if the value is
@@ -3819,6 +3821,15 @@ class Field(object):
             (such as `display`, `prefer_display`, etc.) as described in the
             class documentation.  If None, the enumerator defaults to the value
             of `codebook`.
+          value_column (str): The column of the codebook (data enumerator)
+            holding the value of the field (the key column by default).
+          validity_column (str): The boolean column of the codebook (data
+            enumerator) determining the records offered for selection.
+          validity_condition (pytis.data.Operator): The condition determining
+            the records of the codebook (data enumerator) offered for
+            selection.  Its description for the user may be defined by
+            `help()`, otherwise the field help describes simple conditions
+            automatically.
           display: Overrides the corresponding `CodebookSpec` option for this
             field.  If not defined, the value from the related codebook is used.
           prefer_display (bool): Overrides the corresponding `CodebookSpec`
@@ -3918,7 +3929,9 @@ class Field(object):
             to be stored.  The function is called on every change of a text
             field.  Typical uses include automatic case conversion or other
             input normalization.  The value may also be one of the constants of
-            the `PostProcess` class, representing commonly used functions.
+            the `PostProcess` class, representing commonly used functions.  The
+            field help describes the constants and functions with help (see
+            `help()`).
           filter: One of the `TextFilter` class constants used to filter user
             input.
           filter_list: Sequence of included or excluded characters for filter,
@@ -4483,6 +4496,14 @@ class Field(object):
     def value_column(self):  # type: () -> Optional[str]
         """Return the codebook value column given explicitly in the constructor (or None)."""
         return self._enumerator_kwargs.get('value_column')
+
+    def validity_column(self):  # type: () -> Optional[str]
+        """Return the codebook validity column given in the constructor (or None)."""
+        return self._enumerator_kwargs.get('validity_column')
+
+    def validity_condition(self):
+        """Return the codebook validity condition given in the constructor (or None)."""
+        return self._enumerator_kwargs.get('validity_condition')
 
     def type_kwargs(self):
         """Return the keyword arguments for field's data type construction.

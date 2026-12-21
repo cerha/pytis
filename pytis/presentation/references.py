@@ -31,6 +31,8 @@ interfaces display them as plain text titles in tooltips (see `plain_text()`).
 
 from __future__ import unicode_literals
 
+from past.builtins import basestring
+
 import re
 import sys
 import textwrap
@@ -331,6 +333,7 @@ def _mandatory(field, data_type=None):
 def _constraints(field, data_type=None):
     # Return the descriptions of the constraints of the value of an editable field.
     import pytis.data
+    import pytis.presentation
     ftype = field.type()
     if not isinstance(ftype, pytis.data.Type):
         ftype = data_type if isinstance(data_type, pytis.data.Type) else None
@@ -345,8 +348,8 @@ def _constraints(field, data_type=None):
     def number(value):
         return int(value) if isinstance(value, float) and value.is_integer() else value
 
-    cls = _field_type(field, data_type)[0]
-    if field.editable() is False or field.codebook() or value('enumerator') or cls is None:
+    cls = _field_type(field, data_type)[0] or type(None)
+    if field.editable() is False or field.codebook() or value('enumerator'):
         # The value is not entered by the user (it is selected or not edited at all).
         return []
     result = []
@@ -376,6 +379,32 @@ def _constraints(field, data_type=None):
     if value('unique'):
         result.append(_("The value must be unique within the whole view "
                         "(it can't repeat in another record)."))
+    text_filter = field.filter()
+    if text_filter in (pytis.presentation.TextFilter.INCLUDE_LIST,
+                       pytis.presentation.TextFilter.EXCLUDE_LIST):
+        characters = ' '.join(field.filter_list() or ())
+        if characters and text_filter == pytis.presentation.TextFilter.INCLUDE_LIST:
+            result.append(_("Only the following characters can be entered: %s", characters))
+        elif characters:
+            result.append(_("The following characters can't be entered: %s", characters))
+    elif text_filter:
+        result.append({
+            pytis.presentation.TextFilter.ASCII: _("Only characters without diacritics can be "
+                                                   "entered."),
+            pytis.presentation.TextFilter.ALPHA: _("Only letters can be entered."),
+            pytis.presentation.TextFilter.FLOAT: _("Only digits and the decimal point can be "
+                                                   "entered."),
+            pytis.presentation.TextFilter.ALPHANUMERIC: _("Only letters and digits can be "
+                                                          "entered."),
+            pytis.presentation.TextFilter.NUMERIC: _("Only digits can be entered."),
+        }[text_filter])
+    post_process = field.post_process()
+    if post_process == pytis.presentation.PostProcess.UPPER:
+        result.append(_("Letters are converted to uppercase."))
+    elif post_process == pytis.presentation.PostProcess.LOWER:
+        result.append(_("Letters are converted to lowercase."))
+    elif post_process and _function_descr(post_process):
+        result.append(_function_descr(post_process))
     return result
 
 
@@ -512,23 +541,95 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     def descr(computer):
         return _function_descr(computer, exclude=field.id())
 
-    def values():
-        # Return the list of the values of a fixed enumeration (their labels if possible).
+    def fixed_enumerator():
         ftype = field.type()
         enumerator = field.type_kwargs().get('enumerator')
         if enumerator is None and isinstance(ftype, pytis.data.Type):
             enumerator = ftype.enumerator()
-        if isinstance(ftype, pytis.data.Boolean) or ftype is pytis.data.Boolean:
+        return enumerator if isinstance(enumerator, pytis.data.FixedEnumerator) else None
+
+    def display(value):
+        # Return the label of a value of a fixed enumeration if possible.
+        function = field.display()
+        if (fixed_enumerator() and callable(function) and
+                pytis.util.argument_names(function) != ('row',)):
+            return function(value)
+        return '%s' % value
+
+    def boolean():
+        ftype = _field_type(field, data_type)[0]
+        return ftype is not None and issubclass(ftype, pytis.data.Boolean)
+
+    def values():
+        # Return the list of the values of a fixed enumeration (their labels if possible).
+        enumerator = fixed_enumerator()
+        if boolean() or enumerator is None:
             # The values of a check box are obvious.
             return None
-        if not isinstance(enumerator, pytis.data.FixedEnumerator):
-            return None
-        display = field.display()
-        if not callable(display) or pytis.util.argument_names(display) == ('row',):
-            def display(value):
-                return '%s' % value
         return _concat(*[_concat('  * ', display(value)) for value in enumerator.values()],
                        separator='\n')
+
+    def default():
+        # Return the description of the default value of a field edited by the user.
+        value = field.default()
+        if editable is False or computer is not None or value is None:
+            return None
+        elif callable(value):
+            return descr(value)
+        elif boolean():
+            return _("checked") if value else None
+        elif value == '':
+            return None
+        return display(value)
+
+    def validity():
+        # Return the description of the records of the codebook offered for selection.
+        condition = field.validity_condition()
+        text = condition is not None and _function_descr(condition)
+        codebook = field.codebook()
+        if text or not codebook:
+            return text or None
+
+        def field_reference(column):
+            if not has_field(codebook, column):
+                raise ValueError(column)
+            return '`%s.%s`' % (codebook, column)
+
+        def value_text(value):
+            value = value.value() if isinstance(value, pytis.data.Value) else value
+            if isinstance(value, bool):
+                return _("yes") if value else _("no")
+            return '%s' % value
+
+        def conditions(operator):
+            # Return the descriptions of the parts of a simple condition.
+            name, args = operator.name(), operator.args()
+            if name == 'AND':
+                return [text for arg in args for text in conditions(arg)]
+            elif (name in ('EQ', 'NE') and isinstance(args[0], basestring) and
+                  isinstance(args[1], pytis.data.Value)):
+                column = field_reference(args[0])
+                if args[1].value() is None:
+                    return [_("the field %s is empty", column) if name == 'EQ' else
+                            _("the field %s is not empty", column)]
+                elif name == 'EQ':
+                    return [_("the field %(field)s has the value %(value)s",
+                              field=column, value=value_text(args[1]))]
+                else:
+                    return [_("the field %(field)s doesn't have the value %(value)s",
+                              field=column, value=value_text(args[1]))]
+            raise ValueError(operator)
+        try:
+            texts = [_("the field %s is checked", field_reference(field.validity_column()))
+                     ] if field.validity_column() else []
+            if condition is not None:
+                texts.extend(conditions(condition))
+        except ValueError:
+            # The condition is not simple enough to be described automatically.
+            return None
+        if texts:
+            return _("Only the records where %s are offered.", _concat(*texts, separator=', '))
+        return None
 
     def has_field(spec_name, field_id):
         view_spec = references._view_spec(spec_name) if spec_name else None
@@ -578,7 +679,7 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     else:
         computation = (_("Computation:"), descr(computer))
     constraints = _constraints(field, data_type)
-    restriction = [text for text in (descr(field.runtime_filter()),
+    restriction = [text for text in (validity(), descr(field.runtime_filter()),
                                      descr(field.runtime_arguments())) if text]
     for label, text in (
             computation,
@@ -591,6 +692,9 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
             (_("Selection restriction:"), '\n\n'.join(restriction)),
             (_("Check:"), descr(field.check())),
             (_("Constraints:"), _concat(*constraints, separator=' ') if constraints else None),
+            (_("Default value:"), default()),
+            (_("Copy of the record:"), _("The value is not taken over to a copy of the record.")
+             if field.nocopy() and computer is None else None),
     ):
         if text:
             details.append(_concat('*', label, '* ', text))

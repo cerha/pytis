@@ -196,6 +196,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- The help of a field describes the characters allowed by `filter`, the
+  case conversion or the described function of `post_process`, the
+  default value, `nocopy` and the validity condition of its codebook
+  (described by `help()` or automatically when simple), see
+  [`field_help()`](pytis/presentation/references.py).
 - `help()` describes also conditions (`pytis.data.Operator`), such as the
   validity condition of a codebook field, and accepts the described object
   as the second argument, so a shared function may be described where it

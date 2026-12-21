@@ -27,6 +27,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc., "Source:" for a `CbComputer`) in the details of the field, which are collapsed under the description on the help page and not displayed by the tooltip. |
 | Docstring of the action handler or `Action(descr=...)` | What the action does, its conditions and consequences.  The docstring of the function `enabled` describes when the action is available ("Availability:" in the details of the action). |
 | Docstrings of the record checks (`check` of the specification) | What the check of the whole record verifies.  The help page lists the descriptions in the chapter "Record checks", the checks without a description are left out. |
+| Docstrings of the other field functions and `help()` of conditions | Which codebook records are offered (`validity_condition`, "Selection restriction:"), how the entered text is adjusted (`post_process`, "Constraints:") and the default value (`default`, "Default value:").  The functions and conditions without a description are left out. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it. |
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
@@ -121,7 +122,12 @@ not repeated in the texts:
   etc.), as given by the type of the field or of its data column,
 - the constraints of the value entered by the user given by the data type
   (the length of a text, the range and the decimal places of a number,
-  a value unique in the whole view),
+  a value unique in the whole view), the characters allowed by `filter`
+  and the case conversion by `post_process`,
+- a constant default value and that the value is not taken over to a copy
+  of the record (`nocopy`),
+- simple validity conditions of a codebook (`validity_column` and the
+  comparisons of codebook columns with constants in `validity_condition`),
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,
 - which records a side form shows according to its binding column,
