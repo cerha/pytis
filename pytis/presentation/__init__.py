@@ -31,7 +31,7 @@ from __future__ import print_function
 # Imports use 'X as X' form (PEP 484) to mark names as explicitly re-exported
 # without maintaining a separate __all__ list.
 from .spec import (
-    TextFormat as TextFormat, Color as Color, Style as Style,
+    TextFormat as TextFormat, Color as Color, Style as Style, StyleRule as StyleRule,
     Orientation as Orientation, Text as Text, Button as Button,
     ActionContext as ActionContext,
     Action as Action, PrintAction as PrintAction, ActionGroup as ActionGroup,

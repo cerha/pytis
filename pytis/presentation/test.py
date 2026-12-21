@@ -1693,6 +1693,49 @@ class TestStyle:
         assert pp.Orientation() != pp.Style()
         assert pp.Style(slanted=True) != pp.Style(foreground='#fff')
 
+    def test_label_and_descr(self):
+        style = pp.Style(bold=True, label='Inactive', descr='Not valid.')
+        assert style.label() == 'Inactive'
+        assert style.descr() == 'Not valid.'
+        # The label and the description don't affect the look.
+        assert style == pp.Style(bold=True)
+        assert hash(style) == hash(pp.Style(bold=True))
+        assert (style + pp.Style(slanted=True)).label() is None
+
+    def test_rules(self):
+        class Row(dict):
+            def __getitem__(self, key):
+                return pd.Value(pd.Type(), dict.__getitem__(self, key))
+
+        red = pp.Style(foreground=pp.Color.RED)
+        gray = pp.Style(background=pp.Color.GRAY10)
+        bold = pp.Style(bold=True)
+        rules = (red.when(pd.LT('x', pd.ival(0))),
+                 pp.StyleRule(gray, lambda row, y: y),
+                 pp.StyleRule(bold))
+        assert rules[0].style() is red
+        field = pp.Field('a', style=rules)
+        assert field.style_rules() == rules
+        style = field.style()
+        assert style(Row(x=-1, y=False)) == red
+        assert style(Row(x=1, y=True)) == gray
+        assert style(Row(x=1, y=False)) == bold
+        assert pp.Field('a', style=rules[:2]).style()(Row(x=1, y=False)) is None
+        assert pp.Field('a', style=red).style_rules() is None
+
+        class Spec(pp.Specification):
+            fields = (pp.Field('x'), pp.Field('y'))
+
+            def row_styles(self):
+                return rules
+        view_spec = Spec().view_spec()
+        assert view_spec.row_styles() == rules
+        assert view_spec.row_style()(Row(x=-1, y=False)) == red
+        assert pp.ViewSpec('V', (pp.Field('x'),)).row_styles() is None
+        # The conditions which can't be evaluated fail immediately.
+        with pytest.raises(pd.Data.UnsupportedOperation):
+            red.when(pd.LTreeMatch('x', 'a'))
+
     def test_add(self):
         assert pp.Style() == pp.Style() + pp.Style()
         assert pp.Style() == pp.Style() + None

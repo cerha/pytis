@@ -196,6 +196,18 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   ([`HelpTopics`](pytis/help/help.py)).  The option `--topic` of the
   commands `markdown` and `references` limits them to given topics, their
   views and the views directly related to them.
+- The style of a row or a field may be given by a sequence of style rules
+  (`StyleRule`, created by `Style.when()`) with the condition as a
+  function or an operator evaluated in Python (`Operator.evaluator()`)
+  instead of a function: the specification attribute `row_styles` and the
+  argument `style` of `Field`.  The help lists the rules of a view under
+  "Row highlighting" and of a field under "Highlighting:" with the look of
+  their styles and their descriptions (simple conditions are described
+  automatically).  `Style` has a label and a description and
+  `Application.styles()` lists the styles shared within the application,
+  described by the help page "Highlighting"
+  ([`StyleRule`](pytis/presentation/spec.py),
+  [`style_help()`](pytis/presentation/references.py)).
 - The help of a field describes the characters allowed by `filter`, the
   case conversion or the described function of `post_process`, the
   default value, `nocopy` and the validity condition of its codebook

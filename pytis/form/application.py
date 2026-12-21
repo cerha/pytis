@@ -1320,6 +1320,15 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         """
         return pytis.presentation.merge_menus(self._specification.help_menu(), self._menu)
 
+    @property
+    def styles(self):
+        """Return the shared styles of the application described by the help.
+
+        See `pytis.presentation.Application.styles()`.
+
+        """
+        return tuple(self._specification.styles())
+
     def run_dialog(self, dialog_or_class_, *args, **kwargs):
         """Display a given dialog above the application's main frame.
 

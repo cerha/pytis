@@ -36,7 +36,7 @@ import pytis.presentation
 import pytis.util
 
 from pytis.presentation.references import (
-    action_help, binding_help, field_help, record_check_help,
+    action_help, binding_help, field_help, record_check_help, style_help,
 )
 from pytis.util import log, OPERATIONAL, translations
 
@@ -66,6 +66,8 @@ def _spec_texts(spec_name, localize):
               column_label=f.column_label() if f.column_label() != f.label() else None)
          for f in view_spec.fields()] +
         [item('checks', None, None, *record_check_help(view_spec))] +
+        [item('row-styles', None, None,
+              style_help(view_spec.row_styles() or view_spec.row_style(), spec_name))] +
         [item('profile', p.id(), p.title(), p.descr())
          for p in view_spec.profiles().unnest()] +
         [item('action', a.id(), a.title(), *action_help(a))
@@ -73,6 +75,16 @@ def _spec_texts(spec_name, localize):
         [item('binding', b.id(), b.title(), *binding_help(b, spec_name))
          for b in view_spec.bindings()]
     )
+
+
+def _application_styles():
+    # Return the shared styles of the application (see 'Application.styles()').
+    try:
+        return tuple(pytis.config.resolver.specification('Application').styles())
+    except Exception as e:
+        # Any error of an application specification must not stop the dump.
+        log(OPERATIONAL, "Application specification not available:", e)
+        return ()
 
 
 def help_texts(spec_names=None, topic_names=None, lang=None):
@@ -98,7 +110,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
 
     Each item is a dictionary with the keys 'source' (the name of the
     specification or the topic file such as 'help/statements.txt'), 'kind'
-    ('topic', 'view', 'field', 'checks', 'profile', 'action' or 'binding'),
+    ('topic', 'styles', 'view', 'field', 'checks', 'row-styles', 'profile',
+    'action' or 'binding'),
     'id' (the identifier of the field, profile, action or side form, None
     for the other kinds), 'title' (the title of the described object, the
     label of a field, or None), 'column_label' (the column label of a field
@@ -118,6 +131,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
                       if spec.public]
         result = [dict(source='help/index.txt', kind='topic', id=None, title=None,
                        text=topics.text())] if topics.text() is not None else []
+        result.append(dict(source='Application', kind='styles', id=None, title=None,
+                           text=localize(style_help(_application_styles()) or '')))
     else:
         topic_names = topic_names or ()
         spec_names = list(spec_names or ())
@@ -245,8 +260,10 @@ def diff_html(old, new, lang=None):
 
     def labels(kind, old_title, new_title, old_column_label, new_column_label):
         # The title (label) with the column label and their changes marked.
-        if kind == 'checks':
-            return escape(localize(_("Record checks")))
+        if kind in ('checks', 'row-styles', 'styles'):
+            return escape(localize({'checks': _("Record checks"),
+                                    'row-styles': _("Row highlighting"),
+                                    'styles': _("Highlighting")}[kind]))
         html = _inline_diff(old_title or '', new_title or '')
         if old_column_label or new_column_label:
             html += '<br><span class="column-label">%s: %s</span>' % (

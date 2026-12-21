@@ -53,7 +53,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.references import (
     Reference, References, action_help, binding_help, field_help, field_properties,
-    field_type_label, record_check_help,
+    field_type_label, record_check_help, style_help,
 )
 
 _ = translations('pytis-data')
@@ -511,6 +511,21 @@ class HelpGenerator(object):
             self._cached_topics = self._read_topics()
         return self._cached_topics
 
+    def _styles(self):
+        # Return the shared styles of the application (see 'Application.styles()').
+        return ()
+
+    def _styles_node(self):
+        # Return the help node describing the shared styles of the application or None.
+        text = style_help(tuple(self._styles()))
+        if not text:
+            return None
+        return self.ContentNode('help:styles', title=_("Highlighting"), content=lcg.Container((
+            lcg.p(_("The records of the following meaning are highlighted consistently "
+                    "in all forms of the application.")),
+            self._text(text, None),
+        )), resource_provider=self._resource_provider)
+
     def _topic_nodes(self):
         # Return the help nodes of the topics.
         topics = self._topics()
@@ -700,6 +715,9 @@ class HelpGenerator(object):
                 text('help', None, view_spec.help()),
             ) if x] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
+                    (_("Row highlighting"), lambda x: x,
+                     self._text(style_help(view_spec.row_styles() or view_spec.row_style(),
+                                           spec_name), spec_name)),
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
                                  self._field_properties(f, column_types.get(f.id())))
@@ -835,6 +853,9 @@ class SpecHelpGenerator(HelpGenerator):
         # The application menu described by the help.
         return pytis.form.app.menu
 
+    def _styles(self):
+        return pytis.form.app.styles
+
     def _read_topics(self):
         return HelpTopics(application_help_dir())
 
@@ -856,8 +877,8 @@ class SpecHelpGenerator(HelpGenerator):
                 content=content, children=children, foldable=True, globals=globs,
                 resource_provider=self._resource_provider,
             )
-        # The topics (if any) precede the application menu.
-        return self._topic_nodes() + [
+        # The topics and the styles (if any) precede the application menu.
+        return self._topic_nodes() + [x for x in (self._styles_node(),) if x] + [
             self.ContentNode('help:application/menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
                              children=[node(item) for item in self._menu()],

@@ -369,6 +369,7 @@ class TestReferences(object):
             ('misc.Invoices', 'field', 'customer_name', 'Customer name'),
             ('misc.Invoices', 'field', 'customer_city', 'Customer city'),
             ('misc.Invoices', 'checks', None, None),
+            ('misc.Invoices', 'row-styles', None, None),
             ('misc.Invoices', 'profile', 'unpaid', 'Unpaid'),
             ('misc.Invoices', 'profile', 'paid-late', 'Paid late'),
             ('misc.Invoices', 'action', 'pay', 'Pay invoice'),
@@ -378,6 +379,7 @@ class TestReferences(object):
             ('misc.Customers', 'view', None, 'Customers'),
             ('misc.Customers', 'field', 'name', 'Name'),
             ('misc.Customers', 'checks', None, None),
+            ('misc.Customers', 'row-styles', None, None),
         ]
         # The texts are those of the help page with the references unresolved.
         assert texts[4]['text'] == (
@@ -499,6 +501,57 @@ class TestReferences(object):
         assert text(pp.Field('a', nocopy=True, computer=pp.CbComputer('b', 'c'))) == (
             '*Source:* The value is taken from the record selected in the field b.'
         )
+
+    def test_style_help(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.references import field_help, style_help, style_look
+
+        def text(value):
+            return value and references.plain_text(value, 'misc.Invoices')
+
+        inactive = pp.Style(background=pp.Color.GRAY10, label='Inactive',
+                            descr='The record is not valid.')
+        red = pp.Style(foreground=pp.Color.RED, bold=True)
+        assert style_look(red) == 'red text, bold'
+        assert style_look(pp.Style(background=(1, 2, 3))) == '#010203 background'
+        assert style_look(pp.Style()) is None
+
+        def date_style(row):
+            """Old invoices are gray."""
+
+        assert style_help(date_style) == 'Old invoices are gray.'
+        assert style_help(red) is None
+        assert text(style_help(inactive)) == (
+            '  * Inactive (light gray background): The record is not valid.'
+        )
+        rules = (
+            inactive.when(pd.EQ('date', pd.dval(None))),
+            red.when(pd.EQ('customer', pd.ival(1)), descr='The main customer.'),
+            red.when(pd.GT('customer', pd.ival(5))),
+            red.when(pp.help('Late invoices.', pd.LT('date', pd.dval(None)))),
+            pp.StyleRule(red, lambda row, date: date),
+            pp.StyleRule(pp.Style(slanted=True)),
+        )
+        assert text(style_help(rules, 'misc.Invoices')) == (
+            '  * Inactive (light gray background): When the field “Date” is empty.\n'
+            '  * red text, bold: The main customer.\n'
+            '  * red text, bold: When the field “Customer” is greater than 5.\n'
+            '  * red text, bold: Late invoices.'
+        )
+        # The description of the style is used when the condition has none.
+        assert text(style_help((pp.StyleRule(inactive, lambda row, date: date),))) == (
+            '  * Inactive (light gray background): The record is not valid.'
+        )
+        assert text(style_help((inactive, red))) == (
+            '  * Inactive (light gray background): The record is not valid.'
+        )
+        details = field_help(pp.Field('a', style=rules[1:2]), 'misc.Invoices')[1]
+        assert text(details) == (
+            '*Highlighting:*\n\n  * red text, bold: The main customer.'
+        )
+        details = field_help(pp.Field('a', style=date_style), 'misc.Invoices')[1]
+        assert text(details) == '*Highlighting:* Old invoices are gray.'
 
     def test_field_validity_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
@@ -807,6 +860,16 @@ class TestReferences(object):
         generator = self._generator(help.CompleteHelpGenerator)
         assert generator._menu() is menu
         assert generator._has_access('misc.Invoices') is True
+
+    def test_styles_node(self, monkeypatch):
+        pp = pytest.importorskip('pytis.presentation')
+        styles = (pp.Style(bold=True, label='Important', descr='Needs attention.'),)
+        monkeypatch.setattr(help.CompleteHelpGenerator, '_styles', lambda self: styles)
+        node = help.CompleteHelpGenerator()._styles_node()
+        assert node.id() == 'help:styles'
+        assert node.title() == 'Highlighting'
+        monkeypatch.setattr(help.CompleteHelpGenerator, '_styles', lambda self: ())
+        assert help.CompleteHelpGenerator()._styles_node() is None
 
     def test_complete_generator_data_object_errors(self, monkeypatch):
         import pytis.util

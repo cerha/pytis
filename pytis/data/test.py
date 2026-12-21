@@ -1036,6 +1036,19 @@ class MemData(unittest.TestCase):
             rows.append(row)
         self.assertEqual(tuple([r['a'].value() for r in rows]), keys)
 
+    def test_evaluator(self):
+        row = pd.Row((('a', sval('x')), ('x', ival(None)), ('y', ival(3))))
+        assert pd.EQ('a', sval('x')).evaluator()(row)
+        assert not pd.NE('a', sval('x')).evaluator()(row)
+        assert pd.OR(pd.EQ('a', sval('y')), pd.GT('y', ival(2))).evaluator()(row)
+        assert pd.EQ('x', ival(None)).evaluator()(row)
+        # Comparisons with None are false (as in SQL).
+        assert not pd.LT('x', ival(5)).evaluator()(row)
+        assert not pd.GT('x', ival(5)).evaluator()(row)
+        # Unsupported operators fail immediately.
+        with pytest.raises(pd.Data.UnsupportedOperation):
+            pd.LTreeMatch('a', 'x').evaluator()
+
     def test_conditions(self):
         self._check_condition(pd.EQ('a', sval('A')), ())
         self._check_condition(pd.EQ('a', sval('A'), ignore_case=True), ('a',))

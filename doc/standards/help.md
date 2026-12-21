@@ -28,6 +28,8 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstring of the action handler or `Action(descr=...)` | What the action does, its conditions and consequences.  The docstring of the function `enabled` describes when the action is available ("Availability:" in the details of the action). |
 | Docstrings of the record checks (`check` of the specification) | What the check of the whole record verifies.  The help page lists the descriptions in the chapter "Record checks", the checks without a description are left out. |
 | Docstrings of the other field functions and `help()` of conditions | Which codebook records are offered (`validity_condition`, "Selection restriction:"), how the entered text is adjusted (`post_process`, "Constraints:") and the default value (`default`, "Default value:").  The functions and conditions without a description are left out. |
+| `StyleRule(descr=...)` | When the style of a row (`row_styles`) or a field (`Field(style=...)`) is used, in the user's terms ("The worker is retired.").  The help lists the rules of a view ("Row highlighting") and of a field ("Highlighting:") with the description of the look of their styles.  Without it, the help of the condition is used, a simple condition given as an operator is described automatically, otherwise the description of the style. |
+| `Style(label=..., descr=...)` | The name and the meaning of a style shared by the application (`Application.styles()`), such as "Inactive".  The help lists these styles on the page "Highlighting" and the rules using them show their label. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it. |
 | `Binding(descr=...)` | What the side form shows in relation to the main form. |
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
@@ -60,6 +62,20 @@ is not modified):
     validity_condition=pp.help(_("Only the persons not cancelled are offered."),
                                pd.EQ('cancelled', pd.dval(None))),
     style=pp.help(_("Negative amounts are red."), self._style),
+
+The style of a row or a field is preferably given by a sequence of style
+rules (`StyleRule`, typically created by `Style.when()`) rather than by a
+function, as the help lists all the variants of the style with their
+meaning, while a function is described only as a whole.  The conditions of
+the rules given as operators are evaluated in Python and the simple ones
+are described automatically:
+
+    def row_styles(self):
+        return (
+            self._STYLE_INACTIVE.when(pd.NE('cancelled', pd.dval(None)),
+                                      descr=_("The worker is retired.")),
+            self._STYLE_RED.when(pd.LT('balance', pd.fval(0))),
+        )
 
 Otherwise internal notes for developers go to `#` comments, not to the
 docstring.  A computer may also be given its description explicitly as
@@ -128,6 +144,8 @@ not repeated in the texts:
   of the record (`nocopy`),
 - simple validity conditions of a codebook (`validity_column` and the
   comparisons of codebook columns with constants in `validity_condition`),
+- the look of the styles of the style rules (colors, bold etc.) and the
+  simple conditions of the rules given as operators,
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,
 - which records a side form shows according to its binding column,

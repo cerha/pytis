@@ -233,6 +233,68 @@ class Operator(object):
         """Vrať dictionary klíčových argumentů zadaných v konstruktoru."""
         return self._kwargs
 
+    def evaluator(self):
+        """Return a Python function evaluating the condition for a row.
+
+        The returned function takes one argument, the row (any object returning
+        `Value` instances for column identifiers by the operator '[]', such as
+        `Row` or `pytis.presentation.PresentedRow`), and returns true if the row
+        meets the condition.  The relational operators `EQ`, `LT`, `LE`, `GT`,
+        `GE` and `WM`, the logical operators `AND` and `NOT` and the operators
+        translated to them (such as `NE` or `OR`) are supported.  The
+        comparisons other than `EQ` are false when one of the operands is None
+        (as in SQL).
+
+        Raises `Data.UnsupportedOperation` for other operators (such as `IN`)
+        immediately (not when the function is called).
+
+        """
+        def wildcard_match(string, pattern):
+            import re
+            regexp = re.escape(pattern).replace('\\*', '.*').replace('\\?', '.') + '$'
+            return re.match(regexp, string)
+
+        def compare(op):
+            # Comparison with None is false (as in SQL).
+            return lambda x, y: x is not None and y is not None and op(x, y)
+        op_name = self.name()
+        relational_operators = {
+            'EQ': operator.eq,
+            'LT': compare(operator.lt),
+            'LE': compare(operator.le),
+            'GT': compare(operator.gt),
+            'GE': compare(operator.ge),
+            'WM': wildcard_match,
+        }
+        if op_name in relational_operators.keys():
+            def relop(row, op, args, kwargs):
+                def arg(a, ignore_case=False, ignore_accents=False):
+                    if isinstance(a, basestring):
+                        v = row[a].value()
+                    else:
+                        v = a.value()
+                    if ignore_case and isinstance(v, basestring):
+                        v = v.lower()
+                    if ignore_accents and isinstance(v, basestring):
+                        v = ''.join(c for c in unicodedata.normalize('NFKD', v)
+                                    if not unicodedata.combining(c))
+                    return v
+                return op(*[arg(a, **kwargs) for a in args])
+            return lambda row: relop(row, relational_operators[op_name],
+                                     self.args(), self.kwargs())
+        elif op_name == 'NOT':
+            func = self.args()[0].evaluator()
+            return lambda row: not func(row)
+        elif op_name == 'AND':
+            fctns = [c.evaluator() for c in self.args()]
+            return lambda row: functools.reduce(lambda r, f: r and f(row), fctns, True)
+        else:
+            t = self.translation()
+            if t is not None:
+                return t.evaluator()
+            else:
+                raise Data.UnsupportedOperation(op_name)
+
     def logical(self):
         """Vrať pravdu, právě když se jedná o logický operátor.
 
@@ -1228,46 +1290,9 @@ class MemData(Data):
         self._mem_cursor = -1
 
     def _condition2pyfunc(self, condition):
-        def wildcard_match(string, pattern):
-            import re
-            regexp = re.escape(pattern).replace('\\*', '.*').replace('\\?', '.') + '$'
-            return re.match(regexp, string)
         if condition is None:
             return lambda row: True
-        op_name = condition.name()
-        relational_operators = {
-            'EQ': operator.eq,
-            'LT': operator.lt,
-            'WM': wildcard_match,
-        }
-        if op_name in relational_operators.keys():
-            def relop(row, op, args, kwargs):
-                def arg(a, ignore_case=False, ignore_accents=False):
-                    if isinstance(a, basestring):
-                        v = row[a].value()
-                    else:
-                        v = a.value()
-                    if ignore_case and isinstance(v, basestring):
-                        v = v.lower()
-                    if ignore_accents and isinstance(v, basestring):
-                        v = ''.join(c for c in unicodedata.normalize('NFKD', v)
-                                    if not unicodedata.combining(c))
-                    return v
-                return op(*[arg(a, **kwargs) for a in args])
-            return lambda row: relop(row, relational_operators[op_name],
-                                     condition.args(), condition.kwargs())
-        elif op_name == 'NOT':
-            func = self._condition2pyfunc(condition.args()[0])
-            return lambda row: not func(row)
-        elif op_name == 'AND':
-            fctns = [self._condition2pyfunc(c) for c in condition.args()]
-            return lambda row: functools.reduce(lambda r, f: r and f(row), fctns, True)
-        else:
-            t = condition.translation()
-            if t is not None:
-                return self._condition2pyfunc(t)
-            else:
-                raise self.UnsupportedOperation(op_name)
+        return condition.evaluator()
 
     def select(self, condition=None, reuse=False, sort=None, columns=None, transaction=None,
                arguments={}, async_count=False, stop_check=None, timeout_callback=None, limit=None):

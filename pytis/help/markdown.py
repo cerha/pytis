@@ -255,18 +255,21 @@ class MarkdownHelpGenerator(CompleteHelpGenerator):
         if spec_names is None and topic_names is None:
             content = self._menu_content(self._menu())
             topics = self._topic_nodes()
-            if topics:
-                # The introduction (or the list of the topics) precedes the menu.
-                content = (
+            styles = self._styles_node()
+            if topics or styles:
+                # The introduction (or the list of the topics) and the link to
+                # the description of the styles precede the menu.
+                content = [x for x in (
                     self._topics().index_content() or
-                    lcg.ul([lcg.link(node.id(), node.title()) for node in topics]),
+                    topics and lcg.ul([lcg.link(node.id(), node.title()) for node in topics]),
+                    styles and lcg.p(lcg.link(styles.id(), styles.title())),
                     lcg.Section(_("Application menu"), content),
-                )
+                ) if x]
             self._dump(exporter, directory, self.ContentNode(
                 'help:application', title=_("%s application help") % pytis.config.application_name,
                 content=content, resource_provider=self._resource_provider,
             ), lang)
-            for node in topics:
+            for node in topics + [x for x in (styles,) if x]:
                 self._dump(exporter, directory, node, lang)
             dump(self._pytis_help_nodes())
             pages = self._spec_pages()

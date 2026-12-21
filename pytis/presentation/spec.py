@@ -168,11 +168,15 @@ class Style(object):
     defined by row style and if they are not defined by row style, global
     defaults are used.
 
+    The conditions under which a style is used may also be given
+    declaratively by a sequence of `StyleRule` instances (see `when()`), which
+    also document the meaning of the styles in the help.
+
     """
     _COLOR_RE = re.compile(r'^\#[0-9a-fA-F]{3,3}([0-9a-fA-F]{3,3})?$')
 
     def __init__(self, foreground=None, background=None, bold=None, slanted=None,
-                 overstrike=None, underline=None, name=None):
+                 overstrike=None, underline=None, name=None, label=None, descr=None):
         """Initialize the instance.
 
         Font flags bold, slanted, overstrike, and underline may be set to True,
@@ -193,6 +197,17 @@ class Style(object):
           underline: Flag indicating that the text should be underlined.
           name (str): Style name refering to a common style definition in a
             stylesheet.
+          label (str): Brief name of the style for the user (such as
+            "Inactive") displayed in the help together with a sample of the
+            style.  Useful for the styles shared within the application to
+            highlight records of the same meaning in different views.
+          descr (str): Description of the meaning of the style for the user
+            (LCG structured text).  See also `StyleRule` for the description of
+            the conditions under which the style is used.
+
+        The label and description don't affect the look, so they are ignored
+        when styles are compared and they are not inherited by the result of
+        adding styles together.
 
         """
         def color(c):
@@ -218,6 +233,8 @@ class Style(object):
         assert overstrike is None or isinstance(overstrike, bool), overstrike
         assert underline is None or isinstance(underline, bool), underline
         assert name is None or isinstance(name, basestring), name
+        self._label = label
+        self._descr = descr
         self._foreground = color(foreground)
         self._background = color(background)
         self._bold = bold
@@ -237,7 +254,9 @@ class Style(object):
         return str(self)
 
     def _values(self):
-        return tuple(getattr(self, attr[1:])() for attr in sorted(self.__dict__))
+        return tuple(getattr(self, attr)() for attr in (
+            'background', 'bold', 'foreground', 'name', 'overstrike', 'slanted', 'underline',
+        ))
 
     def __hash__(self):
         return hash(self._values())
@@ -292,6 +311,94 @@ class Style(object):
 
     def name(self):
         return self._name
+
+    def label(self):
+        return self._label
+
+    def descr(self):
+        return self._descr
+
+    def when(self, condition, descr=None):
+        """Return a `StyleRule` using this style when 'condition' is met.
+
+        Shorthand for `StyleRule(self, condition, descr=descr)`, see
+        `StyleRule` for the description of the arguments.
+
+        """
+        return StyleRule(self, condition, descr=descr)
+
+
+class StyleRule(object):
+    """Use of a style under a condition.
+
+    The rules are given as a sequence by the specification attribute
+    `row_styles` (see `ViewSpec`) or by the argument `style` of `Field`
+    instead of a function computing the style.  The style of the first rule
+    whose condition is met by the record is used.  Unlike a function, the
+    rules make it possible to list all the variants of the style with their
+    meaning in the help.
+
+    """
+
+    def __init__(self, style, condition=None, descr=None):
+        """Initialize the instance.
+
+        Arguments:
+          style (Style): The style used when the condition is met.
+          condition: The condition as a `pytis.data.Operator` instance
+            evaluated in Python for the current record (see
+            `pytis.data.Operator.evaluator()`) or a function of the current
+            record (automatically wrapped by `computer()`).  The rule with no
+            condition (None) is always used, so it may serve as the last
+            default rule.
+          descr (str): Description of the case when the style is used for the
+            user (LCG structured text).  If None, the help describes the rule
+            by the help of the condition (see `help()`), the automatic
+            description of a simple condition given as an operator or the
+            description of the style (in this order).
+
+        """
+        assert isinstance(style, Style), style
+        assert condition is None or isinstance(condition, pytis.data.Operator) \
+            or callable(condition), condition
+        self._style = style
+        if isinstance(condition, pytis.data.Operator):
+            # Fail early when the condition can not be evaluated.
+            self._function = condition.evaluator()
+        elif condition is not None:
+            condition = computer(condition)
+            self._function = condition
+        else:
+            self._function = None
+        self._condition = condition
+        self._descr = descr
+
+    def __repr__(self):
+        return '<StyleRule %s %s>' % (self._style, self._condition)
+
+    def style(self):
+        return self._style
+
+    def condition(self):
+        """Return the condition as an `Operator`, a `Computer` instance or None."""
+        return self._condition
+
+    def descr(self):
+        return self._descr
+
+    def matches(self, row):
+        """Return true if the rule applies to given 'PresentedRow' instance."""
+        return self._function is None or bool(self._function(row))
+
+
+def _style_function(rules):
+    # Return a function computing the style of a row from given style rules.
+    def style(row):
+        for rule in rules:
+            if rule.matches(row):
+                return rule.style()
+        return None
+    return style
 
 
 class Orientation(object):
@@ -1700,6 +1807,12 @@ class ViewSpec(object):
           row_style: A `Style` instance determining the base style for all
             fields or a function of one argument (the `PresentedRow` instance)
             returning the `Style` for one row (based on its values).
+          row_styles: A sequence of `StyleRule` instances determining the
+            style of a row declaratively (the style of the first rule matching
+            the row is used).  May not be combined with 'row_style'.  Unlike
+            a function given as 'row_style', the rules are listed with their
+            descriptions in the help of the view.  The method `row_style()`
+            returns the function applying the rules.
           profiles: Predefined form profiles as `Profiles` instance or an
             ordinary sequence of `Profile` or `ProfileGroup` instances which
             will be automatically turned into a `Profiles` instance.  If not
@@ -1809,7 +1922,7 @@ class ViewSpec(object):
     def _init(self, title, fields, singular=None, layout=None, list_layout=None, columns=None,
               actions=(), sorting=None, grouping=None, group_heading=None, check=(), cleanup=None,
               on_new_record=None, on_copy_record=None, on_edit_record=None, on_delete_record=None,
-              redirect=None, focus_field=None, help=None, row_style=None,
+              redirect=None, focus_field=None, help=None, row_style=None, row_styles=None,
               profiles=(), filters=(), default_filter=None,
               aggregations=(), grouping_functions=(), aggregated_views=(), bindings=(),
               orientation=Orientation.HORIZONTAL, folding=None,
@@ -1966,6 +2079,13 @@ class ViewSpec(object):
                 isinstance(focus_field, basestring)), focus_field
         assert row_style is None or isinstance(row_style, Style) or callable(row_style), \
             row_style
+        assert row_styles is None or (isinstance(row_styles, (tuple, list)) and
+                                      all(isinstance(r, StyleRule) for r in row_styles)), \
+            row_styles
+        assert row_style is None or row_styles is None, "Both row_style and row_styles given."
+        if row_styles is not None:
+            row_styles = tuple(row_styles)
+            row_style = _style_function(row_styles)
         assert help is None or isinstance(help, basestring)
         assert argument_provider is None or callable(argument_provider)
         assert condition_provider is None or callable(condition_provider)
@@ -1999,6 +2119,7 @@ class ViewSpec(object):
         self._focus_field = focus_field
         self._help = help
         self._row_style = row_style
+        self._row_styles = row_styles
         self._profiles = profiles
         self._aggregations = tuple(aggregations)
         self._grouping_functions = tuple(grouping_functions)
@@ -2110,6 +2231,10 @@ class ViewSpec(object):
     def help(self):
         """Return the detailed help text."""
         return self._help
+
+    def row_styles(self):
+        """Return the row style rules given in the constructor as a tuple or None."""
+        return self._row_styles
 
     def row_style(self):
         """Return the default row style, or a function computing it."""
@@ -3936,11 +4061,15 @@ class Field(object):
             input.
           filter_list: Sequence of included or excluded characters for filter,
             used with `TextFilter.INCLUDE_LIST` or `TextFilter.EXCLUDE_LIST`.
-          style: Visual field appearance as a `Style` instance or a function of
+          style: Visual field appearance as a `Style` instance, a function of
             one argument (a `PresentedRow` instance) returning a `Style`
-            dynamically.  If not None, it overrides the row-level style defined
-            by `ViewSpec.row_style`.  Useful for conditional highlighting of
-            cells (e.g. negative numbers in red).
+            dynamically or a sequence of `StyleRule` instances (the style of
+            the first rule matching the row is used).  If not None, it
+            overrides the row-level style defined by `ViewSpec.row_style`.
+            Useful for conditional highlighting of cells (e.g. negative
+            numbers in red).  The rules are preferred to a function, as the
+            help lists them with their descriptions, while a function is only
+            described by its docstring or `help()`.
           link: Specification of one or more links to other forms related to the
             current field value.  The value is a `Link` instance or a sequence
             of them.  Links are presented as menu items in the GUI context menu;
@@ -4094,7 +4223,9 @@ class Field(object):
         assert filter is None or filter in public_attributes(TextFilter), filter
         assert (filter not in ('INCLUDE_LIST', 'EXCLUDE_LIST') or
                 is_sequence(filter_list)), filter_list
-        assert style is None or isinstance(style, Style) or callable(style), \
+        assert (style is None or isinstance(style, Style) or callable(style) or
+                isinstance(style, (tuple, list)) and
+                all(isinstance(r, StyleRule) for r in style)), \
             err("Invalid 'style' specification: %s", style)
         assert filename is None or isinstance(filename, basestring) or callable(filename), filename
         assert isinstance(inline, bool), inline
@@ -4226,12 +4357,19 @@ class Field(object):
         self._post_process = post_process
         self._filter = filter
         self._filter_list = filter_list
+        if isinstance(style, (tuple, list)):
+            self._style_rules = tuple(style)
+            style = _style_function(self._style_rules)
+        else:
+            self._style_rules = None
         if callable(style) and len(argument_names(style)) == 2:
             s_func = style
 
             # For backwards compatibility
             def style(row):
                 return s_func(id, row)
+            # Keep the help of the original function.
+            style._pytis_help = _function_help(s_func)
         self._style = style
         self._links = links
         self._filename = filename
@@ -4442,7 +4580,18 @@ class Field(object):
         return self._filter_list
 
     def style(self):
+        """Return the style as a `Style` instance, a function or None.
+
+        The style given by a sequence of `StyleRule` instances is returned as
+        a function of the row applying the rules.  See `style_rules()` for
+        the rules themselves.
+
+        """
         return self._style
+
+    def style_rules(self):
+        """Return the style rules given in the constructor as a tuple or None."""
+        return self._style_rules
 
     def links(self):  # type: () -> Tuple[Link, ...]
         return self._links
@@ -6351,6 +6500,20 @@ class Application(SpecificationBase):
         """
         return self.menu()
 
+    def styles(self):
+        """Return the styles shared within the application to be described in the help.
+
+        Returns a sequence of `Style` instances with a label and a description
+        (see `Style`), typically the styles used consistently in different
+        views to highlight the records of the same meaning (such as inactive
+        records).  The help of the application lists them with their samples
+        and the help of a view refers to them when its style rules use them.
+
+        Returns an empty sequence by default.
+
+        """
+        return ()
+
     def keymap(self):
         """Return the sequence of custom keyboard shortcuts as (KEY, COMMAND) pairs.
 
@@ -6888,7 +7051,7 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
         for attr in ('title', 'singular', 'layout', 'list_layout', 'columns',
                      'actions', 'sorting', 'grouping', 'group_heading', 'check', 'cleanup',
                      'on_new_record', 'on_copy_record', 'on_edit_record', 'on_delete_record',
-                     'redirect', 'focus_field', 'help', 'row_style',
+                     'redirect', 'focus_field', 'help', 'row_style', 'row_styles',
                      'profiles', 'filters', 'default_filter',
                      'aggregations', 'grouping_functions', 'aggregated_views',
                      'orientation', 'folding',
@@ -6897,7 +7060,7 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
             if hasattr(self, attr):
                 value = getattr(self, attr)
                 if callable(value) and attr in ('layout', 'list_layout', 'actions',
-                                                'columns', 'grouping'):
+                                                'columns', 'grouping', 'row_styles'):
                     value = value()
                 self._view_spec_kwargs[attr] = value
         if '_pytis_help' in self.__class__.__dict__:

@@ -408,6 +408,184 @@ def _constraints(field, data_type=None):
     return result
 
 
+def _condition_text(condition, spec_name):
+    # Return the description of a simple condition (an Operator) on the
+    # fields of the view 'spec_name' (to be used in a sentence) or None when
+    # the condition is not simple enough to be described automatically.
+    import pytis.data
+    view_spec = References()._view_spec(spec_name) if spec_name else None
+
+    def field_and_reference(column):
+        field = view_spec and view_spec.field(column)
+        if not field:
+            raise ValueError(column)
+        return field, '`%s.%s`' % (spec_name, column)
+
+    def value_text(field, value):
+        value = value.value()
+        if isinstance(value, bool):
+            return _("yes") if value else _("no")
+        display = field.display()
+        enumerator = field.type_kwargs().get('enumerator')
+        if (isinstance(enumerator, pytis.data.FixedEnumerator) and callable(display) and
+                pytis.util.argument_names(display) != ('row',)):
+            return display(value)
+        return '%s' % value
+
+    def describe(operator, nested=False):
+        name, args = operator.name(), operator.args()
+        if name == 'NOT' and args[0].name() == 'EQ':
+            return describe(pytis.data.NE(*args[0].args()), nested=nested)
+        elif name in ('AND', 'OR'):
+            texts = [describe(arg, nested=True) for arg in args]
+            if not texts:
+                raise ValueError(operator)
+            elif name == 'AND':
+                return _concat(*texts, separator=', ')
+            text = _concat(*texts, separator=_(" or "))
+            return _concat('(', text, ')') if nested and len(texts) > 1 else text
+        elif (name in ('EQ', 'NE', 'LT', 'LE', 'GT', 'GE') and len(args) == 2 and
+              isinstance(args[0], basestring) and isinstance(args[1], pytis.data.Value)):
+            field, reference = field_and_reference(args[0])
+            value = args[1].value()
+            if name in ('EQ', 'NE') and value is None:
+                return (_("the field %s is empty", reference) if name == 'EQ' else
+                        _("the field %s is not empty", reference))
+            elif name in ('EQ', 'NE') and isinstance(value, bool):
+                return (_("the field %s is checked", reference) if (name == 'EQ') == value else
+                        _("the field %s is not checked", reference))
+            elif value is not None:
+                kwargs = dict(field=reference, value=value_text(field, args[1]))
+                if name == 'EQ':
+                    return _("the field %(field)s has the value %(value)s", **kwargs)
+                elif name == 'NE':
+                    return _("the field %(field)s doesn't have the value %(value)s", **kwargs)
+                elif name == 'LT':
+                    return _("the field %(field)s is less than %(value)s", **kwargs)
+                elif name == 'LE':
+                    return _("the field %(field)s is at most %(value)s", **kwargs)
+                elif name == 'GT':
+                    return _("the field %(field)s is greater than %(value)s", **kwargs)
+                else:
+                    return _("the field %(field)s is at least %(value)s", **kwargs)
+        raise ValueError(operator)
+    try:
+        return describe(condition)
+    except ValueError:
+        return None
+
+
+def _color_name(color):
+    # Return the name of a color (an RGB tuple) for the user.
+    import pytis.presentation
+    c = pytis.presentation.Color
+    for value, name in (
+            # Translators: Names of colors used in the descriptions of the look
+            # of highlighted records, such as "red text" or "red background"
+            # (an adjective agreeing with both).
+            (c.WHITE, _("white")),
+            (c.BLACK, _("black")),
+            (c.RED, _("red")),
+            (c.RED20, _("light red")),
+            (c.GREEN, _("green")),
+            (c.BLUE, _("blue")),
+            (c.YELLOW, _("yellow")),
+            (c.LIGHTYELLOW, _("light yellow")),
+            (c.BLANCHETALMOND, _("beige")),
+            (c.PEACHPUFF2, _("peach")),
+            (c.SLATEGRAY2, _("light blue-gray")),
+            (c.LIGHTSALMON, _("salmon")),
+    ):
+        if color == value:
+            return name
+    if len(set(color)) == 1:
+        # One of the shades of gray.
+        return _("light gray") if color[0] >= 150 else _("dark gray")
+    return '#%02x%02x%02x' % tuple(color)
+
+
+def style_look(style):
+    """Return the description of the look of a style for the user.
+
+    Returns a translated text, such as "red text, light yellow background,
+    bold", or None when the style defines no visible property.
+
+    Arguments:
+      style (pytis.presentation.Style): The style to describe.
+
+    """
+    # Translators: Description of the look of a highlighted record in the
+    # help.  The parameter is the name of a color, such as "red".
+    parts = [text for text in (
+        style.foreground() and _("%s text", _color_name(style.foreground())),
+        style.background() and _("%s background", _color_name(style.background())),
+        style.bold() and _("bold"),
+        style.slanted() and _("italics"),
+        style.overstrike() and _("struck through"),
+        style.underline() and _("underlined"),
+    ) if text]
+    return _concat(*parts, separator=', ') if parts else None
+
+
+def style_help(style, spec_name=None):
+    """Return the description of a style or of style rules for the user.
+
+    Returns LCG structured text or None when there is nothing to describe.
+    The rules (`pytis.presentation.StyleRule` instances) are described by a
+    list of the variants of the style with the description of their look
+    (see `style_look()`), the label of the style and the description of the
+    rule (see `StyleRule` for its precedence).  The rules with no description
+    are left out.  A function computing the style is described by its help
+    (see `pytis.presentation.help()`), a style by its description.
+
+    Arguments:
+      style: A `Style` instance, a function computing the style or a sequence
+        of `StyleRule` instances, as given by the field or view
+        specification, or a sequence of `Style` instances (the styles of the
+        application, see `pytis.presentation.Application.styles()`).
+      spec_name (str): Name of the specification, the view whose fields the
+        conditions of the rules refer to.
+
+    """
+    import pytis.data
+    import pytis.presentation
+
+    def item(style, descr):
+        look = style_look(style)
+        label = style.label()
+        if label and look:
+            label = _concat(label, ' (', look, ')')
+        return _concat('  * ', label or look or '', ': ' if (label or look) else '', descr)
+
+    if isinstance(style, pytis.presentation.Style):
+        return _concat(item(style, style.descr())) if style.descr() else None
+    elif isinstance(style, (tuple, list)):
+        items = []
+        for rule in style:
+            if isinstance(rule, pytis.presentation.Style):
+                # The shared styles of the application (see 'Application.styles()').
+                if rule.descr() or rule.label():
+                    items.append(item(rule, rule.descr() or ''))
+                continue
+            condition = rule.condition()
+            if isinstance(condition, pytis.presentation.Computer):
+                descr = condition.descr()
+            elif isinstance(condition, pytis.data.Operator):
+                descr = _function_descr(condition)
+                if not descr:
+                    text = _condition_text(condition, spec_name)
+                    descr = text and _("When %s.", text)
+            else:
+                descr = None
+            descr = rule.descr() or descr or rule.style().descr()
+            if descr:
+                items.append(item(rule.style(), descr))
+        return _concat(*items, separator='\n') if items else None
+    elif style is not None:
+        return _function_descr(style)
+    return None
+
+
 def field_type_label(field, data_type=None):
     """Return a brief label of the kind of the value of a field for the user.
 
@@ -590,43 +768,17 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         if text or not codebook:
             return text or None
 
-        def field_reference(column):
-            if not has_field(codebook, column):
-                raise ValueError(column)
-            return '`%s.%s`' % (codebook, column)
-
-        def value_text(value):
-            value = value.value() if isinstance(value, pytis.data.Value) else value
-            if isinstance(value, bool):
-                return _("yes") if value else _("no")
-            return '%s' % value
-
-        def conditions(operator):
-            # Return the descriptions of the parts of a simple condition.
-            name, args = operator.name(), operator.args()
-            if name == 'AND':
-                return [text for arg in args for text in conditions(arg)]
-            elif (name in ('EQ', 'NE') and isinstance(args[0], basestring) and
-                  isinstance(args[1], pytis.data.Value)):
-                column = field_reference(args[0])
-                if args[1].value() is None:
-                    return [_("the field %s is empty", column) if name == 'EQ' else
-                            _("the field %s is not empty", column)]
-                elif name == 'EQ':
-                    return [_("the field %(field)s has the value %(value)s",
-                              field=column, value=value_text(args[1]))]
-                else:
-                    return [_("the field %(field)s doesn't have the value %(value)s",
-                              field=column, value=value_text(args[1]))]
-            raise ValueError(operator)
-        try:
-            texts = [_("the field %s is checked", field_reference(field.validity_column()))
-                     ] if field.validity_column() else []
-            if condition is not None:
-                texts.extend(conditions(condition))
-        except ValueError:
-            # The condition is not simple enough to be described automatically.
+        texts = [_("the field %s is checked", '`%s.%s`' % (codebook, field.validity_column()))
+                 ] if field.validity_column() and has_field(codebook, field.validity_column()) \
+            else []
+        if field.validity_column() and not texts:
             return None
+        if condition is not None:
+            text = _condition_text(condition, codebook)
+            if text is None:
+                # The condition is not simple enough to be described automatically.
+                return None
+            texts.append(text)
         if texts:
             return _("Only the records where %s are offered.", _concat(*texts, separator=', '))
         return None
@@ -698,6 +850,14 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
     ):
         if text:
             details.append(_concat('*', label, '* ', text))
+    style = field.style_rules() if field.style_rules() is not None else field.style()
+    highlighting = style_help(style, spec_name)
+    if highlighting and callable(style):
+        details.append(_concat('*', _("Highlighting:"), '* ', highlighting))
+    elif highlighting:
+        # The list of the variants of the style.
+        details.append(_concat('*', _("Highlighting:"), '*'))
+        details.append(highlighting)
     enumeration = values()
     if enumeration:
         details.append(_concat('*', _("Values:"), '*'))
