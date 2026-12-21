@@ -915,6 +915,24 @@ class SpecHelpGenerator(HelpGenerator):
         return result
 
 
+class CompleteHelpGenerator(SpecHelpGenerator):
+    """Generate the complete help of the application regardless of the current user.
+
+    The menu is the union of the menu of the current user and
+    `pytis.presentation.Application.help_menu()` (covering all user roles in
+    applications where the menus differ) and the help pages of all views are
+    generated regardless of the access rights of the current user.  It is
+    used by the exports of the help (see `pytis.help.__main__`).
+
+    """
+
+    def _menu(self):
+        return pytis.form.app.help_menu
+
+    def _has_access(self, spec_name):
+        return True
+
+
 class DmpHelpGenerator(HelpGenerator):
     """Generate help page contents according to the texts in DMP database."""
 

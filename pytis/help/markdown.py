@@ -31,12 +31,11 @@ import shutil
 
 import lcg
 import pytis
-import pytis.form
 import pytis.presentation
 import pytis.util
 from pytis.util import log, OPERATIONAL, translations
 
-from .help import SpecHelpGenerator, related_spec_names
+from .help import CompleteHelpGenerator, related_spec_names
 
 _ = translations('pytis-data')
 
@@ -86,25 +85,16 @@ class MarkdownExporter(lcg.MarkdownExporter):
         return os.path.relpath(os.path.join('img', resource.filename()), current or '.')
 
 
-class MarkdownHelpGenerator(SpecHelpGenerator):
+class MarkdownHelpGenerator(CompleteHelpGenerator):
     """Export the complete application help into a directory of Markdown files.
 
     The export covers the application menu, help pages of all specifications
     reachable from the menu (including their side forms, codebooks and links)
     and the general Pytis user guide.  It requires a running (headless)
-    application, see `pytis.help.__main__`.
-
-    The pages are exported regardless of the access rights of the current
-    user and the menu is the union of the menu of the current user and
-    `pytis.presentation.Application.help_menu()`.
+    application, see `pytis.help.__main__`.  The menu and the pages are
+    those of `CompleteHelpGenerator`.
 
     """
-
-    def _menu(self):
-        return pytis.form.app.help_menu
-
-    def _has_access(self, spec_name):
-        return True
 
     def _description(self, kind, spec_name, identifier, default):
         # The placeholder for missing descriptions is just noise in the export.

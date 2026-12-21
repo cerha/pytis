@@ -33,6 +33,7 @@ import pytis
 import pytis.form
 import pytis.util
 
+from .help import CompleteHelpGenerator
 from .review import diff_html, help_texts
 from .static import export_html
 
@@ -137,17 +138,25 @@ def references(args):
 @cli.command("Export the help to a directory of static HTML files.", (
     cli.arg('directory', help="Output directory"),
     cli.arg('--lang', help="Output language (the environment language by default)"),
+    cli.arg('--all', action='store_true',
+            help="Export all pages as the command 'markdown' (regardless of "
+            "the current user)"),
 ))
 def html(args):
     """Export the whole help as it is displayed by the help browser of the application.
 
     The file 'index.html' in the output directory is the help of the
-    application.  The links to missing pages are reported to stderr and
-    nonzero exit status is returned when there are any.
+    application.  The export covers the menu and the pages available to the
+    current user (as in the help browser), with '--all' the same pages
+    as the command 'markdown' (the union of the menus of all users and all
+    views regardless of the access rights, see `CompleteHelpGenerator`).
+    The links to missing pages are reported to stderr and nonzero exit
+    status is returned when there are any.
 
     """
     with application():
-        missing = export_html(args.directory, lang=args.lang)
+        missing = export_html(args.directory, lang=args.lang,
+                              generator=CompleteHelpGenerator() if args.all else None)
     for source, uri in missing:
         print("%s: Page not found: %s" % (source, uri), file=sys.stderr)
     return 1 if missing else 0

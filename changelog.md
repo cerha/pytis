@@ -74,6 +74,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   (the menu, the pages of the views and the Pytis user guide), so it can
   be browsed by an ordinary web browser without running the application
   ([`static.py`](pytis/help/static.py)).  It printed a single help page.
+  With `--all` it exports the same pages as the Markdown export,
+  regardless of the menu and the access rights of the user running it
+  ([`CompleteHelpGenerator`](pytis/help/help.py)).
 - The commands `dump` and `diff` of `python -m pytis.help` help to review
   the changes of the help texts: `dump` saves the texts of the help of the
   views, fields, actions etc. and of the topics to a JSON file without

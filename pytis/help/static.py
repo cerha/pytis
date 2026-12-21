@@ -129,13 +129,18 @@ def _write(directory, path, data):
         f.write(data)
 
 
-def export_html(directory, lang=None):
+def export_html(directory, lang=None, generator=None):
     """Export the whole help into static HTML files in 'directory'.
 
     Arguments:
       directory (str): Output directory, created when it does not exist.
       lang (str): Language of the output, the current environment language by
         default.
+      generator (HelpGenerator): The generator of the help pages, the
+        generator of the help browser of the application (`help_generator()`)
+        by default, which generates the help of the current user (the menu
+        and the access rights).  `CompleteHelpGenerator` generates the
+        complete help regardless of the current user.
 
     All pages of the help menu are exported together with all pages linked
     from them (such as the help pages of the views of the application).
@@ -147,7 +152,8 @@ def export_html(directory, lang=None):
     """
     if lang is None:
         lang = pytis.util.environment_language()
-    generator = help_generator()
+    if generator is None:
+        generator = help_generator()
     exporter = StaticHelpExporter(generator.page_uri,
                                   translations=pytis.util.translation_path())
     root = generator.help_page('help:application').root()

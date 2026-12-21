@@ -655,6 +655,17 @@ class TestReferences(object):
         )
         assert label == 'mandatory'
 
+    def test_complete_generator(self, monkeypatch):
+        import pytis.form
+        menu = ['item']
+
+        class App(object):
+            help_menu = menu
+        monkeypatch.setattr(pytis.form, 'app', App())
+        generator = self._generator(help.CompleteHelpGenerator)
+        assert generator._menu() is menu
+        assert generator._has_access('misc.Invoices') is True
+
     @requires_markdown
     def test_item_markdown(self, references):
         import pytis.help.markdown

@@ -239,7 +239,7 @@ requires Python 3.
 
     python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME]
     python -m pytis.help --config=config.py references [--spec NAME] [--topic NAME] [--all]
-    python -m pytis.help --config=config.py html DIRECTORY [--lang LANG]
+    python -m pytis.help --config=config.py html DIRECTORY [--all] [--lang LANG]
     python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
     python -m pytis.help --config=config.py diff OLD NEW OUTPUT [--lang LANG]
 
@@ -257,7 +257,10 @@ requires Python 3.
   pages are those of the menu of the help browser of the user running the
   export and the pages linked from them, the resources (style sheets,
   scripts and images) are in `_resources/`.  Links opening forms work only
-  in the application, so they are exported without the target.
+  in the application, so they are exported without the target.  With
+  `--all` the export covers the same pages as `markdown` (see below),
+  regardless of the user running it, and keeps the look of the help
+  browser.
 - `dump` saves the help texts to a JSON file: the help of the views, the
   descriptions of fields (including the generated details, such as the
   descriptions of computers), record checks, profiles, actions and side
@@ -305,7 +308,8 @@ The links between the pages are relative, so the directory may be moved
 or handed over to an AI as a whole.  The existing files are overwritten,
 but no files are removed, so a clean export needs an empty directory.
 
-The export covers all specifications reachable from the menu returned by
+The Markdown export (and `html --all`) covers all specifications
+reachable from the menu returned by
 `pytis.presentation.Application.help_menu()` (the union of the menus of
 all user roles in applications where they differ) together with their
 side forms, codebooks and links, regardless of the access rights of the
