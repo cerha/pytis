@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2024 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2005-2013 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -62,8 +62,7 @@ from .spec import (
 from .defs import (
     get_form_defs as get_form_defs, get_menu_defs as get_menu_defs,
     _get_default_select as _get_default_select,
-    CheckReporter as CheckReporter, MenuChecker as MenuChecker,
-    AppChecker as AppChecker, DevelChecker as DevelChecker,
+    MenuChecker as MenuChecker,
     check_form as check_form, check_menus_defs as check_menus_defs,
     check_access_rights as check_access_rights,
 )

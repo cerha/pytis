@@ -264,6 +264,15 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   diacritical marks, so that 'capek' matches 'Čapek'
   ([`data.py`](pytis/data/data.py)).  PostgreSQL needs the extension
   `unaccent` in the database for that.
+- New command line tool
+  [`python -m pytis.specifications`](pytis/specifications.py) with the
+  commands `check` (find errors in the specifications of an application) and
+  `dump` (print their properties to compare them before and after a change).
+  It replaces the scripts `checkapp`, `dump-specifications.py` and
+  `dump-recursive-computers.py`.
+- **Incompatible:** Removed `CheckReporter`, `AppChecker`, `DevelChecker` and
+  `MenuChecker.batch_check()` from `pytis.extensions`.  Use
+  `python -m pytis.specifications check` instead.
 - **Incompatible:** `ViewSpec` no longer has the argument and the method
   `description`, use `help`.  The specification attribute `description` is
   deprecated, its text is prepended to the help as its first paragraph

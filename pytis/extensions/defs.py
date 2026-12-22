@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2024 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2006-2015 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -113,21 +113,6 @@ def _get_default_select(spec):
     if select_count:
         print("Default select pro specifikaci %s vrací %s řádků" % (spec, select_count,))
         data.fetchone()
-
-
-class CheckReporter(object):
-
-    def start(self, number_of_items):
-        self._number_of_items = number_of_items
-
-    def end(self):
-        pass
-
-    def info(self, message):
-        print(message)
-
-    def error(self, message):
-        print("Error:", message)
 
 
 class MenuChecker(object):
@@ -338,23 +323,6 @@ class MenuChecker(object):
                 for name, error in pytis.util.remove_duplicates(errors)
             ))
 
-    def batch_check(self, reporter):
-        errors = []
-        specnames = self._specification_names(errors)
-        self._output_specs = {}
-        for e in errors:
-            reporter.error(e)
-        reporter.start(len(specnames))
-        for s in specnames:
-            reporter.info("Specification: " + s)
-            try:
-                errors = self._check_spec(s)
-            except Exception as e:
-                errors = [str(e)]
-            for e in errors:
-                reporter.error(e)
-        reporter.end()
-
     def access_check(self):
         def check(update, name):
             update("\n".join((
@@ -381,33 +349,6 @@ class MenuChecker(object):
                 "Specifikace %s: %s" % (name, error)
                 for name, error in pytis.util.remove_duplicates(errors)
             ))
-
-class AppChecker(MenuChecker):
-
-    def _find_specification_names(self, errors):
-        menu_specs = get_menu_defs()
-        form_specs = get_form_defs(messages=errors)
-        return pytis.util.remove_duplicates(menu_specs + form_specs)
-
-
-class DevelChecker(MenuChecker):
-    """This checker serves for application testing after global changes.
-
-    Its purpose is to check that every function available to the user is
-    working.  On the other hand, its purpose is not to check correctness or
-    sanity of DMP data, etc.
-
-    Of course this checker can't check corectness completely.  It performs only
-    limited set of fully automated global tests.  It tries to detect mainly
-    crashes.  If you want to test application logic or reactions to user
-    actions, there is no other way than to implement special purpose tests.
-
-    """
-    def check_codebook_rights(self, *args, **kwargs):
-        return []
-
-    def check_reverse_codebook_rights(self, *args, **kwargs):
-        return []
 
 
 def check_form():
@@ -465,7 +406,6 @@ def check_menus_defs():
 
     """
     MenuChecker().interactive_check()
-
 
 
 def check_access_rights():

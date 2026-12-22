@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2019-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2019-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2015-2018 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -319,8 +319,8 @@ def cmd_type_kwargs(filename, lines, type_map=None):
     itself.
 
     The value of the argument is a file name as a string.  The current type map
-    file format follows the format of `pytis/tools/dump-specifications.py`
-    output.
+    file format follows the format of the output of the command
+    `python -m pytis.specifications dump`.
 
     """
     lines_to_delete = []
@@ -481,13 +481,13 @@ def make_type_map(filename):
     except KeyError:
         import re
         type_map = _type_maps[filename] = {}
-        matcher = re.compile(r'^(?:\w+\.)+?(\w+\.\w+.\w+) .*type=<(\w+).*')
+        matcher = re.compile(r'^(?:\w+\.)*(\w+\.\w+) field (\w+) type: <(\w+)')
         with file(os.path.abspath(os.path.expanduser(filename))) as f:
             for line in f.readlines():
                 match = matcher.match(line)
                 if match:
-                    field, tname = match.groups()
-                    type_map[field] = 'pd.' + tname
+                    spec_name, field_id, tname = match.groups()
+                    type_map[spec_name + '.' + field_id] = 'pd.' + tname
     return type_map
 
 
