@@ -121,6 +121,14 @@
 .help-items dd > :first-child {
     margin-top: 0;
 }
+/* A sample of the look of highlighted records. */
+.style-sample {
+    display: inline-block;
+    margin: .1em 0;
+    padding: 0 .4em;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+}
 /* A link to the help of a related view displayed as an icon after the title
    (such as of a side form). */
 a .open-link-icon {

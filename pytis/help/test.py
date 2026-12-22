@@ -18,6 +18,7 @@
 from __future__ import unicode_literals
 
 import pytest
+import re
 import sys
 
 lcg = pytest.importorskip('lcg')
@@ -127,7 +128,6 @@ def test_guide_section_anchors():
     # 'menu') break its layout and the links to the section.
     import io
     import os
-    import re
     srcdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))), 'help', 'src')
     if not os.path.isdir(srcdir):
@@ -171,6 +171,14 @@ def test_screenshot_recipes(tmp_path):
     ]
     # Loading the same file again doesn't duplicate the recipes.
     assert len(screenshots.load_recipes(str(filename))) == 2
+
+
+def sorted_attributes(html):
+    """Return HTML with the attributes of tags in alphabetical order."""
+    # TODO NOPY2: The order is not defined under Python 2.
+    return re.sub(r'<(\w+)((?: [\w-]+="[^"]*")+)>', lambda m: '<%s %s>' % (
+        m.group(1), ' '.join(sorted(re.findall(r'[\w-]+="[^"]*"', m.group(2))))
+    ), html)
 
 
 class TestReferences(object):
@@ -514,7 +522,11 @@ class TestReferences(object):
                             descr='The record is not valid.')
         red = pp.Style(foreground=pp.Color.RED, bold=True)
         assert style_look(red) == 'red text, bold'
-        assert style_look(pp.Style(background=(1, 2, 3))) == '#010203 background'
+        assert style_look(red, color_codes=True) == 'red text (#ff0000), bold'
+        # A text starting with a color code would be parsed as a comment by LCG.
+        unnamed = pp.Style(foreground=(1, 2, 3), background=(4, 5, 6))
+        assert style_look(unnamed, color_codes=True) == 'text #010203, background #040506'
+        assert style_look(unnamed) == 'colored text, colored background'
         assert style_look(pp.Style()) is None
 
         def date_style(row):
@@ -929,6 +941,45 @@ class TestReferences(object):
         assert node.title() == 'Highlighting'
         monkeypatch.setattr(help.CompleteHelpGenerator, '_styles', lambda self: ())
         assert help.CompleteHelpGenerator()._styles_node() is None
+
+    def test_style_samples(self, monkeypatch):
+        pp = pytest.importorskip('pytis.presentation')
+        styles = (
+            pp.Style(background=pp.Color.GRAY10, label='Inactive', descr='Not valid.'),
+            pp.Style(foreground=(1, 2, 3), bold=True, slanted=True, overstrike=True,
+                     underline=True, descr='Other.'),
+            pp.Style(label='Plain', descr='No visible property.'),
+        )
+        monkeypatch.setattr(help.CompleteHelpGenerator, '_styles', lambda self: styles)
+        node = help.CompleteHelpGenerator()._styles_node()
+        exporter = lcg.HtmlExporter()
+        html = node.content().export(exporter.context(node, None))
+        assert re.findall(r'<li[^>]*>(.*?)</li>', sorted_attributes(html)) == [
+            '<span class="style-sample" style="background-color: #e1e1e1" '
+            'title="light gray background (#e1e1e1)">Inactive</span> '
+            '(light gray background): Not valid.',
+            '<span class="style-sample" style="color: #010203; font-weight: bold; '
+            'font-style: italic; text-decoration: line-through underline" '
+            'title="text #010203, bold, italics, struck through, underlined">colored text, '
+            'bold, italics, struck through, underlined</span>: Other.',
+            'Plain: No visible property.',
+        ]
+
+    @requires_markdown
+    def test_markdown_style_look(self, monkeypatch):
+        import pytis.help.markdown
+        pp = pytest.importorskip('pytis.presentation')
+        styles = (
+            pp.Style(background=pp.Color.GRAY10, label='Inactive', descr='Not valid.'),
+            pp.Style(foreground=(1, 2, 3), descr='Other.'),
+        )
+        generator_class = pytis.help.markdown.MarkdownHelpGenerator
+        monkeypatch.setattr(generator_class, '_styles', lambda self: styles)
+        node = generator_class()._styles_node()
+        exporter = markdown_exporter()()
+        text = exporter.export(exporter.context(node, None))
+        assert '- Inactive (light gray background (#e1e1e1)): Not valid.\n' in text
+        assert '- text #010203: Other.\n' in text
 
     def test_complete_generator_data_object_errors(self, monkeypatch):
         import pytis.util

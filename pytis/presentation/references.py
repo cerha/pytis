@@ -526,7 +526,7 @@ def _condition_clause(node, indent='  '):
 
 
 def _color_name(color):
-    # Return the name of a color (an RGB tuple) for the user.
+    # Return the name of a color (an RGB tuple) for the user or None if it has no name.
     import pytis.presentation
     c = pytis.presentation.Color
     for value, name in (
@@ -551,10 +551,10 @@ def _color_name(color):
     if len(set(color)) == 1:
         # One of the shades of gray.
         return _("light gray") if color[0] >= 150 else _("dark gray")
-    return '#%02x%02x%02x' % tuple(color)
+    return None
 
 
-def style_look(style):
+def style_look(style, color_codes=False):
     """Return the description of the look of a style for the user.
 
     Returns a translated text, such as "red text, light yellow background,
@@ -562,13 +562,38 @@ def style_look(style):
 
     Arguments:
       style (pytis.presentation.Style): The style to describe.
+      color_codes (bool): If true, the names of colors are accompanied by
+        their hexadecimal values, such as "red text (#ff0000)".  Otherwise
+        the text contains no codes and the colors without a name are only
+        described as "colored text" or "colored background".
 
     """
-    # Translators: Description of the look of a highlighted record in the
-    # help.  The parameter is the name of a color, such as "red".
+    def code(color):
+        return '#%02x%02x%02x' % tuple(color)
+
+    def color_text(color, text):
+        return _concat(text, ' (', code(color), ')') if color_codes else text
+
+    def foreground(color):
+        name = _color_name(color)
+        if not name and not color_codes:
+            return _("colored text")
+        # Translators: Description of the look of a highlighted record in the
+        # help.  The parameter is the name of a color, such as "red".
+        return (color_text(color, _("%s text", name)) if name else
+                # Translators: The parameter is a color code, such as "#ff0000".
+                _("text %s", code(color)))
+
+    def background(color):
+        name = _color_name(color)
+        if not name and not color_codes:
+            return _("colored background")
+        return (color_text(color, _("%s background", name)) if name else
+                _("background %s", code(color)))
+
     parts = [text for text in (
-        style.foreground() and _("%s text", _color_name(style.foreground())),
-        style.background() and _("%s background", _color_name(style.background())),
+        style.foreground() and foreground(style.foreground()),
+        style.background() and background(style.background()),
         style.bold() and _("bold"),
         style.slanted() and _("italics"),
         style.overstrike() and _("struck through"),
@@ -577,7 +602,7 @@ def style_look(style):
     return _concat(*parts, separator=', ') if parts else None
 
 
-def style_help(style, spec_name=None):
+def style_help(style, spec_name=None, style_sample=None, color_codes=False):
     """Return the description of a style or of style rules for the user.
 
     Returns LCG structured text or None when there is nothing to describe.
@@ -595,17 +620,25 @@ def style_help(style, spec_name=None):
         application, see `pytis.presentation.Application.styles()`).
       spec_name (str): Name of the specification, the view whose fields the
         conditions of the rules refer to.
+      style_sample (Optional[Callable[[Style, str], str]]): Function of the
+        style and a text (the label of the style or the description of its
+        look) returning the LCG structured text displaying the text in given
+        style.  By default, the look is only described verbally.
+      color_codes (bool): See `style_look()`.
 
     """
     import pytis.data
     import pytis.presentation
 
     def item(style, descr):
-        look = style_look(style)
+        look = style_look(style, color_codes=color_codes)
         label = style.label()
+        title = label or look
+        if look and style_sample:
+            title = style_sample(style, title)
         if label and look:
-            label = _concat(label, ' (', look, ')')
-        return _concat('  * ', label or look or '', ': ' if (label or look) else '', descr)
+            title = _concat(title, ' (', look, ')')
+        return _concat('  * ', title or '', ': ' if title else '', descr)
 
     if isinstance(style, pytis.presentation.Style):
         return _concat(item(style, style.descr())) if style.descr() else None
@@ -730,7 +763,8 @@ def field_properties(field, data_type=None):
     ) if condition]
 
 
-def field_help(field, spec_name=None, properties=True, data_type=None):
+def field_help(field, spec_name=None, properties=True, data_type=None, style_sample=None,
+               color_codes=False):
     """Return the help of a field as a pair of LCG structured texts.
 
     Returns a pair (descr, details), where 'descr' is the field description
@@ -765,6 +799,8 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         the field (from the data object) used to find out whether the field
         is mandatory and the constraints of its value when the specification
         gives no type.
+      style_sample (Optional[Callable]): See `style_help()`.
+      color_codes (bool): See `style_look()`.
 
     """
     import pytis.data
@@ -906,7 +942,8 @@ def field_help(field, spec_name=None, properties=True, data_type=None):
         if text:
             details.append(_concat('*', label, '* ', text))
     style = field.style_rules() if field.style_rules() is not None else field.style()
-    highlighting = style_help(style, spec_name)
+    highlighting = style_help(style, spec_name, style_sample=style_sample,
+                              color_codes=color_codes)
     if highlighting and callable(style):
         details.append(_concat('*', _("Highlighting:"), '* ', highlighting))
     elif highlighting:

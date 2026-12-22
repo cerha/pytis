@@ -144,8 +144,10 @@ not repeated in the texts:
   of the record (`nocopy`),
 - simple validity conditions of a codebook (`validity_column` and the
   comparisons of codebook columns with constants in `validity_condition`),
-- the look of the styles of the style rules (colors, bold etc.) and the
-  simple conditions of the rules given as operators,
+- the look of the styles of the style rules (colors, bold etc., displayed
+  also by a sample with the codes of the colors in its tooltip in the
+  help browser and in HTML and with the codes in the text in Markdown) and the simple conditions of the rules given as
+  operators,
 - the simple filters of profiles (comparisons of the fields with constants),
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,

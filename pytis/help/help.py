@@ -54,6 +54,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 from pytis.presentation.references import (
     Reference, References, action_help, binding_help, field_help, field_properties,
     field_type_label, profile_help, record_check_help, style_help,
+    style_look,
 )
 
 _ = translations('pytis-data')
@@ -73,6 +74,52 @@ def application_help_dir():
     if not config_file:
         return None
     return os.path.join(os.path.dirname(os.path.abspath(config_file)), 'help')
+
+
+def _export_style_sample(context, element, style, text):
+    # Export the text displayed in given 'pytis.presentation.Style' (see 'lcg.HtmlContent').
+    def color(value):
+        return '#%02x%02x%02x' % tuple(value) if isinstance(value, (tuple, list)) else value
+    decoration = ' '.join(name for name, value in (('line-through', style.overstrike()),
+                                                   ('underline', style.underline())) if value)
+    return context.generator().span(
+        context.localize(text), cls='style-sample',
+        # The exact colors are only available in the tooltip.
+        title=context.localize(style_look(style, color_codes=True)),
+        style='; '.join(name + ': ' + value for name, value in (
+            ('color', color(style.foreground())),
+            ('background-color', color(style.background())),
+            ('font-weight', 'bold' if style.bold() else None),
+            ('font-style', 'italic' if style.slanted() else None),
+            ('text-decoration', decoration),
+        ) if value),
+    )
+
+
+class HelpParser(lcg.Parser):
+    """Structured text parser displaying the samples of styles.
+
+    The samples are given by substitutions of the names returned by
+    `HelpGenerator._style_sample()`.
+
+    """
+
+    def __init__(self, style_samples):
+        """Arguments:
+
+        style_samples (Sequence[Tuple[pytis.presentation.Style, str]]): The
+          styles and the texts of the samples.
+
+        """
+        super(HelpParser, self).__init__()
+        self._style_samples = style_samples
+
+    def _substitution_markup_handler(self, markup, subst):
+        match = re.match(r'^\{style-sample-(\d+)\}$', subst)
+        if match and int(match.group(1)) < len(self._style_samples):
+            return lcg.HtmlContent(_export_style_sample,
+                                   *self._style_samples[int(match.group(1))])
+        return super(HelpParser, self)._substitution_markup_handler(markup, subst)
 
 
 class HelpTopics(object):
@@ -494,6 +541,7 @@ class HelpGenerator(object):
         self._resource_provider = lcg.ResourceProvider(dirs=dirs)
         self._root_node = None
         self._references = References()
+        self._style_samples = []
         self._cached_topics = None
 
     def _application_help_nodes(self):
@@ -517,7 +565,7 @@ class HelpGenerator(object):
 
     def _styles_node(self):
         # Return the help node describing the shared styles of the application or None.
-        text = style_help(tuple(self._styles()))
+        text = style_help(tuple(self._styles()), **self._style_help_kwargs())
         if not text:
             return None
         return self.ContentNode('help:styles', title=_("Highlighting"), content=lcg.Container((
@@ -583,7 +631,17 @@ class HelpGenerator(object):
         # Return help text as LCG content with references resolved.
         if not text:
             return text
-        return lcg.Container(lcg.Parser().parse(self._references.lcg_text(text, spec_name)))
+        return lcg.Container(HelpParser(self._style_samples).parse(
+            self._references.lcg_text(text, spec_name)))
+
+    def _style_help_kwargs(self):
+        # Return the arguments of 'style_help()' defining the presentation of the look.
+        return dict(style_sample=self._style_sample)
+
+    def _style_sample(self, style, text):
+        # Return the structured text displaying 'text' in given style (see 'style_help()').
+        self._style_samples.append((style, text))
+        return '${style-sample-%d}' % (len(self._style_samples) - 1)
 
     def _item(self, anchor, title, content, properties=(), spec_name=None):
         """Return an item of a help page chapter (a field, an action...) as a section.
@@ -663,7 +721,8 @@ class HelpGenerator(object):
         def field_description(f):
             properties = self._field_properties(f, column_types.get(f.id()))
             descr, details = field_help(f, spec_name, properties=not properties,
-                                        data_type=column_types.get(f.id()))
+                                        data_type=column_types.get(f.id()),
+                                        **self._style_help_kwargs())
             result = self._text(self._description('field', spec_name, f.id(), descr), spec_name)
             type_label = field_type_label(f, column_types.get(f.id()))
             if not properties and type_label:
@@ -724,7 +783,7 @@ class HelpGenerator(object):
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
                     (_("Row highlighting"), lambda x: x,
                      self._text(style_help(view_spec.row_styles() or view_spec.row_style(),
-                                           spec_name), spec_name)),
+                                           spec_name, **self._style_help_kwargs()), spec_name)),
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
                                  self._field_properties(f, column_types.get(f.id())))

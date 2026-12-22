@@ -209,7 +209,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   argument `style` of `Field`.  The help lists the rules of a view under
   "Row highlighting" and of a field under "Highlighting:" with the look of
   their styles and their descriptions (simple conditions are described
-  automatically).  `Style` has a label and a description and
+  automatically).  The look is described verbally and displayed by a
+  sample in the help browser and the HTML export with the codes of the
+  colors in its tooltip.  The Markdown export has the codes in the text.  `Style` has a label and a description and
   `Application.styles()` lists the styles shared within the application,
   described by the help page "Highlighting"
   ([`StyleRule`](pytis/presentation/spec.py),

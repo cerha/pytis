@@ -62,12 +62,14 @@ def _spec_texts(spec_name, localize):
                     text='\n\n'.join(localize(text) for text in texts if text))
     return (
         [item('view', None, view_spec.title(), view_spec.help())] +
-        [item('field', f.id(), f.label(), *field_help(f, spec_name, properties=False),
+        [item('field', f.id(), f.label(), *field_help(f, spec_name, properties=False,
+                                                      color_codes=True),
               column_label=f.column_label() if f.column_label() != f.label() else None)
          for f in view_spec.fields()] +
         [item('checks', None, None, *record_check_help(view_spec))] +
         [item('row-styles', None, None,
-              style_help(view_spec.row_styles() or view_spec.row_style(), spec_name))] +
+              style_help(view_spec.row_styles() or view_spec.row_style(), spec_name,
+                         color_codes=True))] +
         [item('profile', p.id(), p.title(), *profile_help(p, spec_name))
          for p in view_spec.profiles().unnest()] +
         [item('action', a.id(), a.title(), *action_help(a))
@@ -132,7 +134,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
         result = [dict(source='help/index.txt', kind='topic', id=None, title=None,
                        text=topics.text())] if topics.text() is not None else []
         result.append(dict(source='Application', kind='styles', id=None, title=None,
-                           text=localize(style_help(_application_styles()) or '')))
+                           text=localize(style_help(_application_styles(),
+                                                    color_codes=True) or '')))
     else:
         topic_names = topic_names or ()
         spec_names = list(spec_names or ())

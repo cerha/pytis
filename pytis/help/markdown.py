@@ -110,6 +110,10 @@ class MarkdownHelpGenerator(CompleteHelpGenerator):
     def _field_properties(self, field, data_type):
         return ()
 
+    def _style_help_kwargs(self):
+        # Markdown can't display colors, their names are made exact by the codes.
+        return dict(color_codes=True)
+
     def _details(self, content):
         # Markdown can't collapse content, the details just follow the description.
         return (lcg.p(lcg.strong(_("Details:"))), content)
