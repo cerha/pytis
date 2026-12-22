@@ -1042,29 +1042,28 @@ def binding_help(binding, spec_name=None):
             return None
         elif binding.single():
             if field(spec_name, column):
-                return _("The side form shows the record of the view %(view)s selected in the "
-                         "field %(field)s of the current record.",
+                return _("The record of the view %(view)s selected in the field %(field)s "
+                         "of the current record.",
                          view=view, field=ref(spec_name, column))
-            return _("The side form shows the related record of the view %s.", view)
+            return _("The related record of the view %s.", view)
         side_field = field(name, column)
         if not side_field:
-            return _("The side form shows the records of the view %s related to the current "
-                     "record.", view)
+            return _("Records of the view %s related to the current record.", view)
         # The key of the main form is mostly a technical identifier without a label, so
         # the field of the main form is only named when it is given explicitly.
         main_field = field(spec_name, side_field.value_column())
         if main_field and main_field.label():
-            return _("The side form shows the records of the view %(view)s whose field "
-                     "%(column)s refers to the field %(field)s of the current record.",
+            return _("Records of the view %(view)s whose field %(column)s refers to "
+                     "the field %(field)s of the current record.",
                      view=view, column=ref(name, column), field=ref(spec_name, main_field.id()))
-        return _("The side form shows the records of the view %(view)s whose field "
-                 "%(column)s refers to the current record.",
+        return _("Records of the view %(view)s whose field %(column)s refers to "
+                 "the current record.",
                  view=view, column=ref(name, column))
 
     details = []
     for label, texts in (
-            (_("Record selection:"), (relation(), _function_descr(binding.condition()),
-                                      _function_descr(binding.arguments()))),
+            (_("Form content:"), (relation(), _function_descr(binding.condition()),
+                                  _function_descr(binding.arguments()))),
             (_("Prefill:"), (_function_descr(binding.prefill()),)),
             (_("Availability:"), (_function_descr(binding.enabled()),)),
     ):

@@ -820,26 +820,26 @@ class TestReferences(object):
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice', condition=condition,
                                prefill=prefill, enabled=lambda row: True)) == (
-            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            '*Form content:* Records of the view “Invoice items” '
             'whose field “Invoice” refers to the current record.\n\n'
             'Only the unpaid items.\n\n'
             '*Prefill:* The price is prefilled.'
         )
         assert binding_help(pp.Binding('b', 'B', 'misc.InvoiceItems', condition=condition,
                                        enabled=pp.computer(lambda row, paid: True))) == (
-            None, '*Record selection:* Only the unpaid items.\n\n'
+            None, '*Form content:* Only the unpaid items.\n\n'
             '*Availability:* Depends on the field `paid`.'
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice_date')) == (
-            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            '*Form content:* Records of the view “Invoice items” '
             'whose field “Invoice date” refers to the field “Date” of the current record.'
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'unknown')) == (
-            '*Record selection:* The side form shows the records of the view “Invoice items” '
+            '*Form content:* Records of the view “Invoice items” '
             'related to the current record.'
         )
         assert text(pp.Binding('b', 'B', 'misc.Customers', 'customer', single=True)) == (
-            '*Record selection:* The side form shows the record of the view “Customers” '
+            '*Form content:* The record of the view “Customers” '
             'selected in the field “Customer” of the current record.'
         )
 
