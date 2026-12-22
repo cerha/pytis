@@ -1735,6 +1735,31 @@ class TestStyle:
         with pytest.raises(pd.Data.UnsupportedOperation):
             red.when(pd.LTreeMatch('x', 'a'))
 
+    def test_row_style_conflict(self):
+        class Rules(pp.Specification):
+            fields = (pp.Field('x'),)
+
+            def row_styles(self):
+                return (pp.Style(bold=True).when(None),)
+
+        class Function(Rules):
+            def row_style(self, row):
+                return None
+
+        class Derived(Function):
+            pass
+
+        class Disabled(Function):
+            row_styles = None
+
+        with pytest.raises(AssertionError) as e:
+            Derived().view_spec()
+        message = str(e.value)
+        assert "Derived: Both 'row_style' (defined by " in message
+        assert ".Function) and 'row_styles' (defined by " in message
+        assert ".Rules) given." in message
+        assert Disabled().view_spec().row_styles() is None
+
     def test_add(self):
         assert pp.Style() == pp.Style() + pp.Style()
         assert pp.Style() == pp.Style() + None

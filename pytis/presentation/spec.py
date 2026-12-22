@@ -7310,12 +7310,26 @@ class Specification(with_metaclass(_SpecificationMetaclass, SpecificationBase)):
             fields.exclude(exclude)
         return tuple(fields)
 
+    def _check_row_styles(self, row_style, row_styles):
+        # ViewSpec refuses the combination too, but it doesn't know where the attributes
+        # come from.  One of them is typically inherited from a class in another module.
+        def origin(attr):
+            for cls in self.__class__.__mro__:
+                if attr in cls.__dict__:
+                    return '%s.%s' % (cls.__module__, cls.__name__)
+            return 'the instance'
+        assert row_style is None or row_styles is None, (
+            "%s: Both 'row_style' (defined by %s) and 'row_styles' (defined by %s) given.  "
+            "Convert 'row_style' to 'row_styles' (see StyleRule)." %
+            (self._action_spec_name(), origin('row_style'), origin('row_styles')))
+
     def view_spec(self):
         """Return the presentation specification as a `ViewSpec` instance."""
         try:
             spec = self._view_spec
         except AttributeError:
             kwargs = self._view_spec_kwargs
+            self._check_row_styles(kwargs.get('row_style'), kwargs.get('row_styles'))
             spec = self._view_spec = self._create_view_spec(spec_name=self._action_spec_name(),
                                                             **kwargs)
         return spec
