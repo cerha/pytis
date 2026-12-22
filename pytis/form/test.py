@@ -357,6 +357,38 @@ class TestDialogHelp:
                     assert not page or page in pages, cls
 
 
+class TestDialogContent:
+
+    @pytest.mark.parametrize(('source', 'height'), (
+        ('Short *text*.', 8),
+        ('\n\n'.join(['Paragraph.'] * 5), 16),
+        ('  * item\n' * 10, 20),
+        ('word ' * 200, 23),
+        ('\n\n'.join(['Paragraph.'] * 50), 30),
+        # The height is not known from the text.
+        ('| a | b |', 30),
+    ))
+    def test_height(self, source, height):
+        import pytis.form.dialog as dialog
+        message = dialog.Message(None, None, content=pytis.util.content(source))
+        assert message._content_height() == height
+
+    def test_height_of_html(self):
+        import lcg
+        import pytis.form.dialog as dialog
+        html = pytis.util.content('<p>Text</p>', format=pp.TextFormat.HTML)
+        for content in (html, lcg.Container((lcg.p('Text'), html))):
+            assert dialog.Message(None, None, content=content)._content_height() == 30
+
+    def test_height_of_field_description(self):
+        import lcg
+        import pytis.form.dialog as dialog
+        from pytis.presentation.descriptions import Descriptions
+        field = pp.Field('x', style=(pp.StyleRule(pp.Style(bold=True), descr='Important.'),))
+        content = lcg.coerce(Descriptions().field(field))
+        assert dialog.FieldHelp(None, 'X', content)._content_height() == 9
+
+
 class TestFieldHelp:
 
     def test_content_displayed_once(self, monkeypatch):

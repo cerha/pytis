@@ -29,6 +29,7 @@ import cgitb
 import datetime
 import email.utils
 import lcg
+import math
 import os
 import sys
 import time
@@ -171,6 +172,9 @@ class GenericDialog(Dialog):
 
     _STYLE = wx.CAPTION | wx.CLOSE_BOX | wx.MINIMIZE_BOX | wx.SYSTEM_MENU
 
+    _CONTENT_WIDTH = 90
+    """Width of the formatted content view in characters."""
+
     def __init__(self, parent, title=None, content=None):
         """Initialize the dialog.
 
@@ -180,7 +184,10 @@ class GenericDialog(Dialog):
           content: Additional content to be displayed under the message in a
             possibly scrollable view.  May be passed as a `lcg.Content` instance
             which is exported and displayed in an HTML component or a string
-            which is displayed as plain text.
+            which is displayed as plain text.  The height of the view is
+            adjusted to the length of the content.  Style sheets may be
+            assigned to the content by the argument `resources` of
+            `pytis.util.content()`.
 
         """
         assert isinstance(title, basestring), title
@@ -231,15 +238,7 @@ class GenericDialog(Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         self._create_main_content(sizer)
         if self._content is not None:
-            if isinstance(self._content, basestring):
-                content_format = TextFormat.PLAIN
-            else:
-                content_format = None
-            text_view = wx_text_view(dialog, self._content, format=content_format)
-            if content_format == TextFormat.PLAIN:
-                text_view.SetMinSize((max(400, text_view.MinSize.width),
-                                      max(200, text_view.MinSize.height)))
-            sizer.Add(text_view, 1, wx.EXPAND)
+            sizer.Add(self._create_content_view(), 1, wx.EXPAND)
         buttons = self._buttons()
         default_button = self._default_button(buttons)
         self._buttons_map = {}
@@ -274,6 +273,38 @@ class GenericDialog(Dialog):
         dialog.SetSizer(sizer)
         sizer.Fit(dialog)
         wx_callback(wx.EVT_IDLE, dialog, self._on_idle)
+
+    def _create_content_view(self):
+        """Return the wx widget displaying the additional content of the dialog."""
+        if isinstance(self._content, basestring):
+            view = wx_text_view(self._dialog, self._content, format=TextFormat.PLAIN)
+            view.SetMinSize((max(400, view.MinSize.width), max(200, view.MinSize.height)))
+            return view
+        return wx_text_view(self._dialog, self._content, width=self._CONTENT_WIDTH,
+                            height=self._content_height())
+
+    def _content_height(self):
+        # Return the height of the formatted content view in characters.  The
+        # browser can't fit its size to the content, so the height is estimated
+        # from the number of lines of the content formatted as plain text.  The
+        # maximum is returned when the text doesn't tell the displayed height.
+        def is_text(element):
+            if isinstance(element, (lcg.Table, lcg.Figure)):
+                return False
+            elif isinstance(element, lcg.Container):
+                return all(is_text(x) for x in element.content())
+            return isinstance(element, (lcg.TextContent,
+                                        pytis.presentation.descriptions.StyleLook))
+        minimum, maximum = 8, 30
+        if not is_text(self._content):
+            return maximum
+        text, complete = pytis.presentation.descriptions.formatted_text(
+            self._content, width=self._CONTENT_WIDTH - 4,
+        )
+        # A line of text is about 1.5 characters high in the browser, the space
+        # between paragraphs (an empty line) 1 character, the page margins 4.5.
+        height = 4.5 + sum(1.5 if line else 1 for line in text.splitlines())
+        return min(max(int(math.ceil(height)), minimum), maximum)
 
     def _create_main_content(self, sizer):
         """Create the main dialog content and add it to given top level sizer.
@@ -747,9 +778,7 @@ class FieldHelp(GenericDialog):
     _BUTTON_CLOSE = GenericDialog.Button(_("Close"), icon='cancel', value=None)
     _BUTTONS = (_BUTTON_HELP, _BUTTON_CLOSE)
     _DEFAULT_BUTTON = _BUTTON_CLOSE
-    _STYLE = GenericDialog._STYLE | wx.RESIZE_BORDER
-    _WIDTH = 80
-    """Width of the displayed text in characters."""
+    _CONTENT_WIDTH = 84
 
     class _Exporter(Browser.Exporter):
         _STYLESHEETS = ('default.css', 'pytis-help.css')
@@ -776,25 +805,18 @@ class FieldHelp(GenericDialog):
             button "Show in help browser" is not displayed when None.
 
         """
-        super(FieldHelp, self).__init__(parent, title=title)
-        self._description = content
+        super(FieldHelp, self).__init__(parent, title=title, content=content)
         self._uri = uri
         self._help_uri = None
 
     def _buttons(self):
         return self._BUTTONS if self._uri else (self._BUTTON_CLOSE,)
 
-    def _create_main_content(self, sizer):
+    def _create_content_view(self):
         browser = self._Browser(self._dialog, self._on_help)
-        browser.load_content(self._description, exporter_class=self._Exporter)
-        # The browser can't fit its size to the content, so estimate the
-        # height from the number of lines of the text formatted to the same width.
-        text, complete = pytis.presentation.descriptions.formatted_text(
-            self._description, width=self._WIDTH,
-        )
-        height = min(max(len(text.splitlines()) + 4, 8), 30)
-        browser.SetInitialSize(char2px(browser, self._WIDTH + 4, height))
-        sizer.Add(browser, 1, wx.EXPAND | wx.ALL, 6)
+        browser.load_content(self._content, exporter_class=self._Exporter)
+        browser.SetInitialSize(char2px(browser, self._CONTENT_WIDTH, self._content_height()))
+        return browser
 
     def _on_help(self, uri):
         self._help_uri = uri
