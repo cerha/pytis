@@ -1759,6 +1759,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._on_navigation = None
         self._loading = False
         self._requested_uri = None
+        self._document_uri = None
         self._guardian = guardian
         self._webview = webview = wx.html2.WebView.New(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -1806,6 +1807,10 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
 
     def _on_loaded(self, event):
         busy_cursor(False)
+        uri = event.GetURL()
+        if self._unescape_anchor(uri) != uri:
+            # The browser doesn't recognize an escaped anchor itself.
+            self._scroll_to_anchor(self._unescape_anchor(uri).split('#')[1])
         app.echo(_("Document loaded."))
 
     def _on_error(self, event):
@@ -1828,22 +1833,27 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             # own document, which would then be treated as further navigation).
             event.Skip()
             return
-        anchor = self._local_anchor(uri)
+        uri = self._unescape_anchor(uri)
+        # The event of the document which we are loading ourselves is not
+        # navigation within the current page, even though the browser may
+        # already report the URI of the new document as the current one.
+        anchor = self._local_anchor(uri) if not self._loading or uri.startswith('#') else None
         if anchor is not None:
-            script = ("var x = document.getElementById('%s'); "
-                      "if (x) { x.scrollIntoView() };") % anchor
             # Run the script only after the navigation event is processed.  The
             # navigation may come from a script (see '_local_anchor()'), which
             # doesn't let another script run until it finishes.
-            wx.CallAfter(self._webview.RunScript, script)
+            wx.CallAfter(self._scroll_to_anchor, anchor)
             event.Veto()
             return
         # The navigation timeout hack below prevents endless navigation loop when
         # EVT_WEBVIEW_NAVIGATING is fired again after SetPage() is called within
         # the handler.  This started to happen with some recent wxPython versions,
         # probably 4.1.
-        if ':' in uri and (uri != self._webview.GetCurrentURL()
-                           or time.time() > self._navigation_timeout):
+        # The event may also come later than the timeout, so the document being
+        # loaded by 'load_html()' is recognized by its URI too.
+        if (':' in uri and not (self._loading and uri == self._document_uri)
+                and (uri != self._unescape_anchor(self._webview.GetCurrentURL())
+                     or time.time() > self._navigation_timeout)):
             # TODO: It would seem nice to implement custom schemes using wx.WebView
             # scheme handlers (WebView.RegisterHandler()), but they don't allow
             # handling the action without actually loading some content into the
@@ -1949,18 +1959,28 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         except Exception:
             top_level_exception()
 
+    def _scroll_to_anchor(self, anchor):
+        self._webview.RunScript("var x = document.getElementById('%s'); "
+                                "if (x) { x.scrollIntoView() };" % anchor)
+
+    def _unescape_anchor(self, uri):
+        # Some browser backends (macOS) escape the '#' in URIs of custom schemes.
+        if uri.startswith('help:') and '#' not in uri:
+            uri = uri.replace('%23', '#', 1)
+        return uri
+
     def _local_anchor(self, uri):
         # Return the anchor name if the URI only refers to a place within the
         # current page or None otherwise.  The browser reports a link to an
         # anchor as the anchor alone, but navigation from JavaScript (such as
         # by the 'lcg.FoldableTree' table of contents) as the URI of the page
-        # with the anchor (with '#' escaped for custom schemes).
+        # with the anchor.
         if uri.startswith('#'):
             return uri[1:]
-        current = self._webview.GetCurrentURL().split('#')[0]
-        for separator in ('#', '%23'):
-            if current and uri.startswith(current + separator):
-                return uri[len(current) + len(separator):]
+        current = self._unescape_anchor(self._webview.GetCurrentURL()).split('#')[0]
+        uri = self._unescape_anchor(uri)
+        if current and uri.startswith(current + '#'):
+            return uri[len(current) + 1:]
         return None
 
     def _parse_uri(self, uri):
@@ -2037,6 +2057,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._on_navigation = on_navigation
         self._loading = True
         self._requested_uri = uri
+        self._document_uri = None
         self._webview.LoadURL(uri)
 
     def guardian(self):
@@ -2121,6 +2142,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._on_navigation = on_navigation
         self._loading = True
         self._requested_uri = None
+        self._document_uri = base_uri
         self._webview.SetPage(html, base_uri)
 
     def load_content(self, content, base_uri='', exporter_class=None,

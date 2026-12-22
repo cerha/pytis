@@ -331,6 +331,76 @@ class TestBrowser:
         assert browser._local_anchor('help:spec/misc.Invoices') is None
         assert browser._local_anchor('help:spec/misc.InvoiceItems#field-a') is None
 
+    @pytest.mark.parametrize('escape', (False, True))
+    @pytest.mark.parametrize('timeout', (0, 60))
+    def test_load_uri_with_anchor(self, monkeypatch, escape, timeout):
+        # The page of a 'help:' URI with an anchor must be really displayed and
+        # further navigation to its anchors must only scroll it.  The browser
+        # may escape the '#' and report the new document late.
+        import pytis.form.screen as screen
+
+        class Event:
+            def __init__(self, uri):
+                self._uri = uri
+                self.vetoed = False
+
+            def GetURL(self):
+                return self._uri
+
+            def Veto(self):
+                self.vetoed = True
+
+            def Skip(self):
+                pass
+
+        class WebView:
+            uri = ''
+            scripts = []
+
+            def GetCurrentURL(self):
+                return self.uri
+
+            def LoadURL(self, uri):
+                self.uri = uri.replace('#', '%23') if escape else uri
+
+            def SetPage(self, html, base_uri):
+                self.LoadURL(base_uri)
+
+            def RunScript(self, script):
+                self.scripts.append(script)
+
+        class ResourceServer:
+            def load_resources(self, provider):
+                pass
+
+        def navigate(uri):
+            event = Event(uri)
+            browser._on_navigating(event)
+            return not event.vetoed
+
+        def help_handler(uri, path):
+            pages.append(uri)
+            browser.load_html('<html></html>', base_uri=uri)
+
+        pages = []
+        monkeypatch.setattr(screen.wx, 'CallAfter', lambda function, *args: function(*args))
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = webview = WebView()
+        browser._resource_server = ResourceServer()
+        browser._custom_scheme_handlers = {'help': help_handler}
+        for anchor in ('field-a', 'field-b'):
+            # The second URI is loaded with the same page already displayed.
+            uri = 'help:spec/misc.Invoices#' + anchor
+            browser._navigation_timeout = 0
+            browser.load_uri(uri)
+            assert not navigate(webview.uri)
+            assert pages.pop() == uri
+            browser._navigation_timeout = time.time() + timeout - 1
+            assert navigate(webview.uri)
+            assert not pages and not webview.scripts
+        assert not navigate(webview.uri.replace('field-b', 'field-c'))
+        assert not pages and 'field-c' in webview.scripts.pop()
+
 
 class TestDialogHelp:
 
