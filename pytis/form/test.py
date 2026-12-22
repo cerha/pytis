@@ -436,30 +436,46 @@ class TestFieldHelp:
         import pytis.form.dialog as dialog
 
         class App(object):
+            def run_dialog(self, cls, *args, **kwargs):
+                field_help = cls(None, *args, **kwargs)
+                field_help._dialog = Window()
+                dialog_result = field_help.run()
+                # The real method processes the pending events (including
+                # timers) and then passes the focus to the current form.
+                process_timers()
+                events.append('focus')
+                return dialog_result
+
             def help(self, uri='help:pytis'):
                 # The same condition as in 'Application.help()'.
                 assert uri.startswith('help:'), uri
-                opened.append(uri)
+                events.append(uri)
 
         def run(self):
             if link:
                 self._on_help(link)
             return result
 
+        def process_timers():
+            while timers:
+                function, args = timers.pop(0)
+                function(*args)
+
         class Window(object):
             def EndModal(self, wxid):
                 pass
 
-        opened = []
+        events, timers = [], []
         monkeypatch.setattr(pf, 'app', App())
         monkeypatch.setattr(dialog.GenericDialog, 'run', run)
         monkeypatch.setattr(dialog.wx, 'CallAfter', lambda function, *args: function(*args))
-        monkeypatch.setattr(dialog.wx, 'CallLater', lambda ms, function, *args: function(*args))
-        field_help = dialog.FieldHelp(None, 'Date', lcg.p("Description"),
-                                      uri='help:spec/misc.Invoices#field-date')
-        field_help._dialog = Window()
-        field_help.run()
-        assert opened == ([uri] if uri else [])
+        monkeypatch.setattr(dialog.wx, 'CallLater',
+                            lambda ms, function, *args: timers.append((function, args)))
+        dialog.show_field_help('Date', lcg.p("Description"),
+                               uri='help:spec/misc.Invoices#field-date')
+        process_timers()
+        # The help is opened last, otherwise the form would cover it.
+        assert events == ['focus'] + ([uri] if uri else [])
 
 
 class TestDualFormAPI:

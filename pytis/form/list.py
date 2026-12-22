@@ -70,7 +70,7 @@ except ImportError:
 import pytis.remote
 
 from .event import UserBreakException, wx_callback
-from .dialog import AggregationSetupDialog, FieldHelp
+from .dialog import AggregationSetupDialog, show_field_help
 from .form import (
     BrowsableShowForm, Form, LookupForm, PopupEditForm, PopupForm,
     QueryFieldsForm, RecordForm, Refreshable, ShowForm,
@@ -1738,9 +1738,9 @@ class ListForm(RecordForm, Refreshable):
 
         """
         column = self._columns[self._current_cell()[1] if col is None else col]
-        pytis.form.app.run_dialog(FieldHelp, column.column_label() or column.label() or column.id(),
-                                  lcg.coerce(self._column_help_text(column)),
-                                  uri='help:spec/%s#field-%s' % (self._name, column.id()))
+        show_field_help(column.column_label() or column.label() or column.id(),
+                        lcg.coerce(self._column_help_text(column)),
+                        uri='help:spec/%s#field-%s' % (self._name, column.id()))
 
     def _can_column_help(self, col=None):
         if col is None:

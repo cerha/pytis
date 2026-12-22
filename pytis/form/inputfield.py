@@ -61,7 +61,7 @@ from pytis.util import (
 
 from .application import Application, run_form
 from .command import CommandHandler, UICommand
-from .dialog import Calendar, ColorSelector, Error, FieldHelp
+from .dialog import Calendar, ColorSelector, Error, show_field_help
 from .event import wx_callback, top_level_exception
 from .form import RecordForm
 from .screen import (
@@ -662,8 +662,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         if browser and uri:
             pytis.form.app.help(uri)
         else:
-            pytis.form.app.run_dialog(FieldHelp, label or field_id,
-                                      lcg.coerce(help), uri=uri)
+            show_field_help(label or field_id, lcg.coerce(help), uri=uri)
 
     def _can_show_help(self, field_id=None, browser=False):
         if field_id is None or field_id not in self._help_targets:

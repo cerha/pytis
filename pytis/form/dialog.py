@@ -773,6 +773,10 @@ class FieldHelp(GenericDialog):
     button "Show in help browser" opens the field description within the help
     page of the whole form.
 
+    The dialog itself doesn't open the help browser, `run` returns the URI of
+    the page to open (None when the dialog was just closed).  Use
+    `show_field_help()` to run the dialog and open the page.
+
     """
     _BUTTON_HELP = GenericDialog.Button(_("Show in help browser"), value='help', icon='help')
     _BUTTON_CLOSE = GenericDialog.Button(_("Close"), icon='cancel', value=None)
@@ -825,12 +829,22 @@ class FieldHelp(GenericDialog):
 
     def run(self):
         result = super(FieldHelp, self).run()
-        uri = self._uri if result == 'help' else self._help_uri
-        if uri:
-            # Open the help only after the application window is activated
-            # again after closing the dialog (the dialog is destroyed in idle
-            # time), otherwise it would cover the help browser.
-            wx.CallLater(200, pytis.form.app.help, uri)
+        return self._uri if result == 'help' else self._help_uri
+
+
+def show_field_help(title, content, uri=None):
+    """Display the dialog `FieldHelp` and open the help browser when requested by the user.
+
+    The arguments are the same as those of `FieldHelp`.
+
+    """
+    help_uri = pytis.form.app.run_dialog(FieldHelp, title, content, uri=uri)
+    if help_uri:
+        # The help must be opened after 'run_dialog()' returns, as it processes
+        # pending events and then passes the focus to the current form, which
+        # would cover the help browser.  The delay is needed because the form
+        # is activated asynchronously (the dialog is destroyed in idle time).
+        wx.CallLater(200, pytis.form.app.help, help_uri)
 
 
 class Calendar(GenericDialog):
