@@ -1654,10 +1654,9 @@ class TestHelp:
 def test_formatted_text_lists():
     # TODO NOPY2: Remove, the lists are tested by test_formatted_text() in
     # pytis/help/test.py, which is skipped under Python 2.
-    import pytis.presentation.references
-    text, complete = pytis.presentation.references.formatted_text(
-        '  * first\n  * second\n', width=40,
-    )
+    pytest.importorskip('lcg')
+    from pytis.presentation.descriptions import HelpText, formatted_text
+    text, complete = formatted_text(HelpText('  * first\n  * second\n'), width=40)
     assert 'first' in text and 'second' in text
     assert complete is True
 

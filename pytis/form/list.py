@@ -41,13 +41,14 @@ import io
 import tempfile
 import time
 
+import lcg
 import wx
 import wx.grid
 
 import pytis.data
 import pytis.form
 import pytis.output
-import pytis.presentation.references
+import pytis.presentation.descriptions
 import pytis.util
 
 from pytis.api import app
@@ -1160,8 +1161,8 @@ class ListForm(RecordForm, Refreshable):
         return menu
 
     def _column_help_text(self, column):
-        # Return the help of given column as a pair (descr, details), see 'field_help()'.
-        return pytis.presentation.references.field_help(column, self._name)
+        # Return the help of given column as a pair (descr, details), see 'Descriptions.field()'.
+        return pytis.presentation.descriptions.Descriptions().field(column, self._name)
 
     def _column_context_menu(self, col):
         if any(self._column_help_text(self._columns[col])):
@@ -1738,9 +1739,7 @@ class ListForm(RecordForm, Refreshable):
         """
         column = self._columns[self._current_cell()[1] if col is None else col]
         pytis.form.app.run_dialog(FieldHelp, column.column_label() or column.label() or column.id(),
-                                  '\n\n'.join(text for text in self._column_help_text(column)
-                                               if text),
-                                  spec_name=self._name,
+                                  lcg.coerce(self._column_help_text(column)),
                                   uri='help:spec/%s#field-%s' % (self._name, column.id()))
 
     def _can_column_help(self, col=None):

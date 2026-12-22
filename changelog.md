@@ -144,7 +144,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   or takes its value from a codebook (`CbComputer`), names the fields the
   computers without a description depend on and lists the values of fixed
   enumerations (their labels), see
-  [`field_help()`](pytis/presentation/references.py).
+  [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - The help pages display these details of fields in a collapsed section
   under the field description (the tooltips only display the description),
   only the sentence about a mandatory field directly follows the
@@ -154,7 +154,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Link`](pytis/presentation/spec.py).
 - The help pages label the fields by the kind of their value (text,
   number, amount, date, yes/no, selection etc., see
-  [`field_type_label()`](pytis/presentation/references.py)), the Markdown
+  [`field_type_label()`](pytis/presentation/descriptions.py)), the Markdown
   export says it by a sentence.  The type is taken from the data object
   when the specification gives none, which also makes the label of
   mandatory fields reliable (it only considered `not_null` given in the
@@ -166,7 +166,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The help pages have a new look: the chapters (fields, actions etc.) are
   separated by lines, the labels of fields are followed by the labels of
   their properties (mandatory, read-only, codebook etc., see
-  [`field_properties()`](pytis/presentation/references.py)) instead of the
+  [`field_properties()`](pytis/presentation/descriptions.py)) instead of the
   sentences in the description and the navigation menu is a light panel
   along the left side of the window.  The
   page of a view starts by the topics describing it and the table of
@@ -182,7 +182,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The help of side forms describes which records the side form shows (from
   the binding column) and the help of the binding functions `condition`,
   `arguments`, `prefill` and `enabled`, see
-  [`binding_help()`](pytis/presentation/references.py).
+  [`Descriptions.binding()`](pytis/presentation/descriptions.py).
 - New topics of the application help: files of structured text
   `help/*.txt` next to the configuration file are the general chapters of
   the application help (typically agendas describing the processes
@@ -198,7 +198,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   views and the views directly related to them.
 - The help of a profile describes its filter by `help()` of the condition
   or automatically when it is simple ("Filter:" in the details of the
-  profile), see [`profile_help()`](pytis/presentation/references.py).  The
+  profile), see
+  [`Descriptions.profile()`](pytis/presentation/descriptions.py).  The
   automatic descriptions of conditions (also in style rules and selection
   restrictions) list the operands of `AND` and `OR` with more than two
   operands or with nested `AND` and `OR` as a (nested) bulleted list.
@@ -211,16 +212,16 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   their styles and their descriptions (simple conditions are described
   automatically).  The look is described verbally and displayed by a
   sample in the help browser and the HTML export with the codes of the
-  colors in its tooltip.  The Markdown export has the codes in the text.  `Style` has a label and a description and
-  `Application.styles()` lists the styles shared within the application,
-  described by the help page "Highlighting"
-  ([`StyleRule`](pytis/presentation/spec.py),
-  [`style_help()`](pytis/presentation/references.py)).
+  colors in its tooltip.  The Markdown export has the codes in the text.
+  `Style` has a label and a description and `Application.styles()` lists
+  the styles shared within the application, described by the help page
+  "Highlighting" ([`StyleRule`](pytis/presentation/spec.py),
+  [`Descriptions.styles()`](pytis/presentation/descriptions.py)).
 - The help of a field describes the characters allowed by `filter`, the
   case conversion or the described function of `post_process`, the
   default value, `nocopy` and the validity condition of its codebook
   (described by `help()` or automatically when simple), see
-  [`field_help()`](pytis/presentation/references.py).
+  [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - `help()` describes also conditions (`pytis.data.Operator`), such as the
   validity condition of a codebook field, and accepts the described object
   as the second argument, so a shared function may be described where it
@@ -229,21 +230,21 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - The help of a field describes the constraints of its value given by its
   data type (the length of a text, the range and the decimal places of a
   number, a unique value) under "Constraints:", see
-  [`field_help()`](pytis/presentation/references.py).
+  [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - The help of a field taking its value from a codebook (`CbComputer`)
   describes it as "Source:" instead of "Computation:" and names the
   codebook view the value is taken from, see
-  [`field_help()`](pytis/presentation/references.py).
+  [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - The description of an action defaults to the help of its handler
   function (its docstring or the decorator `help()`) and the help of its
   function `enabled` says when the action is available, see
-  [`action_help()`](pytis/presentation/references.py).  The functions
+  [`Descriptions.action()`](pytis/presentation/descriptions.py).  The functions
   `enabled` of actions and the binding functions given as `Computer`
   instances are described by their description or the fields they depend
   on.
 - The help pages list the record integrity checks of the view (`check`) by
   their descriptions, see
-  [`record_check_help()`](pytis/presentation/references.py).
+  [`Descriptions.record_checks()`](pytis/presentation/descriptions.py).
 
 ### Common
 - Requires LCG 0.9.7 under Python 3.

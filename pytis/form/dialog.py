@@ -37,7 +37,7 @@ import wx.adv
 
 import pytis.data
 import pytis.form
-import pytis.presentation.references
+import pytis.presentation.descriptions
 import pytis.util
 
 from pytis.api import app
@@ -764,23 +764,20 @@ class FieldHelp(GenericDialog):
             # Open help links in the help browser, not in the dialog.
             self._on_help(uri)
 
-    def __init__(self, parent, title, text, spec_name=None, uri=None):
+    def __init__(self, parent, title, content, uri=None):
         """Arguments:
 
           parent: wx parent; `wx.Frame` or `wx.Dialog` instance.
           title (str): Dialog title (the field label).
-          text (str): The field description as LCG structured text (with
-            references, see `pytis.presentation.references`).
-          spec_name (Optional[str]): Name of the specification of the form, to
-            which the field belongs (for resolution of the references).
+          content (lcg.Content): The field description, see
+            `pytis.presentation.descriptions.Descriptions.field()`.
           uri (Optional[str]): URI of the field description in the help
             browser, such as 'help:spec/misc.Products#field-price'.  The
             button "Show in help browser" is not displayed when None.
 
         """
         super(FieldHelp, self).__init__(parent, title=title)
-        self._text = text
-        self._spec_name = spec_name
+        self._description = content
         self._uri = uri
         self._help_uri = None
 
@@ -788,16 +785,12 @@ class FieldHelp(GenericDialog):
         return self._BUTTONS if self._uri else (self._BUTTON_CLOSE,)
 
     def _create_main_content(self, sizer):
-        references = pytis.presentation.references.References()
-        content = lcg.Container(lcg.Parser().parse(
-            references.lcg_text(self._text, self._spec_name)
-        ))
         browser = self._Browser(self._dialog, self._on_help)
-        browser.load_content(content, exporter_class=self._Exporter)
+        browser.load_content(self._description, exporter_class=self._Exporter)
         # The browser can't fit its size to the content, so estimate the
         # height from the number of lines of the text formatted to the same width.
-        text, complete = pytis.presentation.references.formatted_text(
-            self._text, self._spec_name, width=self._WIDTH,
+        text, complete = pytis.presentation.descriptions.formatted_text(
+            self._description, width=self._WIDTH,
         )
         height = min(max(len(text.splitlines()) + 4, 8), 30)
         browser.SetInitialSize(char2px(browser, self._WIDTH + 4, height))

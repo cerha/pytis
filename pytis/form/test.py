@@ -357,6 +357,79 @@ class TestDialogHelp:
                     assert not page or page in pages, cls
 
 
+class TestFieldHelp:
+
+    def test_content_displayed_once(self, monkeypatch):
+        import lcg
+        import pytis.form.dialog as dialog
+
+        class Widget(object):
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def __getattr__(self, name):
+                return lambda *args, **kwargs: None
+
+        class Browser(Widget):
+            def load_content(self, content, **kwargs):
+                displayed.append(content)
+
+        class FieldHelp(dialog.FieldHelp):
+            _Browser = Browser
+
+            def _buttons(self):
+                return ()
+
+        displayed = []
+        monkeypatch.setattr(dialog.wx, 'Dialog', Widget)
+        monkeypatch.setattr(dialog.wx, 'BoxSizer', Widget)
+        monkeypatch.setattr(dialog, 'char2px', lambda *args: None)
+        monkeypatch.setattr(dialog, 'wx_callback', lambda *args: None)
+        # The base class displays its own content below the main content.
+        monkeypatch.setattr(dialog, 'wx_text_view',
+                            lambda parent, content, **kwargs: displayed.append(content))
+        content = lcg.p("Description")
+        field_help = FieldHelp(None, 'Field', content)
+        monkeypatch.setattr(field_help, '_handle_keys', lambda *args: None)
+        field_help._create_dialog()
+        assert displayed == [content]
+
+    @pytest.mark.parametrize(('result', 'link', 'uri'), (
+        ('help', None, 'help:spec/misc.Invoices#field-date'),
+        (None, 'help:spec/misc.Customers', 'help:spec/misc.Customers'),
+        (None, None, None),
+    ))
+    def test_open_help(self, monkeypatch, result, link, uri):
+        import lcg
+        import pytis.form.dialog as dialog
+
+        class App(object):
+            def help(self, uri='help:pytis'):
+                # The same condition as in 'Application.help()'.
+                assert uri.startswith('help:'), uri
+                opened.append(uri)
+
+        def run(self):
+            if link:
+                self._on_help(link)
+            return result
+
+        class Window(object):
+            def EndModal(self, wxid):
+                pass
+
+        opened = []
+        monkeypatch.setattr(pf, 'app', App())
+        monkeypatch.setattr(dialog.GenericDialog, 'run', run)
+        monkeypatch.setattr(dialog.wx, 'CallAfter', lambda function, *args: function(*args))
+        monkeypatch.setattr(dialog.wx, 'CallLater', lambda ms, function, *args: function(*args))
+        field_help = dialog.FieldHelp(None, 'Date', lcg.p("Description"),
+                                      uri='help:spec/misc.Invoices#field-date')
+        field_help._dialog = Window()
+        field_help.run()
+        assert opened == ([uri] if uri else [])
+
+
 class TestDualFormAPI:
 
     @pytis.api.implements(pytis.api.Form, partial=('name',))

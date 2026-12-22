@@ -51,11 +51,10 @@ from pytis.api import app
 
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
-from pytis.presentation.references import (
-    Reference, References, action_help, binding_help, field_help, field_properties,
-    field_type_label, profile_help, record_check_help, style_help,
-    style_look,
+from pytis.presentation.descriptions import (
+    Descriptions, HelpText, field_properties, field_type_label,
 )
+from pytis.presentation.references import Reference, References
 
 _ = translations('pytis-data')
 
@@ -74,52 +73,6 @@ def application_help_dir():
     if not config_file:
         return None
     return os.path.join(os.path.dirname(os.path.abspath(config_file)), 'help')
-
-
-def _export_style_sample(context, element, style, text):
-    # Export the text displayed in given 'pytis.presentation.Style' (see 'lcg.HtmlContent').
-    def color(value):
-        return '#%02x%02x%02x' % tuple(value) if isinstance(value, (tuple, list)) else value
-    decoration = ' '.join(name for name, value in (('line-through', style.overstrike()),
-                                                   ('underline', style.underline())) if value)
-    return context.generator().span(
-        context.localize(text), cls='style-sample',
-        # The exact colors are only available in the tooltip.
-        title=context.localize(style_look(style, color_codes=True)),
-        style='; '.join(name + ': ' + value for name, value in (
-            ('color', color(style.foreground())),
-            ('background-color', color(style.background())),
-            ('font-weight', 'bold' if style.bold() else None),
-            ('font-style', 'italic' if style.slanted() else None),
-            ('text-decoration', decoration),
-        ) if value),
-    )
-
-
-class HelpParser(lcg.Parser):
-    """Structured text parser displaying the samples of styles.
-
-    The samples are given by substitutions of the names returned by
-    `HelpGenerator._style_sample()`.
-
-    """
-
-    def __init__(self, style_samples):
-        """Arguments:
-
-        style_samples (Sequence[Tuple[pytis.presentation.Style, str]]): The
-          styles and the texts of the samples.
-
-        """
-        super(HelpParser, self).__init__()
-        self._style_samples = style_samples
-
-    def _substitution_markup_handler(self, markup, subst):
-        match = re.match(r'^\{style-sample-(\d+)\}$', subst)
-        if match and int(match.group(1)) < len(self._style_samples):
-            return lcg.HtmlContent(_export_style_sample,
-                                   *self._style_samples[int(match.group(1))])
-        return super(HelpParser, self)._substitution_markup_handler(markup, subst)
 
 
 class HelpTopics(object):
@@ -207,9 +160,6 @@ class HelpTopics(object):
         """Return the names of the topics describing given view."""
         return [name for name in self._names if spec_name in self._spec_names[name]]
 
-    def _content(self, text):
-        return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
-
     def text(self, name=None):
         """Return the source text of given topic (without the heading).
 
@@ -220,6 +170,9 @@ class HelpTopics(object):
         if name is None:
             return self._index and self._index[1]
         return self._pages[name][1]
+
+    def _content(self, text):
+        return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
 
     def content(self, name):
         """Return the content of given topic as 'lcg.Content'."""
@@ -541,7 +494,7 @@ class HelpGenerator(object):
         self._resource_provider = lcg.ResourceProvider(dirs=dirs)
         self._root_node = None
         self._references = References()
-        self._style_samples = []
+        self._descriptions = Descriptions(self._references)
         self._cached_topics = None
 
     def _application_help_nodes(self):
@@ -565,13 +518,13 @@ class HelpGenerator(object):
 
     def _styles_node(self):
         # Return the help node describing the shared styles of the application or None.
-        text = style_help(tuple(self._styles()), **self._style_help_kwargs())
-        if not text:
+        styles = self._descriptions.styles(tuple(self._styles()))
+        if not styles:
             return None
         return self.ContentNode('help:styles', title=_("Highlighting"), content=lcg.Container((
             lcg.p(_("The records of the following meaning are highlighted consistently "
                     "in all forms of the application.")),
-            self._text(text, None),
+            styles,
         )), resource_provider=self._resource_provider)
 
     def _topic_nodes(self):
@@ -626,22 +579,6 @@ class HelpGenerator(object):
 
     def _spec_help_resources(self, spec_name):
         return ()
-
-    def _text(self, text, spec_name):
-        # Return help text as LCG content with references resolved.
-        if not text:
-            return text
-        return lcg.Container(HelpParser(self._style_samples).parse(
-            self._references.lcg_text(text, spec_name)))
-
-    def _style_help_kwargs(self):
-        # Return the arguments of 'style_help()' defining the presentation of the look.
-        return dict(style_sample=self._style_sample)
-
-    def _style_sample(self, style, text):
-        # Return the structured text displaying 'text' in given style (see 'style_help()').
-        self._style_samples.append((style, text))
-        return '${style-sample-%d}' % (len(self._style_samples) - 1)
 
     def _item(self, anchor, title, content, properties=(), spec_name=None):
         """Return an item of a help page chapter (a field, an action...) as a section.
@@ -720,40 +657,27 @@ class HelpGenerator(object):
 
         def field_description(f):
             properties = self._field_properties(f, column_types.get(f.id()))
-            descr, details = field_help(f, spec_name, properties=not properties,
-                                        data_type=column_types.get(f.id()),
-                                        **self._style_help_kwargs())
-            result = self._text(self._description('field', spec_name, f.id(), descr), spec_name)
+            result = description('field', f.id(), *self._descriptions.field(
+                f, spec_name, properties=not properties, data_type=column_types.get(f.id()),
+            ))
             type_label = field_type_label(f, column_types.get(f.id()))
             if not properties and type_label:
                 result = (lcg.p(_("Value type: %s.", type_label)), result)
-            if details:
-                result = (result, self._details(self._text(details, spec_name)))
             return result
 
-        def action_description(a):
-            descr, details = action_help(a)
-            result = text('action', a.id(), descr)
+        def description(kind, identifier, descr, details):
+            # Return the description of an item given by its default
+            # description and the generated details (see 'Descriptions').
+            result = text(kind, identifier, descr)
             if details:
-                result = (result, self._details(self._text(details, spec_name)))
-            return result
-
-        def profile_description(p):
-            descr, details = profile_help(p, spec_name)
-            result = text('profile', p.id(), descr)
-            if details:
-                result = (result, self._details(self._text(details, spec_name)))
-            return result
-
-        def binding_description(b):
-            descr, details = binding_help(b, spec_name)
-            result = text('binding', b.id(), descr)
-            if details:
-                result = (result, self._details(self._text(details, spec_name)))
+                result = (result, self._details(details))
             return result
 
         def text(kind, identifier, default):
-            return self._text(self._description(kind, spec_name, identifier, default), spec_name)
+            result = self._description(kind, spec_name, identifier, default)
+            if result and not isinstance(result, lcg.Content):
+                result = HelpText(result, spec_name, self._references)
+            return result
 
         def items(items):
             # The items of the access rights below are displayed as separate blocks.
@@ -782,26 +706,29 @@ class HelpGenerator(object):
             ) if x] + [
                 lcg.Section(title=title, content=func(content)) for title, func, content in (
                     (_("Row highlighting"), lambda x: x,
-                     self._text(style_help(view_spec.row_styles() or view_spec.row_style(),
-                                           spec_name, **self._style_help_kwargs()), spec_name)),
+                     self._descriptions.styles(view_spec.row_styles() or view_spec.row_style(),
+                                               spec_name)),
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
                                  self._field_properties(f, column_types.get(f.id())))
                       for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
                                              key=lambda x: x[0])]),
                     (_("Record checks"), lcg.ul,
-                     [self._text(x, spec_name) for x in record_check_help(view_spec)]),
+                     self._descriptions.record_checks(view_spec, spec_name)),
                     (_("Profiles"), lambda x: x,
-                     [self._item('profile-' + p.id(), p.title(), profile_description(p))
+                     [self._item('profile-' + p.id(), p.title(), description(
+                         'profile', p.id(), *self._descriptions.profile(p, spec_name)))
                       for p in view_spec.profiles().unnest()]),
                     (_("Context menu actions"), lambda x: x,
                      [self._item('action-' + a.id(), a.title(), (
-                         action_description(a),
+                         description('action', a.id(),
+                                     *self._descriptions.action(a, spec_name)),
                          lcg.p(_("Access Rights"), ': ', ', '.join(a.access_groups()))
                          if a.access_groups() else None,
                      )) for a in view_spec.actions(unnest=True)]),
                     (_("Side forms"), lambda x: x,
-                     [self._item('binding-' + b.id(), b.title(), binding_description(b),
+                     [self._item('binding-' + b.id(), b.title(), description(
+                         'binding', b.id(), *self._descriptions.binding(b, spec_name)),
                                  spec_name=b.name())
                       for b in view_spec.bindings() if b.name()]),
                     (_("Access Rights"), items,

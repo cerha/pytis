@@ -47,7 +47,7 @@ import lcg
 import pytis.api
 import pytis.data
 import pytis.form
-import pytis.presentation.references
+import pytis.presentation.descriptions
 import pytis.util
 from pytis.api import app
 from pytis.presentation import (
@@ -373,7 +373,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
     def _help_icon(self, parent, field_id, label, help, spec_name):
         # Return the icon displaying the field description in a tooltip and
         # the complete description in a dialog on click.  'help' is the pair
-        # returned by 'field_help()'.
+        # returned by 'Descriptions.field()'.
         self._help_targets[field_id] = (label, help, spec_name)
         icon = wx.StaticBitmap(parent, bitmap=InputField.icon('info'))
         icon.SetToolTip(help_tooltip(help, spec_name, hint=_(
@@ -402,8 +402,9 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
         return guardian.name() if guardian is not None else None
 
     def _help_text(self):
-        # Return the help of the field as a pair (descr, details), see 'field_help()'.
-        return pytis.presentation.references.field_help(self._spec, self._help_spec_name())
+        # Return the help of the field as a pair (descr, details), see 'Descriptions.field()'.
+        return pytis.presentation.descriptions.Descriptions().field(self._spec,
+                                                                    self._help_spec_name())
 
     def _get_value(self):
         # Return the external (string) representation of the current field value from the field UI
@@ -662,9 +663,7 @@ class InputField(pytis.api.APIImplementation, KeyHandler, CommandHandler):
             pytis.form.app.help(uri)
         else:
             pytis.form.app.run_dialog(FieldHelp, label or field_id,
-                                      '\n\n'.join(text for text in help if text),
-                                      spec_name=spec_name,
-                                      uri=uri)
+                                      lcg.coerce(help), uri=uri)
 
     def _can_show_help(self, field_id=None, browser=False):
         if field_id is None or field_id not in self._help_targets:
@@ -2967,9 +2966,8 @@ class NestedRowsField(InputField):
             fields = [specs[c] for c in columns]
         self._columns = columns
         self._column_labels = [f.column_label() for f in fields]
-        self._column_descriptions = [
-            pytis.presentation.references.field_help(f, spec.name()) for f in fields
-        ]
+        descriptions = pytis.presentation.descriptions.Descriptions()
+        self._column_descriptions = [descriptions.field(f, spec.name()) for f in fields]
         # List of pairs (nested row, list of its InputField instances).
         self._nested_fields = []
         # Tuples of error messages of the nested rows as last displayed.

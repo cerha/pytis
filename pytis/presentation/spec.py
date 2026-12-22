@@ -3145,7 +3145,7 @@ class Computer(object):
         for the field property it is used for (how the value is computed,
         when the field is editable, how the codebook values are restricted
         etc.).  It is displayed in the field help, see
-        `pytis.presentation.references.field_help()`.
+        `pytis.presentation.descriptions.Descriptions.field()`.
 
         """
         return self._descr

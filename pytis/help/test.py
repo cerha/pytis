@@ -173,6 +173,14 @@ def test_screenshot_recipes(tmp_path):
     assert len(screenshots.load_recipes(str(filename))) == 2
 
 
+def plain_text(content):
+    """Return help content (or a tuple of contents) as plain text without wrapping."""
+    from pytis.presentation.descriptions import formatted_text
+    if isinstance(content, tuple):
+        return tuple(plain_text(x) for x in content)
+    return content and formatted_text(content, width=1000)[0]
+
+
 def sorted_attributes(html):
     """Return HTML with the attributes of tags in alphabetical order."""
     # TODO NOPY2: The order is not defined under Python 2.
@@ -222,6 +230,12 @@ class TestReferences(object):
                     return specs[name]
                 except KeyError:
                     raise pytis.util.ResolverError(name)
+
+            def specification(self, name):
+                raise pytis.util.ResolverError(name)
+
+            def walk(self):
+                return []
         # Not by monkeypatch, which in recent pytest versions deletes the
         # attribute on undo, as it is not in the instance's __dict__.
         resolver = pytis.config.resolver
@@ -319,8 +333,6 @@ class TestReferences(object):
             'payments', 'Invoicing', 'Archive'
         ]
         assert topics.spec_names('invoicing') == ['misc.Invoices', 'misc.InvoiceItems']
-        assert topics.text('payments') == 'Paying `misc.Invoices`.\n'
-        assert topics.text() == '\nSee `payments` and `invoicing`.\n'
         assert topics.topics('misc.Invoices') == ['payments', 'invoicing']
         assert topics.topics('misc.Customers') == []
         assert [(filename, r.source, r.kind) for filename, r in topics.references()] == [
@@ -363,7 +375,6 @@ class TestReferences(object):
         assert topics.names() == ['a', 'b']
         assert topics.unindexed() == []
         assert topics.index_content() is None
-        assert topics.text() is None
 
     def test_help_texts(self, references):
         import pytis.help.review
@@ -389,13 +400,64 @@ class TestReferences(object):
             ('misc.Customers', 'checks', None, None),
             ('misc.Customers', 'row-styles', None, None),
         ]
-        # The texts are those of the help page with the references unresolved.
+        # The references are not resolved.
         assert texts[4]['text'] == (
-            '*Source:* The value is taken from the column `misc.Customers.name` '
-            'of the record of the view `misc.Customers` selected in the field `customer`.'
+            '*Source:* The value is taken from the column `misc.Customers.name` of the '
+            'record of the view `misc.Customers` selected in the field `customer`.'
         )
         assert texts[1]['text'] == ''
         assert texts[1]['column_label'] is None
+
+    def test_help_texts_topics(self, references, tmp_path, monkeypatch):
+        import pytis.help.review
+        monkeypatch.setattr(pytis.help.review, 'application_help_dir', lambda: str(tmp_path))
+        tmp_path.joinpath('index.txt').write_text('See `invoicing`.\n', encoding='utf-8')
+        tmp_path.joinpath('invoicing.txt').write_text(
+            '= Invoicing =\n\n  * `misc.Invoices the _invoices_`\n', encoding='utf-8')
+        assert [(x['source'], x['kind'], x['title'], x['text'])
+                for x in pytis.help.review.help_texts(lang='en')] == [
+            ('help/index.txt', 'topic', None, 'See `invoicing`.\n'),
+            ('Application', 'styles', None, ''),
+            ('help/invoicing.txt', 'topic', 'Invoicing',
+             '\n  * `misc.Invoices the _invoices_`\n'),
+        ]
+
+    def test_source_text(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.descriptions import Descriptions, source_text
+
+        def text(field):
+            return tuple(source_text(x, 'en')
+                         for x in Descriptions().field(field, 'misc.Invoices') if x)
+
+        # The texts written in the specification are literal.
+        descr = 'See `date the _date_`:\n\n  * *one*\n  * [http://www.example.com two]\n\nEnd.'
+        assert text(pp.Field('a', descr=descr)) == (descr,)
+        assert text(pp.Field(
+            'a', editable=pp.Computer(lambda r: True, depends=(),
+                                      descr='Only for `misc.Customers`.'),
+            codebook='misc.Customers', validity_condition=pd.OR(
+                pd.EQ('name', pd.sval('x_y')),
+                pd.AND(pd.NE('name', pd.sval('1.')), pd.NE('name', pd.sval('*')),
+                       pd.NE('name', pd.sval(None))),
+            ),
+            style=(pp.StyleRule(pp.Style(foreground=pp.Color.RED), pp.Computer(
+                lambda r: True, depends=(), descr='Unpaid `date`.')),),
+        )) == (
+            '*Availability:* Only for `misc.Customers`.\n\n'
+            '*Selection restriction:* Only the records where at least one of the following '
+            'conditions holds are offered:\n\n'
+            '  * the field `misc.Customers.name` has the value x_y\n'
+            '  * all of the following conditions hold:\n'
+            '      * the field `misc.Customers.name` doesn\'t have the value 1.\n'
+            '      * the field `misc.Customers.name` doesn\'t have the value *\n'
+            '      * the field `misc.Customers.name` is not empty\n\n'
+            '*Highlighting:*\n\n'
+            '  * red text (#ff0000): Unpaid `date`.\n\n'
+            '*Related views:*\n\n'
+            '  * The value is selected from the view `misc.Customers`.',
+        )
 
     def test_references(self, references):
         references.lcg_text('`date` and `unknown`', 'misc.Invoices')
@@ -407,55 +469,56 @@ class TestReferences(object):
     def test_field_constraints(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_help
+        from pytis.presentation.descriptions import Descriptions
 
         def text(field, data_type=None):
-            details = field_help(field, data_type=data_type)[1]
-            return details and references.plain_text(details)
+            return plain_text(Descriptions().field(field, data_type=data_type)[1])
 
         assert text(pp.Field('a', type=pd.String(maxlen=20))) == (
-            '*Constraints:* At most 20 characters.'
+            'Constraints: At most 20 characters.'
         )
         assert text(pp.Field('a', type=pd.String(maxlen=1))) == (
-            '*Constraints:* At most 1 character.'
+            'Constraints: At most 1 character.'
         )
         assert text(pp.Field('a', type=pd.String(minlen=3, maxlen=20, unique=True))) == (
-            '*Constraints:* Length 3 to 20 characters. The value must be unique within '
+            'Constraints: Length 3 to 20 characters. The value must be unique within '
             'the whole view (it can\'t repeat in another record).'
         )
+        assert text(pp.Field('a', type=pd.String(minlen=2, maxlen=2))) == (
+            'Constraints: Length 2 characters.'
+        )
         assert text(pp.Field('a', type=pd.Integer(minimum=0, maximum=100))) == (
-            '*Constraints:* The value is from 0 to 100.'
+            'Constraints: The value is from 0 to 100.'
         )
         assert text(pp.Field('a', type=pd.Float(minimum=0.0, precision=3))) == (
-            '*Constraints:* The value is at least 0. Decimal places: 3.'
+            'Constraints: The value is at least 0. Decimal places: 3.'
         )
         # The type of the data column is used when the specification gives none
         # and the type arguments of the specification take precedence.
-        assert text(pp.Field('a'), pd.String(maxlen=20)) == '*Constraints:* At most 20 characters.'
+        assert text(pp.Field('a'), pd.String(maxlen=20)) == 'Constraints: At most 20 characters.'
         assert text(pp.Field('a', maxlen=10), pd.String(maxlen=20)) == (
-            '*Constraints:* At most 10 characters.'
+            'Constraints: At most 10 characters.'
         )
         # Amounts have obvious decimal places, the values which are not entered
         # by the user have no constraints.
         assert text(pp.Field('a', type=pd.Monetary(precision=2))) is None
         assert text(pp.Field('a', type=pd.String(maxlen=20), editable=False)) == (
-            '*Availability:* The value can not be changed.'
+            'Availability: The value can not be changed.'
         )
         assert text(pp.Field('a', type=pd.String(maxlen=20), codebook='misc.Customers')) == (
-            '*Related views:*\n\n  * The value is selected from the view “Customers”.'
+            'Related views:\n\n• The value is selected from the view “Customers”.'
         )
         assert text(pp.Field('a', type=pd.String(maxlen=1), enumerator=('a', 'b'))) == (
-            '*Values:*\n\n  * a\n  * b'
+            'Values:\n\n• a\n• b'
         )
 
     def test_field_input_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_help
+        from pytis.presentation.descriptions import Descriptions
 
         def text(field):
-            details = field_help(field, 'misc.InvoiceItems')[1]
-            return details and references.plain_text(details, 'misc.InvoiceItems')
+            return plain_text(Descriptions().field(field, 'misc.InvoiceItems')[1])
 
         def normalize(value):
             """Remove the spaces around the value."""
@@ -465,65 +528,68 @@ class TestReferences(object):
             return value.strip()
 
         assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC)) == (
-            '*Constraints:* Only digits can be entered.'
+            'Constraints: Only digits can be entered.'
         )
         assert text(pp.Field('a', filter=pp.TextFilter.INCLUDE_LIST,
                              filter_list=('a', 'b', 'c'))) == (
-            '*Constraints:* Only the following characters can be entered: a b c'
+            'Constraints: Only the following characters can be entered: a b c'
         )
         assert text(pp.Field('a', post_process=pp.PostProcess.UPPER)) == (
-            '*Constraints:* Letters are converted to uppercase.'
+            'Constraints: Letters are converted to uppercase.'
         )
         assert text(pp.Field('a', post_process=normalize)) == (
-            '*Constraints:* Remove the spaces around the value.'
+            'Constraints: Remove the spaces around the value.'
+        )
+        assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC, post_process=normalize)) == (
+            'Constraints: Only digits can be entered. Remove the spaces around the value.'
         )
         assert text(pp.Field('a', post_process=pp.help("Spaces are removed.", undescribed))) == (
-            '*Constraints:* Spaces are removed.'
+            'Constraints: Spaces are removed.'
         )
         assert text(pp.Field('a', post_process=undescribed)) is None
         assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC, editable=False)) == (
-            '*Availability:* The value can not be changed.'
+            'Availability: The value can not be changed.'
         )
         # Default values.
-        assert text(pp.Field('a', default=5)) == '*Default value:* 5'
+        assert text(pp.Field('a', default=5)) == 'Default value: 5'
         assert text(pp.Field('a', default='')) is None
-        assert text(pp.Field('a', type=pd.Boolean, default=True)) == '*Default value:* checked'
+        assert text(pp.Field('a', type=pd.Boolean, default=True)) == 'Default value: checked'
         assert text(pp.Field('a', type=pd.Boolean, default=False)) is None
         assert text(pp.Field('a', default=undescribed)) is None
         # The docstrings of the data layer are not user help.
         assert text(pp.Field('a', default=pd.ival(5).value)) is None
         assert text(pp.Field('a', default=pp.help("Today.", undescribed))) == (
-            '*Default value:* Today.'
+            'Default value: Today.'
         )
         assert text(pp.Field('a', enumerator=('x', 'y'), default='y',
                              display=lambda v: v.upper())) == (
-            '*Default value:* Y\n\n*Values:*\n\n  * X\n  * Y'
+            'Default value: Y\n\nValues:\n\n• X\n• Y'
         )
         assert text(pp.Field('a', default=5, editable=False)) == (
-            '*Availability:* The value can not be changed.'
+            'Availability: The value can not be changed.'
         )
         # Copy of the record.
         assert text(pp.Field('a', nocopy=True)) == (
-            '*Copy of the record:* The value is not taken over to a copy of the record.'
+            'Copy of the record: The value is not taken over to a copy of the record.'
         )
         assert text(pp.Field('a', nocopy=True, computer=pp.CbComputer('b', 'c'))) == (
-            '*Source:* The value is taken from the record selected in the field b.'
+            'Source: The value is taken from the record selected in the field b.'
         )
 
     def test_style_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_help, style_help, style_look
+        from pytis.presentation.descriptions import Descriptions, style_look
+        descriptions = Descriptions()
 
-        def text(value):
-            return value and references.plain_text(value, 'misc.Invoices')
+        def text(style, spec_name=None):
+            return plain_text(descriptions.styles(style, spec_name))
 
         inactive = pp.Style(background=pp.Color.GRAY10, label='Inactive',
                             descr='The record is not valid.')
         red = pp.Style(foreground=pp.Color.RED, bold=True)
         assert style_look(red) == 'red text, bold'
         assert style_look(red, color_codes=True) == 'red text (#ff0000), bold'
-        # A text starting with a color code would be parsed as a comment by LCG.
         unnamed = pp.Style(foreground=(1, 2, 3), background=(4, 5, 6))
         assert style_look(unnamed, color_codes=True) == 'text #010203, background #040506'
         assert style_look(unnamed) == 'colored text, colored background'
@@ -532,10 +598,10 @@ class TestReferences(object):
         def date_style(row):
             """Old invoices are gray."""
 
-        assert style_help(date_style) == 'Old invoices are gray.'
-        assert style_help(red) is None
-        assert text(style_help(inactive)) == (
-            '  * Inactive (light gray background): The record is not valid.'
+        assert text(date_style) == 'Old invoices are gray.'
+        assert text(red) is None
+        assert text(inactive) == (
+            '• Inactive (light gray background): The record is not valid.'
         )
         rules = (
             inactive.when(pd.EQ('date', pd.dval(None))),
@@ -545,48 +611,47 @@ class TestReferences(object):
             pp.StyleRule(red, lambda row, date: date),
             pp.StyleRule(pp.Style(slanted=True)),
         )
-        assert text(style_help(rules, 'misc.Invoices')) == (
-            '  * Inactive (light gray background): Records where the field “Date” is empty.\n'
-            '  * red text, bold: The main customer.\n'
-            '  * red text, bold: Records where the field “Customer” is greater than 5.\n'
-            '  * red text, bold: Late invoices.'
+        assert text(rules, 'misc.Invoices') == (
+            '• Inactive (light gray background): Records where the field “Date” is empty.\n'
+            '• red text, bold: The main customer.\n'
+            '• red text, bold: Records where the field “Customer” is greater than 5.\n'
+            '• red text, bold: Late invoices.'
         )
         # The description of the style is used when the condition has none.
-        assert text(style_help((pp.StyleRule(inactive, lambda row, date: date),))) == (
-            '  * Inactive (light gray background): The record is not valid.'
+        assert text((pp.StyleRule(inactive, lambda row, date: date),)) == (
+            '• Inactive (light gray background): The record is not valid.'
         )
-        assert text(style_help((inactive, red))) == (
-            '  * Inactive (light gray background): The record is not valid.'
+        assert text((inactive, red)) == (
+            '• Inactive (light gray background): The record is not valid.'
         )
-        details = field_help(pp.Field('a', style=rules[1:2]), 'misc.Invoices')[1]
-        assert text(details) == (
-            '*Highlighting:*\n\n  * red text, bold: The main customer.'
+        details = descriptions.field(pp.Field('a', style=rules[1:2]), 'misc.Invoices')[1]
+        assert plain_text(details) == (
+            'Highlighting:\n\n• red text, bold: The main customer.'
         )
-        details = field_help(pp.Field('a', style=date_style), 'misc.Invoices')[1]
-        assert text(details) == '*Highlighting:* Old invoices are gray.'
+        details = descriptions.field(pp.Field('a', style=date_style), 'misc.Invoices')[1]
+        assert plain_text(details) == 'Highlighting: Old invoices are gray.'
 
     def test_profile_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import profile_help
+        from pytis.presentation.descriptions import Descriptions
 
         def text(profile):
-            descr, details = profile_help(profile, 'misc.Invoices')
-            return descr, details and references.plain_text(details, 'misc.Invoices')
+            return plain_text(Descriptions().profile(profile, 'misc.Invoices'))
 
         assert text(pp.Profile('a', 'A')) == (None, None)
         assert text(pp.Profile('a', 'A', descr='Unpaid.',
                                filter=pd.EQ('date', pd.dval(None)))) == (
-            'Unpaid.', '*Filter:* Shows the records where the field “Date” is empty.'
+            'Unpaid.', 'Filter: Shows the records where the field “Date” is empty.'
         )
         assert text(pp.Profile('a', 'A', filter=pd.AND(pd.NE('date', pd.dval(None)),
                                                        pd.GE('customer', pd.ival(3))))) == (
-            None, '*Filter:* Shows the records where the field “Date” is not empty '
+            None, 'Filter: Shows the records where the field “Date” is not empty '
             'and the field “Customer” is at least 3.'
         )
         assert text(pp.Profile('a', 'A', filter=pp.help(
             'Paid invoices.', pd.NE('date', pd.dval(None))))) == (
-            None, '*Filter:* Paid invoices.'
+            None, 'Filter: Paid invoices.'
         )
         # More than two operands and nested AND/OR operators are listed.
         assert text(pp.Profile('a', 'A', filter=pd.AND(
@@ -594,31 +659,31 @@ class TestReferences(object):
             pd.OR(pd.EQ('customer', pd.ival(1)), pd.EQ('customer', pd.ival(2)),
                   pd.AND(pd.GT('customer', pd.ival(5)), pd.LT('customer', pd.ival(9)))),
         ))) == (None, (
-            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
-            '  * the field “Date” is empty\n'
-            '  * at least one of the following conditions holds:\n'
-            '      * the field “Customer” has the value 1\n'
-            '      * the field “Customer” has the value 2\n'
-            '      * the field “Customer” is greater than 5 and the field “Customer” '
+            'Filter: Shows the records where all of the following conditions hold:\n\n'
+            '• the field “Date” is empty\n'
+            '• at least one of the following conditions holds:\n'
+            '  • the field “Customer” has the value 1\n'
+            '  • the field “Customer” has the value 2\n'
+            '  • the field “Customer” is greater than 5 and the field “Customer” '
             'is less than 9'
         ))
         assert text(pp.Profile('a', 'A', filter=pd.AND(
             pd.EQ('date', pd.dval(None)),
             pd.OR(pd.EQ('customer', pd.ival(1)), pd.EQ('customer', pd.ival(2))),
         ))) == (None, (
-            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
-            '  * the field “Date” is empty\n'
-            '  * the field “Customer” has the value 1 or the field “Customer” has the value 2'
+            'Filter: Shows the records where all of the following conditions hold:\n\n'
+            '• the field “Date” is empty\n'
+            '• the field “Customer” has the value 1 or the field “Customer” has the value 2'
         ))
         # Nested operands of the same operator are merged.
         assert text(pp.Profile('a', 'A', filter=pd.AND(
             pd.EQ('date', pd.dval(None)),
             pd.AND(pd.GT('customer', pd.ival(5)), pd.LT('customer', pd.ival(9))),
         ))) == (None, (
-            '*Filter:* Shows the records where all of the following conditions hold:\n\n'
-            '  * the field “Date” is empty\n'
-            '  * the field “Customer” is greater than 5\n'
-            '  * the field “Customer” is less than 9'
+            'Filter: Shows the records where all of the following conditions hold:\n\n'
+            '• the field “Date” is empty\n'
+            '• the field “Customer” is greater than 5\n'
+            '• the field “Customer” is less than 9'
         ))
         # Conditions which can not be described automatically.
         assert text(pp.Profile('a', 'A', filter=pd.EQ('unknown', pd.ival(1)))) == (None, None)
@@ -627,25 +692,24 @@ class TestReferences(object):
     def test_field_validity_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_help
+        from pytis.presentation.descriptions import Descriptions
 
         def text(**kwargs):
             field = pp.Field('a', codebook='misc.Invoices', **kwargs)
-            details = field_help(field, 'misc.InvoiceItems')[1]
-            return details and references.plain_text(details, 'misc.InvoiceItems')
+            return plain_text(Descriptions().field(field, 'misc.InvoiceItems')[1])
 
-        related = '\n\n*Related views:*\n\n  * The value is selected from the view “Invoices”.'
+        related = '\n\nRelated views:\n\n• The value is selected from the view “Invoices”.'
         assert text(validity_condition=pd.EQ('date', pd.dval(None))) == (
-            '*Selection restriction:* Only the records where the field “Date” is empty '
+            'Selection restriction: Only the records where the field “Date” is empty '
             'are offered.' + related
         )
         assert text(validity_column='actions') == (
-            '*Selection restriction:* Only the records where the field “Actions” is checked '
+            'Selection restriction: Only the records where the field “Actions” is checked '
             'are offered.' + related
         )
         assert text(validity_condition=pd.AND(pd.NE('date', pd.dval(None)),
                                               pd.EQ('customer', pd.ival(5)))) == (
-            '*Selection restriction:* Only the records where the field “Date” is not empty '
+            'Selection restriction: Only the records where the field “Date” is not empty '
             'and the field “Customer” has the value 5 are offered.' + related
         )
         # Conditions which can not be described automatically.
@@ -654,23 +718,25 @@ class TestReferences(object):
         # The help of the condition takes precedence.
         condition = pd.EQ('date', pd.dval(None))
         assert text(validity_condition=pp.help("Only unpaid invoices.", condition)) == (
-            '*Selection restriction:* Only unpaid invoices.' + related
+            'Selection restriction: Only unpaid invoices.' + related
         )
         assert text(validity_condition=pp.help("Only unpaid invoices.")(condition)) == (
-            '*Selection restriction:* Only unpaid invoices.' + related
+            'Selection restriction: Only unpaid invoices.' + related
         )
 
     def test_field_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
         import pytis
-        from pytis.presentation.references import field_help
+        from pytis.presentation.descriptions import Descriptions
         view_spec = pytis.config.resolver.get('misc.Invoices', 'view_spec')
 
         def text(field, spec_name='misc.Invoices'):
             # Return the details of the field help as plain text.
-            details = field_help(field, spec_name)[1]
-            return details and references.plain_text(details, spec_name)
+            return plain_text(Descriptions().field(field, spec_name)[1])
+
+        def field_help(field, **kwargs):
+            return plain_text(Descriptions().field(field, **kwargs))
 
         @pp.help('Only the dates after `date`.')
         def date_filter(row, date):
@@ -689,10 +755,10 @@ class TestReferences(object):
         )
         assert field_help(pp.Field('a', type=pd.Boolean(not_null=True))) == (None, None)
         assert text(pp.Field('a', type=pd.String(not_null=True), editable=False)) == (
-            '*Availability:* The value can not be changed.'
+            'Availability: The value can not be changed.'
         )
         assert text(pp.Field('a', editable=pp.once)) == (
-            '*Availability:* The value can only be entered when the record is inserted.'
+            'Availability: The value can only be entered when the record is inserted.'
         )
         # The properties displayed separately (see field_properties()) are left out.
         assert field_help(pp.Field('a', descr='The field.', type=pd.String(not_null=True)),
@@ -703,16 +769,16 @@ class TestReferences(object):
         assert text(pp.Field('a', computer=lambda row: 1, visible=lambda row, date: True,
                              runtime_filter=date_filter, runtime_arguments=lambda row: {},
                              check=check)) == (
-            '*Visibility:* Depends on the field “Date”.\n\n'
-            '*Selection restriction:* Only the dates after “Date”.\n\n'
-            '*Check:* The price must be positive.'
+            'Visibility: Depends on the field “Date”.\n\n'
+            'Selection restriction: Only the dates after “Date”.\n\n'
+            'Check: The price must be positive.'
         )
         # The fields the undescribed computers depend on (the field itself left out).
         assert text(pp.Field('price', computer=lambda row, date, customer: 1,
                              editable=lambda row, date: True,
                              check=lambda row, price: None)) == (
-            '*Computation:* Depends on the fields “Date”, “Customer”.\n\n'
-            '*Availability:* Depends on the field “Date”.'
+            'Computation: Depends on the fields “Date”, “Customer”.\n\n'
+            'Availability: Depends on the field “Date”.'
         )
 
         class Status(pp.Enumeration):
@@ -720,43 +786,43 @@ class TestReferences(object):
 
         # The values of fixed enumerations (labels where possible).
         assert text(pp.Field('a', enumerator=Status)) == (
-            '*Values:*\n\n  * Open\n  * Closed'
+            'Values:\n\n• Open\n• Closed'
         )
         assert text(pp.Field('a', enumerator=(1, 2), display=lambda row: 'x')) == (
-            '*Values:*\n\n  * 1\n  * 2'
+            'Values:\n\n• 1\n• 2'
         )
         assert text(pp.Field('a', type=pd.Boolean)) is None
         assert text(view_spec.field('customer_name')) == (
-            '*Source:* The value is taken from the column “Name” of the record '
+            'Source: The value is taken from the column “Name” of the record '
             'of the view “Customers” selected in the field “Customer”.'
         )
         # The column 'city' is not in the codebook view.
         assert text(view_spec.field('customer_city')) == (
-            '*Source:* The value is taken from the record of the view “Customers” '
+            'Source: The value is taken from the record of the view “Customers” '
             'selected in the field “Customer”.'
         )
         assert text(view_spec.field('customer_name'), None) == (
-            '*Source:* The value is taken from the record selected in the field '
+            'Source: The value is taken from the record selected in the field '
             'customer.'
         )
         assert text(view_spec.field('customer')) == (
-            '*Related views:*\n\n'
-            '  * The value is selected from the view “Customers”.'
+            'Related views:\n\n'
+            '• The value is selected from the view “Customers”.'
         )
         # The column 'city' is not in the linked view.
         assert text(pp.Field('a', link=(pp.Link('misc.Customers', 'name', descr='The buyer.'),
                                         pp.Link('misc.Customers', 'city')))) == (
-            '*Related views:*\n\n'
-            '  * The context menu of the field opens the record of the view “Customers” '
+            'Related views:\n\n'
+            '• The context menu of the field opens the record of the view “Customers” '
             'whose field “Name” matches the value of this field. The buyer.\n'
-            '  * The context menu of the field opens the related record of the view '
+            '• The context menu of the field opens the related record of the view '
             '“Customers”.'
         )
 
     def test_field_properties(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_properties
+        from pytis.presentation.descriptions import field_properties
         assert field_properties(pp.Field('a')) == []
         assert field_properties(pp.Field('a', type=pd.String(not_null=True))) == [
             'text', 'mandatory'
@@ -795,14 +861,14 @@ class TestReferences(object):
     def test_field_type_label(self, references, ftype, label):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_type_label
+        from pytis.presentation.descriptions import field_type_label
         assert field_type_label(pp.Field('a', type=getattr(pd, ftype))) == label
         assert field_type_label(pp.Field('a'), getattr(pd, ftype)()) == label
 
     def test_field_type_label_special(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
-        from pytis.presentation.references import field_type_label
+        from pytis.presentation.descriptions import field_type_label
         assert field_type_label(pp.Field('a')) is None
         assert field_type_label(pp.Field('a', type=pd.String, codebook='misc.Customers')) is None
         assert field_type_label(pp.Field('a', type=pd.String,
@@ -812,12 +878,14 @@ class TestReferences(object):
 
     def test_binding_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
-        from pytis.presentation.references import binding_help
+        from pytis.presentation.descriptions import Descriptions
+
+        def binding_help(binding, spec_name=None):
+            return plain_text(Descriptions().binding(binding, spec_name))
 
         def text(binding):
             # Return the details of the binding help as plain text.
-            details = binding_help(binding, 'misc.Invoices')[1]
-            return details and references.plain_text(details, 'misc.Invoices')
+            return binding_help(binding, 'misc.Invoices')[1]
 
         @pp.help('Only the unpaid items.')
         def condition(row):
@@ -832,32 +900,35 @@ class TestReferences(object):
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice', condition=condition,
                                prefill=prefill, enabled=lambda row: True)) == (
-            '*Form content:* Records of the view “Invoice items” '
+            'Form content: Records of the view “Invoice items” '
             'whose field “Invoice” refers to the current record.\n\n'
             'Only the unpaid items.\n\n'
-            '*Prefill:* The price is prefilled.'
+            'Prefill: The price is prefilled.'
         )
         assert binding_help(pp.Binding('b', 'B', 'misc.InvoiceItems', condition=condition,
                                        enabled=pp.computer(lambda row, paid: True))) == (
-            None, '*Form content:* Only the unpaid items.\n\n'
-            '*Availability:* Depends on the field `paid`.'
+            None, 'Form content: Only the unpaid items.\n\n'
+            'Availability: Depends on the field paid.'
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'invoice_date')) == (
-            '*Form content:* Records of the view “Invoice items” '
+            'Form content: Records of the view “Invoice items” '
             'whose field “Invoice date” refers to the field “Date” of the current record.'
         )
         assert text(pp.Binding('b', 'B', 'misc.InvoiceItems', 'unknown')) == (
-            '*Form content:* Records of the view “Invoice items” '
+            'Form content: Records of the view “Invoice items” '
             'related to the current record.'
         )
         assert text(pp.Binding('b', 'B', 'misc.Customers', 'customer', single=True)) == (
-            '*Form content:* The record of the view “Customers” '
+            'Form content: The record of the view “Customers” '
             'selected in the field “Customer” of the current record.'
         )
 
     def test_action_help(self):
         pp = pytest.importorskip('pytis.presentation')
-        from pytis.presentation.references import action_help
+        from pytis.presentation.descriptions import Descriptions
+
+        def action_help(action):
+            return plain_text(Descriptions().action(action))
 
         def handler(row):
             """Prints the invoice."""
@@ -872,18 +943,21 @@ class TestReferences(object):
         )
         assert action_help(pp.Action('a', 'A', enabled=lambda row: True)) == (None, None)
         assert action_help(pp.Action('a', 'A', handler, enabled=enabled)) == (
-            'Prints the invoice.', '*Availability:* Only for unpaid invoices.'
+            'Prints the invoice.', 'Availability: Only for unpaid invoices.'
         )
         assert action_help(pp.Action('a', 'A', enabled=pp.computer(
             lambda row, paid: not paid, descr='Only for unpaid invoices.'
-        ))) == (None, '*Availability:* Only for unpaid invoices.')
+        ))) == (None, 'Availability: Only for unpaid invoices.')
         assert action_help(pp.Action('a', 'A', enabled=pp.computer(
             lambda row, paid, total: not paid and total
-        ))) == (None, '*Availability:* Depends on the fields `paid`, `total`.')
+        ))) == (None, 'Availability: Depends on the fields paid, total.')
 
     def test_record_check_help(self):
         pp = pytest.importorskip('pytis.presentation')
-        from pytis.presentation.references import record_check_help
+        from pytis.presentation.descriptions import Descriptions
+
+        def record_check_help(view_spec):
+            return [plain_text(x) for x in Descriptions().record_checks(view_spec)]
 
         def check1(row, start, end):
             """The end must not precede the start."""
@@ -1007,10 +1081,74 @@ class TestReferences(object):
         assert isinstance(link, lcg.Link)
         assert link.target(None).uri() == 'help:spec/misc.InvoiceItems'
 
+    def test_generated_markup(self, references):
+        """The values are not interpreted as markup in the generated descriptions."""
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.descriptions import Descriptions
+        field = pp.Field('a', enumerator=('#1', '*a*', '[b]', '`date`', '<i>'), default='*a*')
+        profile = pp.Profile('a', 'A', filter=pd.EQ('customer', pd.sval('*x* [y z]')))
+        content = lcg.coerce((Descriptions().field(field, 'misc.Invoices')[1],
+                              Descriptions().profile(profile, 'misc.Invoices')[1]))
+        exporter = lcg.HtmlExporter()
+        html = exporter.export(exporter.context(lcg.ContentNode('test', content=content), 'en'))
+        assert re.findall(r'<li[^>]*>(.*?)</li>', html) == [
+            '#1', '*a*', '[b]', '`date`', '&lt;i&gt;'
+        ]
+        assert '<strong>Default value:</strong> *a*</p>' in html
+        assert ('the field <a href="help:spec/misc.Invoices#field-customer">Customer</a> '
+                'has the value *x* [y z].</p>') in html
+
+    def test_translated_sentence(self, references):
+        """The links are at their places in the translated sentence."""
+        pytest.importorskip('pytis.presentation')
+        from pytis.presentation.descriptions import Sentence
+        exporter = lcg.HtmlExporter()
+        node = lcg.ContentNode('test', content=lcg.Content())
+        sentence = Sentence('100%% of %(b)s & %(a)s, %(b)s', a=lcg.strong('A'), b='<B>')
+        assert sentence.export(exporter.context(node, 'en')) == (
+            '100% of &lt;B&gt; &amp; <strong>A</strong>, &lt;B&gt;'
+        )
+
+    def test_formatted_text_language(self, references, monkeypatch):
+        """The generated texts are translated to the environment language."""
+        import os
+        import pytis.util
+        pp = pytest.importorskip('pytis.presentation')
+        if not any(os.path.exists(os.path.join(path, 'cs', 'LC_MESSAGES', 'pytis-data.mo'))
+                   for path in pytis.util.translation_path()):
+            pytest.skip("Translations not compiled")
+        from pytis.presentation.descriptions import Descriptions
+        monkeypatch.setattr(pytis.util, 'environment_language', lambda *args, **kwargs: 'cs')
+        assert plain_text(Descriptions().field(pp.Field('a', editable=False)))[1] == (
+            'Dostupnost: Hodnotu nelze měnit.'
+        )
+
+    def test_help_text(self, references):
+        """The text is parsed, the references are links and the prefix is in the paragraph."""
+        from pytis.presentation.descriptions import HelpText
+        exporter = lcg.HtmlExporter()
+        node = lcg.ContentNode('test', content=lcg.Content())
+
+        def export(*args, **kwargs):
+            return HelpText(*args, **kwargs).export(exporter.context(node, 'en'))
+        link = '<a href="help:spec/misc.Invoices#field-date">Date</a>'
+        assert export('*The* `date`.', 'misc.Invoices', inline=True) == (
+            '<strong>The</strong> ' + link + '.'
+        )
+        assert export('The `date`.\n\nMore.', 'misc.Invoices',
+                      prefix=(lcg.TextContent('A: '),)) == (
+            '<p>A: The ' + link + '.</p><p>More.</p>'
+        )
+        assert export('  * item', prefix=(lcg.TextContent('A:'),)).startswith('<p>A:</p><ul')
+
     @pytest.mark.skipif(sys.version_info[0] < 3,  # TODO NOPY2
                         reason="LCG for Python 2 doesn't support formatting")
     def test_formatted_text(self, references):
-        from pytis.presentation.references import formatted_text
+        from pytis.presentation import descriptions
+
+        def formatted_text(text, spec_name=None, **kwargs):
+            return descriptions.formatted_text(descriptions.HelpText(text, spec_name), **kwargs)
         text = ('The `date` of payment.\n\n'
                 '>> .tip\nPay in time.\n<<\n\n'
                 '  * first item which is long enough to be wrapped onto the next line\n'

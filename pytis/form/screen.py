@@ -54,7 +54,7 @@ import pytis.api
 import pytis.form
 import pytis.output
 import pytis.presentation
-import pytis.presentation.references
+import pytis.presentation.descriptions
 import pytis.util
 from pytis.api import app
 from pytis.presentation import (
@@ -2973,39 +2973,40 @@ def wx_checkbox(parent, label=None, tooltip=None, checked=False):
     return checkbox
 
 
-def help_tooltip(text, spec_name=None, hint=None, width=60, max_lines=20):
-    """Return the tooltip text for given help text (such as a field description).
+def help_tooltip(help, spec_name=None, hint=None, width=60, max_lines=20):
+    """Return the tooltip text for given help (such as a field description).
 
-    The help text is formatted as plain text by
-    `pytis.presentation.references.formatted_text()` and shortened to
+    The help is formatted as plain text by
+    `pytis.presentation.descriptions.formatted_text()` and shortened to
     'max_lines' lines.  When the tooltip doesn't display the help text fully
     (it was shortened or it contains references, links or images), 'hint' is
     appended to tell the user how to display the complete text.
 
     Arguments:
-      text (Optional[str]): The help text (None or empty string is returned
-        unchanged) or a pair (descr, details) as returned by
-        `pytis.presentation.references.field_help()`.  Only the description
+      help: The help text (None or empty string is returned unchanged) or a
+        pair (descr, details) of `lcg.Content` instances as returned by
+        `pytis.presentation.descriptions.Descriptions`.  Only the description
         is displayed in this case (the details when there is no description)
         and the hint is appended when there are details.
       spec_name (Optional[str]): Name of the specification whose help text it
-        is (for resolution of references).
+        is (for resolution of references in a help text given as a string).
       hint (Optional[str]): Text appended when the help text is not
         displayed fully.
       width (int): Maximal line width in characters.
       max_lines (int): Maximal number of lines of the help text.
 
     """
-    if isinstance(text, tuple):
-        descr, details = text
-        text = descr or details
+    more = False
+    if isinstance(help, tuple):
+        descr, details = help
         more = bool(descr and details)
-    else:
-        more = False
-    if not text:
-        return text
-    result, complete = pytis.presentation.references.formatted_text(
-        text, spec_name, width=width, max_lines=max_lines,
+        help = descr or details
+    elif help:
+        help = pytis.presentation.descriptions.HelpText(help, spec_name)
+    if not help:
+        return help
+    result, complete = pytis.presentation.descriptions.formatted_text(
+        help, width=width, max_lines=max_lines,
     )
     complete = complete and not more
     if not complete and hint:

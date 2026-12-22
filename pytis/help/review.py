@@ -35,9 +35,7 @@ import pytis
 import pytis.presentation
 import pytis.util
 
-from pytis.presentation.references import (
-    action_help, binding_help, field_help, profile_help, record_check_help, style_help,
-)
+from pytis.presentation.descriptions import Descriptions, HelpText, source_text
 from pytis.util import log, OPERATIONAL, translations
 
 from .help import HelpTopics, application_help_dir, related_spec_names
@@ -45,7 +43,7 @@ from .help import HelpTopics, application_help_dir, related_spec_names
 _ = translations('pytis-data')
 
 
-def _spec_texts(spec_name, localize):
+def _spec_texts(spec_name, lang, localize):
     # Return the help texts of given specification as a list of dumped items.
     try:
         view_spec = pytis.config.resolver.get(spec_name, 'view_spec')
@@ -54,27 +52,28 @@ def _spec_texts(spec_name, localize):
         log(OPERATIONAL, "Specification %s not available:" % spec_name, e)
         return []
 
-    def item(kind, identifier, title, *texts, **kwargs):
+    descriptions = Descriptions()
+
+    def item(kind, identifier, title, *contents, **kwargs):
         column_label = kwargs.get('column_label')
         return dict(source=spec_name, kind=kind, id=identifier,
                     title=localize(title) if title else None,
                     column_label=localize(column_label) if column_label else None,
-                    text='\n\n'.join(localize(text) for text in texts if text))
+                    text=source_text(lcg.coerce(contents), lang))
     return (
-        [item('view', None, view_spec.title(), view_spec.help())] +
-        [item('field', f.id(), f.label(), *field_help(f, spec_name, properties=False,
-                                                      color_codes=True),
+        [item('view', None, view_spec.title(),
+              HelpText(view_spec.help(), spec_name) if view_spec.help() else None)] +
+        [item('field', f.id(), f.label(), *descriptions.field(f, spec_name, properties=False),
               column_label=f.column_label() if f.column_label() != f.label() else None)
          for f in view_spec.fields()] +
-        [item('checks', None, None, *record_check_help(view_spec))] +
+        [item('checks', None, None, *descriptions.record_checks(view_spec, spec_name))] +
         [item('row-styles', None, None,
-              style_help(view_spec.row_styles() or view_spec.row_style(), spec_name,
-                         color_codes=True))] +
-        [item('profile', p.id(), p.title(), *profile_help(p, spec_name))
+              descriptions.styles(view_spec.row_styles() or view_spec.row_style(), spec_name))] +
+        [item('profile', p.id(), p.title(), *descriptions.profile(p, spec_name))
          for p in view_spec.profiles().unnest()] +
-        [item('action', a.id(), a.title(), *action_help(a))
+        [item('action', a.id(), a.title(), *descriptions.action(a, spec_name))
          for a in view_spec.actions(unnest=True)] +
-        [item('binding', b.id(), b.title(), *binding_help(b, spec_name))
+        [item('binding', b.id(), b.title(), *descriptions.binding(b, spec_name))
          for b in view_spec.bindings()]
     )
 
@@ -94,10 +93,11 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
 
     The texts are those displayed by the application help: the help of the
     views (`ViewSpec.help()`), the descriptions of their fields (including
-    the descriptions of the field computers, see `field_help()`), record
+    the descriptions of the field computers, see `Descriptions.field()`), record
     checks, profiles, actions and side forms and the topics of the
-    application help (see `HelpTopics`).  The texts are LCG structured texts
-    with the references unresolved.  No database access is needed.
+    application help (see `HelpTopics`).  The texts are in the form in which
+    they are written, with the references unresolved (see `source_text()`).
+    No database access is needed.
 
     Arguments:
       spec_names (Sequence[str]): Return only the texts of given
@@ -134,8 +134,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
         result = [dict(source='help/index.txt', kind='topic', id=None, title=None,
                        text=topics.text())] if topics.text() is not None else []
         result.append(dict(source='Application', kind='styles', id=None, title=None,
-                           text=localize(style_help(_application_styles(),
-                                                    color_codes=True) or '')))
+                           text=source_text(lcg.coerce(
+                               [Descriptions().styles(_application_styles())]), lang)))
     else:
         topic_names = topic_names or ()
         spec_names = list(spec_names or ())
@@ -149,7 +149,7 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
                   for name in topic_names)
     for i, spec_name in enumerate(spec_names):
         if spec_name not in spec_names[:i]:
-            result.extend(_spec_texts(spec_name, localize))
+            result.extend(_spec_texts(spec_name, lang, localize))
     return result
 
 
