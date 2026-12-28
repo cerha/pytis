@@ -26,12 +26,18 @@ export is used by `python -m pytis.help`.
 from __future__ import unicode_literals
 
 import io
+import json
 import os
 import posixpath
 
+import lcg
 import pytis.util
+from pytis.util import translations
 
 from .help import HelpExporter, help_generator
+from .search import RESULT_KINDS, RESULT_LIMIT, result_texts
+
+_ = translations('pytis-data')
 
 
 class StaticHelpExporter(HelpExporter):
@@ -47,6 +53,12 @@ class StaticHelpExporter(HelpExporter):
 
     RESOURCE_DIR = '_resources'
     """Directory of the resources relative to the output directory."""
+
+    SEARCH_URI = 'help:search'
+    """URI of the page displaying the search results."""
+
+    SEARCH_INDEX = RESOURCE_DIR + '/scripts/search-index.js'
+    """Path of the script with the searched data relative to the output directory."""
 
     def __init__(self, page_uri, **kwargs):
         """Arguments:
@@ -73,6 +85,30 @@ class StaticHelpExporter(HelpExporter):
         # static files must declare it.
         meta = self._generator.meta(http_equiv='Content-Type', content='text/html; charset=utf-8')
         return [meta] + super(StaticHelpExporter, self)._head(context)
+
+    def _menu(self, context):
+        g = self._generator
+        return g.div((
+            # The query is passed to the script in the page by the URI.
+            g.form((g.input(type='search', name='q', aria_label=_("Search in help"),
+                            title=_("Search in help")),
+                    g.submit(_("Search"))),
+                   action=self._relative_uri(context, self.filename(self.SEARCH_URI)),
+                   method='get', role='search', cls='help-search'),
+            super(StaticHelpExporter, self)._menu(context),
+        ))
+
+    def search_content(self):
+        """Return the content of the page displaying the search results."""
+        def export(context, element):
+            # The results are displayed by the script.
+            g = context.generator()
+            context.resource('pytis-help-search.js')
+            return g.div((
+                g.noscript(g.p(_("Searching requires JavaScript."))),
+                g.script(src=self._relative_uri(context, self.SEARCH_INDEX)),
+            ), id='help-search-results')
+        return lcg.HtmlContent(export)
 
     def _relative_uri(self, context, path):
         current = posixpath.dirname(self.filename(context.node().id()))
@@ -129,6 +165,29 @@ def _write(directory, path, data):
         f.write(data)
 
 
+def _search_index(exporter, generator, uris, lang):
+    # Return the data of 'pytis-help-search.js' as a script.
+    def filename(uri):
+        return exporter.filename(generator.page_uri(uri))
+    items, menu = generator.search_data(uris, lang=lang)
+    localize = lcg.Localizer(lang, translation_path=pytis.util.translation_path()).localize
+    # The script replaces the placeholders by the actual values.
+    texts = dict(RESULT_KINDS, **result_texts('%(query)s', '%(count)s'))
+    data = dict(
+        items=[dict(item, page=filename(item['uri'])) if 'uri' in item else item
+               for item in items],
+        views=dict((name, item['title']) for item in items if item['kind'] == 'view'
+                   for name in item['specs']),
+        pages=dict((name, filename('help:spec/' + name))
+                   for item in items for name in item.get('specs', ())),
+        menu=menu,
+        limit=RESULT_LIMIT,
+        texts=dict((key, localize(text)) for key, text in texts.items()),
+    )
+    return 'window.pytis_help_index = %s;\n' % json.dumps(data, sort_keys=True,
+                                                          separators=(',', ':'))
+
+
 def export_html(directory, lang=None, generator=None):
     """Export the whole help into static HTML files in 'directory'.
 
@@ -144,7 +203,8 @@ def export_html(directory, lang=None, generator=None):
 
     All pages of the help menu are exported together with all pages linked
     from them (such as the help pages of the views of the application).
-    'index.html' is the help of the application.
+    'index.html' is the help of the application.  All pages contain a field for
+    searching in the exported pages, 'search.html' displays the results.
 
     Returns the list of the missing pages linked from the help as pairs (URI of
     the page containing the link, URI of the missing page).
@@ -158,21 +218,30 @@ def export_html(directory, lang=None, generator=None):
                                   translations=pytis.util.translation_path())
     root = generator.help_page('help:application').root()
     pending = [(None, node.id()) for node in root.linear() if node is not root]
-    exported = set()
+    processed = set()
+    exported = []
     missing = []
+
+    def write(node):
+        context = exporter.context(node, lang)
+        html = context.localize(exporter.export(context))
+        _write(directory, exporter.filename(node.id()), html.encode('utf-8'))
+
     while pending:
         source, uri = pending.pop(0)
-        if uri in exported:
+        if uri in processed:
             continue
-        exported.add(uri)
+        processed.add(uri)
         node = generator.help_page(uri)
         if node.id() != uri:
             missing.append((source, uri))
             continue
-        context = exporter.context(node, lang)
-        html = context.localize(exporter.export(context))
-        _write(directory, exporter.filename(uri), html.encode('utf-8'))
+        write(node)
+        exported.append(uri)
         pending.extend((uri, target) for target in exporter.targets())
+    write(generator.search_page(exporter.SEARCH_URI, exporter.search_content()))
+    _write(directory, exporter.SEARCH_INDEX,
+           _search_index(exporter, generator, exported, lang).encode('utf-8'))
     for path, resource in exporter.resources():
         data = resource.get()
         if data is not None:

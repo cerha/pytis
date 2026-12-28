@@ -397,7 +397,12 @@ requires Python 3.
   in the application, so they are exported without the target.  With
   `--all` the export covers the same pages as `markdown` (see below),
   regardless of the user running it, and keeps the look of the help
-  browser.
+  browser.  The field above the menu searches in the exported pages by
+  the same rules as the help browser and works also in files opened from
+  a local disk.  The searched texts are a part of the export
+  (`_resources/scripts/search-index.js`), so the command `index` is not
+  needed.  The rules are implemented twice, in `pytis/help/search.py` and
+  `javascript/pytis-help-search.js`, and must be changed together.
 - `dump` saves the help texts to a JSON file: the help of the views, the
   descriptions of fields (including the generated details, such as the
   descriptions of computers), record checks, profiles, actions and side

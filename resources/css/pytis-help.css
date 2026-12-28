@@ -19,6 +19,26 @@
     /* Don't pass the scrolling to the page when the menu reaches its end. */
     overscroll-behavior: contain;
 }
+/* The search field of the static HTML export stays above the scrolled menu. */
+.help-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    background-color: #f6f7f8;
+    border-bottom: 1px solid #e6e6e6;
+}
+.help-search input {
+    flex: 1;
+    min-width: 0;
+}
+.help-search input,
+.help-search button {
+    font: inherit;
+    font-size: .875em;
+}
 #menu .menu-panel  {
     position: relative;
     padding: 8px 0;

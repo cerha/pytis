@@ -18,9 +18,11 @@
 from __future__ import unicode_literals
 
 import io
+import json
 import os
 import pytest
 import re
+import subprocess
 import sys
 
 lcg = pytest.importorskip('lcg')
@@ -1652,6 +1654,106 @@ class TestSearch(object):
         assert parts[0] == ('\u2026 ', False) and parts[-1] == (' \u2026', False)
         assert ('needle', True) in parts
         assert len(''.join(x for x, found in parts)) <= 65
+
+    @pytest.mark.parametrize('query', (
+        'INVOIC', 'invoice', 'invoice customer', 'date', 'date order', 'k\xd3d', 'needle', '(a+b',
+        'pay  pay', 'unknown', 'e', '',
+    ))
+    def test_static_script(self, query):
+        # The script of the static HTML export must find the same items in the
+        # same order and display the same excerpts as the application.
+        import pytis.help.search as search
+        try:
+            subprocess.check_output(['node', '--version'])
+        except (EnvironmentError, subprocess.CalledProcessError):
+            pytest.skip("Node.js not available")
+        items = self.ITEMS + [
+            dict(kind='guide', uri='help:pytis/x', title='X',
+                 text='word ' * 100 + 'n\xe9edle (A+B) p\u0159\xedjemce ' + 'word ' * 100),
+            dict(kind='field', id='shared', title='Shared date', text='',
+                 specs=['A', 'B', 'Invoices', 'C']),
+        ]
+        menu = ['Invoices']
+        script = os.path.join(os.path.dirname(__file__), '..', '..', 'javascript',
+                              'pytis-help-search.js')
+        if not os.path.exists(script):
+            pytest.skip("JavaScript sources not available")
+        with io.open(script, encoding='utf-8') as f:
+            code = f.read()
+        index = dict(items=[dict(item, page=item.get('uri')) for item in items], menu=menu,
+                     pages=dict((name, 'help:spec/' + name)
+                                for item in items for name in item.get('specs', ())))
+        output = subprocess.check_output(['node', '-e', 'globalThis.window = {}\n' + code + """
+            let [index, query] = %s
+            let search = window.pytis_help_search
+            console.log(JSON.stringify(search.search(index, query, 50).map(x => [
+                search.uri(index, x.item, x.specs[0]), x.item.title, x.specs, x.more,
+                search.excerpt(x.item.text, query, 200),
+            ])))
+        """ % json.dumps([index, query])])
+        assert json.loads(output.decode('utf-8')) == [
+            [result.uri(), result.title, [name for name, title in result.specs], result.more,
+             [list(part) for part in result.excerpt()]]
+            for result in search.HelpIndex(items).search(query, lambda name: True, preferred=menu)
+        ]
+
+    def test_static_export(self, tmp_path, monkeypatch):
+        import pytis.help.help
+        import pytis.help.static
+
+        def index_items(spec_names, topics, guide, lang=None):
+            requested.extend(spec_names)
+            return [item for item in self.ITEMS + [
+                dict(kind='guide', uri='help:pytis/hidden', title='Hidden', text='')
+            ] if 'uri' in item or set(item['specs']) & set(spec_names)]
+
+        class Generator(help.HelpGenerator):
+
+            def _application_help_nodes(self):
+                return [self.ContentNode('help:application/1', title='Orders', content=lcg.p(
+                    lcg.link('help:spec/Invoices', 'Invoices'), lcg.link('help:spec/Secret', 'S'),
+                ), globals=dict(spec_name='Orders'))]
+
+            def _has_access(self, spec_name):
+                return spec_name != 'Secret'
+
+            def _spec_help_content(self, spec_name):
+                return spec_name, lcg.p('Help')
+
+            def _topics(self):
+                return Topics()
+
+            def _pytis_help_nodes(self):
+                return self.ContentNode('help:pytis', title='Guide', content=lcg.p('Guide'))
+
+        class Topics(object):
+            def index_content(self):
+                return lcg.p('Index')
+
+        requested = []
+        monkeypatch.setattr(pytis.help.help, 'index_items', index_items)
+        directory = str(tmp_path)
+        assert pytis.help.static.export_html(directory, lang='en', generator=Generator()) == []
+        assert requested == ['Orders', 'Invoices']
+
+        def read(*path):
+            with io.open(os.path.join(directory, *path), encoding='utf-8') as f:
+                return f.read()
+        page = read('spec', 'Invoices.html')
+        assert 'action="../search.html"' in page and 'role="search"' in page
+        page = read('search.html')
+        assert 'src="_resources/scripts/pytis-help-search.js"' in page
+        assert 'src="_resources/scripts/search-index.js"' in page
+        script = read('_resources', 'scripts', 'search-index.js')
+        prefix = 'window.pytis_help_index = '
+        assert script.startswith(prefix)
+        data = json.loads(script[len(prefix):].rstrip(';\n'))
+        assert data['menu'] == ['Orders']
+        assert data['pages']['Orders'] == 'application/1.html'
+        assert data['pages']['Invoices'] == 'spec/Invoices.html'
+        assert data['texts']['all'] == 'Results for \u201c%(query)s\u201d: %(count)s'
+        # Only the exported pages are searched.
+        assert not [item for item in data['items'] if item.get('uri')]
 
     def test_load(self, tmp_path, monkeypatch):
         from pytis.help import search

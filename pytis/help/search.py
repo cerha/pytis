@@ -47,6 +47,43 @@ _ = translations('pytis-data')
 
 unistr = type('')  # Python 2/3 transition hack.
 
+RESULT_KINDS = {
+    'topic': _("Topic"),
+    'guide': _("User guide"),
+    'view': _("Form"),
+    'field': _("Field"),
+    'profile': _("Profile"),
+    'action': _("Action"),
+    'binding': _("Side form"),
+}
+"""User visible names of the kinds of the searched items (see `index_items()`)."""
+
+RESULT_LIMIT = 50
+"""Maximal number of the displayed search results."""
+
+
+def result_texts(query, count):
+    """Return the texts of the page with the search results as a dictionary.
+
+    Arguments:
+      query (str): The searched text.
+      count (Union[int, str]): Number of the displayed results.
+
+    The keys 'none', 'all' and 'limited' are the summaries displayed when
+    nothing is found, when all results are displayed and when there may be more
+    of them.  The key 'untitled' is the title of the items without a title and
+    'more' follows the list of the views when it is not complete.
+
+    """
+    return dict(
+        none=_("Nothing found for “%(query)s”.", query=query),
+        all=_("Results for “%(query)s”: %(count)s", query=query, count=count),
+        limited=_("First %(count)s results for “%(query)s”.  Enter more words to "
+                  "narrow the search.", query=query, count=count),
+        untitled=_("Untitled"),
+        more=_("and others"),
+    )
+
 
 def fold(text):
     """Return the text without diacritics and in lower case.
@@ -302,7 +339,7 @@ class HelpIndex(object):
         os.rename(filename + '.tmp', filename)
         return filename
 
-    def search(self, query, has_access, preferred=(), limit=50):
+    def search(self, query, has_access, preferred=(), limit=RESULT_LIMIT):
         """Return the items containing all words of the query.
 
         The case and diacritics are ignored and the words may be parts of

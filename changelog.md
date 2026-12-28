@@ -71,6 +71,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   an index created by the new command `index` of `python -m pytis.help`,
   which must be run on each deployment of the application or Pytis
   ([`search.py`](pytis/help/search.py)).
+- The help exported by `python -m pytis.help html` contains a field for
+  searching in the whole export.  It works by the same rules as in the
+  help browser, also in files opened from a local disk, and needs no index
+  created separately ([`static.py`](pytis/help/static.py)).
 - The location field in the toolbar of the help browser and web forms
   stretches to the width of the window.  `Browser.toolbar()` returns a
   `wx.Panel` instead of `wx.ToolBar`, also for a `wx.Frame`, so it must be

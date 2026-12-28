@@ -59,7 +59,7 @@ from pytis.presentation.descriptions import (
 from pytis.presentation.references import Reference, References
 from pytis.presentation.spec import function_help
 
-from .search import HelpIndex
+from .search import HelpIndex, RESULT_KINDS, RESULT_LIMIT, index_items, result_texts
 
 standard_library.install_aliases()
 import urllib.parse  # noqa: E402
@@ -811,32 +811,24 @@ class HelpGenerator(object):
         # Return the content of the page with the search results.
         if not self.search_available():
             return lcg.p(_("The search is not available."))
-        limit = 50
         menu = set(node.globals().get('spec_name') for node in self._root().linear())
-        results = self._search_index.search(query, self._has_access, preferred=menu, limit=limit)
+        results = self._search_index.search(query, self._has_access, preferred=menu)
+        texts = result_texts(query, len(results))
         if not results:
-            return lcg.p(_("Nothing found for “%s”.", query))
-        kinds = {
-            'topic': _("Topic"),
-            'guide': _("User guide"),
-            'view': _("Form"),
-            'field': _("Field"),
-            'profile': _("Profile"),
-            'action': _("Action"),
-            'binding': _("Side form"),
-        }
+            return lcg.p(texts['none'])
 
         def location(result):
             # Return the kind of the item and the links to the views containing it.
+            kind = RESULT_KINDS[result.kind]
             if result.kind in ('topic', 'guide', 'view'):
-                return (kinds[result.kind],)
+                return (kind,)
             links = []
             for name, title in result.specs:
                 links.extend((', ' if links else ': ', lcg.link(result.uri(name), title)))
-            return [kinds[result.kind]] + links + ([', ', _("and others")] if result.more else [])
+            return [kind] + links + ([', ', texts['more']] if result.more else [])
 
         def item(result):
-            link = lcg.link(result.uri(), result.title or _("Untitled"))
+            link = lcg.link(result.uri(), result.title or texts['untitled'])
             return lcg.Container((
                 # LCG exports the headings of sections without links.
                 lcg.HtmlContent(lambda context, element: context.generator().h(
@@ -845,22 +837,49 @@ class HelpGenerator(object):
                 lcg.p(*[lcg.strong(text) if found else text for text, found in result.excerpt()]),
             ), name='search-result')
 
-        if len(results) < limit:
-            summary = _("Results for “%(query)s”: %(count)d", query=query, count=len(results))
-        else:
-            summary = _("First %(count)d results for “%(query)s”.  Enter more words to "
-                        "narrow the search.", query=query, count=limit)
+        summary = texts['all' if len(results) < RESULT_LIMIT else 'limited']
         return lcg.Container([lcg.p(summary)] + [item(result) for result in results])
+
+    def search_page(self, uri, content):
+        """Return the help node displaying the search results given as 'content'.
+
+        The page displays the menu, but it is not kept there.
+
+        """
+        node = self.ContentNode(uri, title=_("Search results"), hidden=True, content=content,
+                                resource_provider=self._resource_provider)
+        node.attach(self._root())
+        return node
+
+    def search_data(self, uris, lang=None):
+        """Return the data for searching in given help pages.
+
+        Arguments:
+          uris (Sequence[str]): URIs of the searched pages.
+          lang (str): Language of the texts, the current environment language
+            by default.
+
+        Returns a pair (items, menu), where 'items' are the items found on
+        given pages (see `pytis.help.search.index_items()`) and 'menu' the names
+        of the specifications contained in the menu.  The items of the views
+        not accessible to the user are left out.
+
+        """
+        pages = set(uris)
+        menu = []
+        for node in self._root().linear():
+            spec_name = node.globals().get('spec_name')
+            if spec_name and node.id() in pages and spec_name not in menu:
+                menu.append(spec_name)
+        spec_names = menu + [uri[10:] for uri in uris if uri.startswith('help:spec/')]
+        items = index_items([name for name in spec_names if self._has_access(name)],
+                            self._topics(), self.help_page('help:pytis'), lang=lang)
+        return [item for item in items if 'uri' not in item or item['uri'] in pages], menu
 
     def _search_node(self, uri):
         # Return the help node with the search results for given URI.
         query = urllib.parse.unquote(uri.split('?q=', 1)[1])
-        node = self.ContentNode(uri, title=_("Search results"), hidden=True,
-                                content=self._search_content(query),
-                                resource_provider=self._resource_provider)
-        # The page displays the menu, but it is not kept there.
-        node.attach(self._root())
-        return node
+        return self.search_page(uri, self._search_content(query))
 
     def help_page(self, uri):
         """Return the complete help structure of LCG nodes with content for given uri.
