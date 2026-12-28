@@ -36,6 +36,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstrings of the binding functions | Which records the side form shows (`condition`, `arguments`), what is prefilled in its new records (`prefill`) and when it is available (`enabled`). |
 | `Link(descr=...)` | Why the record opened by the link from the context menu of a field is related to the field. |
 | Topics (`help/*.txt`) | The chapters of the application help: typically agendas (processes spanning several views), but also the automation running in the background, the overall concepts of the application etc., see Topics below. |
+| Encryption areas | The meaning of the area of the encrypted fields (`Field(crypto_name=...)`) is the description of the area in the codebook `crypto.CryptoAreas` in the database, edited in the application.  It is displayed by the tooltip of the label "encrypted" of a field. |
 | Database objects | Docstrings of tables, views and functions and `doc` of columns: developer documentation of the data model.  For backwards compatibility, `doc` of a column is still used as `descr` of the fields without their own (also through database views), so applications which used it for user descriptions keep them.  Such texts may be moved to `descr` gradually, new user descriptions are written to `descr`. |
 
 The description of a view is written as the docstring of the specification,
@@ -84,10 +85,87 @@ docstring.  A computer may also be given its description explicitly as
 older way to define a translatable description of a view, still supported
 for backwards compatibility.
 
+The values of an enumeration have no descriptions of their own (the help
+lists their labels), so their meaning is explained in `descr` of the field
+where the labels are not clear, typically by an itemized list.
+
+The query fields (`query_fields`) are not displayed on the help page of the
+view yet.  Their `descr` is only displayed in the form, so what the user
+needs to know about them belongs to the description of the view.  *(to do)*
+
 Unlike the attribute `help`, the docstring and the decorator are not
 inherited, so a derived specification has no description unless it defines
 its own.  A variant which doesn't differ for the user takes over the
 docstring of its base explicitly (`__doc__ = Base.__doc__`).
+
+**Example**
+
+A view using the most common possibilities.  The comments only explain the
+example, they are not a part of the help:
+
+    class Invoices(Specification):
+        """Issued invoices and their payments.
+
+        A paid invoice can not be changed.  Payments are matched
+        automatically by the variable symbol.
+
+        >> .warning
+        Check the bank account of the client before issuing the invoice.
+        <<
+
+        """
+        public = True
+        title = _("Invoices")
+
+        def fields(self):
+            return (
+                Field('number', _("Number"), type=pd.String()),
+                Field('state', _("State"), type=pd.String(), enumerator=InvoiceState,
+                      # The meaning of the values, which is not clear from their labels.
+                      descr=_("The state of the invoice processing:\n\n"
+                              " * Open: waits for the payment.\n"
+                              " * Closed: paid or cancelled, see `actions.cancel`.")),
+                Field('price', _("Price"), type=pd.Float(precision=2)),
+                Field('vat', _("VAT"), type=pd.Float(precision=2)),
+                Field('total', _("Total"), type=pd.Float(precision=2),
+                      computer=computer(self._total),
+                      descr=_("The amount to be paid by the client.")),
+            )
+
+        def _total(self, row, price, vat):
+            """The sum of `price` and `vat`."""  # "Computation:"
+            return (price or 0) + (vat or 0)
+
+        def _cancel(self, row):
+            """Cancels the invoice.  The client is not notified."""
+
+        def _can_cancel(self, row):
+            """Only for open invoices."""  # "Availability:"
+            return row['state'].value() == 'open'
+
+        def actions(self):
+            return (
+                Action('cancel', _("Cancel"), self._cancel, enabled=self._can_cancel),
+            )
+
+        def profiles(self):
+            return (
+                # The filter is described automatically.
+                Profile('open', _("Open"), filter=pd.EQ('state', pd.sval('open')),
+                        descr=_("Use it to check the payments expected.")),
+            )
+
+        def row_styles(self):
+            return (
+                Style(foreground='#a00000').when(
+                    pd.GT('total', pd.fval(100000.0)),
+                    descr=_("The invoice must be approved by the director.")),
+            )
+
+        def check(self, row, price, vat):
+            """VAT must not be higher than the price."""  # "Record checks"
+            if (vat or 0) > (price or 0):
+                return 'vat', _("VAT is higher than the price.")
 
 **Topics**
 
@@ -160,6 +238,10 @@ not repeated in the texts:
   by which the records are related,
 - which records a side form shows according to its binding column,
 - the source of the values taken over from another view (`CbComputer`),
+- the meaning of the labels of a field ("mandatory", "computed",
+  "encrypted" etc.), explained by their tooltips and by the page "Field
+  Labels" of the Pytis user guide,
+- the area of an encrypted field,
 - that a field is mandatory or can not be edited at all (`editable=False`)
   or only when inserting a record (`editable=pp.once`),
 - the fields a computer depends on, when it has no description (the
@@ -179,6 +261,9 @@ application help only refers to it, see the terminology below.
   titles and labels.
 - Write the purpose and meaning, not the implementation.  The user wants to
   know what a value means and where it comes from, not how the code works.
+- Write short simple sentences and structure longer texts by lists and
+  sections.  Do not repeat the same information in several places, write it
+  once and refer to it.
 - Keep the terms consistent with the terminology below and with the
   terminology of the application.  When the existing texts (labels, titles,
   messages) use different terms for the same thing, unify them.
