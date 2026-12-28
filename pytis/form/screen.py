@@ -28,6 +28,7 @@ from future.utils import python_2_unicode_compatible
 import sys
 import copy
 import ctypes
+import json
 import os
 import string
 import types
@@ -1751,9 +1752,20 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         def _uri_resource(self, context, resource):
             return resource.uri() or self._resource_base_uri + resource.filename()
 
-    def __init__(self, parent, guardian=None):
+    def __init__(self, parent, guardian=None, searchable=False):
+        """Arguments:
+
+          parent (wx.Window): Parent window.
+          guardian (Optional[KeyHandler]): Handles the keys and commands not
+            handled by the browser.
+          searchable (bool): If true, the user may search for text in the
+            displayed page (the panel displayed by the command 'find()').
+
+        """
         wx.Panel.__init__(self, parent)
         CallbackHandler.__init__(self)
+        self._searchable = searchable
+        self._find_panel = None
         self._reload = None
         self._restrict_navigation = None
         self._on_navigation = None
@@ -1776,8 +1788,21 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         wx_callback(wx.html2.EVT_WEBVIEW_LOADED, webview, self._on_loaded)
         wx_callback(wx.html2.EVT_WEBVIEW_ERROR, webview, self._on_error)
         wx_callback(wx.html2.EVT_WEBVIEW_TITLE_CHANGED, webview, self._on_title_changed)
+        # TODO NOPY2: Older wxPython doesn't support messages from scripts.  The
+        # shortcuts only work there when the web view passes the keys to wx.
+        if searchable and hasattr(webview, 'AddScriptMessageHandler'):
+            # See 'pytis-find.js'.
+            webview.AddScriptMessageHandler('pytis_find_command')
+            wx_callback(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, webview,
+                        self._on_script_message)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
         KeyHandler.__init__(self, webview)
+        if searchable:
+            # The same keys are handled in 'pytis-find.js'.
+            self.define_key('Ctrl-f', Command(self.find))
+            self.define_key('F3', Command(self.find_next))
+            self.define_key('Shift-F3', Command(self.find_next, back=True))
+            self.define_key('Escape', Command(self.close_find))
         self._resource_server = server = self.ResourceServer()
         # TODO NOPY2: Pass daemon=True as Thread constructor argument.
         thread = threading.Thread(target=server.serve_forever)
@@ -1807,6 +1832,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
 
     def _on_loaded(self, event):
         busy_cursor(False)
+        if self._searchable:
+            self._load_find_script()
         uri = event.GetURL()
         if self._unescape_anchor(uri) != uri:
             # The browser doesn't recognize an escaped anchor itself.
@@ -1998,6 +2025,95 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             kwargs = {}
         return scheme, path, kwargs
 
+    def _load_find_script(self):
+        # Make the searching available in the current page.
+        resource = lcg.ResourceProvider(dirs=pytis.util.resource_dirs()).resource('pytis-find.js')
+        if resource:
+            script = resource.get()
+            self._webview.RunScript(script.decode('utf-8') if isinstance(script, bytes)
+                                    else script)
+        if self._find_panel:
+            self._find_panel.reset()
+
+    def _on_script_message(self, event):
+        # The user pressed a key in the page.  The message may come from any
+        # displayed page, so it may only invoke the commands for searching.
+        command = {
+            'find': Command(self.find),
+            'next': Command(self.find_next),
+            'previous': Command(self.find_next, back=True),
+            'close': Command(self.close_find),
+        }.get(event.GetString())
+        if command and command.enabled:
+            # Not from within the event handler of the browser.
+            wx.CallAfter(command.invoke)
+
+    def find_text(self, text, step=0):
+        """Find given text in the current page and scroll to it.
+
+        The case and diacritics are ignored.  The found text is highlighted.
+
+        Arguments:
+          text (str): The searched text.
+          step (int): When the text is the same as in the last call, go to
+            the next match (1), to the previous match (-1) or stay at the
+            current one (0).  Ignored when the text changes.
+
+        Returns the number of the current match (from 1) and the number of all
+        matches as a tuple, (0, 0) when the text is not found.
+
+        """
+        # The JSON string (with all non-ASCII characters escaped) is a valid
+        # JavaScript string too.
+        result = self._webview.RunScript("window.pytis_find ? pytis_find.find(%s, %d) : '0/0'" %
+                                         (json.dumps(text), step))
+        if isinstance(result, tuple):
+            result = result[1]
+        try:
+            current, count = result.split('/')
+            return int(current), int(count)
+        except (AttributeError, ValueError):
+            log(OPERATIONAL, "Searching in the page failed:", result)
+            return 0, 0
+
+    @Command.define
+    def find(self):
+        """Display the panel for searching in the current page."""
+        if not self._find_panel:
+            self._find_panel = panel = FindPanel(self)
+            self.Sizer.Insert(0, panel, 0, wx.EXPAND)
+            self.Sizer.Layout()
+        self._find_panel.activate()
+
+    def _can_find(self):
+        return self._searchable
+
+    @Command.define
+    def find_next(self, back=False):
+        """Go to the next (or previous) match of the searched text."""
+        if self._find_panel:
+            self._find_panel.find(-1 if back else 1)
+        else:
+            self.find()
+
+    def _can_find_next(self, back=False):
+        return self._searchable
+
+    @Command.define
+    def close_find(self):
+        """Hide the panel for searching and move the focus to the found text."""
+        panel, self._find_panel = self._find_panel, None
+        self.Sizer.Detach(panel)
+        panel.Hide()
+        # The command may be invoked by an event of the panel.
+        wx.CallAfter(panel.Destroy)
+        self.Sizer.Layout()
+        self._webview.SetFocus()
+        self._webview.RunScript("if (window.pytis_find) { pytis_find.close() }")
+
+    def _can_close_find(self):
+        return self._find_panel is not None
+
     @Command.define
     def go_forward(self):
         """Go to the next page in browser history"""
@@ -2088,7 +2204,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         itself).
 
         """
-        return wx_toolbar(parent, (
+        commands = (
             UICommand(Command(self.go_back),
                       _("Back"),
                       _("Go back to the previous location in browser history.")),
@@ -2101,6 +2217,14 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             UICommand(Command(self.stop_loading),
                       _("Stop"),
                       _("Stop loading the document.")),
+        )
+        if self._searchable:
+            commands += (
+                UICommand(Command(self.find),
+                          _("Find in page"),
+                          _("Search for text in the displayed page.")),
+            )
+        return wx_toolbar(parent, commands + (
             UICommand(Command(self.load_uri),
                       _("Location"),
                       _("Current browser URI."),
@@ -2196,6 +2320,100 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         html = context.localize(exporter.export(context))
         self.load_html(html, base_uri=base_uri, restrict_navigation=restrict_navigation,
                        on_navigation=on_navigation, resource_provider=node.resource_provider())
+
+
+class FindPanel(wx.Panel):
+    """Panel for searching for text in the page displayed by a browser.
+
+    Displayed by the command `Browser.find()`.
+
+    """
+
+    def __init__(self, browser):
+        """Arguments:
+
+          browser (Browser): The searched browser, also the parent window.
+
+        """
+        super(FindPanel, self).__init__(browser)
+        self._browser = browser
+        self._pending = []
+        height = 32  # The same as the buttons of the toolbar.
+        self._ctrl = wx_text_ctrl(self, on_text=lambda e: self.find(),
+                                  on_key_down=self._on_key_down, length=30, height=height)
+        self._ctrl.SetHint(_("Find in page"))
+        self._status = wx.StaticText(self)
+        sizer = wx.BoxSizer()
+        sizer.Add(self._ctrl, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        for title, icon, command in (
+                (_("Find previous"), 'search-backwards', Command(browser.find_next, back=True)),
+                (_("Find next"), 'search-forward', Command(browser.find_next)),
+        ):
+            sizer.Add(wx_button(self, bitmap=get_icon(icon, type='toolbar', target=self),
+                                noborder=True, size=(height, height), tooltip=title,
+                                command=command),
+                      0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        sizer.Add(self._status, 1, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 8)
+        sizer.Add(wx_button(self, bitmap=get_icon('close', target=self), noborder=True,
+                            height=height, tooltip=_("Hide the search panel"),
+                            command=Command(browser.close_find)),
+                  0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        self.SetSizer(sizer)
+
+    def _on_key_down(self, event):
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            self.find(-1 if event.ShiftDown() else 1)
+        else:
+            self._browser.on_key_down(event)
+
+    def activate(self):
+        """Move the focus to the searched text and select it."""
+        self._ctrl.SetFocus()
+        self._ctrl.SelectAll()
+
+    def reset(self):
+        """Forget the result of searching (when another page is loaded)."""
+        self._status.SetLabel('')
+
+    def find(self, step=0):
+        """Find the entered text, see `Browser.find_text()`."""
+        # The web view may process other events (such as typing) while waiting
+        # for the result of a script.  Another script run at that time would mix
+        # up the results, so the searches are only performed one after another.
+        self._pending.append(step)
+        if len(self._pending) == 1:
+            # The keys pressed during processing another user event are thrown
+            # away (see 'wx_callback()'), so the event must be finished first.
+            wx.CallAfter(self._process_pending)
+
+    def _process_pending(self):
+        if not self:
+            # The panel was closed in the meantime.
+            return
+        try:
+            while self._pending:
+                self._find(self._pending[0])
+                del self._pending[0]
+        finally:
+            self._pending = []
+
+    def _find(self, step):
+        text = self._ctrl.GetValue()
+        current, count = self._browser.find_text(text, step)
+        if not self._ctrl:
+            # The panel was closed while waiting for the result.
+            self._pending = [step]
+            return
+        if not text.strip():
+            status = ''
+        elif count:
+            status = _("%(current)d of %(count)d", current=current, count=count)
+        else:
+            status = _("Not found")
+            if step:
+                beep()
+        self._status.SetLabel(status)
+        self.Layout()
 
 
 class mupdfProcessor(wx.lib.pdfviewer.viewer.mupdfProcessor):

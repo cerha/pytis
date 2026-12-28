@@ -24,6 +24,7 @@ from builtins import range
 import copy
 import functools
 import io
+import json
 import os
 import pytest
 import sys
@@ -436,6 +437,173 @@ class TestBrowser:
         browser._on_navigating(event)
         assert event.vetoed
         assert opened == ['help:spec/misc.Invoices#field-a']
+
+    @pytest.mark.parametrize('result, expected', (
+        ((True, '3/12'), (3, 12)),
+        ('0/0', (0, 0)),
+        ((False, ''), (0, 0)),
+        (None, (0, 0)),
+    ))
+    def test_find_text(self, result, expected):
+        import pytis.form.screen as screen
+
+        class WebView:
+            def RunScript(self, script):
+                scripts.append(script)
+                return result
+
+        scripts = []
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        # The text must not break out of the JavaScript string.
+        assert browser.find_text(u"'\u010d\"\\", 1) == expected
+        assert '.find("\'\\u010d\\"\\\\", 1)' in scripts[0]
+
+    @pytest.mark.parametrize('message, command', (
+        ('find', ('find', {})),
+        ('next', ('find_next', {})),
+        ('previous', ('find_next', {'back': True})),
+        # Not available when the panel is not displayed.
+        ('close', None),
+        ('go_back', None),
+    ))
+    def test_script_message(self, monkeypatch, message, command):
+        import pytis.form.screen as screen
+
+        class Event:
+            def GetString(self):
+                return message
+
+        invoked = []
+        monkeypatch.setattr(screen.wx, 'CallAfter', lambda function, *args: function(*args))
+        monkeypatch.setattr(screen.Browser, 'invoke_command',
+                            lambda self, c: invoked.append((c.method.__name__, c.args)))
+        # An uninitialized wx object is false, unlike a real browser.
+        cls = type('Browser', (screen.Browser,), {'__bool__': lambda self: True,
+                                                  '__nonzero__': lambda self: True})
+        browser = cls.__new__(cls)
+        browser._searchable = True
+        browser._find_panel = None
+        browser._on_script_message(Event())
+        assert invoked == ([command] if command else [])
+        # Pages of other browsers (such as web forms) can't invoke anything.
+        browser._searchable = False
+        browser._on_script_message(Event())
+        assert len(invoked) == (1 if command else 0)
+
+    def test_find_panel(self, monkeypatch):
+        import pytis.form.screen as screen
+
+        class Ctrl:
+            value = 'a'
+
+            def GetValue(self):
+                return self.value
+
+            def SetLabel(self, label):
+                labels.append(label)
+
+        class Browser:
+            running = False
+
+            def find_text(self, text, step):
+                assert not self.running
+                self.running = True
+                calls.append((text, step))
+                if text == 'a':
+                    # The user types while the web view waits for the result.
+                    panel._ctrl.value = 'ab'
+                    panel.find()
+                self.running = False
+                return (2, 5) if text == 'a' else (0, 0)
+
+        calls, labels, beeps, deferred = [], [], [], []
+        monkeypatch.setattr(screen, 'beep', lambda: beeps.append(True))
+        monkeypatch.setattr(screen.wx, 'CallAfter', deferred.append)
+        monkeypatch.setattr(screen.FindPanel, '__bool__', lambda self: True)
+        monkeypatch.setattr(screen.FindPanel, '__nonzero__', lambda self: True, raising=False)
+        monkeypatch.setattr(screen.FindPanel, 'Layout', lambda self: None)
+        panel = screen.FindPanel.__new__(screen.FindPanel)
+        panel._pending = []
+        panel._browser = Browser()
+        panel._ctrl = panel._status = Ctrl()
+        panel.find(1)
+        # The search must wait until the current event is processed.
+        assert not calls
+        deferred.pop()()
+        assert not deferred
+        assert calls == [('a', 1), ('ab', 0)]
+        assert labels == ['2 of 5', 'Not found'] and not beeps
+        panel.find(1)
+        deferred.pop()()
+        assert labels[-1] == 'Not found' and beeps
+
+    @pytest.mark.interactive
+    def test_find_script(self):
+        # Search in a real web view.
+        import wx
+        import wx.html2
+
+        def run(script):
+            result = webview.RunScript(script)
+            return result[1] if isinstance(result, tuple) else result
+
+        def find(text, step=0):
+            return run('pytis_find.find(%s, %d)' % (json.dumps(text), step))
+
+        def on_loaded(event):
+            if event.GetURL() != 'about:blank':  # The initial empty document.
+                # Python crashes on exit when run right from the event (macOS).
+                wx.CallLater(100, check)
+
+        def check():
+            try:
+                run(script)
+                results.extend((
+                    find(u'castka'), find(u'castka', 1), run('String(getSelection())'),
+                    find(u'castka', 1), find(u'\u010c\xc1STKA', -1),
+                    # Text of several elements and lines, but not of several blocks.
+                    find(u'cena celkem'), find(u'celkem druhy'),
+                    find(u"it's"), find(u'menu'), find(u'neviditelny'), find(u' '),
+                    # A match in a collapsed part expands it.
+                    find(u'skryta'), run('document.querySelector(".collapsed") ? "1" : "0"'),
+                    run('pytis_find.close(); document.activeElement.textContent'),
+                ))
+            finally:
+                wx_app.ExitMainLoop()
+
+        filename = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__)))), 'javascript', 'pytis-find.js')
+        with io.open(filename, encoding='utf-8') as f:
+            script = f.read()
+        results = []
+        wx_app = wx.App()
+        frame = wx.Frame(None)
+        webview = wx.html2.WebView.New(frame)
+        webview.Bind(wx.html2.EVT_WEBVIEW_LOADED, on_loaded)
+        frame.Show()
+        webview.SetPage(u"""<html><body>
+          <div id="menu">Menu \u010d\xe1stka</div>
+          <div id="heading"><h1>\u010c\xe1stka</h1></div>
+          <div id="content">
+            <div class="table-of-contents">\u010c\xe1stka</div>
+            <p><b>Cena</b>
+               celkem, it's \u010d\xe1stka</p><p>Druh\xfd</p>
+            <p style="display: none">Neviditeln\xfd</p>
+            <div class="collapsible-pane-widget collapsed">
+              <div class="pane-title"><a role="button" aria-expanded="false" onclick="
+                document.querySelector('.collapsed').className = '';
+                document.querySelector('.pane-content').style.display = 'block'
+                ">Podrobnosti</a></div>
+              <div class="pane-content" style="display: none"><p>Skryt\xe1</p></div>
+            </div>
+          </div></body></html>""", 'help:x')
+        timer = wx.CallLater(15000, wx_app.ExitMainLoop)
+        wx_app.MainLoop()
+        timer.Stop()
+        assert results == ['1/2', '2/2', u'\u010d\xe1stka', '1/2', '2/2',
+                           '1/1', '0/0', '1/1', '0/0', '0/0', '0/0',
+                           '1/1', '0', u'Skryt\xe1']
 
 
 class TestIndependentFrame:

@@ -31,6 +31,12 @@ Nápověda se otevírá v samostatném okně.  Vlevo je obsah, vpravo vybraná
 stránka.  Tlačítka „Zpět“ a „Vpřed“ v horní liště slouží k pohybu
 v historii prohlížených stránek.
 
+Text na zobrazené stránce najdete klávesou =Ctrl-f= nebo tlačítkem „Najít na
+stránce“.  Nad stránkou se zobrazí políčko pro hledaný text a počet nalezených
+míst.  Další místo zobrazí =Enter= nebo =F3=, předchozí =Shift-Enter= nebo
+=Shift-F3=.  Na velikosti písmen a diakritice nezáleží a prohledávají se
+i sbalené části stránky.  =Escape= hledání ukončí.
+
 >> .tip
 Nápověda k formuláři obsahuje také odkazy na formuláře, ze kterých jsou
 převzaty hodnoty číselníkových políček, a na vedlejší formuláře.  Je to

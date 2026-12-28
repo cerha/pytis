@@ -231,6 +231,7 @@ COMMAND_ICONS = (
     (Command(Browser.go_forward), 'go-forward'),
     (Command(Browser.stop_loading), 'stop'),
     (Command(Browser.reload), 'reload'),
+    (Command(Browser.find), 'search-incremental'),
     (Command(Application.run_procedure, 'configui', 'ui_settings'), 'config-ui'),
     (Command(Application.run_procedure, 'configui', 'export_settings'), 'config-export'),
     # Config menu items refer to run_procedure through 'Application' in dmp_menu()

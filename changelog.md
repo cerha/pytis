@@ -56,6 +56,11 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   offered by the toolbar and the menu "Help", as the help of the form
   displays it too.  The command `InnerForm.describe`, `UICommands.DESCRIBE`
   and its icon are removed ([`form.py`](pytis/form/form.py)).
+- The help browser can search for text in the displayed page (Ctrl-F, F3,
+  Shift-F3 and a new toolbar button).  The case and diacritics are ignored
+  and collapsed parts of the page are searched too.  Other browsers may
+  allow it by the new argument `searchable` of
+  [`Browser`](pytis/form/screen.py).
 - The help displays the admonitions `note`, `tip`, `warning`, `caution`
   and `example` of LCG structured text in colored frames with an icon (the
   styles come from LCG, see `lcg.Exporter.ADMONITIONS`).

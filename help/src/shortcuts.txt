@@ -104,3 +104,9 @@ Obsah: @TOC@
 | =Ctrl-Enter= | stisk výchozího tlačítka dialogu |
 | =Escape= | zavření dialogu |
 | =F1= | nápověda k dialogu |
+
+== Prohlížeč nápovědy ==
+
+| =Ctrl-f= | [help:pytis/using-help hledání] na stránce |
+| =F3=, =Shift-F3= | následující a předchozí nalezené místo |
+| =Escape= | ukončení hledání |
