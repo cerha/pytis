@@ -372,6 +372,14 @@ def _constraints(field, data_type=None):
     if issubclass(cls, pytis.data.Binary) and value('maxlen'):
         result.append(_("The maximal file size is %s.",
                         pytis.util.format_byte_size(value('maxlen'))))
+    if field.nested_rows():
+        minlen, maxlen = value('minlen'), value('maxlen')
+        if minlen:
+            result.append(_.ngettext("At least %d row is required.",
+                                     "At least %d rows are required.", minlen))
+        if maxlen:
+            result.append(_.ngettext("At most %d row is allowed.",
+                                     "At most %d rows are allowed.", maxlen))
     if issubclass(cls, pytis.data.String):
         minlen, maxlen = value('minlen'), value('maxlen')
         if minlen and minlen == maxlen:
@@ -872,7 +880,8 @@ class Descriptions(object):
         constraints of the value given by its data type (the length of a text,
         the range and the decimal places of a number, a unique value) when the
         user enters it, the encryption area, the variants of the style, the
-        values of a fixed enumeration, the related views: the codebook and the
+        values of a fixed enumeration, the nested rows (their view or
+        columns and limited number), the related views: the codebook and the
         links of the field).  Each computer description forms a paragraph
         starting with a label of the property it describes ("Source" for a
         'CbComputer', as the value is not computed, but taken from the codebook).
@@ -995,6 +1004,26 @@ class Descriptions(object):
             return lcg.join(sentences + [self._text(text, spec_name, inline=True)
                                          for text in texts]) if sentences or texts else None
 
+        def nested_rows():
+            # Return the label and the description of the rows edited within the record.
+            nested = field.nested_rows()
+            if nested is None:
+                return '', None
+            if nested.name():
+                return _("Rows:"), Sentence(_("Records of the view %s."),
+                                            self._link(nested.name(), spec_name))
+            # The rows belong to no view, so there is no other place where
+            # their columns are described.  Only their descriptions are
+            # displayed, as the generated details refer to other nested fields.
+            fields = {f.id(): f for f in nested.fields()}
+            columns = [fields[x] for x in nested.columns() or
+                       [f.id() for f in nested.fields() if f.label() != f.id()]]
+            return _("Columns:"), lcg.ul([
+                (lcg.strong(f.column_label() or f.label() or f.id()),) +
+                ((': ', self._text(f.descr(), spec_name, inline=True)) if f.descr() else ())
+                for f in columns
+            ])
+
         def encryption():
             name = field.crypto_name()
             if not name:
@@ -1032,6 +1061,7 @@ class Descriptions(object):
                 )),
                 (_("Visibility:"), descr(field.visible())),
                 (_("Encryption:"), encryption()),
+                nested_rows(),
                 (_("Selection restriction:"), validity(), descr(field.runtime_filter()),
                  descr(field.runtime_arguments())),
                 (_("Check:"), descr(field.check())),

@@ -627,6 +627,48 @@ class TestReferences(object):
             pytis.extensions.mime_type_constraint('application/pdf', 'text/xml'),
         ))) == 'Constraints: Allowed file types: application/pdf, text/xml.'
 
+    def test_nested_rows(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.descriptions import Descriptions, source_text
+
+        def text(nested_rows, **kwargs):
+            field = pp.Field('items', 'Items', nested_rows=nested_rows, **kwargs)
+            return source_text(Descriptions().field(field, 'misc.Invoices')[1], 'en')
+
+        view = pp.NestedRows(name='misc.InvoiceItems', binding_column='invoice')
+        assert text(view) == '*Rows:* Records of the view `misc.InvoiceItems`.'
+        assert text(view, minlen=1, maxlen=5) == (
+            '*Rows:* Records of the view `misc.InvoiceItems`.\n\n'
+            '*Constraints:* At least 1 row is required. At most 5 rows are allowed.'
+        )
+        fields = (
+            pp.Field('id', type=pd.Integer()),
+            pp.Field('price', 'Unit price', column_label='Price', type=pd.Float(),
+                     descr='The price on the `date`.'),
+            pp.Field('note', 'Note'),
+            # The details of the nested fields are not displayed.
+            pp.Field('total', 'Total', type=pd.Float(), editable=False, computer=pp.computer(
+                lambda r, price: price)),
+        )
+        assert text(pp.NestedRows(fields=fields)) == (
+            '*Columns:*\n\n'
+            '  * *Price*: The price on the `date`.\n'
+            '  * *Note*\n'
+            '  * *Total*'
+        )
+        assert text(pp.NestedRows(fields=fields, columns=('note', 'price')), minlen=2) == (
+            '*Columns:*\n\n'
+            '  * *Note*\n'
+            '  * *Price*: The price on the `date`.\n\n'
+            '*Constraints:* At least 2 rows are required.'
+        )
+        # The number of rows doesn't concern a field which can't be edited.
+        assert text(view, minlen=1, editable=False) == (
+            '*Availability:* The value can not be changed.\n\n'
+            '*Rows:* Records of the view `misc.InvoiceItems`.'
+        )
+
     def test_email_constraints(self):
         pp = pytest.importorskip('pytis.presentation')
         import pytis.extensions

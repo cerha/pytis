@@ -234,7 +234,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   described functions of `constraints` of the data type, the maximal size
   and the allowed types and extensions of files, the default value,
   `nocopy` and the validity condition of its codebook (described by
-  `help()` or automatically when simple), see
+  `help()` or automatically when simple) and the rows edited within the
+  record (`nested_rows`), see
   [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - `help()` describes also conditions (`pytis.data.Operator`), such as the
   validity condition of a codebook field, and accepts the described object

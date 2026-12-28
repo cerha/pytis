@@ -140,6 +140,9 @@ not repeated in the texts:
   (the length of a text, the range and the decimal places of a number,
   a value unique in the whole view), the characters allowed by `filter`
   and the case conversion by `post_process`,
+- the view of the rows edited within the record (`nested_rows`) or their
+  columns with `descr` when they belong to no view, and the lowest and
+  highest number of the rows,
 - the maximal size of a file, the files offered for selection
   (`filename_extensions`) and the file types allowed by
   `pytis.extensions.mime_type_constraint()`,
