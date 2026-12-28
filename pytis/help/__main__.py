@@ -34,7 +34,7 @@ import pytis.form
 import pytis.util
 
 from .help import CompleteHelpGenerator
-from .review import diff_html, help_texts
+from .review import coverage_report, described_items, diff_html, help_texts
 from .static import export_html
 
 if sys.version_info[0] > 2:
@@ -194,6 +194,29 @@ def dump(args):
                        lang=args.lang)
     with io.open(args.file, 'w', encoding='utf-8') as f:
         f.write(type('')(json.dumps(texts, ensure_ascii=False, indent=1)))
+    return 0
+
+
+@cli.command("Report the parts of the application without a description.", (
+    cli.arg('--spec', action='append', dest='spec_names', metavar='NAME',
+            help="Check only given specification (may be repeated)"),
+    cli.arg('--topic', action='append', dest='topic_names', metavar='NAME',
+            help="Check only the views of given topic (may be repeated)"),
+    cli.arg('--list', action='store_true', dest='details',
+            help="List the particular fields, actions etc. without a description"),
+))
+def coverage(args):
+    """Print the numbers of the views, fields, actions etc. without a description.
+
+    Only the descriptions written by the author count, not the details
+    generated from the specification.  No database access is needed.  See
+    `pytis.help.review.described_items()` for the considered parts.
+
+    """
+    for line in coverage_report(described_items(spec_names=args.spec_names,
+                                                topic_names=args.topic_names),
+                                details=args.details):
+        print(line)
     return 0
 
 

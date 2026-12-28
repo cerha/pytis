@@ -424,6 +424,65 @@ class TestReferences(object):
              '\n  * `misc.Invoices the _invoices_`\n'),
         ]
 
+    def test_described_items(self, references, monkeypatch):
+        pp = pytest.importorskip('pytis.presentation')
+        import pytis.help.review
+        spec = pp.ViewSpec(
+            'Orders',
+            (pp.Field('id'),
+             pp.Field('date', 'Date', descr='Date of the order.'),
+             # The generated details are not considered a description.
+             pp.Field('customer', 'Customer', codebook='misc.Customers'),
+             pp.Field('note', column_label='Note')),
+            help='The orders.',
+            actions=(pp.ActionGroup(
+                'Send',
+                pp.Action('mail', 'Mail', lambda r: None, descr='Sends the order.'),
+                pp.Action('print', 'Print', lambda r: None),
+            ),),
+            bindings=(pp.Binding('items', 'Items', 'misc.InvoiceItems', 'invoice'),),
+        )
+        get = pytis.config.resolver.get
+        monkeypatch.setattr(pytis.config.resolver, 'get', lambda name, method: (
+            spec if name == 'misc.Orders' else get(name, method)))
+        items = pytis.help.review.described_items(
+            spec_names=['misc.Orders', 'misc.Customers', 'misc.Orders', 'misc.Unknown'])
+        assert items == [
+            ('misc.Orders', 'view', None, True),
+            ('misc.Orders', 'field', 'date', True),
+            ('misc.Orders', 'field', 'customer', False),
+            ('misc.Orders', 'field', 'note', False),
+            ('misc.Orders', 'action', 'mail', True),
+            ('misc.Orders', 'action', 'print', False),
+            ('misc.Orders', 'binding', 'items', False),
+            ('misc.Customers', 'view', None, False),
+            ('misc.Customers', 'field', 'name', False),
+        ]
+        report = [
+            '              total  missing  covered',
+            'view              2        1      50%',
+            'field             4        3      25%',
+            'action            2        1      50%',
+            'binding           1        1       0%',
+            '',
+            '     4  misc.Orders',
+            '     2  misc.Customers',
+        ]
+        assert pytis.help.review.coverage_report(items) == report
+        assert pytis.help.review.coverage_report(items, details=True) == report[:7] + [
+            '        field customer',
+            '        field note',
+            '        action print',
+            '        binding items',
+            '     2  misc.Customers',
+            '        view',
+            '        field name',
+        ]
+        assert pytis.help.review.coverage_report(items[:2])[1:] == [
+            'view              1        0     100%',
+            'field             1        0     100%',
+        ]
+
     def test_source_text(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')

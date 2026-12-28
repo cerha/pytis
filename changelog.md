@@ -94,6 +94,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   database access, `diff` writes an HTML table of the texts changed
   between two dumps (such as of two commits of the application) with the
   changes marked by color ([`review.py`](pytis/help/review.py)).
+- The new command `coverage` of `python -m pytis.help` reports the views,
+  fields, profiles, actions and side forms without a description.
 - Rewritten Pytis user guide ([`help/src`](help/src)) covering all general
   functions of the user interface, with corrected keyboard shortcuts and
   without the removed inline editing and print preview.  The screenshots are

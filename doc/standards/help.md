@@ -285,6 +285,7 @@ requires Python 3.
     python -m pytis.help --config=config.py html DIRECTORY [--all] [--lang LANG]
     python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
     python -m pytis.help --config=config.py diff OLD NEW OUTPUT [--lang LANG]
+    python -m pytis.help --config=config.py coverage [--spec NAME] [--topic NAME] [--list]
 
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications, `--topic` only
@@ -316,6 +317,14 @@ requires Python 3.
   two dumps, the original and the new text side by side with the changes
   marked by color.  The same change of a text in several specifications
   (typically inherited from a common base class) forms one row.
+- `coverage` prints how many views, fields, profiles, actions and side
+  forms have no description, in total and by the view, starting by the
+  views with the most missing descriptions.  `--list` prints also the
+  particular parts.  Only the descriptions written by the author count,
+  not the generated details, and fields without a label are left out.  It
+  needs no database, as `dump`.  A missing description is not necessarily
+  a mistake, many fields are clear from their label and the generated
+  details.
 
 `dump` and `diff` are the recommended way of reviewing the help texts
 written or completed by AI.  The texts are spread over many

@@ -22,6 +22,9 @@ views, the descriptions of fields, actions etc. and the topics) are dumped by
 `help_texts()` for two versions of the application (such as two commits of
 its repository) and the dumps are compared by `diff_html()`.
 
+The parts of the application without a description are found by
+`described_items()` and summarized by `coverage_report()`.
+
 """
 
 from __future__ import unicode_literals
@@ -43,13 +46,36 @@ from .help import HelpTopics, application_help_dir, related_spec_names
 _ = translations('pytis-data')
 
 
+def _view_spec(spec_name):
+    # Return the view specification or None if not available.
+    try:
+        return pytis.config.resolver.get(spec_name, 'view_spec')
+    except Exception as e:
+        # Any error of an application specification must not stop the processing.
+        log(OPERATIONAL, "Specification %s not available:" % spec_name, e)
+        return None
+
+
+def _spec_names(topics, spec_names, topic_names):
+    # Return the names of the specifications selected by the arguments (see
+    # 'help_texts()') without duplicates.
+    if spec_names is None and topic_names is None:
+        result = [spec._spec_name() for name, spec in pytis.config.resolver.walk()
+                  if spec.public]
+    else:
+        result = list(spec_names or ())
+        for name in topic_names or ():
+            for spec_name in topics.spec_names(name):
+                result.append(spec_name)
+                result.extend(related_spec_names(spec_name))
+    seen = set()
+    return [name for name in result if not (name in seen or seen.add(name))]
+
+
 def _spec_texts(spec_name, lang, localize):
     # Return the help texts of given specification as a list of dumped items.
-    try:
-        view_spec = pytis.config.resolver.get(spec_name, 'view_spec')
-    except Exception as e:
-        # Any error of an application specification must not stop the dump.
-        log(OPERATIONAL, "Specification %s not available:" % spec_name, e)
+    view_spec = _view_spec(spec_name)
+    if view_spec is None:
         return []
 
     descriptions = Descriptions()
@@ -127,10 +153,9 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
         lang = pytis.util.environment_language()
     localize = lcg.Localizer(lang, translation_path=pytis.util.translation_path()).localize
     topics = HelpTopics(application_help_dir())
+    selected = _spec_names(topics, spec_names, topic_names)
     if spec_names is None and topic_names is None:
         topic_names = topics.names()
-        spec_names = [spec._spec_name() for name, spec in pytis.config.resolver.walk()
-                      if spec.public]
         result = [dict(source='help/index.txt', kind='topic', id=None, title=None,
                        text=topics.text())] if topics.text() is not None else []
         result.append(dict(source='Application', kind='styles', id=None, title=None,
@@ -138,18 +163,84 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
                                [Descriptions().styles(_application_styles())]), lang)))
     else:
         topic_names = topic_names or ()
-        spec_names = list(spec_names or ())
-        for name in topic_names:
-            for spec_name in topics.spec_names(name):
-                spec_names.append(spec_name)
-                spec_names.extend(related_spec_names(spec_name))
         result = []
     result.extend(dict(source='help/%s.txt' % name, kind='topic', id=None,
                        title=topics.title(name), text=topics.text(name))
                   for name in topic_names)
-    for i, spec_name in enumerate(spec_names):
-        if spec_name not in spec_names[:i]:
-            result.extend(_spec_texts(spec_name, lang, localize))
+    for spec_name in selected:
+        result.extend(_spec_texts(spec_name, lang, localize))
+    return result
+
+
+def described_items(spec_names=None, topic_names=None):
+    """Return the parts of the views which should be described by their author.
+
+    The items are the views, their fields, profiles, actions and side forms.
+    The fields without a label are left out, as they are mostly technical and
+    not displayed to the user.  No database access is needed.
+
+    Arguments:
+      spec_names, topic_names: Limit the views as in `help_texts()`.
+
+    Returns a list of tuples (source, kind, id, described), where 'source' is
+    the name of the specification, 'kind' is 'view', 'field', 'profile',
+    'action' or 'binding', 'id' is the identifier of the part (None for a
+    view) and 'described' is true when it has a description written by the
+    author.  The details generated from the specification are not considered a
+    description.
+
+    """
+    result = []
+    for name in _spec_names(HelpTopics(application_help_dir()), spec_names, topic_names):
+        view_spec = _view_spec(name)
+        if view_spec is None:
+            continue
+        # The label of a field defaults to its identifier.
+        fields = [f for f in view_spec.fields()
+                  if any(label and label != f.id() for label in (f.label(), f.column_label()))]
+        result.append((name, 'view', None, bool(view_spec.help())))
+        for kind, items in (
+                ('field', fields),
+                ('profile', view_spec.profiles().unnest()),
+                ('action', view_spec.actions(unnest=True)),
+                ('binding', view_spec.bindings()),
+        ):
+            result.extend((name, kind, x.id(), bool(x.descr())) for x in items)
+    return result
+
+
+def coverage_report(items, details=False):
+    """Return a report of the missing descriptions as a list of lines.
+
+    The report contains the numbers of the parts without a description by
+    their kind and by the view, starting by the views with the most of them.
+
+    Arguments:
+      items: The result of `described_items()`.
+      details (bool): If true, list also the particular parts without a
+        description.
+
+    """
+    result = ['%-10s %8s %8s %8s' % ('', 'total', 'missing', 'covered')]
+    for kind in ('view', 'field', 'profile', 'action', 'binding'):
+        described = [x[3] for x in items if x[1] == kind]
+        if described:
+            result.append('%-10s %8d %8d %7d%%' % (
+                kind, len(described), described.count(False),
+                100 * described.count(True) // len(described),
+            ))
+    missing = {}
+    for source, kind, identifier, described in items:
+        if not described:
+            missing.setdefault(source, []).append((kind, identifier))
+    if missing:
+        result.append('')
+    for source in sorted(missing, key=lambda source: (-len(missing[source]), source)):
+        result.append('%6d  %s' % (len(missing[source]), source))
+        if details:
+            result.extend('        ' + (kind if identifier is None else
+                                        '%s %s' % (kind, identifier))
+                          for kind, identifier in missing[source])
     return result
 
 
