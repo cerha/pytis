@@ -641,6 +641,27 @@ class TestReferences(object):
             '  * The value is selected from the view `misc.Customers`.',
         )
 
+    def test_index_items(self, references, tmp_path):
+        from pytis.help.search import index_items
+        (tmp_path / 'topic.txt').write_text(u'= Topic =\n\nSee *the* `misc.Invoices`.')
+        guide = lcg.ContentNode('help:pytis', title='Guide', content=lcg.p("Guide text."))
+        spec_names = ('misc.Invoices', 'misc.InvoiceItems', 'misc.Unknown')
+        items = index_items(spec_names, help.HelpTopics(str(tmp_path)), guide, lang='en')
+        assert items[:2] == [
+            dict(kind='topic', uri='help:topic/topic', title='Topic',
+                 text='See the Invoices.'),
+            dict(kind='guide', uri='help:pytis', title='Guide', text='Guide text.'),
+        ]
+        found = dict(((x['kind'], x['id'], x['specs'][0]), x['title']) for x in items[2:])
+        assert found[('view', None, 'misc.Invoices')] == 'Invoices'
+        assert found[('field', 'price', 'misc.InvoiceItems')] == 'Price'
+        assert found[('action', 'pay', 'misc.Invoices')] == 'Pay invoice'
+        assert found[('profile', 'unpaid', 'misc.Invoices')] == 'Unpaid'
+        assert found[('binding', 'items', 'misc.Invoices')] == 'Invoice items'
+        # Items inherited by more views are present once.
+        items = index_items(['misc.Customers', 'misc.Customers'], help.HelpTopics(None), guide)
+        assert [x['specs'] for x in items if x['kind'] == 'field'] == [['misc.Customers'] * 2]
+
     def test_references(self, references):
         references.lcg_text('`date` and `unknown`', 'misc.Invoices')
         assert [(spec_name, r.source, r.error) for spec_name, r in references.references()] == [
@@ -1557,6 +1578,139 @@ class TestReferences(object):
         assert formatted_text('[http://www.example.com Link] text.') == ('Link text.', False)
         assert formatted_text(text, 'misc.Invoices', width=40, max_lines=3) == (
             'The “Date” of payment.\n\nTip: Pay in time. …', False)
+
+
+class TestSearch(object):
+
+    ITEMS = [
+        dict(kind='topic', uri='help:topic/invoicing', title='Invoicing',
+             text='How to create an invoice for a customer.'),
+        dict(kind='view', id=None, title='Invoices', text='', specs=['Invoices']),
+        dict(kind='view', id=None, title='Orders', text='', specs=['Orders']),
+        dict(kind='view', id=None, title='Secret', text='', specs=['Secret']),
+        dict(kind='field', id='date', title='Date', text='When it happened.',
+             specs=['Orders', 'Invoices', 'Secret']),
+        dict(kind='field', id='code', title='K\xf3d', text='The code of the p\u0159\xedjemce.',
+             specs=['Secret']),
+        dict(kind='action', id='pay', title='Pay invoice', text='', specs=['Invoices']),
+    ]
+
+    def _search(self, query, denied=('Secret',), **kwargs):
+        from pytis.help.search import HelpIndex
+        return HelpIndex(self.ITEMS).search(query, lambda name: name not in denied, **kwargs)
+
+    def test_fold(self):
+        from pytis.help.search import fold
+        assert fold('P\u0159\xedli\u0161\n \u017dLU\u0164OU\u010cK\xdd ') == 'prilis zlutoucky'
+
+    @pytest.mark.parametrize('query, titles', (
+        # The pages precede the parts of the views, the titles precede the texts.
+        ('INVOIC', ['Invoicing', 'Invoices', 'Pay invoice']),
+        ('invoice', ['Invoices', 'Pay invoice', 'Invoicing']),
+        ('invoice customer', ['Invoicing']),
+        ('date', ['Date']),
+        ('invoices', ['Invoices']),
+        # The title of the field and the title of its view.
+        ('date order', ['Date']),
+        ('kod', []),
+        ('unknown', []),
+        ('', []),
+    ))
+    def test_search(self, query, titles):
+        assert [r.title for r in self._search(query)] == titles
+
+    def test_search_views(self):
+        result, = self._search('date')
+        assert result.specs == [('Orders', 'Orders'), ('Invoices', 'Invoices')]
+        assert not result.more
+        assert result.uri() == 'help:spec/Orders#field-date'
+        assert result.uri('Invoices') == 'help:spec/Invoices#field-date'
+        result, = self._search('date', preferred=('Invoices',))
+        assert result.uri() == 'help:spec/Invoices#field-date'
+        result, = self._search('date order')
+        assert result.specs == [('Orders', 'Orders')]
+        assert self._search('invoicing')[0].uri() == 'help:topic/invoicing'
+
+    def test_search_limit(self):
+        # The access rights are not checked more than necessary.
+        from pytis.help.search import HelpIndex
+        checked = []
+        items = [dict(kind='field', id='f%d' % i, title='Field %d' % i, text='',
+                      specs=['A%d' % i]) for i in range(9)]
+        results = HelpIndex(items).search('field', lambda name: checked.append(name) or True,
+                                          limit=3)
+        assert [r.title for r in results] == ['Field 0', 'Field 1', 'Field 2']
+        assert checked == ['A0', 'A1', 'A2']
+
+    def test_excerpt(self):
+        result, = self._search('prijemce', denied=())
+        assert result.excerpt() == [('The code of the ', False), ('p\u0159\xedjemce', True),
+                                    ('.', False)]
+        text = 'word ' * 100 + 'needle ' + 'word ' * 100
+        from pytis.help.search import HelpResult
+        parts = HelpResult(dict(kind='topic', uri='x', title='', text=text), ['needle']).excerpt(60)
+        assert parts[0] == ('\u2026 ', False) and parts[-1] == (' \u2026', False)
+        assert ('needle', True) in parts
+        assert len(''.join(x for x, found in parts)) <= 65
+
+    def test_load(self, tmp_path, monkeypatch):
+        from pytis.help import search
+        source = tmp_path / 'source.py'
+        source.write_text('a')
+        directory = tmp_path / 'help'
+        monkeypatch.setattr(search, '_sources', lambda: [str(source)])
+        assert search.HelpIndex.load(None) is None
+        assert search.HelpIndex.load(str(directory), lang='en') is None
+        search.HelpIndex(self.ITEMS).save(str(directory), lang='en')
+        index = search.HelpIndex.load(str(directory), lang='en')
+        assert [r.title for r in index.search('pay', lambda name: True)] == ['Pay invoice']
+        assert search.HelpIndex.load(str(directory), lang='cs') is None
+        # The index is not used after a change of the application or the topics.
+        source.write_text('b')
+        assert search.HelpIndex.load(str(directory), lang='en') is None
+        search.HelpIndex(self.ITEMS).save(str(directory), lang='en')
+        (directory / 'topic.txt').write_text('= Topic =')
+        assert search.HelpIndex.load(str(directory), lang='en') is None
+
+    def test_sources(self):
+        import pytis
+        from pytis.help import search
+        directory = os.path.dirname(os.path.abspath(pytis.__file__))
+        names = [os.path.relpath(name, directory).replace(os.sep, '/')
+                 for name in search._sources()]
+        assert 'help/search.py' in names
+        assert 'presentation/spec.py' in names
+        # Changes of the user interface and tests don't invalidate the index.
+        assert not [name for name in names if name.startswith('form/')]
+        assert 'help/test.py' not in names
+        assert 'demo/test_app.py' not in names
+
+    def test_results_page(self, monkeypatch):
+        from pytis.help.search import HelpIndex
+        node_cls = help.HelpGenerator.ContentNode
+        generator = help.HelpGenerator.__new__(help.HelpGenerator)
+        generator._search_index = HelpIndex(self.ITEMS)
+        generator._resource_provider = None
+        generator._root_node = root = node_cls('help:', title='', content=lcg.Content())
+        monkeypatch.setattr(generator, '_has_access', lambda name: name != 'Secret')
+        uri = generator.search_uri('d\xe1te #2')
+        assert uri == 'help:search?q=d%C3%A1te%20%202'
+        assert generator.search_available()
+
+        def html(query):
+            node = generator.help_page(generator.search_uri(query))
+            assert node.root() is root and not root.children()
+            exporter = lcg.HtmlExporter()
+            context = exporter.context(node, 'en')
+            return context.localize(node.content().export(context))
+        page = html('d\xe1te')
+        assert 'Results for \u201cd\xe1te\u201d: 1' in page
+        assert '<h2><a href="help:spec/Orders#field-date">Date</a></h2>' in page, page
+        assert '<a href="help:spec/Invoices#field-date">Invoices</a>' in page
+        assert 'Nothing found for \u201c&lt;x&gt;\u201d' in html('<x>')
+        generator._search_index = False
+        assert not generator.search_available()
+        assert 'not available' in html('date')
 
 
 def test_diff_html():

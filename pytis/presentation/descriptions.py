@@ -635,6 +635,22 @@ def field_type_label(field, data_type=None):
     return {name: label for name, label, explanation in _VALUE_KINDS}.get(kind)
 
 
+def field_label(field):
+    """Return the label identifying a field in the help.
+
+    It is the column label followed by the label (if different) in
+    parentheses, as the user may know the field from both the table and the
+    form.
+
+    """
+    label = field.column_label()
+    if not label:
+        label = field.label() or field.id()
+    elif field.label() and field.label() != label:
+        label += ' (' + field.label() + ')'
+    return label
+
+
 def _insert_only(field):
     # Return true if the field can only be edited when inserting a record.
     editable = field.editable()
@@ -1351,7 +1367,7 @@ def source_text(content, lang=None):
                         content, lang or pytis.util.environment_language())
 
 
-def formatted_text(content, width=60, max_lines=None):
+def formatted_text(content, width=60, max_lines=None, lang=None):
     """Return help content formatted as plain text for display outside the help.
 
     Paragraphs, lists and semantic blocks (tips, warnings etc.) are preserved
@@ -1366,6 +1382,8 @@ def formatted_text(content, width=60, max_lines=None):
       width (int): Maximal line width in characters.
       max_lines (Optional[int]): The text is shortened to given number of
         lines when longer (the last line ends with an ellipsis).
+      lang (Optional[str]): Language of the translatable texts, the current
+        environment language by default.
 
     Returns a pair (text, complete), where 'complete' is false when the
     returned text doesn't represent the content fully: it was shortened or it
@@ -1374,7 +1392,7 @@ def formatted_text(content, width=60, max_lines=None):
 
     """
     exporter = _PlainTextExporter(translations=pytis.util.translation_path())
-    exported = _export_text(exporter, content, pytis.util.environment_language())
+    exported = _export_text(exporter, content, lang or pytis.util.environment_language())
     complete = exporter.complete
     lines = []
     for line in exported.split('\n'):

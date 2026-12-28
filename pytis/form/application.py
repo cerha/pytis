@@ -1247,10 +1247,14 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         if not browser:
             # The help may be opened from a modal form or dialog.
             frame = wx_independent_frame()
-            self._help_browser = browser = Browser(frame, searchable=True)
-            # The toolbar of a frame is placed by the frame itself (see wx_toolbar()).
-            browser.toolbar(frame)
+            from pytis.help import help_generator
+            generator = help_generator()
+            self._help_browser = browser = Browser(
+                frame, searchable=True,
+                search_uri=generator.search_uri if generator.search_available() else None,
+            )
             sizer = wx.BoxSizer(wx.VERTICAL)
+            sizer.Add(browser.toolbar(frame), proportion=0, flag=wx.EXPAND)
             sizer.Add(browser, proportion=1, flag=wx.EXPAND)
             frame.SetSizer(sizer)
             # The default size shows the whole navigation menu and the help

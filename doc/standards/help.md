@@ -293,6 +293,7 @@ requires Python 3.
     python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
     python -m pytis.help --config=config.py diff OLD NEW OUTPUT [--lang LANG]
     python -m pytis.help --config=config.py coverage [--spec NAME] [--topic NAME] [--list]
+    python -m pytis.help --config=config.py index [--lang LANG]
 
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications, `--topic` only
@@ -332,6 +333,13 @@ requires Python 3.
   needs no database, as `dump`.  A missing description is not necessarily
   a mistake, many fields are clear from their label and the generated
   details.
+- `index` creates the index for searching in the help
+  (`help/search-index.LANG.json`, not to be added to the repository).  The
+  help browser only offers the searching when the index corresponds to the
+  current sources of the application and Pytis (except for tests and the
+  user interface in `pytis/form`), so the command belongs to their
+  deployment.  The language must be the one in which the application
+  runs, `--lang` overrides the language of the environment.
 
 `dump` and `diff` are the recommended way of reviewing the help texts
 written or completed by AI.  The texts are spread over many

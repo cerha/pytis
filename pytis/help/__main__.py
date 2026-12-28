@@ -33,8 +33,9 @@ import pytis
 import pytis.form
 import pytis.util
 
-from .help import CompleteHelpGenerator
+from .help import CompleteHelpGenerator, HelpTopics, application_help_dir
 from .review import coverage_report, described_items, diff_html, help_texts
+from .search import HelpIndex, index_items
 from .static import export_html
 
 if sys.version_info[0] > 2:
@@ -170,6 +171,29 @@ def html(args):
         print("%s: Page not found: %s" % (source, uri), file=sys.stderr)
     return max(1 if missing else 0,
                report_data_object_errors(generator) if generator else 0)
+
+
+@cli.command("Create the index for searching in the help.", (
+    cli.arg('--lang', help="Language of the index (the environment language by default)"),
+))
+def index(args):
+    """Create the index used by the help browser for searching in the help.
+
+    The index is saved to the application help directory (the directory 'help'
+    next to the configuration file).  It must be created again after each
+    change of the application or Pytis (typically during the deployment),
+    as the searching is not offered without an up to date index.
+
+    """
+    directory = application_help_dir()
+    with application():
+        spec_names = [spec._spec_name() for name, spec in pytis.config.resolver.walk()
+                      if spec.public]
+        items = index_items(spec_names, HelpTopics(directory),
+                            CompleteHelpGenerator().help_page('help:pytis'), lang=args.lang)
+        filename = HelpIndex(items).save(directory, lang=args.lang)
+    print("%s: %d items" % (filename, len(items)))
+    return 0
 
 
 @cli.command("Dump the help texts to a JSON file.", (

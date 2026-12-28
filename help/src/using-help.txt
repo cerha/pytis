@@ -37,6 +37,12 @@ míst.  Další místo zobrazí =Enter= nebo =F3=, předchozí =Shift-Enter= neb
 =Shift-F3=.  Na velikosti písmen a diakritice nezáleží a prohledávají se
 i sbalené části stránky.  =Escape= hledání ukončí.
 
+V celé nápovědě hledá políčko „Hledat v nápovědě“ vpravo v horní liště
+(=Ctrl-Shift-f=).  Najde formuláře, jejich políčka, profily, akce a vedlejší
+formuláře i stránky této příručky, které obsahují všechna zadaná slova.
+Zpřesnit hledání můžete slovem z názvu formuláře, například „datum faktury“.
+Políčko se zobrazí, jen když správce aplikace hledání připravil.
+
 >> .tip
 Nápověda k formuláři obsahuje také odkazy na formuláře, ze kterých jsou
 převzaty hodnoty číselníkových políček, a na vedlejší formuláře.  Je to

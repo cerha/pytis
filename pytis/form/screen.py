@@ -1622,6 +1622,24 @@ class LocationBar(wx.TextCtrl):
         self._command.handler.load_uri(self.GetValue())
 
 
+class SearchBar(wx.TextCtrl):
+    """Toolbar control for entering the text to search in all pages of a browser."""
+
+    def __init__(self, parent, command, size=None):
+        self._command = command
+        wx.TextCtrl.__init__(self, parent, -1, size=size or wx.DefaultSize,
+                             style=wx.TE_PROCESS_ENTER, name='search-bar')
+        self.SetHint(_("Search in help"))
+        wx_callback(wx.EVT_TEXT_ENTER, self, self._on_enter)
+        wx_callback(wx.EVT_KEY_DOWN, self, command.handler.on_key_down)
+        command.handler.set_search_bar(self)
+
+    def _on_enter(self, event):
+        text = self.GetValue().strip()
+        if text:
+            self._command.handler.search(text)
+
+
 @pytis.api.implements(pytis.api.Browser)
 class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.APIImplementation):
     """Web Browser widget.
@@ -1752,7 +1770,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         def _uri_resource(self, context, resource):
             return resource.uri() or self._resource_base_uri + resource.filename()
 
-    def __init__(self, parent, guardian=None, searchable=False):
+    def __init__(self, parent, guardian=None, searchable=False, search_uri=None):
         """Arguments:
 
           parent (wx.Window): Parent window.
@@ -1760,11 +1778,16 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             handled by the browser.
           searchable (bool): If true, the user may search for text in the
             displayed page (the panel displayed by the command 'find()').
+          search_uri (Optional[Callable[[str], str]]): Function returning the
+            URI of the page with the results of searching for given text in all
+            pages.  The toolbar contains a field for searching when given.
 
         """
         wx.Panel.__init__(self, parent)
         CallbackHandler.__init__(self)
         self._searchable = searchable
+        self._search_uri = search_uri
+        self._search_bar = None
         self._find_panel = None
         self._reload = None
         self._restrict_navigation = None
@@ -1803,6 +1826,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             self.define_key('F3', Command(self.find_next))
             self.define_key('Shift-F3', Command(self.find_next, back=True))
             self.define_key('Escape', Command(self.close_find))
+            self.define_key('Ctrl-Shift-f', Command(self.focus_search))
         self._resource_server = server = self.ResourceServer()
         # TODO NOPY2: Pass daemon=True as Thread constructor argument.
         thread = threading.Thread(target=server.serve_forever)
@@ -1953,7 +1977,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             return restrict(uri)
         return uri.startswith(restrict)
 
-    def _help_handler(self, uri, path):
+    def _help_handler(self, uri, path, **kwargs):
         from pytis.help import help_page, HelpExporter
         # The navigation policy belongs to the document it was set for, so the
         # help document gets the default one (no restriction, no hook).  Keeping
@@ -2043,6 +2067,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             'next': Command(self.find_next),
             'previous': Command(self.find_next, back=True),
             'close': Command(self.close_find),
+            'search': Command(self.focus_search),
         }.get(event.GetString())
         if command and command.enabled:
             # Not from within the event handler of the browser.
@@ -2113,6 +2138,28 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
 
     def _can_close_find(self):
         return self._find_panel is not None
+
+    @Command.define
+    def search(self, text):
+        """Display the results of searching for given text in all pages."""
+        self.load_uri(self._search_uri(text))
+        self._webview.SetFocus()
+
+    def _can_search(self, text=None):
+        return self._search_uri is not None
+
+    @Command.define
+    def focus_search(self):
+        """Move the focus to the toolbar field for searching in all pages."""
+        self._search_bar.SetFocus()
+        self._search_bar.SelectAll()
+
+    def _can_focus_search(self):
+        return bool(self._search_bar)
+
+    def set_search_bar(self, search_bar):
+        """Set the toolbar field focused by the command 'focus_search()'."""
+        self._search_bar = search_bar
 
     @Command.define
     def go_forward(self):
@@ -2196,12 +2243,13 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                           on_navigation=on_navigation)
 
     def toolbar(self, parent):
-        """Create browser toolbar and return it as a `wx.ToolBar` instance.
+        """Create browser toolbar and return it as a `wx.Panel` instance.
 
         The toolbar is not part of the browser pane.  If a toolbar is desired,
         it must be created separately using this method and added to the user
         interface together with the main browser pane (the `Browser` instance
-        itself).
+        itself).  The location field takes all the width left by the other
+        controls, so the toolbar should be expanded to the whole window width.
 
         """
         commands = (
@@ -2224,12 +2272,19 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
                           _("Find in page"),
                           _("Search for text in the displayed page.")),
             )
-        return wx_toolbar(parent, commands + (
-            UICommand(Command(self.load_uri),
-                      _("Location"),
-                      _("Current browser URI."),
-                      ctrl=(LocationBar, dict(size=(600, None), editable=False))),
-        ))
+        # The controls are not a part of the 'wx.ToolBar', as it can't stretch them.
+        panel = wx.Panel(parent)
+        location = LocationBar(panel, Command(self.load_uri), editable=False, size=(100, -1))
+        location.SetToolTip(_("Current browser URI."))
+        sizer = wx.BoxSizer()
+        sizer.Add(wx_toolbar(panel, commands), 0, wx.ALIGN_CENTER_VERTICAL)
+        sizer.Add(location, 1, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        if self._search_uri:
+            search = SearchBar(panel, Command(self.search), size=(220, -1))
+            search.SetToolTip(_("Search for text in the whole help."))
+            sizer.Add(search, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        panel.SetSizer(sizer)
+        return panel
 
     def load_html(self, html, base_uri='', restrict_navigation=None, on_navigation=None,
                   resource_provider=None):
@@ -3319,7 +3374,7 @@ class TextBrowser(Browser):
     Links to help pages are opened in the help browser, not in this one.
 
     """
-    def _help_handler(self, uri, path):
+    def _help_handler(self, uri, path, **kwargs):
         # Not from within the browser navigation event handler.
         wx.CallAfter(pytis.form.app.help, uri)
 

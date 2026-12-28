@@ -37,6 +37,8 @@ is defined in `pytis.defs.help.Help` (and can be used as `help.Help` when
 from __future__ import print_function
 from __future__ import unicode_literals
 
+from future import standard_library
+
 import io
 import os
 import re
@@ -52,10 +54,15 @@ from pytis.api import app
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.descriptions import (
-    Descriptions, HelpText, field_properties, field_type_label, property_legend,
+    Descriptions, HelpText, field_label, field_properties, field_type_label, property_legend,
 )
 from pytis.presentation.references import Reference, References
 from pytis.presentation.spec import function_help
+
+from .search import HelpIndex
+
+standard_library.install_aliases()
+import urllib.parse  # noqa: E402
 
 _ = translations('pytis-data')
 
@@ -480,6 +487,10 @@ class HelpGenerator(object):
             self._children += (node,)
             node._set_parent(self)
 
+        def attach(self, parent):
+            """Set the parent node without adding this node to its children."""
+            self._set_parent(parent)
+
         def update(self, content):
             self._default_variant = lcg.Variant('--', content=content)
 
@@ -497,6 +508,7 @@ class HelpGenerator(object):
         self._references = References()
         self._descriptions = Descriptions(self._references)
         self._cached_topics = None
+        self._search_index = None
 
     def _application_help_nodes(self):
         pass
@@ -655,14 +667,6 @@ class HelpGenerator(object):
             return None, None
         column_types = self._column_types(spec_name)
 
-        def field_label(f):
-            label = f.column_label()
-            if not label:
-                label = f.label() or f.id()
-            elif f.label() and f.label() != label:
-                label += ' (' + f.label() + ')'
-            return label
-
         def field_description(f):
             properties = self._field_properties(f, column_types.get(f.id()))
             result = description('field', f.id(), *self._descriptions.field(
@@ -786,6 +790,78 @@ class HelpGenerator(object):
                 return node.id()
         return uri
 
+    def search_available(self):
+        """Return true if the help may be searched.
+
+        The search requires an up to date index, see `HelpIndex.load()`.  It is
+        only loaded once.
+
+        """
+        if self._search_index is None:
+            self._search_index = HelpIndex.load(application_help_dir()) or False
+        return bool(self._search_index)
+
+    @staticmethod
+    def search_uri(query):
+        """Return the URI of the help page with the results of searching for given text."""
+        # The character '#' would be confused with an anchor.
+        return 'help:search?q=' + urllib.parse.quote(query.replace('#', ' ').encode('utf-8'))
+
+    def _search_content(self, query):
+        # Return the content of the page with the search results.
+        if not self.search_available():
+            return lcg.p(_("The search is not available."))
+        limit = 50
+        menu = set(node.globals().get('spec_name') for node in self._root().linear())
+        results = self._search_index.search(query, self._has_access, preferred=menu, limit=limit)
+        if not results:
+            return lcg.p(_("Nothing found for “%s”.", query))
+        kinds = {
+            'topic': _("Topic"),
+            'guide': _("User guide"),
+            'view': _("Form"),
+            'field': _("Field"),
+            'profile': _("Profile"),
+            'action': _("Action"),
+            'binding': _("Side form"),
+        }
+
+        def location(result):
+            # Return the kind of the item and the links to the views containing it.
+            if result.kind in ('topic', 'guide', 'view'):
+                return (kinds[result.kind],)
+            links = []
+            for name, title in result.specs:
+                links.extend((', ' if links else ': ', lcg.link(result.uri(name), title)))
+            return [kinds[result.kind]] + links + ([', ', _("and others")] if result.more else [])
+
+        def item(result):
+            link = lcg.link(result.uri(), result.title or _("Untitled"))
+            return lcg.Container((
+                # LCG exports the headings of sections without links.
+                lcg.HtmlContent(lambda context, element: context.generator().h(
+                    link.export(context), 2)),
+                lcg.p(*location(result)),
+                lcg.p(*[lcg.strong(text) if found else text for text, found in result.excerpt()]),
+            ), name='search-result')
+
+        if len(results) < limit:
+            summary = _("Results for “%(query)s”: %(count)d", query=query, count=len(results))
+        else:
+            summary = _("First %(count)d results for “%(query)s”.  Enter more words to "
+                        "narrow the search.", query=query, count=limit)
+        return lcg.Container([lcg.p(summary)] + [item(result) for result in results])
+
+    def _search_node(self, uri):
+        # Return the help node with the search results for given URI.
+        query = urllib.parse.unquote(uri.split('?q=', 1)[1])
+        node = self.ContentNode(uri, title=_("Search results"), hidden=True,
+                                content=self._search_content(query),
+                                resource_provider=self._resource_provider)
+        # The page displays the menu, but it is not kept there.
+        node.attach(self._root())
+        return node
+
     def help_page(self, uri):
         """Return the complete help structure of LCG nodes with content for given uri.
 
@@ -802,6 +878,8 @@ class HelpGenerator(object):
         # of the page identification.  The browser gets it in 'base_uri', so it
         # can scroll to the target section itself.
         uri = uri.split('#')[0]
+        if uri.startswith('help:search?q='):
+            return self._search_node(uri)
         if uri.startswith('help:spec/'):
             # Display the specification description within the menu item which
             # opens it (if any), so that the item is highlighted in the menu.

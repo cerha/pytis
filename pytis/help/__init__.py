@@ -18,4 +18,4 @@
 
 from __future__ import print_function
 
-from .help import help_page, HelpUpdater, HelpExporter  # noqa
+from .help import help_generator, help_page, HelpUpdater, HelpExporter  # noqa

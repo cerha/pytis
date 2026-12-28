@@ -121,6 +121,18 @@
 .help-items dd > :first-child {
     margin-top: 0;
 }
+/* The results of searching in the help. */
+.search-result h2 {
+    font-size: 1em;
+    margin: 1.4em 0 .2em 0;
+}
+.search-result p {
+    margin: .2em 0;
+}
+.search-result h2 + p {
+    color: #555;
+    font-size: .875em;
+}
 /* A sample of the look of highlighted records. */
 .style-sample {
     display: inline-block;

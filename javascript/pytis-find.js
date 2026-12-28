@@ -220,9 +220,9 @@ window.pytis_find = window.pytis_find || (function () {
             command = event.shiftKey ? 'previous' : 'next'
         } else if (event.key === 'Escape') {
             command = 'close'
-        } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
+        } else if ((event.ctrlKey || event.metaKey) && !event.altKey
                    && event.key.toLowerCase() === 'f') {
-            command = 'find'
+            command = event.shiftKey ? 'search' : 'find'
         }
         // Defined by 'wx.html2.WebView.AddScriptMessageHandler()'.
         if (command && window.pytis_find_command) {

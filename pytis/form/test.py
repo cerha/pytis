@@ -551,6 +551,36 @@ class TestBrowser:
         assert labels[-1] == 'Not found' and beeps
 
     @pytest.mark.interactive
+    @pytest.mark.parametrize('search', (False, True))
+    def test_toolbar_layout(self, monkeypatch, search):
+        import wx
+        import pytis.form.screen as screen
+        # The buttons and the keys of a searchable browser need the application.
+        monkeypatch.setattr(screen, 'wx_toolbar',
+                            lambda parent, items: wx.Panel(parent, size=(190, 40)))
+        wx_app = wx.App()
+        frame = wx.Frame(None)
+        browser = screen.Browser(frame, search_uri=(lambda text: 'help:x') if search else None)
+        toolbar = browser.toolbar(frame)
+
+        def controls(width):
+            toolbar.SetSize((width, 40))
+            toolbar.Layout()
+            return dict((cls, child.GetRect()) for child in toolbar.GetChildren()
+                        for cls in (screen.LocationBar, screen.SearchBar)
+                        if isinstance(child, cls))
+        narrow, wide = controls(800), controls(1200)
+        location = screen.LocationBar
+        assert wide[location].width == narrow[location].width + 400
+        assert (screen.SearchBar in wide) == search
+        # The last control is aligned to the right edge.
+        assert 1190 < max(rect.right for rect in wide.values()) < 1200
+        if search:
+            assert wide[location].right < wide[screen.SearchBar].left
+        frame.Destroy()
+        del wx_app
+
+    @pytest.mark.interactive
     def test_find_script(self):
         # Search in a real web view.
         import wx

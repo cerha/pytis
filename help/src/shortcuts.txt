@@ -109,4 +109,5 @@ Obsah: @TOC@
 
 | =Ctrl-f= | [help:pytis/using-help hledání] na stránce |
 | =F3=, =Shift-F3= | následující a předchozí nalezené místo |
-| =Escape= | ukončení hledání |
+| =Escape= | ukončení hledání na stránce |
+| =Ctrl-Shift-f= | hledání v celé nápovědě |
