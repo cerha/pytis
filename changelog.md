@@ -151,7 +151,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   help also says automatically that a field is mandatory, can't be edited
   or takes its value from a codebook (`CbComputer`), names the fields the
   computers without a description depend on and lists the values of fixed
-  enumerations (their labels), see
+  enumerations (their labels).  The help of an encrypted field names its
+  encryption area by the description from the codebook of areas, see
   [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - The help pages display these details of fields in a collapsed section
   under the field description (the tooltips only display the description),

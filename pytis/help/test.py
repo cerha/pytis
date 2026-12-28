@@ -842,6 +842,45 @@ class TestReferences(object):
             'read-only', 'computed'
         ]
 
+    @pytest.mark.parametrize(('areas', 'tooltip', 'area'), (
+        ({'access': 'Access data'}, 'Access data (access)', '“Access data” (access)'),
+        ({'access': None}, 'access', '“access”'),
+        ({}, 'access', '“access”'),
+    ))
+    def test_encrypted_field(self, references, monkeypatch, areas, tooltip, area):
+        pp = pytest.importorskip('pytis.presentation')
+        import pytis.presentation.descriptions as descriptions
+        reads = []
+        crypto_areas = descriptions._CryptoAreas()
+        monkeypatch.setattr(crypto_areas, '_read', lambda: reads.append(1) or areas)
+        monkeypatch.setattr(descriptions, '_crypto_areas', crypto_areas)
+        field = pp.Field('a', crypto_name='access')
+        label, = descriptions.field_properties(field)
+        exporter = lcg.HtmlExporter()
+        context = exporter.context(lcg.ContentNode('test', content=label), 'en')
+        assert sorted_attributes(label.export(context)) == (
+            '<span class="section-label" title="Encryption area: %s">encrypted</span>' % tooltip
+        )
+        for editable, text in ((None, 'display and edit it'), (False, 'display it')):
+            field = pp.Field('a', crypto_name='access', editable=editable)
+            details = descriptions.Descriptions().field(field, properties=False)[1]
+            assert plain_text(details) == (
+                'Encryption: The value is stored encrypted in the area %s. '
+                'Only users with access to this area can %s.' % (area, text)
+            )
+        assert len(reads) == 1
+
+    def test_encryption_areas_not_available(self, monkeypatch):
+        util = pytest.importorskip('pytis.util')
+        import pytis.presentation.descriptions as descriptions
+
+        def data_object(name, quiet=False):
+            assert quiet
+            raise util.ProgramError("Unable to create data object:", name)
+
+        monkeypatch.setattr(util, 'data_object', data_object)
+        assert descriptions._CryptoAreas().title('access') == 'access'
+
     @pytest.mark.parametrize(('ftype', 'label'), (
         ('Boolean', 'yes/no'),
         ('Monetary', 'amount'),

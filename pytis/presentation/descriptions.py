@@ -239,6 +239,70 @@ class StyleSample(lcg.Container):
         return exported
 
 
+class PropertyLabel(lcg.Container):
+    """Label of a property (see `field_properties()`) with a tooltip in HTML."""
+
+    def __init__(self, label, tooltip):
+        """Arguments:
+
+          label (str): The displayed text.
+          tooltip (str): The text of the tooltip.  It is not accessible from
+            the keyboard, so it must not be the only place with the information.
+
+        """
+        self._tooltip = tooltip
+        super(PropertyLabel, self).__init__(lcg.TextContent(label))
+
+    def export(self, context):
+        exported = super(PropertyLabel, self).export(context)
+        if isinstance(context.exporter(), lcg.HtmlExporter):
+            exported = context.generator().span(exported, cls='section-label',
+                                                title=context.localize(self._tooltip))
+        return exported
+
+
+class _CryptoAreas(object):
+    """Descriptions of the encryption areas from their codebook in the database.
+
+    The codebook is only read once, as the descriptions of fields are created
+    repeatedly for the tooltips in forms.
+
+    """
+    def __init__(self):
+        self._descriptions = None
+
+    def _read(self):
+        try:
+            data = pytis.util.data_object('crypto.CryptoAreas', quiet=True)
+            with data.rows() as rows:
+                return {row['name'].value(): row['description'].value() for row in rows}
+        except (pytis.util.ResolverError, pytis.util.ProgramError, pytis.data.DBException) as e:
+            pytis.util.log(pytis.util.OPERATIONAL,
+                           "Descriptions of encryption areas not available:", e)
+            return {}
+
+    def title(self, name, template='%s'):
+        """Return the description of the area followed by its name in parentheses.
+
+        The name is included, as it appears in the messages of the application.
+        Only the name is returned when the description is not available.
+
+        Arguments:
+          name (str): The name of the area ('crypto_name' of a field).
+          template (str): Template to format the description (or the name
+            when used in its place), such as to put it in quotation marks.
+
+        """
+        if self._descriptions is None:
+            self._descriptions = self._read()
+        description = self._descriptions.get(name)
+        return lcg.concat(lcg.format(template, description or name),
+                          ' (%s)' % name if description else '')
+
+
+_crypto_areas = _CryptoAreas()
+
+
 def _field_type(field, data_type=None):
     # Return the pair (type class, not null) of the field.  The type given in
     # the specification takes precedence over 'data_type' (the type of the
@@ -477,13 +541,14 @@ def _insert_only(field):
 def field_properties(field, data_type=None):
     """Return brief labels of the basic properties of a field for the user.
 
-    Returns a list of translated labels of the properties which apply to the
-    field: the kind of the value (see `field_type_label()`) or codebook (the
-    value is selected from a codebook, in place of the kind of the value),
-    mandatory, read-only (can not be edited at all), insert only (can only be
-    edited when inserting a record) and computed (the value is computed).  The
-    help page displays them next to the field label (see the argument
-    'properties' of `Descriptions.field()`).
+    Returns a list of labels (translated strings or `PropertyLabel` instances)
+    of the properties which apply to the field: the kind of the value (see
+    `field_type_label()`) or codebook (the value is selected from a codebook,
+    in place of the kind of the value), mandatory, read-only (can not be edited
+    at all), insert only (can only be edited when inserting a record), computed
+    (the value is computed) and encrypted (with the encryption area in the
+    tooltip).  The help page displays them next to the field label (see the
+    argument 'properties' of `Descriptions.field()`).
 
     Arguments:
       field (pytis.presentation.Field): The field specification.
@@ -492,6 +557,7 @@ def field_properties(field, data_type=None):
 
     """
     type_label = field_type_label(field, data_type)
+    area = field.crypto_name()
     return [label for label, condition in (
         (type_label, type_label is not None),
         (_("codebook"), field.codebook() is not None),
@@ -499,7 +565,9 @@ def field_properties(field, data_type=None):
         (_("read-only"), field.editable() is False),
         (_("insert only"), _insert_only(field)),
         (_("computed"), field.computer() is not None),
-    ) if condition]
+    ) if condition] + ([
+        PropertyLabel(_("encrypted"), _("Encryption area: %s", _crypto_areas.title(area)))
+    ] if area else [])
 
 
 class Descriptions(object):
@@ -769,11 +837,11 @@ class Descriptions(object):
         edited, the fields a computer without a description depends on, the
         constraints of the value given by its data type (the length of a text,
         the range and the decimal places of a number, a unique value) when the
-        user enters it, the variants of the style, the values of a fixed
-        enumeration, the related views: the codebook and the links of the
-        field).  Each computer description forms a paragraph starting with a
-        label of the property it describes ("Source" for a 'CbComputer', as the
-        value is not computed, but taken from the codebook).
+        user enters it, the encryption area, the variants of the style, the
+        values of a fixed enumeration, the related views: the codebook and the
+        links of the field).  Each computer description forms a paragraph
+        starting with a label of the property it describes ("Source" for a
+        'CbComputer', as the value is not computed, but taken from the codebook).
 
         Arguments:
           field (pytis.presentation.Field): The field specification.
@@ -892,6 +960,17 @@ class Descriptions(object):
                 return lcg.join(sentences + [self._text(text, spec_name, inline=True)])
             return text or (lcg.join(sentences) if sentences else None)
 
+        def encryption():
+            name = field.crypto_name()
+            if not name:
+                return None
+            return Sentence(
+                _("The value is stored encrypted in the area %s. Only users with access to "
+                  "this area can display it.") if field.editable() is False else
+                _("The value is stored encrypted in the area %s. Only users with access to "
+                  "this area can display and edit it."),
+                _crypto_areas.title(name, _("“%s”")))
+
         descriptions = []
         if field.descr():
             descriptions.append(self._text(field.descr(), spec_name))
@@ -917,6 +996,7 @@ class Descriptions(object):
                     descr(editable)
                 )),
                 (_("Visibility:"), descr(field.visible())),
+                (_("Encryption:"), encryption()),
                 (_("Selection restriction:"), validity(), descr(field.runtime_filter()),
                  descr(field.runtime_arguments())),
                 (_("Check:"), descr(field.check())),
