@@ -15,6 +15,13 @@
 - The code runs on Python 2.7 and Python 3 (CI tests both), except for
   `pytis.rest`, which is Python 3 only.  Types are annotated by PEP 484 type
   comments, `typing` is imported conditionally, no f-strings.
+- The target platform of the wx applications (`pytis.form`) is GTK, where
+  they run remotely through Pytis2Go.  macOS is only used for development
+  and testing, so it is enough when things are usable there, without tuning
+  the look or working around its limitations.
+- Accessibility for screen readers is not a concern in the wx user interface,
+  as no screen reader works with it through Pytis2Go.  It still matters in
+  the web output (`pytis.web`, the HTML export of the help).
 - Specification classes (`pytis.presentation`) stay declarative.  They hold
   the specified data and their accessors.  The logic interpreting them
   belongs to the code using the specification (`pytis.form`, `pytis.web`),
