@@ -418,7 +418,7 @@ class WxKey(object):
         except KeyError:
             code = ord(skey.upper())
         if modifier == self._M_CTRL:
-            if len(skey) == 1 and skey in string.letters:
+            if len(skey) == 1 and skey in string.ascii_letters:
                 code = 1 + (code - ord('A'))
             elif skey == ' ':
                 code = 0

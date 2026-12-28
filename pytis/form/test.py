@@ -315,6 +315,18 @@ class TestStructuredTextField:
         assert ('Attachment' in titles) == (storage is not None)
 
 
+def test_wx_key():
+    import wx
+    import pytis.form.screen as screen
+    event = wx.KeyEvent(wx.wxEVT_CHAR)
+    event.SetKeyCode(7)
+    event.SetControlDown(True)
+    key = screen.WxKey()
+    assert key.is_event_of_key(event, 'Ctrl-g')
+    assert not key.is_event_of_key(event, 'Ctrl-h')
+    assert not key.is_event_of_key(event, 'g')
+
+
 class TestBrowser:
 
     def test_local_anchor(self):

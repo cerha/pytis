@@ -20,6 +20,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed file selection and other client dialogs failing with "result
   expired" after 30 seconds with Pytis2Go clients connected through RPyC.
 - Fixed the missing icon of menu items with `Command(app.exit)`.
+- Fixed a traceback when a key was pressed during processing another event
+  under Python 3.
 - Fixed the untranslated labels of the user interface settings dialog
   (wrong translation domain in [`configui.py`](pytis/defs/configui.py)).  The
   dialog no longer offers the row highlight color for the removed inline
