@@ -43,7 +43,7 @@ import pytis.presentation
 import pytis.util
 
 from .references import References
-from .spec import _function_help
+from .spec import function_help
 
 _ = pytis.util.translations('pytis-data')
 
@@ -432,7 +432,7 @@ def _constraints(field, data_type=None):
         result.append(_("Letters are converted to uppercase."))
     elif post_process == pytis.presentation.PostProcess.LOWER:
         result.append(_("Letters are converted to lowercase."))
-    texts = [_function_help(f) for f in tuple(value('constraints') or ()) + (post_process,)]
+    texts = [function_help(f) for f in tuple(value('constraints') or ()) + (post_process,)]
     return result, [text for text in texts if text]
 
 
@@ -720,7 +720,7 @@ class Descriptions(object):
         # 'exclude'), the help of a plain function is defined by help() or its
         # docstring.
         if not isinstance(function, pytis.presentation.Computer):
-            return _function_help(function)
+            return function_help(function)
         if function.descr():
             return function.descr()
         depends = [self._link(x, spec_name) for x in function.depends() if x != exclude]
@@ -894,7 +894,7 @@ class Descriptions(object):
                 elif isinstance(condition, pytis.presentation.Computer):
                     descr = condition.descr()
                 elif isinstance(condition, pytis.data.Operator):
-                    descr = _function_help(condition)
+                    descr = function_help(condition)
                     generated = not descr and self._condition_sentence(
                         condition, spec_name, _("Records %s."), _("Records %s:"))
                 if generated:
@@ -903,7 +903,7 @@ class Descriptions(object):
                     items.append(item(rule.style(), text(descr or rule.style().descr())))
             return lcg.ul(items) if items else None
         elif style is not None:
-            return _function_help(style)
+            return function_help(style)
         return None
 
     def styles(self, style, spec_name=None):

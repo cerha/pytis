@@ -148,6 +148,54 @@ def test_spec_page_not_duplicated(monkeypatch):
     assert generated == ['misc.Invoices', 'misc.Customers']
 
 
+def test_menu_item_help(monkeypatch):
+    pp = pytest.importorskip('pytis.presentation')
+    form = pytest.importorskip('pytis.form')
+    import pytis.util
+
+    def described():
+        """Closes the *accounting* period."""
+
+    def undescribed():
+        pass
+
+    def get_object(spec_name, name):
+        if spec_name != 'misc.Procedures':
+            raise pytis.util.ResolverError(spec_name)
+        return described
+
+    Application = form.Application
+    menu = [pp.MenuItem('Item', pp.Command(*args), help=text) for args, text in (
+        ((Application.call, described), 'The help of the item.'),
+        ((Application.call, described), None),
+        ((Application.call, undescribed), None),
+        ((Application.run_procedure, 'misc.Procedures', 'close'), None),
+        ((Application.run_procedure, 'misc.Unknown', 'close'), None),
+        ((Application.exit,), None),
+    )]
+
+    class Generator(help.SpecHelpGenerator):
+
+        def _menu(self):
+            return menu
+
+        def _styles(self):
+            return ()
+
+    monkeypatch.setattr(pytis.config.resolver, 'get_object', get_object)
+    generator = Generator()
+    root = generator.help_page('help:application').root()
+    assert [plain_text(generator.help_page(node.id()).content())
+            for node in root.find_node('help:application/menu').children()] == [
+        'The help of the item.',
+        'Closes the accounting period.',
+        'Description not available.',
+        'Closes the accounting period.',
+        'Description not available.',
+        'Exits the application.',
+    ]
+
+
 def test_dmp_help_texts(monkeypatch):
     pd = pytest.importorskip('pytis.data')
     tables = {

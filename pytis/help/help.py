@@ -55,6 +55,7 @@ from pytis.presentation.descriptions import (
     Descriptions, HelpText, field_properties, field_type_label, property_legend,
 )
 from pytis.presentation.references import Reference, References
+from pytis.presentation.spec import function_help
 
 _ = translations('pytis-data')
 
@@ -850,6 +851,23 @@ class SpecHelpGenerator(HelpGenerator):
             return command.args.get('specification', command.args.get('name'))
         return None
 
+    def _command_help(self, command):
+        # Return the help of the procedure run by given command or None.
+        if command.name in ('Application.call', 'Application.api_call'):
+            function = command.args['function']
+        elif command.name in ('Application.run_procedure', 'Application.api_run_procedure'):
+            try:
+                function = pytis.config.resolver.get_object(command.args['spec_name'],
+                                                            command.args['proc_name'])
+            except pytis.util.ResolverError as e:
+                log(OPERATIONAL, "Procedure not available:", e)
+                return None
+        elif command.name in ('Application.exit', 'Application.api_exit'):
+            return _("Exits the application.")
+        else:
+            return None
+        return function_help(function)
+
     def _menu(self):
         # The application menu described by the help.
         return pytis.form.app.menu
@@ -872,7 +890,8 @@ class SpecHelpGenerator(HelpGenerator):
             else:
                 content = self.EmptyContent()
                 children = ()
-                globs = dict(command=item.command, spec_name=self._command_spec_name(item.command))
+                globs = dict(command=item.command, help=item.help,
+                             spec_name=self._command_spec_name(item.command))
             return self.ContentNode(
                 'help:application/%d' % counter.next(), title=item.title.replace('&', ''),
                 content=content, children=children, foldable=True, globals=globs,
@@ -901,9 +920,8 @@ class SpecHelpGenerator(HelpGenerator):
                     text = _("Inserts a new record into")
                 content = lcg.p(text, ' ', self._spec_link(spec_name), '.')
             return content
-        return lcg.Container((
-            lcg.p(_("Runs the command: %s", command)),
-        ))
+        return HelpText(node.globals()['help'] or self._command_help(command) or
+                        _("Description not available."), references=self._references)
 
     def _access_rights(self, spec_name, view_spec):
         access_rights = pytis.config.resolver.get(spec_name, 'access_spec')

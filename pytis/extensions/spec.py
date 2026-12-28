@@ -253,6 +253,7 @@ def make_presented_row(specname, prefill={}):
     return prow
 
 
+@pytis.presentation.help(_("Opens a form of the selected type for the selected view."))
 def run_any_form():
     """Allows runnung a user selected form type on user selected specification.
 

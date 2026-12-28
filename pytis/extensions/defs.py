@@ -23,12 +23,15 @@ from __future__ import unicode_literals
 from past.builtins import basestring
 
 import pytis
+import pytis.presentation
 import pytis.util
 import pytis.data as pd
 
 from pytis.api import app
 from pytis.presentation import Field, PresentedRow, Menu, MenuItem, MenuSeparator, Command
 from pytis.util import Resolver, ResolverError, identity, log, EVENT, OPERATIONAL
+
+_ = pytis.util.translations('pytis-wx')
 
 
 def get_form_defs(resolver=None, messages=None):
@@ -351,6 +354,7 @@ class MenuChecker(object):
             ))
 
 
+@pytis.presentation.help(_("Displays the information about the selected specification."))
 def check_form():
     """Show report for user selected specification.
 
@@ -396,6 +400,7 @@ def check_form():
         app.message("DEFS: %s" % spec, content=obsah)
 
 
+@pytis.presentation.help(_("Checks the specifications of all views in the application menu."))
 def check_menus_defs():
     """Check all specifications present in application menu interactively.
 
@@ -408,6 +413,7 @@ def check_menus_defs():
     MenuChecker().interactive_check()
 
 
+@pytis.presentation.help(_("Checks the access rights of all views in the application menu."))
 def check_access_rights():
     """Check access rights of all specifications present in application menu.
 

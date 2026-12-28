@@ -98,6 +98,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   database are only used by the help when they were edited by hand.  The
   others are copies made by `tools/help-updater.py`, which hid the later
   changes of the specifications.
+- The help of a menu item running a procedure displays the help of the item
+  (`MenuItem(help=...)`), otherwise the help of the procedure (its
+  docstring or `help()`), instead of the internal form of the command.
 - The new command `coverage` of `python -m pytis.help` reports the views,
   fields, profiles, actions and side forms without a description.
 - Rewritten Pytis user guide ([`help/src`](help/src)) covering all general

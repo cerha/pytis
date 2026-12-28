@@ -21,6 +21,7 @@
 from __future__ import print_function
 
 from pytis.presentation import Field, FieldSet, VGroup, procedure
+import pytis.presentation
 import pytis.util
 from pytis.api import app
 
@@ -73,6 +74,7 @@ def edit_config(title, layout):
 
 
 @procedure
+@pytis.presentation.help(_("Opens a dialog for customizing the application user interface."))
 def ui_settings():
     """Edit configuration options related to user interface.
 
@@ -104,6 +106,7 @@ def ui_settings():
 
 
 @procedure
+@pytis.presentation.help(_("Opens a dialog for customizing data export."))
 def export_settings():
     """Edit configuration options related to export.
 

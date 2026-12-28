@@ -707,7 +707,7 @@ class Action(object):
         self._enabled = enabled
         self._visible = visible
         self._access_groups = access_groups
-        self._descr = descr if descr is not None else _function_help(handler)
+        self._descr = descr if descr is not None else function_help(handler)
         self._hotkey = hotkey
         self._icon = icon
         self._kwargs = kwargs or kwargs_
@@ -3216,12 +3216,16 @@ def help(text, obj=None):
     return decorator(obj, wrap=True)
 
 
-def _function_help(function):
-    # Return the user help of a function or a condition defined by help() or
-    # the docstring of a function.  Other callable objects (such as instances
-    # with '__call__') have none.  The docstrings of the functions of the
-    # data layer and utilities of Pytis (such as 'pytis.data.Value.value'
-    # passed as a default value) are developer documentation.
+def function_help(function):
+    """Return the user help of a function or a condition or None.
+
+    The help is defined by `help()` or by the docstring of a function.  Other
+    callable objects (such as instances with '__call__') have none.  The
+    docstrings of the functions of the data layer and utilities of Pytis (such
+    as 'pytis.data.Value.value' passed as a default value) are developer
+    documentation.
+
+    """
     if isinstance(function, pytis.data.Operator):
         return getattr(function, '_pytis_help', None)
     if not (inspect.isfunction(function) or inspect.ismethod(function)):
@@ -3288,7 +3292,7 @@ def computer(function=None, validate=False, novalidate=(), fallback=UNDEFINED, d
     else:
         assert callable(function), function
         if descr is None:
-            descr = _function_help(function)
+            descr = function_help(function)
         depends = argument_names(function)[1:]
         if depends:
             original_function = function
@@ -4369,7 +4373,7 @@ class Field(object):
             def style(row):
                 return s_func(id, row)
             # Keep the help of the original function.
-            style._pytis_help = _function_help(s_func)
+            style._pytis_help = function_help(s_func)
         self._style = style
         self._links = links
         self._filename = filename

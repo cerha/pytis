@@ -1580,10 +1580,10 @@ class TestHelp:
         assert described is not condition and described == condition
         assert hash(described) == hash(condition)
         assert pp.help('Decorated.')(condition) == condition
-        from pytis.presentation.spec import _function_help
-        assert _function_help(described) == 'Condition help.'
-        assert _function_help(pp.help('Decorated.')(condition)) == 'Decorated.'
-        assert _function_help(condition) is None
+        from pytis.presentation.spec import function_help
+        assert function_help(described) == 'Condition help.'
+        assert function_help(pp.help('Decorated.')(condition)) == 'Decorated.'
+        assert function_help(condition) is None
 
     def test_field_wraps_functions(self):
         def f(row, b):
