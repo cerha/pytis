@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2024 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2005-2016 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -34,6 +34,7 @@ import time
 import tempfile
 
 import pytis.data as pd
+import pytis.presentation
 import pytis.util
 
 from pytis.api import app
@@ -355,9 +356,13 @@ def mime_type_constraint(*allowed_mime_types):
 
       type = pd.Binary(constraints=(mime_type_constraint('application/pdf'),))
 
+    The allowed types are described in the help of the field.
+
     """
     import magic
 
+    # Translators: Followed by a list of MIME types, such as 'application/pdf'.
+    @pytis.presentation.help(_("Allowed file types: %s.", ', '.join(allowed_mime_types)))
     def constraint(value):
         if hasattr(magic, 'detect_from_content'):
             # Hack for temporary compatibility with both python 'magic' modules...

@@ -231,8 +231,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Descriptions.styles()`](pytis/presentation/descriptions.py)).
 - The help of a field describes the characters allowed by `filter`, the
   case conversion or the described function of `post_process`, the
-  default value, `nocopy` and the validity condition of its codebook
-  (described by `help()` or automatically when simple), see
+  described functions of `constraints` of the data type, the maximal size
+  and the allowed types and extensions of files, the default value,
+  `nocopy` and the validity condition of its codebook (described by
+  `help()` or automatically when simple), see
   [`Descriptions.field()`](pytis/presentation/descriptions.py).
 - `help()` describes also conditions (`pytis.data.Operator`), such as the
   validity condition of a codebook field, and accepts the described object

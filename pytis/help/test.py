@@ -573,6 +573,73 @@ class TestReferences(object):
             'Values:\n\n• a\n• b'
         )
 
+    def test_field_type_constraints(self, references):
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.descriptions import Descriptions
+
+        def text(field, data_type=None):
+            return plain_text(Descriptions().field(field, 'misc.Invoices',
+                                                   data_type=data_type)[1])
+
+        def percentage(value):
+            """The value must be between 0 and 100."""
+
+        def undescribed(value):
+            return None
+
+        even = pp.help("Only even numbers, see `date`.", undescribed)
+        assert text(pp.Field('a', constraints=(percentage,))) == (
+            'Constraints: The value must be between 0 and 100.'
+        )
+        assert text(pp.Field('a', type=pd.Integer(constraints=(percentage, undescribed, even)),
+                             post_process=pp.help("Spaces are removed.", undescribed))) == (
+            'Constraints: The value must be between 0 and 100. Only even numbers, see “Date”. '
+            'Spaces are removed.'
+        )
+        assert text(pp.Field('a', filter=pp.TextFilter.NUMERIC, constraints=(percentage,))) == (
+            'Constraints: Only digits can be entered. The value must be between 0 and 100.'
+        )
+        # The constraints of the data column.
+        assert text(pp.Field('a'), pd.Integer(constraints=(percentage,))) == (
+            'Constraints: The value must be between 0 and 100.'
+        )
+        assert text(pp.Field('a', constraints=(undescribed,))) is None
+        assert text(pp.Field('a', constraints=(percentage,), editable=False)) == (
+            'Availability: The value can not be changed.'
+        )
+
+    def test_file_constraints(self, references):
+        pytest.importorskip('magic')
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        import pytis.extensions
+        from pytis.presentation.descriptions import Descriptions
+
+        def text(field):
+            return plain_text(Descriptions().field(field)[1])
+
+        assert text(pp.Field('a', type=pd.Binary(maxlen=5 * 1024 * 1024),
+                             filename_extensions=('pdf', 'xml'))) == (
+            'Constraints: Files offered for selection: PDF, XML. The maximal file size is 5 MB.'
+        )
+        assert text(pp.Field('a', type=pd.Binary, constraints=(
+            pytis.extensions.mime_type_constraint('application/pdf', 'text/xml'),
+        ))) == 'Constraints: Allowed file types: application/pdf, text/xml.'
+
+    def test_email_constraints(self):
+        pp = pytest.importorskip('pytis.presentation')
+        import pytis.extensions
+        from pytis.presentation.descriptions import Descriptions
+
+        # The docstrings of these functions are developer documentation.
+        assert [plain_text(Descriptions().field(pp.Field('a', constraints=(f,)))[1])
+                for f in (pytis.extensions.constraints_email,
+                          pytis.extensions.constraints_email_many)] == [
+            'Constraints: The value must be a valid e-mail address.',
+            'Constraints: The value must be a list of valid e-mail addresses separated by commas.',
+        ]
+
     def test_field_input_help(self, references):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')

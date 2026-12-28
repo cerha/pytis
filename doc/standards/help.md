@@ -27,7 +27,7 @@ their own terminology and rules (such as `doc/napoveda.md` in SPVC).
 | Docstring of a computer function | What the computer of a field property does, in the user's terms: how the value is computed (`computer`), when the field can be edited (`editable`), when it is displayed (`visible`), which codebook values are offered (`runtime_filter`, `runtime_arguments`) and what the check verifies (`check`).  The field help displays each description as a paragraph with a label of the property ("Computation:", "Availability:" etc., "Source:" for a `CbComputer`) in the details of the field, which are collapsed under the description on the help page and not displayed by the tooltip. |
 | Docstring of the action handler or `Action(descr=...)` | What the action does, its conditions and consequences.  The docstring of the function `enabled` describes when the action is available ("Availability:" in the details of the action). |
 | Docstrings of the record checks (`check` of the specification) | What the check of the whole record verifies.  The help page lists the descriptions in the chapter "Record checks", the checks without a description are left out. |
-| Docstrings of the other field functions and `help()` of conditions | Which codebook records are offered (`validity_condition`, "Selection restriction:"), how the entered text is adjusted (`post_process`, "Constraints:") and the default value (`default`, "Default value:").  The functions and conditions without a description are left out. |
+| Docstrings of the other field functions and `help()` of conditions | Which codebook records are offered (`validity_condition`, "Selection restriction:"), what the entered value must satisfy (`constraints` of the data type) and how it is adjusted (`post_process`, both in "Constraints:") and the default value (`default`, "Default value:").  The functions and conditions without a description are left out. |
 | `StyleRule(descr=...)` | When the style of a row (`row_styles`) or a field (`Field(style=...)`) is used, in the user's terms ("The worker is retired.").  The help lists the rules of a view ("Row highlighting") and of a field ("Highlighting:") with the description of the look of their styles.  Without it, the help of the condition is used, a simple condition given as an operator is described automatically, otherwise the description of the style. |
 | `Style(label=..., descr=...)` | The name and the meaning of a style shared by the application (`Application.styles()`), such as "Inactive".  The help lists these styles on the page "Highlighting" and the rules using them show their label. |
 | `Profile(descr=...)` | Which records the profile shows and when to use it.  A simple filter is described automatically ("Filter:" in the details of the profile), a complex filter may be described by `help()` of the condition. |
@@ -140,6 +140,9 @@ not repeated in the texts:
   (the length of a text, the range and the decimal places of a number,
   a value unique in the whole view), the characters allowed by `filter`
   and the case conversion by `post_process`,
+- the maximal size of a file, the files offered for selection
+  (`filename_extensions`) and the file types allowed by
+  `pytis.extensions.mime_type_constraint()`,
 - a constant default value and that the value is not taken over to a copy
   of the record (`nocopy`),
 - simple validity conditions of a codebook (`validity_column` and the

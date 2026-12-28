@@ -256,6 +256,10 @@ class Type(with_metaclass(_MType, object)):
     def _comparison_key(self):
         return (self._constraints, self._not_null, self._unique, self._enumerator)
 
+    def constraints(self):
+        """Return the validation functions passed to the constructor as a tuple."""
+        return self._constraints
+
     def __ne__(self, other):
         # Implied automatically in Python 3 so can be removed when dropping Python 2 support.
         return not self == other

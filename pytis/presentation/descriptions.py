@@ -344,8 +344,8 @@ def _mandatory(field, data_type=None):
 
 def _constraints(field, data_type=None):
     # Return the constraints of the value of an editable field as a pair
-    # (SENTENCES, TEXT): the list of generated sentences and the help of the
-    # function 'post_process' or None.
+    # (SENTENCES, TEXTS): the list of generated sentences and the list of the
+    # help texts of the type constraints and the function 'post_process'.
     ftype = field.type()
     if not isinstance(ftype, pytis.data.Type):
         ftype = data_type if isinstance(data_type, pytis.data.Type) else None
@@ -363,8 +363,15 @@ def _constraints(field, data_type=None):
     cls = _field_type(field, data_type)[0] or type(None)
     if field.editable() is False or field.codebook() or value('enumerator'):
         # The value is not entered by the user (it is selected or not edited at all).
-        return [], None
+        return [], []
     result = []
+    if field.filename_extensions():
+        # The extensions only filter the file selection dialog.
+        result.append(_("Files offered for selection: %s.",
+                        ', '.join(x.upper() for x in field.filename_extensions())))
+    if issubclass(cls, pytis.data.Binary) and value('maxlen'):
+        result.append(_("The maximal file size is %s.",
+                        pytis.util.format_byte_size(value('maxlen'))))
     if issubclass(cls, pytis.data.String):
         minlen, maxlen = value('minlen'), value('maxlen')
         if minlen and minlen == maxlen:
@@ -417,7 +424,8 @@ def _constraints(field, data_type=None):
         result.append(_("Letters are converted to uppercase."))
     elif post_process == pytis.presentation.PostProcess.LOWER:
         result.append(_("Letters are converted to lowercase."))
-    return result, _function_help(post_process)
+    texts = [_function_help(f) for f in tuple(value('constraints') or ()) + (post_process,)]
+    return result, [text for text in texts if text]
 
 
 def _color_name(color):
@@ -981,10 +989,11 @@ class Descriptions(object):
             return text
 
         def constraints():
-            sentences, text = _constraints(field, data_type)
-            if text and sentences:
-                return lcg.join(sentences + [self._text(text, spec_name, inline=True)])
-            return text or (lcg.join(sentences) if sentences else None)
+            sentences, texts = _constraints(field, data_type)
+            if len(texts) == 1 and not sentences:
+                return texts[0]
+            return lcg.join(sentences + [self._text(text, spec_name, inline=True)
+                                         for text in texts]) if sentences or texts else None
 
         def encryption():
             name = field.crypto_name()

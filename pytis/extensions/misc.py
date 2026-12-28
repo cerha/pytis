@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Copyright (C) 2018-2025 Tomáš Cerha <t.cerha@gmail.com>
+# Copyright (C) 2018-2026 Tomáš Cerha <t.cerha@gmail.com>
 # Copyright (C) 2002-2014 OUI Technology Ltd.
 #
 # This program is free software; you can redistribute it and/or modify
@@ -34,6 +34,7 @@ import sys
 import random
 
 import pytis.data
+import pytis.presentation
 from pytis.api import app
 from pytis.util import translations, ProgramError
 
@@ -175,6 +176,7 @@ def set_default_printer():
 # Additional constraints
 
 
+@pytis.presentation.help(_("The value must be a valid e-mail address."))
 def constraints_email(email):
     """Ověř platnost zápisu e-mailové adresy.
 
@@ -191,6 +193,8 @@ def constraints_email(email):
     return None
 
 
+@pytis.presentation.help(_("The value must be a list of valid e-mail addresses separated by "
+                           "commas."))
 def constraints_email_many(emails):
     """Ověř platnost zápisu seznamu e=mailových adres oddělených čárkami.
 
