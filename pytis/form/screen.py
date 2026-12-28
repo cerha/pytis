@@ -1677,6 +1677,12 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         of resources for every loaded document so we need a separate handler for
         each browser instance.
 
+        Moreover, wx on GTK (seen in the sources of wxWidgets 3.2.9) registers
+        a scheme for the whole application, but keeps a pointer to the webview
+        which registered it first and uses it for the requests of all others.
+        So the requests would access a destroyed object once the first browser
+        is closed.  The same applies to serving the 'help:' pages this way.
+
         """
         def __init__(self):
             self._resource_provider = None
