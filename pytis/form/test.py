@@ -414,6 +414,56 @@ class TestBrowser:
         assert not navigate(webview.uri.replace('field-b', 'field-c'))
         assert not pages and 'field-c' in webview.scripts.pop()
 
+    def test_history(self, monkeypatch):
+        import pytis.form.screen as screen
+
+        class Event:
+            def __init__(self, uri):
+                self._uri = uri
+
+            def GetURL(self):
+                return self._uri
+
+        def load_uri(self, uri):
+            loaded.append(uri)
+            if uri.startswith('help:'):
+                self._help_handler(uri, uri[5:])
+            else:
+                self._on_navigated(Event(uri))
+
+        loaded = []
+        monkeypatch.setattr(screen.Browser, 'load_uri', load_uri)
+        monkeypatch.setattr(screen.Browser, 'load_content',
+                            lambda self, content, base_uri, **kwargs:
+                            self._on_navigated(Event(base_uri.replace('#', '%23'))))
+        monkeypatch.setattr(screen.Browser, '_run_callback', lambda self, *args: None)
+        monkeypatch.setattr('pytis.help.help_page', lambda uri: uri)
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._custom_scheme_handlers = {'help': None}
+        browser._history, browser._history_position = [], -1
+
+        def state():
+            return browser._can_go_back(), browser._can_go_forward()
+        browser._on_navigated(Event('about:blank'))
+        assert state() == (False, False)
+        a, b, c = 'help:a', 'help:b#x', 'http://localhost/c'
+        for uri in (a, b, b, c):  # The page 'b' is reloaded.
+            browser.load_uri(uri)
+        assert state() == (True, False)
+        del loaded[:]
+        browser.go_back()
+        browser.go_back()
+        assert loaded == [b, a]
+        assert state() == (False, True)
+        browser.go_forward()
+        assert loaded.pop() == b
+        assert state() == (True, True)
+        # Another page replaces the pages which follow in the history.
+        browser.load_uri('help:d')
+        assert state() == (True, False)
+        browser.go_back()
+        assert loaded.pop() == b
+
     def test_text_browser_help_link(self, monkeypatch):
         # Links to help within a dialog open the help browser and the content
         # of the dialog stays displayed.

@@ -1770,7 +1770,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         def _uri_resource(self, context, resource):
             return resource.uri() or self._resource_base_uri + resource.filename()
 
-    def __init__(self, parent, guardian=None, searchable=False, search_uri=None):
+    def __init__(self, parent, guardian=None, searchable=False, search_uri=None,
+                 track_history=False):
         """Arguments:
 
           parent (wx.Window): Parent window.
@@ -1781,6 +1782,11 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
           search_uri (Optional[Callable[[str], str]]): Function returning the
             URI of the page with the results of searching for given text in all
             pages.  The toolbar contains a field for searching when given.
+          track_history (bool): If true, the commands 'go_back()' and
+            'go_forward()' load the visited pages again by their URIs instead
+            of using the history of the web view.  The web view doesn't include
+            the pages of the scheme 'help:' in its history, as it gets them as
+            HTML strings.  Only useful when all displayed pages have an URI.
 
         """
         wx.Panel.__init__(self, parent)
@@ -1788,6 +1794,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._searchable = searchable
         self._search_uri = search_uri
         self._search_bar = None
+        self._history = [] if track_history else None
+        self._history_position = -1
         self._find_panel = None
         self._reload = None
         self._restrict_navigation = None
@@ -1873,7 +1881,17 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._run_callback(self.CALL_TITLE_CHANGED, self._webview.GetCurrentTitle())
 
     def _on_navigated(self, event):
-        self._run_callback(self.CALL_URI_CHANGED, event.GetURL())
+        uri = event.GetURL()
+        self._run_callback(self.CALL_URI_CHANGED, uri)
+        if uri.split(':')[0] not in self._custom_scheme_handlers:
+            self._add_to_history(uri)
+
+    def _add_to_history(self, uri):
+        # The current URI is loaded again by 'reload()', 'go_back()' and 'go_forward()'.
+        if (self._history is not None and uri != 'about:blank'
+                and self._history[self._history_position:][:1] != [uri]):
+            self._history_position += 1
+            self._history[self._history_position:] = [uri]
 
     def _on_navigating(self, event):
         uri = event.GetURL()
@@ -1985,6 +2003,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         # document -- external links in help pages would stop working when help
         # is displayed within a restricted form.
         self.load_content(help_page(uri), base_uri=uri, exporter_class=HelpExporter)
+        self._add_to_history(uri)
 
     def _form_handler(self, uri, path, **kwargs):
         view_spec = pytis.config.resolver.get(path, 'view_spec')
@@ -2164,18 +2183,30 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
     @Command.define
     def go_forward(self):
         """Go to the next page in browser history"""
-        self._webview.GoForward()
+        if self._history is None:
+            self._webview.GoForward()
+        else:
+            self._history_position += 1
+            self.load_uri(self._history[self._history_position])
 
     def _can_go_forward(self):
-        return self._webview.CanGoForward()
+        if self._history is None:
+            return self._webview.CanGoForward()
+        return self._history_position < len(self._history) - 1
 
     @Command.define
     def go_back(self):
         """Go to the previous page in browser history"""
-        self._webview.GoBack()
+        if self._history is None:
+            self._webview.GoBack()
+        else:
+            self._history_position -= 1
+            self.load_uri(self._history[self._history_position])
 
     def _can_go_back(self):
-        return self._webview.CanGoBack()
+        if self._history is None:
+            return self._webview.CanGoBack()
+        return self._history_position > 0
 
     @Command.define
     def stop_loading(self):

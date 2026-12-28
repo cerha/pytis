@@ -1250,7 +1250,7 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
             from pytis.help import help_generator
             generator = help_generator()
             self._help_browser = browser = Browser(
-                frame, searchable=True,
+                frame, searchable=True, track_history=True,
                 search_uri=generator.search_uri if generator.search_available() else None,
             )
             sizer = wx.BoxSizer(wx.VERTICAL)
