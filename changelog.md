@@ -257,7 +257,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Descriptions.record_checks()`](pytis/presentation/descriptions.py).
 
 ### Common
-- Requires LCG 0.9.7 under Python 3.
+- Requires LCG 0.9.8 under Python 3.
 - New decorator [`help()`](pytis/presentation/spec.py) defines the user
   help of a function (a computer, an action handler, a binding function)
   or a specification class instead of its docstring (where the text must be
