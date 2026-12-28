@@ -1002,15 +1002,19 @@ class DmpHelpGenerator(HelpGenerator):
 
     def _load_descriptions(self, spec_name):
         data = pytis.data.dbtable('e_pytis_help_spec_items',
-                                  ('spec_name', 'kind', 'identifier', 'content'))
+                                  ('spec_name', 'kind', 'identifier', 'content', 'changed'))
         descriptions = dict([(x, {}) for x in
                              ('help', 'description', 'field', 'action', 'binding', 'profile')])
         for row in data.rows(condition=pytis.data.EQ('spec_name', pytis.data.sval(spec_name))):
             content = row['content'].value()
-            if content:
+            # The texts not edited by hand are copies of the specification
+            # texts made by 'HelpUpdater', which may be out of date.
+            if content and row['changed'].value():
                 descriptions[row['kind'].value()][row['identifier'].value()] = content
         data = pytis.data.dbtable('e_pytis_help_spec', ('spec_name', 'description', 'help'))
         row = data.row((pytis.data.Value(data.find_column('spec_name').type(), spec_name),))
+        # The flag 'changed' can't be used here, as the rule of 'ev_pytis_help'
+        # resets it when the record is saved again without changing these texts.
         if row:
             for kind in ('help', 'description'):
                 value = row[kind].value()

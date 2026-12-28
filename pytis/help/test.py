@@ -125,6 +125,56 @@ def test_static_links(tmp_path):
     assert '_resources/images/filter-dialog.png' in dict(exporter.resources())
 
 
+def test_dmp_help_texts(monkeypatch):
+    pd = pytest.importorskip('pytis.data')
+    tables = {
+        'ev_pytis_user_help': [],
+        'e_pytis_help_spec_items': [
+            dict(kind='field', identifier='edited', content='Edited.', changed=True),
+            dict(kind='field', identifier='copied', content='Old copy.', changed=False),
+            dict(kind='action', identifier='edited', content='Edited action.', changed=True),
+            dict(kind='action', identifier='erased', content=None, changed=True),
+        ],
+        # The flag of the texts of a view is not reliable.
+        'e_pytis_help_spec': [dict(help='View help.', description=None, changed=False)],
+    }
+
+    class Data(object):
+        def __init__(self, name, columns):
+            self._rows = [
+                {key: pd.bval(value) if key == 'changed' else pd.sval(value)
+                 for key, value in row.items() if key in columns}
+                for row in tables[name]
+            ]
+
+        def select(self, condition=None):
+            return 1
+
+        def close(self):
+            pass
+
+        def find_column(self, name):
+            return pd.ColumnSpec(name, pd.String())
+
+        def rows(self, condition=None):
+            return self._rows
+
+        def row(self, key):
+            return self._rows[0]
+
+    monkeypatch.setattr(pd, 'dbtable', Data)
+    generator = help.DmpHelpGenerator()
+    assert [generator._description(kind, 'misc.Invoices', identifier, 'Specification text.')
+            for kind, identifier in (
+                ('field', 'edited'), ('field', 'copied'), ('field', 'missing'),
+                ('action', 'edited'), ('action', 'erased'), ('help', None),
+                ('description', None))] == [
+        'Edited.', 'Specification text.', 'Specification text.',
+        'Edited action.', 'Specification text.', 'View help.',
+        'Specification text.',
+    ]
+
+
 def test_guide_section_anchors():
     # Section anchors equal to the ids of the parts of the help page (such as
     # 'menu') break its layout and the links to the section.
