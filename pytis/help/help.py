@@ -804,7 +804,8 @@ class HelpGenerator(object):
         if uri.startswith('help:spec/'):
             # Display the specification description within the menu item which
             # opens it (if any), so that the item is highlighted in the menu.
-            node = self._spec_menu_node(uri[10:])
+            # Otherwise use the separate page if it was already displayed.
+            node = self._spec_menu_node(uri[10:]) or root.find_node(uri)
         else:
             node = None
         if node:

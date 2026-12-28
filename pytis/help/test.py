@@ -125,6 +125,29 @@ def test_static_links(tmp_path):
     assert '_resources/images/filter-dialog.png' in dict(exporter.resources())
 
 
+def test_spec_page_not_duplicated(monkeypatch):
+    # A page outside the menu is only created once when displayed repeatedly.
+    generated = []
+
+    class Generator(help.HelpGenerator):
+
+        def _application_help_nodes(self):
+            return []
+
+        def _spec_help_content(self, spec_name):
+            generated.append(spec_name)
+            return spec_name, lcg.p('Help of ' + spec_name)
+
+    generator = Generator()
+    page = generator.help_page('help:spec/misc.Invoices')
+    nodes = [node.id() for node in page.root().linear()]
+    assert nodes.count('help:spec/misc.Invoices') == 1
+    assert generator.help_page('help:spec/misc.Invoices#field-date') is page
+    assert [node.id() for node in page.root().linear()] == nodes
+    assert generator.help_page('help:spec/misc.Customers') is not page
+    assert generated == ['misc.Invoices', 'misc.Customers']
+
+
 def test_dmp_help_texts(monkeypatch):
     pd = pytest.importorskip('pytis.data')
     tables = {
