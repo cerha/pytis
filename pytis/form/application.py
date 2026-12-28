@@ -69,6 +69,7 @@ from .screen import (
     Browser, KeyHandler, Keymap, StatusBar,
     acceskey_prefix, beep, busy_cursor, get_icon, uicommand_mitem,
     wx_focused_window, hotkey_string, wx_toolbar, command_icon,
+    wx_independent_frame,
 )
 from . import dialog
 from pytis.dbdefs.db_pytis_crypto import (
@@ -1244,7 +1245,8 @@ class Application(pytis.application.BaseApplication, wx.App, KeyHandler, Command
         assert uri.startswith('help:'), uri
         browser = self._help_browser
         if not browser:
-            frame = wx.Frame(None)
+            # The help may be opened from a modal form or dialog.
+            frame = wx_independent_frame()
             self._help_browser = browser = Browser(frame)
             # The toolbar of a frame is placed by the frame itself (see wx_toolbar()).
             browser.toolbar(frame)

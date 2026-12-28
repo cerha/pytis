@@ -402,6 +402,58 @@ class TestBrowser:
         assert not pages and 'field-c' in webview.scripts.pop()
 
 
+class TestIndependentFrame:
+
+    class Frame(object):
+        def __init__(self, parent):
+            self.style = 0
+
+        def GetExtraStyle(self):
+            return self.style
+
+        def SetExtraStyle(self, style):
+            self.style = style
+
+    def test_own_window_group(self, monkeypatch):
+        # Modal windows must not block the frame (see 'wx_independent_frame()').
+        import pytis.form.screen as screen
+
+        class Function(object):
+            # Allows setting 'argtypes' and 'restype' as for 'ctypes' functions.
+            def __init__(self, function):
+                self._function = function
+
+            def __call__(self, *args):
+                return self._function(*args)
+
+        class Gtk(object):
+            gtk_window_group_new = Function(lambda: 'group')
+            gtk_window_group_add_window = Function(lambda *args: calls.append(args))
+            g_object_unref = Function(lambda group: calls.append(group))
+
+        calls, windows = [], [[1, 2], [1, 3, 2]]
+        monkeypatch.setattr(screen.wx, 'Frame', self.Frame)
+        monkeypatch.setattr(screen.wx, 'PlatformInfo', ('__WXGTK__', 'gtk3'))
+        monkeypatch.setattr(screen.ctypes, 'CDLL', lambda name: Gtk())
+        monkeypatch.setattr(screen, '_gtk_toplevel_windows', lambda gtk: windows.pop(0))
+        frame = screen.wx_independent_frame()
+        # Only the window of the new frame is moved to the new group.
+        assert calls == [('group', 3), 'group']
+        assert frame.style == 8
+
+    def test_ordinary_frame(self, monkeypatch):
+        import pytis.form.screen as screen
+
+        def load(name):
+            raise OSError(name)
+
+        monkeypatch.setattr(screen.wx, 'Frame', self.Frame)
+        monkeypatch.setattr(screen.ctypes, 'CDLL', load)
+        for info in (('__WXMAC__',), ('__WXGTK__', 'gtk3')):
+            monkeypatch.setattr(screen.wx, 'PlatformInfo', info)
+            assert screen.wx_independent_frame().style == 0
+
+
 class TestDialogHelp:
 
     def test_keymap(self):

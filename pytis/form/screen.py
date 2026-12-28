@@ -27,6 +27,7 @@ from future.utils import python_2_unicode_compatible
 
 import sys
 import copy
+import ctypes
 import os
 import string
 import types
@@ -91,7 +92,6 @@ unistr = type(u'')  # Python 2/3 transition hack.
 if pytis.config.http_proxy is not None:
     # On Linux, proxy can be set through webkitgtk library (used by the GTK wx.html2.WebView
     # implementation).  Setting up http_proxy will currently fail on other platforms.
-    import ctypes
     try:
         libgobject = ctypes.CDLL('libgobject-2.0.so.0')
         libsoup = ctypes.CDLL('libsoup-2.4.so.1')
@@ -3034,6 +3034,65 @@ def help_tooltip(help, spec_name=None, hint=None, width=60, max_lines=20):
     if not complete and hint:
         result += '\n\n' + hint
     return result
+
+
+def _gtk_toplevel_windows(gtk):
+    # Return the list of pointers to all existing 'GtkWindow' instances.
+    class GList(ctypes.Structure):
+        _fields_ = [('data', ctypes.c_void_p),
+                    ('next', ctypes.c_void_p),
+                    ('prev', ctypes.c_void_p)]
+    gtk.gtk_window_list_toplevels.restype = ctypes.c_void_p
+    gtk.g_list_free.argtypes = (ctypes.c_void_p,)
+    gtk.g_list_free.restype = None
+    windows = []
+    first = item = gtk.gtk_window_list_toplevels()
+    while item:
+        node = ctypes.cast(item, ctypes.POINTER(GList)).contents
+        windows.append(node.data)
+        item = node.next
+    gtk.g_list_free(first)
+    return windows
+
+
+def wx_independent_frame():
+    """Return a new `wx.Frame` which can be used while a modal window is displayed.
+
+    A modal window in GTK takes over the input of all windows of the same window
+    group, which are all windows of the application by default.  A frame opened
+    above it is visible, but can't be scrolled, clicked or closed.  The returned
+    frame has its own group.  wx doesn't support window groups, so GTK is called
+    directly.  An ordinary frame is returned on other platforms and when GTK
+    can't be called.
+
+    """
+    if 'gtk3' not in wx.PlatformInfo:
+        return wx.Frame(None)
+    try:
+        # The library is already loaded by wx.
+        gtk = ctypes.CDLL('libgtk-3.so.0')
+    except OSError as e:
+        log(OPERATIONAL, "Can't create an independent window:", str(e))
+        return wx.Frame(None)
+    # wx doesn't provide the pointer to the 'GtkWindow' of a frame.
+    windows = _gtk_toplevel_windows(gtk)
+    frame = wx.Frame(None)
+    gtk.gtk_window_group_new.restype = ctypes.c_void_p
+    gtk.gtk_window_group_add_window.argtypes = (ctypes.c_void_p, ctypes.c_void_p)
+    gtk.gtk_window_group_add_window.restype = None
+    gtk.g_object_unref.argtypes = (ctypes.c_void_p,)
+    gtk.g_object_unref.restype = None
+    for window in _gtk_toplevel_windows(gtk):
+        if window not in windows:
+            group = gtk.gtk_window_group_new()
+            gtk.gtk_window_group_add_window(group, window)
+            # The group is now owned by its window.
+            gtk.g_object_unref(group)
+    # wx ignores closing a frame by the window manager while a modal window is
+    # displayed unless the frame has the style 'wxTOPLEVEL_EX_DIALOG' (the
+    # constant is not available in wxPython).
+    frame.SetExtraStyle(frame.GetExtraStyle() | 0x00000008)
+    return frame
 
 
 def wx_text_view(parent, content, format=None, width=None, height=None, resources=()):
