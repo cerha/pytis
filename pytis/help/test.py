@@ -1037,7 +1037,8 @@ class TestReferences(object):
         context = exporter.context(lcg.ContentNode('test', content=label), 'en')
         assert sorted_attributes(label.export(context)) == (
             '<span class="section-label property-label property-encrypted" '
-            'title="Encryption area: %s">encrypted</span>' % tooltip
+            'title="The value is stored encrypted, only users with access to its encryption area '
+            'can display it. Encryption area: %s">encrypted</span>' % tooltip
         )
         for editable, text in ((None, 'display and edit it'), (False, 'display it')):
             field = pp.Field('a', crypto_name='access', editable=editable)
@@ -1091,6 +1092,18 @@ class TestReferences(object):
             '<span class="section-label property-label property-mandatory">povinné</span>'
         )
 
+    def test_property_tooltip(self):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.descriptions import field_properties
+        label, = field_properties(pp.Field('a', editable=pp.once))
+        exporter = lcg.HtmlExporter()
+        context = exporter.context(lcg.ContentNode('test', content=label), 'en')
+        assert sorted_attributes(label.export(context)) == (
+            '<span class="section-label property-label property-insert-only" '
+            'title="The value can only be entered when a new record is inserted.">'
+            'insert only</span>'
+        )
+
     def test_property_icons(self):
         # Each property has an icon in the style sheet.
         pp = pytest.importorskip('pytis.presentation')
@@ -1108,6 +1121,13 @@ class TestReferences(object):
         ]
         names = set(label.property_name() for field in fields for label in field_properties(field))
         assert len(names) == 23
+        # All of them are explained by the legend.
+        from pytis.presentation.descriptions import property_legend
+        legend = property_legend()
+        exporter = lcg.HtmlExporter()
+        html = legend.export(exporter.context(lcg.ContentNode('test', content=legend), 'en'))
+        assert sorted(re.findall(r'property-label property-([a-z-]+)', html)) == sorted(names)
+        assert 'The value must be filled in.' in html
         filename = os.path.join(os.path.dirname(help.__file__), '..', '..', 'resources', 'css',
                                 'pytis-help.css')
         with io.open(filename, encoding='utf-8') as f:

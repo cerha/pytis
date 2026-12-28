@@ -180,7 +180,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`field_properties()`](pytis/presentation/descriptions.py)) instead of the
   sentences in the description and the navigation menu is a light panel
   along the left side of the window.  The labels are distinguished by
-  icons and colors (the kinds of the value share one color).  The
+  icons and colors (the kinds of the value share one color) and explained
+  by their tooltips and by the page "Field Labels" of the user guide
+  ([`property_legend()`](pytis/presentation/descriptions.py)).  The
   page of a view starts by the topics describing it and the table of
   contents, followed by the description of the view (without a heading)
   with its own chapters and by the generated chapters at the same level.

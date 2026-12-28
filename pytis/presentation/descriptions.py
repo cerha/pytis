@@ -512,11 +512,73 @@ def style_look(style, color_codes=False):
     return lcg.concat(*parts, separator=', ') if parts else None
 
 
+_VALUE_KINDS = (
+    # The kinds of the values of fields as (NAME, LABEL, EXPLANATION).
+    ('text', _("text"), _("The value is a text.")),
+    ('number', _("number"), _("The value is a number.")),
+    ('amount', _("amount"), _("The value is an amount of money.")),
+    ('date', _("date"), _("The value is a date.")),
+    ('time', _("time"), _("The value is a time of day.")),
+    ('datetime', _("date and time"), _("The value is a date with a time.")),
+    ('duration', _("duration"), _("The value is a length of time.")),
+    ('period', _("period"), _("The value is a period given by its beginning and end.")),
+    ('range', _("range"), _("The value is a range given by its lower and upper bound.")),
+    ('boolean', _("yes/no"), _("The value is a check box, checked or unchecked.")),
+    ('selection', _("selection"), _("The value is selected from a fixed list of options.")),
+    ('codebook', _("codebook"), _("The value is selected from the records of another view.")),
+    ('iban', _("IBAN"), _("The value is an international bank account number.")),
+    ('email', _("e-mail"), _("The value is an e-mail address.")),
+    ('color', _("color"), _("The value is a color.")),
+    ('password', _("password"), _("The value is a password, the entered characters are hidden.")),
+    ('image', _("image"), _("The value is an image file.")),
+    ('file', _("file"), _("The value is a file.")),
+)
+_BEHAVIOR_PROPERTIES = (
+    # The properties saying how a field behaves as (NAME, LABEL, EXPLANATION).
+    ('mandatory', _("mandatory"), _("The value must be filled in.")),
+    ('read-only', _("read-only"), _("The value can not be changed.")),
+    ('insert-only', _("insert only"),
+     _("The value can only be entered when a new record is inserted.")),
+    ('computed', _("computed"), _("The value is computed or taken over from elsewhere "
+                                  "automatically.")),
+    ('encrypted', _("encrypted"), _("The value is stored encrypted, only users with access to "
+                                    "its encryption area can display it.")),
+)
+
+
+def _property_label(property_name, details=None):
+    # Return the 'PropertyLabel' of given property with its explanation
+    # followed by 'details' (if any) in the tooltip.
+    label, explanation = {name: (label, explanation) for name, label, explanation
+                          in _VALUE_KINDS + _BEHAVIOR_PROPERTIES}[property_name]
+    return PropertyLabel(property_name, label, tooltip=(
+        lcg.concat(explanation, ' ', details) if details else explanation))
+
+
+def property_legend():
+    """Return the explanation of all labels of field properties as LCG content.
+
+    The explanations are the same as in the tooltips of the labels (see
+    `field_properties()`), which are not accessible from the keyboard.
+
+    """
+    return lcg.Container((
+        lcg.p(_("The help of a view displays brief labels of the basic properties of each field "
+                "next to its name.  The same property always has the same color and icon.")),
+        lcg.Section(_("Behavior of the field"), lcg.dl([
+            (PropertyLabel(name, label), explanation)
+            for name, label, explanation in _BEHAVIOR_PROPERTIES])),
+        lcg.Section(_("Kind of the value"), lcg.dl([
+            (PropertyLabel(name, label), explanation)
+            for name, label, explanation in _VALUE_KINDS])),
+    ))
+
+
 def _value_kind(field, data_type=None):
-    # Return the kind of the value of a field as a pair (name, label) or None,
-    # see 'field_type_label()'.  The name is used to choose the icon of the label.
+    # Return the name of the kind of the value of a field (see '_VALUE_KINDS')
+    # or None when unknown.
     if field.codebook() is not None:
-        return None
+        return 'codebook'
     ftype = _field_type(field, data_type)[0]
     if ftype is None:
         return None
@@ -526,28 +588,28 @@ def _value_kind(field, data_type=None):
         if enumerator is None and isinstance(spec_type, pytis.data.Type):
             enumerator = spec_type.enumerator()
         if enumerator is not None:
-            return 'selection', _("selection")
-    for cls, name, label in (
-            (pytis.data.Boolean, 'boolean', _("yes/no")),
-            (pytis.data.DateRange, 'period', _("period")),
-            (pytis.data.DateTimeRange, 'period', _("period")),
-            (pytis.data.Range, 'range', _("range")),
-            (pytis.data.Monetary, 'amount', _("amount")),
-            (pytis.data.Number, 'number', _("number")),
-            (pytis.data.Date, 'date', _("date")),
-            (pytis.data.Time, 'time', _("time")),
-            (pytis.data.DateTime, 'datetime', _("date and time")),
-            (pytis.data.TimeInterval, 'duration', _("duration")),
-            (pytis.data.Iban, 'iban', _("IBAN")),
-            (pytis.data.Email, 'email', _("e-mail")),
-            (pytis.data.Color, 'color', _("color")),
-            (pytis.data.Password, 'password', _("password")),
-            (pytis.data.Image, 'image', _("image")),
-            (pytis.data.Binary, 'file', _("file")),
-            (pytis.data.String, 'text', _("text")),
+            return 'selection'
+    for cls, name in (
+            (pytis.data.Boolean, 'boolean'),
+            (pytis.data.DateRange, 'period'),
+            (pytis.data.DateTimeRange, 'period'),
+            (pytis.data.Range, 'range'),
+            (pytis.data.Monetary, 'amount'),
+            (pytis.data.Number, 'number'),
+            (pytis.data.Date, 'date'),
+            (pytis.data.Time, 'time'),
+            (pytis.data.DateTime, 'datetime'),
+            (pytis.data.TimeInterval, 'duration'),
+            (pytis.data.Iban, 'iban'),
+            (pytis.data.Email, 'email'),
+            (pytis.data.Color, 'color'),
+            (pytis.data.Password, 'password'),
+            (pytis.data.Image, 'image'),
+            (pytis.data.Binary, 'file'),
+            (pytis.data.String, 'text'),
     ):
         if issubclass(ftype, cls):
-            return name, label
+            return name
     return None
 
 
@@ -568,7 +630,9 @@ def field_type_label(field, data_type=None):
 
     """
     kind = _value_kind(field, data_type)
-    return kind and kind[1]
+    if kind == 'codebook':
+        return None
+    return {name: label for name, label, explanation in _VALUE_KINDS}.get(kind)
 
 
 def _insert_only(field):
@@ -586,7 +650,8 @@ def field_properties(field, data_type=None):
     (the value is selected from a codebook, in place of the kind of the value),
     mandatory, read-only (can not be edited at all), insert only (can only be
     edited when inserting a record), computed (the value is computed) and
-    encrypted (with the encryption area in the tooltip).  The help page
+    encrypted.  Their tooltips explain them (see also `property_legend()`), the
+    tooltip of an encrypted field also names the encryption area.  The help page
     displays them next to the field label (see the argument 'properties' of
     `Descriptions.field()`).
 
@@ -598,17 +663,14 @@ def field_properties(field, data_type=None):
     """
     kind = _value_kind(field, data_type)
     area = field.crypto_name()
-    return ([PropertyLabel(*kind)] if kind else []) + [
-        PropertyLabel(name, label) for name, label, condition in (
-            ('codebook', _("codebook"), field.codebook() is not None),
-            ('mandatory', _("mandatory"), _mandatory(field, data_type)),
-            ('read-only', _("read-only"), field.editable() is False),
-            ('insert-only', _("insert only"), _insert_only(field)),
-            ('computed', _("computed"), field.computer() is not None),
-        ) if condition
-    ] + ([
-        PropertyLabel('encrypted', _("encrypted"),
-                      _("Encryption area: %s", _crypto_areas.title(area)))
+    return [_property_label(name) for name, condition in (
+        (kind, kind),
+        ('mandatory', _mandatory(field, data_type)),
+        ('read-only', field.editable() is False),
+        ('insert-only', _insert_only(field)),
+        ('computed', field.computer() is not None),
+    ) if condition] + ([
+        _property_label('encrypted', _("Encryption area: %s", _crypto_areas.title(area)))
     ] if area else [])
 
 

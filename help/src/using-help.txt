@@ -22,6 +22,11 @@ Nápověda je k dispozici na několika úrovních:
   nápovědu k celému formuláři.
 :Stavová řádka:: Při procházení menu zobrazuje popis zvýrazněné položky.
 
+V nápovědě k formuláři jsou vedle názvu každého políčka barevné štítky, které
+stručně říkají, jakou hodnotu políčko obsahuje a zda je povinné, neměnné
+apod.  Vysvětlení štítku se zobrazí po najetí myší, přehled všech je na
+stránce [help:pytis/field-labels].
+
 Nápověda se otevírá v samostatném okně.  Vlevo je obsah, vpravo vybraná
 stránka.  Tlačítka „Zpět“ a „Vpřed“ v horní liště slouží k pohybu
 v historii prohlížených stránek.

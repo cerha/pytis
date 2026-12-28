@@ -52,7 +52,7 @@ from pytis.api import app
 from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 
 from pytis.presentation.descriptions import (
-    Descriptions, HelpText, field_properties, field_type_label,
+    Descriptions, HelpText, field_properties, field_type_label, property_legend,
 )
 from pytis.presentation.references import Reference, References
 
@@ -537,16 +537,23 @@ class HelpGenerator(object):
 
     def _pytis_help_nodes(self):
         def clone(node, id):
+            children = [clone(n, 'help:pytis/' + n.id()) for n in node.children()]
+            if id == 'help:pytis/using-help':
+                children.append(legend)
             return self.ContentNode(
                 id=id,
                 title=node.title(),
                 descr=node.descr(),
                 content=node.content(),
                 hidden=node.hidden(),
-                children=[clone(n, 'help:pytis/' + n.id()) for n in node.children()],
+                children=children,
                 resource_provider=self._resource_provider,
                 foldable=True,
             )
+        # Generated to have the same look and texts as the labels themselves.
+        legend = self.ContentNode('help:pytis/field-labels', title=_("Field Labels"),
+                                  content=property_legend(),
+                                  resource_provider=self._resource_provider)
         directory = os.path.join(pytis.config.help_dir, 'src')
         reader = lcg.reader(directory, 'pytis', ext='txt',
                             resource_provider=self._resource_provider)
