@@ -56,7 +56,7 @@ from pytis.util import find, log, OPERATIONAL, translations, ProgramError
 from pytis.presentation.descriptions import (
     Descriptions, HelpText, field_label, field_properties, field_type_label, property_legend,
 )
-from pytis.presentation.references import Reference, References
+from pytis.presentation.references import Reference, References, displayed_query_fields
 from pytis.presentation.spec import function_help
 
 from .search import HelpIndex, RESULT_KINDS, RESULT_LIMIT, index_items, result_texts
@@ -221,7 +221,7 @@ def related_spec_names(spec_name):
     except pytis.util.ResolverError:
         return []
     names = [b.name() for b in view_spec.bindings()]
-    for f in view_spec.fields():
+    for f in list(view_spec.fields()) + displayed_query_fields(view_spec):
         names.append(f.codebook())
         names.extend(link.name() for link in f.links())
     return [name for name in names if name]
@@ -677,6 +677,17 @@ class HelpGenerator(object):
                 result = (lcg.p(_("Value type: %s.", type_label)), result)
             return result
 
+        def query_field(f):
+            # Return the item describing a query field.  It has no data column.
+            properties = self._field_properties(f, None)
+            content = description('query-field', f.id(), *self._descriptions.field(
+                f, spec_name, properties=not properties, query=True,
+            ))
+            type_label = field_type_label(f, None)
+            if not properties and type_label:
+                content = (lcg.p(_("Value type: %s.", type_label)), content)
+            return self._item('query-field-' + f.id(), field_label(f), content, properties)
+
         def description(kind, identifier, descr, details):
             # Return the description of an item given by its default
             # description and the generated details (see 'Descriptions').
@@ -720,6 +731,9 @@ class HelpGenerator(object):
                     (_("Row highlighting"), lambda x: x,
                      self._descriptions.styles(view_spec.row_styles() or view_spec.row_style(),
                                                spec_name)),
+                    (_("Query fields"), lambda x: x,
+                     [x for x in [self._descriptions.query_panel(view_spec)] if x] +
+                     [query_field(f) for f in displayed_query_fields(view_spec)]),
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
                                  self._field_properties(f, column_types.get(f.id())))

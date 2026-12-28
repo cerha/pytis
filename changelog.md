@@ -121,6 +121,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   database are only used by the help when they were edited by hand.  The
   others are copies made by `tools/help-updater.py`, which hid the later
   changes of the specifications.
+- The help page of a view describes its query fields (`QueryFields`) in the
+  chapter "Query fields", including the way of applying their values and a
+  link to the general description in the Pytis user guide.  The help texts
+  may refer to them by `` `query_fields.field_id` `` and they are included in
+  the searching in the help and in the outputs of the commands `coverage`
+  and `dump` of `python -m pytis.help`.
 - The help of a menu item running a procedure displays the help of the item
   (`MenuItem(help=...)`), otherwise the help of the procedure (its
   docstring or `help()`), instead of the internal form of the command.

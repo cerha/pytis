@@ -36,9 +36,33 @@ from __future__ import unicode_literals
 import re
 
 import pytis
+import pytis.presentation
 import pytis.util
 
 _ = pytis.util.translations('pytis-data')
+
+
+def displayed_query_fields(view_spec):
+    """Return the query fields displayed to the user in the order of their panel.
+
+    Arguments:
+      view_spec (pytis.presentation.ViewSpec): The view specification.
+
+    Returns a list of `pytis.presentation.Field` instances, empty when the view
+    has no query fields.
+
+    """
+    query_fields = view_spec.query_fields()
+    if not query_fields:
+        return []
+    fields = {f.id(): f for f in query_fields.fields() if f.visible() is not False}
+    layout = query_fields.view_spec_kwargs()['layout']
+    if callable(layout):
+        # The specification of the query form allows methods as `Specification`.
+        layout = layout()
+    if isinstance(layout, (tuple, list)):
+        layout = pytis.presentation.VGroup(*layout)
+    return [fields[x] for x in layout.order() if x in fields]
 
 
 class Reference(object):
@@ -46,6 +70,7 @@ class Reference(object):
 
     VIEW = 'view'
     FIELD = 'field'
+    QUERY_FIELD = 'query-field'
     ACTION = 'action'
     PROFILE = 'profile'
     BINDING = 'binding'
@@ -120,6 +145,7 @@ class References(object):
     _MATCHER = re.compile(r'`([A-Za-z_][\w.-]*)(?: +([^`]+?))? *`')
 
     _KINDS = {
+        'query_fields': Reference.QUERY_FIELD,
         'actions': Reference.ACTION,
         'profiles': Reference.PROFILE,
         'bindings': Reference.BINDING,
@@ -166,7 +192,12 @@ class References(object):
                 return (Reference.FIELD, field.id(), field.label() or field.column_label())
         elif len(path) == 2 and path[0] in self._KINDS:
             kind, identifier = self._KINDS[path[0]], path[1]
-            if kind == Reference.ACTION:
+            if kind == Reference.QUERY_FIELD:
+                for field in displayed_query_fields(view_spec):
+                    if field.id() == identifier:
+                        return (kind, identifier, field.label() or field.column_label())
+                return None
+            elif kind == Reference.ACTION:
                 items = view_spec.actions(unnest=True)
             elif kind == Reference.PROFILE:
                 items = view_spec.profiles().unnest()

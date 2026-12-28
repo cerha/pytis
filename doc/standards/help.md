@@ -89,9 +89,10 @@ The values of an enumeration have no descriptions of their own (the help
 lists their labels), so their meaning is explained in `descr` of the field
 where the labels are not clear, typically by an itemized list.
 
-The query fields (`query_fields`) are not displayed on the help page of the
-view yet.  Their `descr` is only displayed in the form, so what the user
-needs to know about them belongs to the description of the view.  *(to do)*
+The query fields (`query_fields`) are described by the same means as the
+form fields.  The help page of the view lists them in the chapter "Query
+fields", so `descr` says how the value influences the displayed data ("The
+balances are calculated to the end of this day.").
 
 Unlike the attribute `help`, the docstring and the decorator are not
 inherited, so a derived specification has no description unless it defines
@@ -237,6 +238,8 @@ not repeated in the texts:
 - the codebook of a field and links to the related views, with the fields
   by which the records are related,
 - which records a side form shows according to its binding column,
+- the purpose of the panel with the query fields, whether their values are
+  applied immediately or by a button and the link to the user guide,
 - the source of the values taken over from another view (`CbComputer`),
 - the meaning of the labels of a field ("mandatory", "computed",
   "encrypted" etc.), explained by their tooltips and by the page "Field
@@ -315,13 +318,14 @@ A reference to a nonexistent object is an error of the help export.
 | `` `Module.Name` `` | the view (specification) |
 | `` `field_id` `` | a field of the current view |
 | `` `Module.Name.field_id` `` | a field of another view |
+| `` `query_fields.field_id` `` | a query field of the current view (a single name always refers to a form field) |
 | `` `actions.action_id` ``, `` `profiles.profile_id` ``, `` `bindings.binding_id` `` | an action, a profile or a side form of the current view |
 | `` `Module.Name.actions.action_id` `` (and so on) | an action, a profile or a side form of another view |
 | `` `NAME` `` | a topic (in the topics, see above) |
 
 The kind of the reference is given by the number of its parts after the
 name of the specification: one part is a field, two parts a kind
-(`actions`, `profiles`, `bindings`) and an identifier.  A relative reference
+(`query_fields`, `actions`, `profiles`, `bindings`) and an identifier.  A relative reference
 is resolved within the current view first, the name of a specification is
 tried only when that fails.  The parts are separated by dots, the reference
 starts with a letter or an underscore and may further contain letters,

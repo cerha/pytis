@@ -42,7 +42,7 @@ import pytis.data
 import pytis.presentation
 import pytis.util
 
-from .references import References
+from .references import References, displayed_query_fields
 from .spec import function_help
 
 _ = pytis.util.translations('pytis-data')
@@ -716,9 +716,12 @@ class Descriptions(object):
     # In the methods below, the texts written in the specifications are passed
     # as strings, the generated ones as LCG content.
 
-    def _field(self, spec_name, field_id):
-        # Return the specification of a field of given view or None.
+    def _field(self, spec_name, field_id, query=False):
+        # Return the specification of a field (or a query field) of given view or None.
         view_spec = self._references.view_spec(spec_name) if spec_name and field_id else None
+        if view_spec and query:
+            return pytis.util.find(field_id, displayed_query_fields(view_spec),
+                                   key=lambda f: f.id())
         return view_spec and view_spec.field(field_id)
 
     def _link(self, target, spec_name=None):
@@ -726,20 +729,29 @@ class Descriptions(object):
         reference = self._references.resolve(target, spec_name)
         return lcg.TextContent(target) if reference.error else ReferenceLink(reference)
 
+    def _field_link(self, field_id, spec_name, query=False):
+        # Return the link to a field (or a query field) of given view.
+        if query and self._field(spec_name, field_id, query=True):
+            return self._link('query_fields.' + field_id, spec_name)
+        # A query field must not be confused with a field of the same name.
+        return lcg.TextContent(field_id) if query else self._link(field_id, spec_name)
+
     def _text(self, text, spec_name, **kwargs):
         return HelpText(text, spec_name, self._references, **kwargs) if text else None
 
-    def _function(self, function, spec_name, exclude=None):
+    def _function(self, function, spec_name, exclude=None, query=False):
         # Return the user help of a specification function (a string) or None.
         # The help of a 'Computer' is its description or, if not given, the
         # generated list of the fields it depends on (except for the field
         # 'exclude'), the help of a plain function is defined by help() or its
-        # docstring.
+        # docstring.  The computers of query fields ('query') depend on other
+        # query fields.
         if not isinstance(function, pytis.presentation.Computer):
             return function_help(function)
         if function.descr():
             return function.descr()
-        depends = [self._link(x, spec_name) for x in function.depends() if x != exclude]
+        depends = [self._field_link(x, spec_name, query) for x in function.depends()
+                   if x != exclude]
         if len(depends) == 1:
             return Sentence(_("Depends on the field %s."), depends[0])
         elif depends:
@@ -945,7 +957,43 @@ class Descriptions(object):
         result = self._style(style, spec_name)
         return self._text(result, spec_name) if isinstance(result, basestring) else result
 
-    def field(self, field, spec_name=None, properties=True, data_type=None):
+    def query_panel(self, view_spec):
+        """Return the description of the panel with the query fields of a view or None.
+
+        The description consists of the general information with a link to the
+        Pytis user guide and of the way of applying the changed values.  The
+        particular fields are described by `field()`.
+
+        Arguments:
+          view_spec (pytis.presentation.ViewSpec): The view specification.
+
+        """
+        query_fields = view_spec.query_fields()
+        fields = displayed_query_fields(view_spec)
+        if not fields and not (query_fields and query_fields.materialized_view()):
+            return None
+        link = lcg.link('help:pytis/query-fields', _("Query Fields"))
+        sentences = []
+        if fields:
+            sentences.append(Sentence(_("The fields in the panel above the table determine which "
+                                        "data are displayed, see %s."), link))
+            if query_fields.autoapply():
+                sentences.append(_("The changes of the values are applied immediately."))
+            elif not query_fields.materialized_view():
+                sentences.append(_("The changed values are applied by the button “Apply”."))
+        if query_fields.materialized_view():
+            # The button replaces the button "Apply".
+            sentences.append(
+                _("The data are calculated in advance and updated by the button “Refresh view”.")
+                if query_fields.autoapply() or not fields else
+                _("The data are calculated in advance.  The button “Refresh view” updates them "
+                  "and applies the changed values.")
+            )
+        if not fields:
+            sentences.append(Sentence(_("See also %s."), link))
+        return lcg.p(lcg.join(sentences))
+
+    def field(self, field, spec_name=None, properties=True, data_type=None, query=False):
         """Return the description of a field as a pair (descr, details).
 
         'descr' is the field description (`Field.descr()`) followed by the
@@ -976,10 +1024,12 @@ class Descriptions(object):
             the field (from the data object) used to find out whether the field
             is mandatory and the constraints of its value when the specification
             gives no type.
+          query (bool): True for a query field (see
+            `pytis.presentation.QueryFields`) of the given specification.
 
         """
         def descr(function):
-            return self._function(function, spec_name, exclude=field.id())
+            return self._function(function, spec_name, exclude=field.id(), query=query)
 
         def fixed_enumerator():
             ftype = field.type()
@@ -1044,9 +1094,9 @@ class Descriptions(object):
 
         def codebook_text(computer):
             # Return the automatic description of a 'CbComputer'.
-            cbfield = self._field(spec_name, computer.field())
+            cbfield = self._field(spec_name, computer.field(), query)
             codebook = cbfield and cbfield.codebook()
-            link = self._link(computer.field(), spec_name)
+            link = self._field_link(computer.field(), spec_name, query)
             if codebook and self._field(codebook, computer.column()):
                 return Sentence(
                     _("The value is taken from the column %(column)s of the record of the "
@@ -1147,8 +1197,9 @@ class Descriptions(object):
                 (_("Default value:"), default()),
                 (_("Copy of the record:"),
                  lcg.TextContent(_("The value is not taken over to a copy of the record."))
-                 if field.nocopy() and computer is None else None),
-                (_("Highlighting:"), self._style(style, spec_name)),
+                 if field.nocopy() and computer is None and not query else None),
+                # The style is not used by query fields.
+                (_("Highlighting:"), None if query else self._style(style, spec_name)),
                 (_("Values:"), values()),
                 (_("Related views:"), lcg.ul(related) if related else None),
         ):

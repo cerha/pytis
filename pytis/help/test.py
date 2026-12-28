@@ -547,6 +547,128 @@ class TestReferences(object):
              '\n  * `misc.Invoices the _invoices_`\n'),
         ]
 
+    @pytest.fixture
+    def balances(self, references, monkeypatch):
+        """Specification with query fields available as 'misc.Balances'."""
+        pp = pytest.importorskip('pytis.presentation')
+        import pytis.data as pd
+        import pytis.util
+
+        def total(row, date, customer):
+            return None
+
+        def view_spec(**kwargs):
+            query_fields = pp.QueryFields((
+                pp.Field('hidden', 'Hidden', visible=False),
+                pp.Field('date', 'To date', type=pd.Date(not_null=True),
+                         descr=('The balances to this day, see `date` and '
+                                '`query_fields.customer`.')),
+                pp.Field('customer', 'Customer', codebook='misc.Customers'),
+                pp.Field('name', 'Customer name', computer=pp.CbComputer('customer', 'name')),
+                pp.Field('total', computer=pp.computer(total)),
+            ), layout=('customer', 'date', 'name', 'total'), **kwargs)
+            specs['misc.Balances'] = pp.ViewSpec(
+                'Balances', (pp.Field('date', 'Last change'),), query_fields=query_fields)
+            return specs['misc.Balances']
+
+        specs = {}
+        get = pytis.config.resolver.get
+        monkeypatch.setattr(pytis.config.resolver, 'get', lambda name, method: (
+            specs[name] if name in specs else get(name, method)))
+        view_spec()
+        return view_spec
+
+    def test_query_field_references(self, references, balances):
+        r = references.resolve('query_fields.date', 'misc.Balances')
+        assert (r.kind, r.identifier, r.title) == ('query-field', 'date', 'To date')
+        assert r.uri() == 'help:spec/misc.Balances#query-field-date'
+        assert references.resolve('misc.Balances.query_fields.date').uri() == r.uri()
+        # A single name is a form field.
+        assert references.resolve('date', 'misc.Balances').title == 'Last change'
+        for source in ('query_fields.hidden', 'query_fields.unknown'):
+            assert references.resolve(source, 'misc.Balances').error == "Unknown target"
+        assert references.resolve('query_fields.date', 'misc.Invoices').error == "Unknown target"
+
+    @pytest.mark.parametrize('layout', (
+        ('b', 'a'),
+        lambda: ('b', 'a'),
+        lambda: pytest.importorskip('pytis.presentation').VGroup('b', 'a'),
+    ))
+    def test_displayed_query_fields(self, layout):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.references import displayed_query_fields
+        fields = (pp.Field('a'), pp.Field('b'), pp.Field('c', visible=False))
+        view_spec = pp.ViewSpec('X', (pp.Field('x'),),
+                                query_fields=pp.QueryFields(fields, layout=layout))
+        assert [f.id() for f in displayed_query_fields(view_spec)] == ['b', 'a']
+        assert displayed_query_fields(pp.ViewSpec('X', (pp.Field('x'),))) == []
+
+    def test_query_panel(self, references, balances):
+        pp = pytest.importorskip('pytis.presentation')
+        from pytis.presentation.descriptions import Descriptions
+
+        def panel(view_spec):
+            return plain_text(Descriptions(references).query_panel(view_spec))
+
+        intro = ("The fields in the panel above the table determine which data are displayed, "
+                 "see Query Fields. ")
+        assert panel(balances()) == (
+            intro + "The changed values are applied by the button \u201cApply\u201d.")
+        assert panel(balances(autoapply=True)) == (
+            intro + "The changes of the values are applied immediately.")
+        assert panel(balances(materialized_view=True)).startswith(
+            intro + "The data are calculated in advance.")
+        # The panel only contains the button.
+        assert panel(pp.ViewSpec('X', (pp.Field('a'),), query_fields=pp.QueryFields(
+            materialized_view=True))) == (
+            "The data are calculated in advance and updated by the button "
+            "\u201cRefresh view\u201d. See also Query Fields.")
+        assert Descriptions(references).query_panel(
+            pp.ViewSpec('X', (pp.Field('a'),))) is None
+
+    def test_query_fields_page(self, references, balances, monkeypatch):
+        generator = help.CompleteHelpGenerator()
+        monkeypatch.setattr(generator, '_topics', lambda: help.HelpTopics(None))
+        monkeypatch.setattr(generator, '_column_types', lambda spec_name: {})
+        monkeypatch.setattr(generator, '_access_rights', lambda spec_name, view_spec: None)
+        title, content = generator._spec_help_content('misc.Balances')
+        sections = [x for x in content.content() if isinstance(x, lcg.Section)]
+        assert [x.title() for x in sections[:2]] == ['Query fields', 'Form fields']
+        # In the order of the panel.
+        assert [x.id() for x in sections[0].content() if isinstance(x, lcg.Section)] == [
+            'query-field-customer', 'query-field-date', 'query-field-name', 'query-field-total']
+        title, content = generator._spec_help_content('misc.Customers')
+        assert 'Query fields' not in [x.title() for x in content.content()
+                                      if isinstance(x, lcg.Section)]
+        assert help.related_spec_names('misc.Balances') == ['misc.Customers']
+
+    def test_query_fields_texts(self, references, balances):
+        import pytis.help.review
+        texts = {x['id']: x['text'] for x in pytis.help.review.help_texts(
+            spec_names=['misc.Balances'], lang='en') if x['kind'] == 'query-field'}
+        assert sorted(texts) == ['customer', 'date', 'name', 'total']
+        assert texts['date'] == (
+            'The balances to this day, see `date` and `query_fields.customer`.')
+        # The generated texts refer to the query fields.
+        assert 'selected in the field `query_fields.customer`' in texts['name']
+        assert texts['total'] == (
+            '*Computation:* Depends on the fields `query_fields.date`, `query_fields.customer`.')
+        items = pytis.help.review.described_items(spec_names=['misc.Balances'])
+        assert [x[1:] for x in items if x[1] == 'query-field'] == [
+            ('query-field', 'customer', False), ('query-field', 'date', True),
+            ('query-field', 'name', False)]
+
+    def test_query_fields_search(self, references, balances):
+        from pytis.help.search import HelpIndex, RESULT_KINDS, index_items
+        guide = lcg.ContentNode('help:pytis', title='Guide', content=lcg.p("Guide text."))
+        items = index_items(['misc.Balances'], help.HelpTopics(None), guide, lang='en')
+        # The field 'total' has no label.
+        assert [x['id'] for x in items if x['kind'] == 'query-field'] == [
+            'customer', 'date', 'name']
+        assert set(x['kind'] for x in items) <= set(RESULT_KINDS)
+        results = HelpIndex(items).search('balances to date', lambda name: True)
+        assert [x.uri() for x in results] == ['help:spec/misc.Balances#query-field-date']
+
     def test_described_items(self, references, monkeypatch):
         pp = pytest.importorskip('pytis.presentation')
         import pytis.help.review
@@ -582,11 +704,11 @@ class TestReferences(object):
             ('misc.Customers', 'field', 'name', False),
         ]
         report = [
-            '              total  missing  covered',
-            'view              2        1      50%',
-            'field             4        3      25%',
-            'action            2        1      50%',
-            'binding           1        1       0%',
+            '               total  missing  covered',
+            'view               2        1      50%',
+            'field              4        3      25%',
+            'action             2        1      50%',
+            'binding            1        1       0%',
             '',
             '     4  misc.Orders',
             '     2  misc.Customers',
@@ -602,8 +724,8 @@ class TestReferences(object):
             '        field name',
         ]
         assert pytis.help.review.coverage_report(items[:2])[1:] == [
-            'view              1        0     100%',
-            'field             1        0     100%',
+            'view               1        0     100%',
+            'field              1        0     100%',
         ]
 
     def test_source_text(self, references):

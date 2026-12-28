@@ -41,6 +41,7 @@ import pytis
 import pytis.util
 
 from pytis.presentation.descriptions import Descriptions, HelpText, field_label, formatted_text
+from pytis.presentation.references import displayed_query_fields
 from pytis.util import log, OPERATIONAL, translations
 
 _ = translations('pytis-data')
@@ -52,6 +53,7 @@ RESULT_KINDS = {
     'guide': _("User guide"),
     'view': _("Form"),
     'field': _("Field"),
+    'query-field': _("Query field"),
     'profile': _("Profile"),
     'action': _("Action"),
     'binding': _("Side form"),
@@ -111,8 +113,8 @@ def index_items(spec_names, topics, guide, lang=None):
         language by default.
 
     The items have the keys 'kind' ('topic', 'guide', 'view', 'field',
-    'profile', 'action' or 'binding'), 'title' and 'text' (plain text without
-    formatting).  The items of the kinds 'topic' and 'guide' have the key
+    'query-field', 'profile', 'action' or 'binding'), 'title' and 'text' (plain
+    text without formatting).  The items of the kinds 'topic' and 'guide' have the key
     'uri' (URI of the help page), the others the keys 'id' (identifier of the
     field, profile etc., None for a view) and 'specs' (names of the
     specifications containing the item).  An item inherited by several
@@ -159,11 +161,13 @@ def index_items(spec_names, topics, guide, lang=None):
         item(name, 'view', None, view_spec.title(),
              HelpText(view_spec.help(), name) if view_spec.help() else None,
              *descriptions.record_checks(view_spec, name))
-        for f in view_spec.fields():
-            # The label defaults to the identifier in fields not displayed to the user.
-            if any(label and label != f.id() for label in (f.label(), f.column_label())):
-                item(name, 'field', f.id(), field_label(f),
-                     *descriptions.field(f, name, properties=False))
+        for kind, fields in (('field', view_spec.fields()),
+                             ('query-field', displayed_query_fields(view_spec))):
+            for f in fields:
+                # The label defaults to the identifier in fields not displayed to the user.
+                if any(label and label != f.id() for label in (f.label(), f.column_label())):
+                    item(name, kind, f.id(), field_label(f), *descriptions.field(
+                        f, name, properties=False, query=(kind == 'query-field')))
         for p in view_spec.profiles().unnest():
             item(name, 'profile', p.id(), p.title(), *descriptions.profile(p, name))
         for a in view_spec.actions(unnest=True):

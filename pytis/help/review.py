@@ -39,6 +39,7 @@ import pytis.presentation
 import pytis.util
 
 from pytis.presentation.descriptions import Descriptions, HelpText, source_text
+from pytis.presentation.references import displayed_query_fields
 from pytis.util import log, OPERATIONAL, translations
 
 from .help import HelpTopics, application_help_dir, related_spec_names
@@ -92,6 +93,9 @@ def _spec_texts(spec_name, lang, localize):
         [item('field', f.id(), f.label(), *descriptions.field(f, spec_name, properties=False),
               column_label=f.column_label() if f.column_label() != f.label() else None)
          for f in view_spec.fields()] +
+        [item('query-field', f.id(), f.label(),
+              *descriptions.field(f, spec_name, properties=False, query=True))
+         for f in displayed_query_fields(view_spec)] +
         [item('checks', None, None, *descriptions.record_checks(view_spec, spec_name))] +
         [item('row-styles', None, None,
               descriptions.styles(view_spec.row_styles() or view_spec.row_style(), spec_name))] +
@@ -138,8 +142,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
 
     Each item is a dictionary with the keys 'source' (the name of the
     specification or the topic file such as 'help/statements.txt'), 'kind'
-    ('topic', 'styles', 'view', 'field', 'checks', 'row-styles', 'profile',
-    'action' or 'binding'),
+    ('topic', 'styles', 'view', 'field', 'query-field', 'checks',
+    'row-styles', 'profile', 'action' or 'binding'),
     'id' (the identifier of the field, profile, action or side form, None
     for the other kinds), 'title' (the title of the described object, the
     label of a field, or None), 'column_label' (the column label of a field
@@ -175,7 +179,8 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
 def described_items(spec_names=None, topic_names=None):
     """Return the parts of the views which should be described by their author.
 
-    The items are the views, their fields, profiles, actions and side forms.
+    The items are the views, their fields, query fields, profiles, actions
+    and side forms.
     The fields without a label are left out, as they are mostly technical and
     not displayed to the user.  No database access is needed.
 
@@ -183,8 +188,8 @@ def described_items(spec_names=None, topic_names=None):
       spec_names, topic_names: Limit the views as in `help_texts()`.
 
     Returns a list of tuples (source, kind, id, described), where 'source' is
-    the name of the specification, 'kind' is 'view', 'field', 'profile',
-    'action' or 'binding', 'id' is the identifier of the part (None for a
+    the name of the specification, 'kind' is 'view', 'field',
+    'query-field', 'profile', 'action' or 'binding', 'id' is the identifier of the part (None for a
     view) and 'described' is true when it has a description written by the
     author.  The details generated from the specification are not considered a
     description.
@@ -196,11 +201,15 @@ def described_items(spec_names=None, topic_names=None):
         if view_spec is None:
             continue
         # The label of a field defaults to its identifier.
-        fields = [f for f in view_spec.fields()
-                  if any(label and label != f.id() for label in (f.label(), f.column_label()))]
+        fields, query_fields = [
+            [f for f in x if any(label and label != f.id()
+                                 for label in (f.label(), f.column_label()))]
+            for x in (view_spec.fields(), displayed_query_fields(view_spec))
+        ]
         result.append((name, 'view', None, bool(view_spec.help())))
         for kind, items in (
                 ('field', fields),
+                ('query-field', query_fields),
                 ('profile', view_spec.profiles().unnest()),
                 ('action', view_spec.actions(unnest=True)),
                 ('binding', view_spec.bindings()),
@@ -221,11 +230,11 @@ def coverage_report(items, details=False):
         description.
 
     """
-    result = ['%-10s %8s %8s %8s' % ('', 'total', 'missing', 'covered')]
-    for kind in ('view', 'field', 'profile', 'action', 'binding'):
+    result = ['%-11s %8s %8s %8s' % ('', 'total', 'missing', 'covered')]
+    for kind in ('view', 'field', 'query-field', 'profile', 'action', 'binding'):
         described = [x[3] for x in items if x[1] == kind]
         if described:
-            result.append('%-10s %8d %8d %7d%%' % (
+            result.append('%-11s %8d %8d %7d%%' % (
                 kind, len(described), described.count(False),
                 100 * described.count(True) // len(described),
             ))
@@ -326,6 +335,7 @@ def diff_html(old, new, lang=None):
     # The help item referred to as in the help texts (see `References`).
     paths = {
         'field': '%s.%s',
+        'query-field': '%s.query_fields.%s',
         'profile': '%s.profiles.%s',
         'action': '%s.actions.%s',
         'binding': '%s.bindings.%s',
