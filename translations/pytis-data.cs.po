@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 00:02+0100\n"
+"POT-Creation-Date: 2026-12-29 00:25+0100\n"
 "PO-Revision-Date: 2022-05-13 14:08+0200\n"
 "Last-Translator: Hynek Hanke <hanke@brailcom.org>\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
@@ -79,133 +79,133 @@ msgstr "Volána neimplementovaná metoda"
 msgid "Invalid database counter value"
 msgstr "Chybná hodnota čítače z databáze"
 
-#: ../pytis/data/types_.py:394
+#: ../pytis/data/types_.py:398
 #, python-format
 msgid "Wildcard matching not supported for values of type '%s'."
 msgstr "Hvězdičkové výrazy nejsou podporovány pro hodnoty typu '%s'."
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:401
+#: ../pytis/data/types_.py:405
 msgid "Empty value"
 msgstr "Prázdná hodnota"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:417
+#: ../pytis/data/types_.py:421
 msgid "Invalid value"
 msgstr "Neplatná hodnota"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:569
+#: ../pytis/data/types_.py:573
 #, python-format
 msgid "Minimal value is %(minimum)s"
 msgstr "Minimální hodnota je %(minimum)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:572
+#: ../pytis/data/types_.py:576
 #, python-format
 msgid "Maximal value is %(maximum)s"
 msgstr "Maximální hodnota je %(maximum)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:614
+#: ../pytis/data/types_.py:618
 #, python-format
 msgid "Minimal size %(minlen)s not satisfied"
 msgstr "Nedodržena minimální velikost %(minlen)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:616
+#: ../pytis/data/types_.py:620
 #, python-format
 msgid "Maximal size %(maxlen)s exceeded"
 msgstr "Maximální velikost %(maxlen)s překročena"
 
-#: ../pytis/data/types_.py:807
+#: ../pytis/data/types_.py:811
 msgid "Lower range bound higher than the upper one"
 msgstr "Dolní hranice rozsahu je vyšší než horní"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:899
+#: ../pytis/data/types_.py:903
 msgid "Not an integer"
 msgstr "Není to celé číslo"
 
-#: ../pytis/data/types_.py:1157
+#: ../pytis/data/types_.py:1161
 msgid "Invalid number"
 msgstr "Není to povolené číslo"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1325
+#: ../pytis/data/types_.py:1329
 #, python-format
 msgid "Minimal length %(minlen)s characters not satisfied"
 msgstr "Nedodržena minimální délka %(minlen)s znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1327
+#: ../pytis/data/types_.py:1331
 #, python-format
 msgid "Maximal length %(maxlen)s characters exceeded"
 msgstr "Řetězec přesahuje maximální délku %(maxlen)s znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1482
+#: ../pytis/data/types_.py:1486
 msgid "Please use mix of letters and non-letters in your password"
 msgstr "Použijte ve svém hesle kombinaci písmenných a nepísmenných znaků"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1488
+#: ../pytis/data/types_.py:1492
 msgid "Enter the password twice to eliminate typos"
 msgstr "Zadejte heslo dvakrát pro eliminování překlepů"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1491
+#: ../pytis/data/types_.py:1495
 msgid "Passwords don't match"
 msgstr "Kontrolní zadání hesla neodpovídá"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1514
+#: ../pytis/data/types_.py:1518
 msgid "Invalid MD5 hash"
 msgstr "Neplatná MD5 suma"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1528 ../pytis/data/types_.py:1585
-#: ../pytis/data/types_.py:1615 ../pytis/data/types_.py:1635
-#: ../pytis/data/types_.py:2695
+#: ../pytis/data/types_.py:1532 ../pytis/data/types_.py:1589
+#: ../pytis/data/types_.py:1619 ../pytis/data/types_.py:1639
+#: ../pytis/data/types_.py:2699
 msgid "Invalid format"
 msgstr "Neplatný formát"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1570
+#: ../pytis/data/types_.py:1574
 msgid "Invalid color format ('#RGB' or '#RRGGBB')"
 msgstr "Formát barvy neodpovídá ('#RGB' nebo '#RRGGBB')"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1590
+#: ../pytis/data/types_.py:1594
 #, python-format
 msgid "Invalid inet address mask: %(mask)s"
 msgstr "Neplatná maska inet adresy: %(mask)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1597
+#: ../pytis/data/types_.py:1601
 #, python-format
 msgid "Invalid inet address value %(addr)s"
 msgstr "Neplatná hodnota inet adresy: %(addr)s"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1649
+#: ../pytis/data/types_.py:1653
 msgid "Invalid IBAN"
 msgstr "Neplatný IBAN"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:1651
+#: ../pytis/data/types_.py:1655
 msgid "Invalid IBAN checksum"
 msgstr "Neplatný kontrolní součet IBAN"
 
-#: ../pytis/data/types_.py:1940
+#: ../pytis/data/types_.py:1944
 msgid "Invalid date or time format"
 msgstr "Chybný formát data nebo času"
 
-#: ../pytis/data/types_.py:2201
+#: ../pytis/data/types_.py:2205
 msgid "Date outside the allowed range"
 msgstr "Datum mimo povolený rozsah"
 
-#: ../pytis/data/types_.py:2711
+#: ../pytis/data/types_.py:2715
 #, python-format
 msgid "%d min"
 msgid_plural "%d min"
@@ -213,7 +213,7 @@ msgstr[0] "%d min"
 msgstr[1] "%d min"
 msgstr[2] "%d min"
 
-#: ../pytis/data/types_.py:2713
+#: ../pytis/data/types_.py:2717
 #, python-format
 msgid "%d h"
 msgid_plural "%d h"
@@ -221,7 +221,7 @@ msgstr[0] "%d hod"
 msgstr[1] "%d hod"
 msgstr[2] "%d hod"
 
-#: ../pytis/data/types_.py:2715
+#: ../pytis/data/types_.py:2719
 #, python-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -229,59 +229,59 @@ msgstr[0] "%d den"
 msgstr[1] "%d dny"
 msgstr[2] "%d dní"
 
-#: ../pytis/data/types_.py:2717
+#: ../pytis/data/types_.py:2721
 msgid "less than 1 min"
 msgstr "méně než 1 min"
 
-#: ../pytis/data/types_.py:2837
+#: ../pytis/data/types_.py:2841
 msgid "Invalid boolean type input value"
 msgstr "Neplatná vstupní hodnota typu boolean"
 
-#: ../pytis/data/types_.py:3078
+#: ../pytis/data/types_.py:3082
 msgid "Invalid graphics format"
 msgstr "Neplatný grafický formát"
 
-#: ../pytis/data/types_.py:3149
+#: ../pytis/data/types_.py:3153
 #, python-format
 msgid "Minimal pixel size %(minsize)s exceeded"
 msgstr "Minimální rozměr %(minsize)s pixelů nedodržen"
 
-#: ../pytis/data/types_.py:3152
+#: ../pytis/data/types_.py:3156
 #, python-format
 msgid "Maximal pixel size %(maxsize)s exceeded"
 msgstr "Maximální rozměr %(maxsize)s pixelů překročen"
 
-#: ../pytis/data/types_.py:3156
+#: ../pytis/data/types_.py:3160
 #, python-format
 msgid "Unsupported format %(format)s; valid formats: %(formats)s"
 msgstr "Nepodporovaný formát %(format)s; platné formáty: %(formats)s"
 
-#: ../pytis/data/types_.py:3210
+#: ../pytis/data/types_.py:3214
 msgid "Invalid hierarchical value format"
 msgstr "Chybný formát hierarchické hodnoty"
 
-#: ../pytis/data/types_.py:3212
+#: ../pytis/data/types_.py:3216
 msgid "One of hierarchical value items is too long"
 msgstr "Jedna z položek hierarchické hodnoty je příliš dlouhá"
 
-#: ../pytis/data/types_.py:3214
+#: ../pytis/data/types_.py:3218
 msgid "One of hierarchical value items contains invalid characters"
 msgstr "Jedna z položek hierarchické hodnoty obsahuje neplatné znaky"
 
 #. User input validation error message.
-#: ../pytis/data/types_.py:3433
+#: ../pytis/data/types_.py:3437
 msgid "Not a JSON string"
 msgstr "Není JSON řetězec"
 
-#: ../pytis/data/types_.py:3437
+#: ../pytis/data/types_.py:3441
 msgid "Unsupported JSON value"
 msgstr "Nepodporovaná JSON hodnota"
 
-#: ../pytis/data/types_.py:3443
+#: ../pytis/data/types_.py:3447
 msgid "JSON value doesn't match schema definition"
 msgstr "JSON hodnota neodpovídá definici schematu"
 
-#: ../pytis/help/help.py:346
+#: ../pytis/help/help.py:386
 #, python-format
 msgid ""
 "Forms are connected through the equality of values in column "
@@ -291,209 +291,1133 @@ msgstr ""
 "Formuláře jsou propojeny přes shodu hodnot sloupce '%(main_form_column)s' "
 "hlavního formuláře a sloupce '%(side_form_column)s' vedlejšího formuláře."
 
-#: ../pytis/help/help.py:348
+#: ../pytis/help/help.py:388
 msgid "Opens a dual form:"
 msgstr "Otevře duální formulář:"
 
-#: ../pytis/help/help.py:349
+#: ../pytis/help/help.py:389
 msgid "Main form"
 msgstr "Hlavní formulář"
 
-#: ../pytis/help/help.py:351
+#: ../pytis/help/help.py:391 ../pytis/help/search.py:59
 msgid "Side form"
 msgstr "Vedlejší formulář"
 
-#: ../pytis/help/help.py:363
+#: ../pytis/help/help.py:403
 #, python-format
 msgid "Opens %(form_type)s for %(spec_name)s"
 msgstr "Otevře %(form_type)s pro %(spec_name)s"
 
-#: ../pytis/help/help.py:368
+#: ../pytis/help/help.py:408
 #, python-format
 msgid "Opens a form for new record insertion into %s."
 msgstr "Vyvolá formulář pro vložení nového záznamu do náhledu %s."
 
-#: ../pytis/help/help.py:375
+#: ../pytis/help/help.py:415
 #, python-format
 msgid "Invokes command %s."
 msgstr "Vyvolá příkaz %s."
 
-#: ../pytis/help/help.py:379
+#: ../pytis/help/help.py:419
 msgid "Opens a dialog for customizing the application user interface."
 msgstr "Vyvolá dialog pro přizpůsobení uživatelského rozhraní aplikace."
 
-#: ../pytis/help/help.py:381
+#: ../pytis/help/help.py:421
 msgid "Opens a dialog for customizing data export."
 msgstr "Vyvolá dialog uživatelského nastavení exportu dat."
 
-#: ../pytis/help/help.py:383
+#: ../pytis/help/help.py:423
 #, python-format
 msgid "Invokes procedure %s from %s."
 msgstr "Vyvolá proceduru %s z %s."
 
-#: ../pytis/help/help.py:386
+#: ../pytis/help/help.py:426
 #, python-format
 msgid "Invokes %s."
 msgstr "Vyvolá %s."
 
-#: ../pytis/help/help.py:389
+#: ../pytis/help/help.py:429
 msgid "Reloads access rights."
 msgstr "Vyvolá přenačtení přístupových práv."
 
-#: ../pytis/help/help.py:392
+#: ../pytis/help/help.py:432
 #, python-format
 msgid "Invokes form %s."
 msgstr "Vyvolá formulář %s."
 
-#: ../pytis/help/help.py:395
+#: ../pytis/help/help.py:435 ../pytis/help/help.py:979
 msgid "Exits the application."
 msgstr "Ukončí běh aplikace."
 
-#: ../pytis/help/help.py:483
-msgid "Agendas"
-msgstr "Agendy"
+#: ../pytis/help/help.py:537 ../pytis/help/review.py:370
+msgid "Highlighting"
+msgstr "Zvýraznění"
 
-#: ../pytis/help/help.py:511
+#: ../pytis/help/help.py:538
+msgid ""
+"The records of the following meaning are highlighted consistently in all "
+"forms of the application."
+msgstr ""
+"Záznamy s následujícím významem jsou zvýrazněny jednotně ve všech "
+"formulářích aplikace."
+
+#: ../pytis/help/help.py:567
+msgid "Field Labels"
+msgstr "Štítky políček"
+
+#: ../pytis/help/help.py:577
 msgid "Pytis User Guide"
 msgstr "Příručka uživatele systému Pytis"
 
-#: ../pytis/help/help.py:512
+#: ../pytis/help/help.py:578
 msgid "Help files not found!"
 msgstr "Soubory s nápovědou nebyly nalezeny!"
 
-#: ../pytis/help/help.py:532
+#: ../pytis/help/help.py:598 ../pytis/help/help.py:1037
 msgid "Description not available."
 msgstr "Popis není k dispozici."
 
-#: ../pytis/help/help.py:566
+#: ../pytis/help/help.py:626
 #, python-format
 msgid "Help of the view %s"
 msgstr "Nápověda náhledu %s"
 
-#: ../pytis/help/help.py:579
+#: ../pytis/help/help.py:654
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: ../pytis/help/help.py:586
+#: ../pytis/help/help.py:661
 msgid "Access Denied"
 msgstr "Přístup odepřen"
 
-#: ../pytis/help/help.py:587
+#: ../pytis/help/help.py:662
 #, python-format
 msgid "You don't have permissions for specification '%s'."
 msgstr "Nemáte přístup ke specifikaci „%s“."
 
-#: ../pytis/help/help.py:637
-msgid "Agendas:"
-msgstr "Agendy:"
+#: ../pytis/help/help.py:677 ../pytis/help/help.py:688
+#, python-format
+msgid "Value type: %s."
+msgstr "Typ hodnoty: %s."
 
-#: ../pytis/help/help.py:646
+#: ../pytis/help/help.py:716
+msgid "Related topics:"
+msgstr "Související témata:"
+
+#: ../pytis/help/help.py:725
 msgid "Contents"
 msgstr "Obsah"
 
-#: ../pytis/help/help.py:649
+#: ../pytis/help/help.py:731 ../pytis/help/review.py:369
+msgid "Row highlighting"
+msgstr "Zvýraznění řádků"
+
+#: ../pytis/help/help.py:734
+msgid "Query fields"
+msgstr "Políčka dotazu"
+
+#: ../pytis/help/help.py:737
 msgid "Form fields"
 msgstr "Políčka formuláře"
 
-#: ../pytis/help/help.py:654
+#: ../pytis/help/help.py:742 ../pytis/help/review.py:368
+msgid "Record checks"
+msgstr "Kontroly záznamu"
+
+#: ../pytis/help/help.py:744
 msgid "Profiles"
 msgstr "Profily"
 
-#: ../pytis/help/help.py:657
+#: ../pytis/help/help.py:748
 msgid "Context menu actions"
 msgstr "Akce kontextového menu"
 
-#: ../pytis/help/help.py:660 ../pytis/help/help.py:667
+#: ../pytis/help/help.py:752 ../pytis/help/help.py:760
 msgid "Access Rights"
 msgstr "Přístupová práva"
 
-#: ../pytis/help/help.py:663
+#: ../pytis/help/help.py:755
 msgid "Side forms"
 msgstr "Vedlejší formuláře"
 
-#: ../pytis/help/help.py:684 ../pytis/help/markdown.py:258
+#: ../pytis/help/help.py:777 ../pytis/help/markdown.py:269
+#: ../pytis/help/search.py:149
 #, python-format
 msgid "%s application help"
 msgstr "Nápověda aplikace %s"
 
-#: ../pytis/help/help.py:742
+#: ../pytis/help/help.py:827
+msgid "The search is not available."
+msgstr "Hledání není k dispozici."
+
+#: ../pytis/help/help.py:863
+msgid "Search results"
+msgstr "Výsledky hledání"
+
+#: ../pytis/help/help.py:951
 msgid "Not Found"
 msgstr "Nenalezeno"
 
-#: ../pytis/help/help.py:745
+#: ../pytis/help/help.py:954
 #, python-format
 msgid "The requested help page not found: %s"
 msgstr "Požadovaná stránka nápovědy nenalezena: %s"
 
-#: ../pytis/help/help.py:784 ../pytis/help/markdown.py:252
+#: ../pytis/help/help.py:1015 ../pytis/help/markdown.py:266
 msgid "Application menu"
 msgstr "Menu aplikace"
 
-#: ../pytis/help/help.py:798
+#: ../pytis/help/help.py:1029
 #, python-format
 msgid "Opens the %s on specification"
 msgstr "Otevře %s nad specifikací"
 
-#: ../pytis/help/help.py:800
+#: ../pytis/help/help.py:1031
 msgid "Opens the form"
 msgstr "Otevře formulář"
 
-#: ../pytis/help/help.py:802
+#: ../pytis/help/help.py:1033
 msgid "Inserts a new record into"
 msgstr "Vloží nový záznam do"
 
-#: ../pytis/help/help.py:806
-#, python-format
-msgid "Runs the command: %s"
-msgstr "Vyvolá příkaz: %s"
-
-#: ../pytis/help/help.py:814
+#: ../pytis/help/help.py:1044
 msgid "View"
 msgstr "Zobrazit"
 
-#: ../pytis/help/help.py:815
+#: ../pytis/help/help.py:1045
 msgid "Insert"
 msgstr "Vložit nový záznam"
 
-#: ../pytis/help/help.py:816
+#: ../pytis/help/help.py:1046
 msgid "Update"
 msgstr "Upravit záznam"
 
-#: ../pytis/help/help.py:817
+#: ../pytis/help/help.py:1047
 msgid "Delete"
 msgstr "Smazat"
 
-#: ../pytis/help/help.py:818
+#: ../pytis/help/help.py:1048
 msgid "Call"
 msgstr "Vyvolat akci"
 
-#: ../pytis/help/help.py:819
+#: ../pytis/help/help.py:1049
 msgid "Export"
 msgstr "Exportovat do souboru"
 
-#: ../pytis/help/help.py:820
+#: ../pytis/help/help.py:1050
 msgid "Print"
 msgstr "Vytisknout"
 
-#: ../pytis/help/help.py:835
+#: ../pytis/help/help.py:1065
 msgid "Column restrictions:"
 msgstr "Omezení pro jednotlivé sloupce:"
 
-#: ../pytis/help/help.py:838
+#: ../pytis/help/help.py:1068
 msgid "no access"
 msgstr "žádný přístup"
 
-#: ../pytis/help/help.py:953
+#: ../pytis/help/help.py:1227
 msgid "Expand/collapse complete menu hierarchy"
 msgstr "Rozbalit/sbalit celou hierarchii menu"
 
-#: ../pytis/help/help.py:954
+#: ../pytis/help/help.py:1228
 msgid "Navigation"
 msgstr "Navigace"
 
-#: ../pytis/help/markdown.py:125
+#: ../pytis/help/markdown.py:115
 msgid "Details:"
 msgstr "Podrobnosti:"
+
+#: ../pytis/help/review.py:360
+#, python-format
+msgid "%d more"
+msgstr "dalších %d"
+
+#: ../pytis/help/review.py:374
+msgid "Column"
+msgstr "Sloupec"
+
+#: ../pytis/help/review.py:412
+msgid "Source"
+msgstr "Zdroj"
+
+#: ../pytis/help/review.py:412
+msgid "Original text"
+msgstr "Původní text"
+
+#: ../pytis/help/review.py:412
+msgid "New text"
+msgstr "Nový text"
+
+#: ../pytis/help/review.py:413
+msgid "Changes of the help texts"
+msgstr "Změny textů nápovědy"
+
+#: ../pytis/help/review.py:419
+#, python-format
+msgid "Changed texts: %d"
+msgstr "Změněné texty: %d"
+
+#: ../pytis/help/search.py:52
+msgid "Topic"
+msgstr "Téma"
+
+#: ../pytis/help/search.py:53
+msgid "User guide"
+msgstr "Uživatelská příručka"
+
+#: ../pytis/help/search.py:54
+msgid "Form"
+msgstr "Formulář"
+
+#: ../pytis/help/search.py:55
+msgid "Field"
+msgstr "Políčko"
+
+#: ../pytis/help/search.py:56
+msgid "Query field"
+msgstr "Políčko dotazu"
+
+#: ../pytis/help/search.py:57
+msgid "Profile"
+msgstr "Profil"
+
+#: ../pytis/help/search.py:58
+msgid "Action"
+msgstr "Akce"
+
+#: ../pytis/help/search.py:81
+#, python-format
+msgid "Nothing found for “%(query)s”."
+msgstr "Pro „%(query)s“ nebylo nic nalezeno."
+
+#: ../pytis/help/search.py:82
+#, python-format
+msgid "Results for “%(query)s”: %(count)s"
+msgstr "Výsledky pro „%(query)s“: %(count)s"
+
+#: ../pytis/help/search.py:83
+#, python-format
+msgid ""
+"First %(count)s results for “%(query)s”.  Enter more words to narrow the "
+"search."
+msgstr ""
+"Prvních %(count)s výsledků pro „%(query)s“.  Hledání zpřesníte zadáním více "
+"slov."
+
+#: ../pytis/help/search.py:85
+msgid "Untitled"
+msgstr "Bez názvu"
+
+#: ../pytis/help/search.py:86
+msgid "and others"
+msgstr "a další"
+
+#: ../pytis/help/static.py:93 ../pytis/help/static.py:94
+msgid "Search in help"
+msgstr "Hledat v nápovědě"
+
+#: ../pytis/help/static.py:95
+msgid "Search"
+msgstr "Hledat"
+
+#: ../pytis/help/static.py:108
+msgid "Searching requires JavaScript."
+msgstr "Hledání vyžaduje JavaScript."
+
+#: ../pytis/presentation/descriptions.py:371
+#, python-format
+msgid "Files offered for selection: %s."
+msgstr "Při výběru se nabízejí soubory: %s."
+
+#: ../pytis/presentation/descriptions.py:374
+#, python-format
+msgid "The maximal file size is %s."
+msgstr "Největší velikost souboru je %s."
+
+#: ../pytis/presentation/descriptions.py:378
+#, python-format
+msgid "At least %d row is required."
+msgid_plural "At least %d rows are required."
+msgstr[0] "Je potřeba nejméně %d řádek."
+msgstr[1] "Jsou potřeba nejméně %d řádky."
+msgstr[2] "Je potřeba nejméně %d řádků."
+
+#: ../pytis/presentation/descriptions.py:381
+#, python-format
+msgid "At most %d row is allowed."
+msgid_plural "At most %d rows are allowed."
+msgstr[0] "Je povolen nejvýše %d řádek."
+msgstr[1] "Jsou povoleny nejvýše %d řádky."
+msgstr[2] "Je povoleno nejvýše %d řádků."
+
+#: ../pytis/presentation/descriptions.py:386
+#, python-format
+msgid "Length %d character."
+msgid_plural "Length %d characters."
+msgstr[0] "Délka %d znak."
+msgstr[1] "Délka %d znaky."
+msgstr[2] "Délka %d znaků."
+
+#: ../pytis/presentation/descriptions.py:388
+#, python-format
+msgid "Length %(min)d to %(n)d character."
+msgid_plural "Length %(min)d to %(n)d characters."
+msgstr[0] "Délka %(min)d až %(n)d znak."
+msgstr[1] "Délka %(min)d až %(n)d znaky."
+msgstr[2] "Délka %(min)d až %(n)d znaků."
+
+#: ../pytis/presentation/descriptions.py:392
+#, python-format
+msgid "At most %d character."
+msgid_plural "At most %d characters."
+msgstr[0] "Nejvýše %d znak."
+msgstr[1] "Nejvýše %d znaky."
+msgstr[2] "Nejvýše %d znaků."
+
+#: ../pytis/presentation/descriptions.py:394
+#, python-format
+msgid "At least %d character."
+msgid_plural "At least %d characters."
+msgstr[0] "Nejméně %d znak."
+msgstr[1] "Nejméně %d znaky."
+msgstr[2] "Nejméně %d znaků."
+
+#: ../pytis/presentation/descriptions.py:398
+#, python-format
+msgid "The value is from %(min)s to %(max)s."
+msgstr "Hodnota od %(min)s do %(max)s."
+
+#: ../pytis/presentation/descriptions.py:400
+#, python-format
+msgid "The value is at least %s."
+msgstr "Hodnota nejméně %s."
+
+#: ../pytis/presentation/descriptions.py:402
+#, python-format
+msgid "The value is at most %s."
+msgstr "Hodnota nejvýše %s."
+
+#: ../pytis/presentation/descriptions.py:407
+#, python-format
+msgid "Decimal places: %d."
+msgstr "Desetinná místa: %d."
+
+#: ../pytis/presentation/descriptions.py:409
+msgid ""
+"The value must be unique within the whole view (it can't repeat in another "
+"record)."
+msgstr ""
+"Hodnota musí být jedinečná v rámci celého náhledu (nesmí se opakovat u "
+"jiného záznamu)."
+
+#: ../pytis/presentation/descriptions.py:416
+#, python-format
+msgid "Only the following characters can be entered: %s"
+msgstr "Lze zadat jen tyto znaky: %s"
+
+#: ../pytis/presentation/descriptions.py:418
+#, python-format
+msgid "The following characters can't be entered: %s"
+msgstr "Nelze zadat tyto znaky: %s"
+
+#: ../pytis/presentation/descriptions.py:421
+msgid "Only characters without diacritics can be entered."
+msgstr "Lze zadat jen znaky bez diakritiky."
+
+#: ../pytis/presentation/descriptions.py:423
+msgid "Only letters can be entered."
+msgstr "Lze zadat jen písmena."
+
+#: ../pytis/presentation/descriptions.py:424
+msgid "Only digits and the decimal point can be entered."
+msgstr "Lze zadat jen číslice a desetinnou tečku."
+
+#: ../pytis/presentation/descriptions.py:426
+msgid "Only letters and digits can be entered."
+msgstr "Lze zadat jen písmena a číslice."
+
+#: ../pytis/presentation/descriptions.py:428
+msgid "Only digits can be entered."
+msgstr "Lze zadat jen číslice."
+
+#: ../pytis/presentation/descriptions.py:432
+msgid "Letters are converted to uppercase."
+msgstr "Písmena se převádějí na velká."
+
+#: ../pytis/presentation/descriptions.py:434
+msgid "Letters are converted to lowercase."
+msgstr "Písmena se převádějí na malá."
+
+#. Names of colors used in the descriptions of the look
+#. of highlighted records, such as "red text" or "red background"
+#. (an adjective agreeing with both).
+#: ../pytis/presentation/descriptions.py:446
+msgid "white"
+msgstr "bílé"
+
+#: ../pytis/presentation/descriptions.py:447
+msgid "black"
+msgstr "černé"
+
+#: ../pytis/presentation/descriptions.py:448
+msgid "red"
+msgstr "červené"
+
+#: ../pytis/presentation/descriptions.py:449
+msgid "light red"
+msgstr "světle červené"
+
+#: ../pytis/presentation/descriptions.py:450
+msgid "green"
+msgstr "zelené"
+
+#: ../pytis/presentation/descriptions.py:451
+msgid "blue"
+msgstr "modré"
+
+#: ../pytis/presentation/descriptions.py:452
+msgid "yellow"
+msgstr "žluté"
+
+#: ../pytis/presentation/descriptions.py:453
+msgid "light yellow"
+msgstr "světle žluté"
+
+#: ../pytis/presentation/descriptions.py:454
+msgid "beige"
+msgstr "béžové"
+
+#: ../pytis/presentation/descriptions.py:455
+msgid "peach"
+msgstr "broskvové"
+
+#: ../pytis/presentation/descriptions.py:456
+msgid "light blue-gray"
+msgstr "světle šedomodré"
+
+#: ../pytis/presentation/descriptions.py:457
+msgid "salmon"
+msgstr "lososové"
+
+#: ../pytis/presentation/descriptions.py:463
+msgid "light gray"
+msgstr "světle šedé"
+
+#: ../pytis/presentation/descriptions.py:463
+msgid "dark gray"
+msgstr "tmavě šedé"
+
+#: ../pytis/presentation/descriptions.py:490
+msgid "colored text"
+msgstr "barevné písmo"
+
+#. Description of the look of a highlighted record in the
+#. help.  The parameter is the name of a color, such as "red".
+#: ../pytis/presentation/descriptions.py:493
+#, python-format
+msgid "%s text"
+msgstr "%s písmo"
+
+#. The parameter is a color code, such as "#ff0000".
+#: ../pytis/presentation/descriptions.py:495
+#, python-format
+msgid "text %s"
+msgstr "písmo %s"
+
+#: ../pytis/presentation/descriptions.py:500
+msgid "colored background"
+msgstr "barevné pozadí"
+
+#: ../pytis/presentation/descriptions.py:501
+#, python-format
+msgid "%s background"
+msgstr "%s pozadí"
+
+#: ../pytis/presentation/descriptions.py:502
+#, python-format
+msgid "background %s"
+msgstr "pozadí %s"
+
+#: ../pytis/presentation/descriptions.py:507
+msgid "bold"
+msgstr "tučně"
+
+#: ../pytis/presentation/descriptions.py:508
+msgid "italics"
+msgstr "kurzívou"
+
+#: ../pytis/presentation/descriptions.py:509
+msgid "struck through"
+msgstr "přeškrtnuto"
+
+#: ../pytis/presentation/descriptions.py:510
+msgid "underlined"
+msgstr "podtrženo"
+
+#: ../pytis/presentation/descriptions.py:517
+msgid "text"
+msgstr "text"
+
+#: ../pytis/presentation/descriptions.py:517
+msgid "The value is a text."
+msgstr "Hodnota je text."
+
+#: ../pytis/presentation/descriptions.py:518
+msgid "number"
+msgstr "číslo"
+
+#: ../pytis/presentation/descriptions.py:518
+msgid "The value is a number."
+msgstr "Hodnota je číslo."
+
+#: ../pytis/presentation/descriptions.py:519
+msgid "amount"
+msgstr "částka"
+
+#: ../pytis/presentation/descriptions.py:519
+msgid "The value is an amount of money."
+msgstr "Hodnota je peněžní částka."
+
+#: ../pytis/presentation/descriptions.py:520
+msgid "date"
+msgstr "datum"
+
+#: ../pytis/presentation/descriptions.py:520
+msgid "The value is a date."
+msgstr "Hodnota je datum."
+
+#: ../pytis/presentation/descriptions.py:521
+msgid "time"
+msgstr "čas"
+
+#: ../pytis/presentation/descriptions.py:521
+msgid "The value is a time of day."
+msgstr "Hodnota je čas během dne."
+
+#: ../pytis/presentation/descriptions.py:522
+msgid "date and time"
+msgstr "datum a čas"
+
+#: ../pytis/presentation/descriptions.py:522
+msgid "The value is a date with a time."
+msgstr "Hodnota je datum s časem."
+
+#: ../pytis/presentation/descriptions.py:523
+msgid "duration"
+msgstr "doba"
+
+#: ../pytis/presentation/descriptions.py:523
+msgid "The value is a length of time."
+msgstr "Hodnota je délka trvání."
+
+#: ../pytis/presentation/descriptions.py:524
+msgid "period"
+msgstr "období"
+
+#: ../pytis/presentation/descriptions.py:524
+msgid "The value is a period given by its beginning and end."
+msgstr "Hodnota je období dané začátkem a koncem."
+
+#: ../pytis/presentation/descriptions.py:525
+msgid "range"
+msgstr "rozsah"
+
+#: ../pytis/presentation/descriptions.py:525
+msgid "The value is a range given by its lower and upper bound."
+msgstr "Hodnota je rozsah daný dolní a horní mezí."
+
+#: ../pytis/presentation/descriptions.py:526
+msgid "yes/no"
+msgstr "ano/ne"
+
+#: ../pytis/presentation/descriptions.py:526
+msgid "The value is a check box, checked or unchecked."
+msgstr "Hodnota je zaškrtávací políčko, buď zaškrtnuté, nebo nezaškrtnuté."
+
+#: ../pytis/presentation/descriptions.py:527
+msgid "selection"
+msgstr "výběr"
+
+#: ../pytis/presentation/descriptions.py:527
+msgid "The value is selected from a fixed list of options."
+msgstr "Hodnota se vybírá z pevného seznamu možností."
+
+#: ../pytis/presentation/descriptions.py:528
+msgid "codebook"
+msgstr "číselník"
+
+#: ../pytis/presentation/descriptions.py:528
+msgid "The value is selected from the records of another view."
+msgstr "Hodnota se vybírá ze záznamů jiného náhledu."
+
+#: ../pytis/presentation/descriptions.py:529
+msgid "IBAN"
+msgstr "IBAN"
+
+#: ../pytis/presentation/descriptions.py:529
+msgid "The value is an international bank account number."
+msgstr "Hodnota je mezinárodní číslo bankovního účtu."
+
+#: ../pytis/presentation/descriptions.py:530
+msgid "e-mail"
+msgstr "e-mail"
+
+#: ../pytis/presentation/descriptions.py:530
+msgid "The value is an e-mail address."
+msgstr "Hodnota je e-mailová adresa."
+
+#: ../pytis/presentation/descriptions.py:531
+msgid "color"
+msgstr "barva"
+
+#: ../pytis/presentation/descriptions.py:531
+msgid "The value is a color."
+msgstr "Hodnota je barva."
+
+#: ../pytis/presentation/descriptions.py:532
+msgid "password"
+msgstr "heslo"
+
+#: ../pytis/presentation/descriptions.py:532
+msgid "The value is a password, the entered characters are hidden."
+msgstr "Hodnota je heslo, zadávané znaky se nezobrazují."
+
+#: ../pytis/presentation/descriptions.py:533
+msgid "image"
+msgstr "obrázek"
+
+#: ../pytis/presentation/descriptions.py:533
+msgid "The value is an image file."
+msgstr "Hodnota je soubor s obrázkem."
+
+#: ../pytis/presentation/descriptions.py:534
+msgid "file"
+msgstr "soubor"
+
+#: ../pytis/presentation/descriptions.py:534
+msgid "The value is a file."
+msgstr "Hodnota je soubor."
+
+#: ../pytis/presentation/descriptions.py:538
+msgid "mandatory"
+msgstr "povinné"
+
+#: ../pytis/presentation/descriptions.py:538
+msgid "The value must be filled in."
+msgstr "Hodnota musí být vyplněná."
+
+#: ../pytis/presentation/descriptions.py:539
+msgid "read-only"
+msgstr "jen pro čtení"
+
+#: ../pytis/presentation/descriptions.py:539
+#: ../pytis/presentation/descriptions.py:1187
+msgid "The value can not be changed."
+msgstr "Hodnotu nelze měnit."
+
+#: ../pytis/presentation/descriptions.py:540
+msgid "insert only"
+msgstr "jen při vložení"
+
+#: ../pytis/presentation/descriptions.py:541
+msgid "The value can only be entered when a new record is inserted."
+msgstr "Hodnotu lze zadat jen při vložení nového záznamu."
+
+#: ../pytis/presentation/descriptions.py:542
+msgid "computed"
+msgstr "počítané"
+
+#: ../pytis/presentation/descriptions.py:542
+msgid "The value is computed or taken over from elsewhere automatically."
+msgstr "Hodnota se automaticky vypočítá nebo převezme odjinud."
+
+#: ../pytis/presentation/descriptions.py:544
+msgid "encrypted"
+msgstr "šifrované"
+
+#: ../pytis/presentation/descriptions.py:544
+msgid ""
+"The value is stored encrypted, only users with access to its encryption area "
+"can display it."
+msgstr ""
+"Hodnota je uložena šifrovaně, zobrazit ji mohou jen uživatelé s přístupem do "
+"její šifrované oblasti."
+
+#: ../pytis/presentation/descriptions.py:566
+msgid ""
+"The help of a view displays brief labels of the basic properties of each "
+"field next to its name.  The same property always has the same color and "
+"icon."
+msgstr ""
+"Nápověda náhledu zobrazuje vedle názvu každého políčka stručné štítky jeho "
+"základních vlastností.  Stejná vlastnost má vždy stejnou barvu i ikonu."
+
+#: ../pytis/presentation/descriptions.py:568
+msgid "Behavior of the field"
+msgstr "Chování políčka"
+
+#: ../pytis/presentation/descriptions.py:571
+msgid "Kind of the value"
+msgstr "Druh hodnoty"
+
+#: ../pytis/presentation/descriptions.py:689
+#, python-format
+msgid "Encryption area: %s"
+msgstr "Šifrovaná oblast: %s"
+
+#: ../pytis/presentation/descriptions.py:756
+#, python-format
+msgid "Depends on the field %s."
+msgstr "Závisí na políčku %s."
+
+#: ../pytis/presentation/descriptions.py:758
+#, python-format
+msgid "Depends on the fields %s."
+msgstr "Závisí na políčkách %s."
+
+#: ../pytis/presentation/descriptions.py:795
+msgid "yes"
+msgstr "ano"
+
+#: ../pytis/presentation/descriptions.py:795
+msgid "no"
+msgstr "ne"
+
+#: ../pytis/presentation/descriptions.py:827
+#, python-format
+msgid "the field %s is empty"
+msgstr "políčko %s je prázdné"
+
+#: ../pytis/presentation/descriptions.py:828
+#, python-format
+msgid "the field %s is not empty"
+msgstr "políčko %s není prázdné"
+
+#: ../pytis/presentation/descriptions.py:830
+#: ../pytis/presentation/descriptions.py:1088
+#, python-format
+msgid "the field %s is checked"
+msgstr "políčko %s je zaškrtnuté"
+
+#: ../pytis/presentation/descriptions.py:831
+#, python-format
+msgid "the field %s is not checked"
+msgstr "políčko %s není zaškrtnuté"
+
+#: ../pytis/presentation/descriptions.py:834
+#, python-format
+msgid "the field %(field)s has the value %(value)s"
+msgstr "políčko %(field)s má hodnotu %(value)s"
+
+#: ../pytis/presentation/descriptions.py:835
+#, python-format
+msgid "the field %(field)s doesn't have the value %(value)s"
+msgstr "políčko %(field)s nemá hodnotu %(value)s"
+
+#: ../pytis/presentation/descriptions.py:836
+#, python-format
+msgid "the field %(field)s is less than %(value)s"
+msgstr "políčko %(field)s je menší než %(value)s"
+
+#: ../pytis/presentation/descriptions.py:837
+#, python-format
+msgid "the field %(field)s is at most %(value)s"
+msgstr "políčko %(field)s je nejvýše %(value)s"
+
+#: ../pytis/presentation/descriptions.py:838
+#, python-format
+msgid "the field %(field)s is greater than %(value)s"
+msgstr "políčko %(field)s je větší než %(value)s"
+
+#: ../pytis/presentation/descriptions.py:839
+#, python-format
+msgid "the field %(field)s is at least %(value)s"
+msgstr "políčko %(field)s je nejméně %(value)s"
+
+#: ../pytis/presentation/descriptions.py:864
+msgid " and "
+msgstr " a "
+
+#: ../pytis/presentation/descriptions.py:864
+msgid " or "
+msgstr " nebo "
+
+#: ../pytis/presentation/descriptions.py:868
+msgid "all of the following conditions hold"
+msgstr "platí všechny následující podmínky"
+
+#: ../pytis/presentation/descriptions.py:870
+msgid "at least one of the following conditions holds"
+msgstr "platí alespoň jedna z následujících podmínek"
+
+#: ../pytis/presentation/descriptions.py:877
+#: ../pytis/presentation/descriptions.py:878
+#, python-format
+msgid "where %s"
+msgstr "kde %s"
+
+#: ../pytis/presentation/descriptions.py:927
+#, python-format
+msgid "Records %s."
+msgstr "Záznamy, %s."
+
+#: ../pytis/presentation/descriptions.py:927
+#, python-format
+msgid "Records %s:"
+msgstr "Záznamy, %s:"
+
+#: ../pytis/presentation/descriptions.py:975
+msgid "Query Fields"
+msgstr "Políčka dotazu"
+
+#: ../pytis/presentation/descriptions.py:978
+#, python-format
+msgid ""
+"The fields in the panel above the table determine which data are displayed, "
+"see %s."
+msgstr "Políčka v panelu nad tabulkou určují, jaká data se zobrazí, viz %s."
+
+#: ../pytis/presentation/descriptions.py:981
+msgid "The changes of the values are applied immediately."
+msgstr "Změny hodnot se uplatní okamžitě."
+
+#: ../pytis/presentation/descriptions.py:983
+msgid "The changed values are applied by the button “Apply”."
+msgstr "Změněné hodnoty se uplatní tlačítkem „Aplikovat“."
+
+#: ../pytis/presentation/descriptions.py:987
+msgid ""
+"The data are calculated in advance and updated by the button “Refresh view”."
+msgstr ""
+"Data jsou předpočítaná a aktualizují se tlačítkem „Aktualizovat náhled“."
+
+#: ../pytis/presentation/descriptions.py:989
+msgid ""
+"The data are calculated in advance.  The button “Refresh view” updates them "
+"and applies the changed values."
+msgstr ""
+"Data jsou předpočítaná.  Tlačítko „Aktualizovat náhled“ je aktualizuje a "
+"uplatní změněné hodnoty."
+
+#: ../pytis/presentation/descriptions.py:993
+#, python-format
+msgid "See also %s."
+msgstr "Viz také %s."
+
+#: ../pytis/presentation/descriptions.py:1069
+msgid "checked"
+msgstr "zaškrtnuto"
+
+#: ../pytis/presentation/descriptions.py:1081
+#, python-format
+msgid "Only the records %s are offered."
+msgstr "Nabízejí se pouze záznamy, %s."
+
+#: ../pytis/presentation/descriptions.py:1092
+#, python-format
+msgid "Only the records %s are offered:"
+msgstr "Nabízejí se pouze záznamy, %s:"
+
+#: ../pytis/presentation/descriptions.py:1102
+#, python-format
+msgid ""
+"The value is taken from the column %(column)s of the record of the view "
+"%(view)s selected in the field %(field)s."
+msgstr ""
+"Hodnota je převzata ze sloupce %(column)s záznamu náhledu %(view)s vybraného "
+"v políčku %(field)s."
+
+#: ../pytis/presentation/descriptions.py:1108
+#, python-format
+msgid ""
+"The value is taken from the record of the view %(view)s selected in the "
+"field %(field)s."
+msgstr ""
+"Hodnota je převzata ze záznamu náhledu %(view)s vybraného v políčku "
+"%(field)s."
+
+#: ../pytis/presentation/descriptions.py:1112
+#, python-format
+msgid "The value is taken from the record selected in the field %s."
+msgstr "Hodnota je převzata ze záznamu vybraného v políčku %s."
+
+#: ../pytis/presentation/descriptions.py:1117
+#, python-format
+msgid ""
+"The context menu of the field opens the record of the view %(view)s whose "
+"field %(column)s matches the value of this field."
+msgstr ""
+"Kontextová nabídka políčka otevře záznam náhledu %(view)s, jehož políčko "
+"%(column)s odpovídá hodnotě tohoto políčka."
+
+#: ../pytis/presentation/descriptions.py:1122
+#, python-format
+msgid "The context menu of the field opens the related record of the view %s."
+msgstr "Kontextová nabídka políčka otevře související záznam náhledu %s."
+
+#: ../pytis/presentation/descriptions.py:1141
+msgid "Rows:"
+msgstr "Řádky:"
+
+#: ../pytis/presentation/descriptions.py:1141
+#, python-format
+msgid "Records of the view %s."
+msgstr "Záznamy náhledu %s."
+
+#: ../pytis/presentation/descriptions.py:1149
+msgid "Columns:"
+msgstr "Sloupce:"
+
+#: ../pytis/presentation/descriptions.py:1160
+#, python-format
+msgid ""
+"The value is stored encrypted in the area %s. Only users with access to this "
+"area can display it."
+msgstr ""
+"Hodnota je uložená šifrovaně v oblasti %s. Zobrazit ji mohou jen uživatelé s "
+"přístupem do této oblasti."
+
+#: ../pytis/presentation/descriptions.py:1162
+#, python-format
+msgid ""
+"The value is stored encrypted in the area %s. Only users with access to this "
+"area can display and edit it."
+msgstr ""
+"Hodnota je uložená šifrovaně v oblasti %s. Zobrazit a upravit ji mohou jen "
+"uživatelé s přístupem do této oblasti."
+
+#: ../pytis/presentation/descriptions.py:1164
+#: ../pytis/presentation/descriptions.py:1359
+#: ../pytis/presentation/references.py:305
+#, python-format
+msgid "“%s”"
+msgstr "„%s“"
+
+#: ../pytis/presentation/descriptions.py:1170
+msgid "The field is mandatory."
+msgstr "Políčko je povinné."
+
+#: ../pytis/presentation/descriptions.py:1176
+msgid "Source:"
+msgstr "Zdroj:"
+
+#: ../pytis/presentation/descriptions.py:1178
+msgid "Computation:"
+msgstr "Výpočet:"
+
+#: ../pytis/presentation/descriptions.py:1180
+#, python-format
+msgid "The value is selected from the view %s."
+msgstr "Hodnota se vybírá z náhledu %s."
+
+#: ../pytis/presentation/descriptions.py:1185
+#: ../pytis/presentation/descriptions.py:1223
+#: ../pytis/presentation/descriptions.py:1315
+msgid "Availability:"
+msgstr "Dostupnost:"
+
+#: ../pytis/presentation/descriptions.py:1190
+msgid "Visibility:"
+msgstr "Viditelnost:"
+
+#: ../pytis/presentation/descriptions.py:1191
+msgid "Encryption:"
+msgstr "Šifrování:"
+
+#: ../pytis/presentation/descriptions.py:1193
+msgid "Selection restriction:"
+msgstr "Omezení výběru:"
+
+#: ../pytis/presentation/descriptions.py:1195
+msgid "Check:"
+msgstr "Kontrola:"
+
+#: ../pytis/presentation/descriptions.py:1196
+msgid "Constraints:"
+msgstr "Omezení:"
+
+#: ../pytis/presentation/descriptions.py:1197
+msgid "Default value:"
+msgstr "Výchozí hodnota:"
+
+#: ../pytis/presentation/descriptions.py:1198
+msgid "Copy of the record:"
+msgstr "Kopie záznamu:"
+
+#: ../pytis/presentation/descriptions.py:1199
+msgid "The value is not taken over to a copy of the record."
+msgstr "Při vytvoření kopie záznamu se hodnota nepřebírá."
+
+#: ../pytis/presentation/descriptions.py:1202
+msgid "Highlighting:"
+msgstr "Zvýraznění:"
+
+#: ../pytis/presentation/descriptions.py:1203
+msgid "Values:"
+msgstr "Hodnoty:"
+
+#: ../pytis/presentation/descriptions.py:1204
+msgid "Related views:"
+msgstr "Související náhledy:"
+
+#: ../pytis/presentation/descriptions.py:1243
+msgid "Filter:"
+msgstr "Filtr:"
+
+#: ../pytis/presentation/descriptions.py:1245
+#, python-format
+msgid "Shows the records %s."
+msgstr "Zobrazuje záznamy, %s."
+
+#: ../pytis/presentation/descriptions.py:1246
+#, python-format
+msgid "Shows the records %s:"
+msgstr "Zobrazuje záznamy, %s:"
+
+#: ../pytis/presentation/descriptions.py:1292
+#, python-format
+msgid ""
+"The record of the view %(view)s selected in the field %(field)s of the "
+"current record."
+msgstr ""
+"Záznam náhledu %(view)s vybraný v políčku %(field)s aktuálního záznamu."
+
+#: ../pytis/presentation/descriptions.py:1295
+#, python-format
+msgid "The related record of the view %s."
+msgstr "Související záznam náhledu %s."
+
+#: ../pytis/presentation/descriptions.py:1298
+#, python-format
+msgid "Records of the view %s related to the current record."
+msgstr "Záznamy náhledu %s související s aktuálním záznamem."
+
+#: ../pytis/presentation/descriptions.py:1304
+#, python-format
+msgid ""
+"Records of the view %(view)s whose field %(column)s refers to the field "
+"%(field)s of the current record."
+msgstr ""
+"Záznamy náhledu %(view)s, jejichž políčko %(column)s odkazuje na políčko "
+"%(field)s aktuálního záznamu."
+
+#: ../pytis/presentation/descriptions.py:1308
+#, python-format
+msgid ""
+"Records of the view %(view)s whose field %(column)s refers to the current "
+"record."
+msgstr ""
+"Záznamy náhledu %(view)s, jejichž políčko %(column)s odkazuje na aktuální "
+"záznam."
+
+#: ../pytis/presentation/descriptions.py:1312
+msgid "Form content:"
+msgstr "Obsah formuláře:"
+
+#: ../pytis/presentation/descriptions.py:1314
+msgid "Prefill:"
+msgstr "Předvyplnění:"
 
 #: ../pytis/presentation/field.py:759
 msgid "Such value already exists."
@@ -503,165 +1427,11 @@ msgstr "Taková hodnota již existuje"
 msgid "unlimited"
 msgstr "neomezeno"
 
-#: ../pytis/presentation/references.py:273
-#, python-format
-msgid "“%s”"
-msgstr "„%s“"
-
-#: ../pytis/presentation/references.py:343
-msgid "mandatory"
-msgstr "povinné"
-
-#: ../pytis/presentation/references.py:344
-msgid "read-only"
-msgstr "jen pro čtení"
-
-#: ../pytis/presentation/references.py:345
-msgid "insert only"
-msgstr "jen při vložení"
-
-#: ../pytis/presentation/references.py:346
-msgid "codebook"
-msgstr "číselník"
-
-#: ../pytis/presentation/references.py:347
-msgid "computed"
-msgstr "počítané"
-
-#: ../pytis/presentation/references.py:392
-#, python-format
-msgid "Depends on the field %s."
-msgstr "Závisí na políčku %s."
-
-#: ../pytis/presentation/references.py:394
-#, python-format
-msgid "Depends on the fields %s."
-msgstr "Závisí na políčkách %s."
-
-#: ../pytis/presentation/references.py:428
-#, python-format
-msgid ""
-"The value is taken from the column %(column)s of the record selected in the "
-"field %(field)s."
-msgstr ""
-"Hodnota je převzata ze sloupce %(column)s záznamu vybraného v políčku "
-"%(field)s."
-
-#: ../pytis/presentation/references.py:431
-#, python-format
-msgid "The value is taken from the record selected in the field %s."
-msgstr "Hodnota je převzata ze záznamu vybraného v políčku %s."
-
-#: ../pytis/presentation/references.py:438
-#, python-format
-msgid ""
-"The context menu of the field opens the record of the view %(view)s whose "
-"field %(column)s matches the value of this field."
-msgstr ""
-"Kontextová nabídka políčka otevře záznam náhledu %(view)s, jehož políčko "
-"%(column)s odpovídá hodnotě tohoto políčka."
-
-#: ../pytis/presentation/references.py:441
-#, python-format
-msgid "The context menu of the field opens the related record of the view %s."
-msgstr "Kontextová nabídka políčka otevře související záznam náhledu %s."
-
-#: ../pytis/presentation/references.py:451
-msgid "The field is mandatory."
-msgstr "Políčko je povinné."
-
-#: ../pytis/presentation/references.py:459
-msgid "Computation:"
-msgstr "Výpočet:"
-
-#: ../pytis/presentation/references.py:460
-#: ../pytis/presentation/references.py:502
-#: ../pytis/presentation/references.py:562
-msgid "Availability:"
-msgstr "Dostupnost:"
-
-#: ../pytis/presentation/references.py:462
-msgid "The value can not be changed."
-msgstr "Hodnotu nelze měnit."
-
-#: ../pytis/presentation/references.py:465
-msgid "Visibility:"
-msgstr "Viditelnost:"
-
-#: ../pytis/presentation/references.py:466
-msgid "Selection restriction:"
-msgstr "Omezení výběru:"
-
-#: ../pytis/presentation/references.py:467
-msgid "Check:"
-msgstr "Kontrola:"
-
-#: ../pytis/presentation/references.py:473
-msgid "Values:"
-msgstr "Hodnoty:"
-
-#: ../pytis/presentation/references.py:476
-#, python-format
-msgid "The value is selected from the view %s."
-msgstr "Hodnota se vybírá z náhledu %s."
-
-#: ../pytis/presentation/references.py:480
-msgid "Related views:"
-msgstr "Související náhledy:"
-
-#: ../pytis/presentation/references.py:539
-#, python-format
-msgid ""
-"The side form shows the record of the view %(view)s selected in the field "
-"%(field)s of the current record."
-msgstr ""
-"Vedlejší formulář zobrazuje záznam náhledu %(view)s vybraný v políčku "
-"%(field)s aktuálního záznamu."
-
-#: ../pytis/presentation/references.py:540
-#, python-format
-msgid "The side form shows the related record of the view %s."
-msgstr "Vedlejší formulář zobrazuje související záznam náhledu %s."
-
-#: ../pytis/presentation/references.py:543
-#, python-format
-msgid ""
-"The side form shows the records of the view %s related to the current record."
-msgstr ""
-"Vedlejší formulář zobrazuje záznamy náhledu %s související s aktuálním "
-"záznamem."
-
-#: ../pytis/presentation/references.py:551
-#, python-format
-msgid ""
-"The side form shows the records of the view %(view)s whose field %(column)s "
-"refers to the field %(field)s of the current record."
-msgstr ""
-"Vedlejší formulář zobrazuje záznamy náhledu %(view)s, jejichž políčko "
-"%(column)s odkazuje na políčko %(field)s aktuálního záznamu."
-
-#: ../pytis/presentation/references.py:554
-#, python-format
-msgid ""
-"The side form shows the records of the view %(view)s whose field %(column)s "
-"refers to the current record."
-msgstr ""
-"Vedlejší formulář zobrazuje záznamy náhledu %(view)s, jejichž políčko "
-"%(column)s odkazuje na aktuální záznam."
-
-#: ../pytis/presentation/references.py:559
-msgid "Record selection:"
-msgstr "Výběr záznamů:"
-
-#: ../pytis/presentation/references.py:561
-msgid "Prefill:"
-msgstr "Předvyplnění:"
-
-#: ../pytis/presentation/spec.py:3128
+#: ../pytis/presentation/spec.py:3309
 msgid "The value can only be entered when the record is inserted."
 msgstr "Hodnotu lze zadat jen při vložení záznamu."
 
-#: ../pytis/presentation/spec.py:6327
+#: ../pytis/presentation/spec.py:6567
 #, python-format
 msgid ""
 "You don't have priviledges to invoke the action '%s'.\n"
@@ -670,14 +1440,12 @@ msgstr ""
 "Nemáte oprávnění pro vyvolání akce '%s'.\n"
 "Kontaktujte prosím správce přístupových práv."
 
+#, python-format
+#~ msgid "Runs the command: %s"
+#~ msgstr "Vyvolá příkaz: %s"
+
 #~ msgid "Overview"
 #~ msgstr "Shrnutí"
-
-#~ msgid "Description"
-#~ msgstr "Popis"
-
-#~ msgid "Invalid date or time"
-#~ msgstr "Chybné datum nebo čas"
 
 #, python-format
 #~ msgid "Not a buffer object: %r"
