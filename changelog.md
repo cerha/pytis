@@ -41,6 +41,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `content` of `app.message()`, `app.question()` etc.) is adjusted to the
   length of its text.  It was always 30 lines
   ([`GenericDialog`](pytis/form/dialog.py)).
+- Links to help pages in the content of message dialogs open the help
+  browser.  The help page was displayed within the dialog instead.
 - Fixed the help browser opened from a modal form or dialog, which could not
   be scrolled, clicked or closed until the form or dialog was closed (GTK).
 - Translated the toolbar of the PDF file viewer.

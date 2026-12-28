@@ -3095,6 +3095,17 @@ def wx_independent_frame():
     return frame
 
 
+class TextBrowser(Browser):
+    """Browser displaying a text within a dialog or another small window.
+
+    Links to help pages are opened in the help browser, not in this one.
+
+    """
+    def _help_handler(self, uri, path):
+        # Not from within the browser navigation event handler.
+        wx.CallAfter(pytis.form.app.help, uri)
+
+
 def wx_text_view(parent, content, format=None, width=None, height=None, resources=()):
     """Return a wx widget displaying given text content.
 
@@ -3141,7 +3152,7 @@ def wx_text_view(parent, content, format=None, width=None, height=None, resource
         return ctrl
     else:
         content = pytis.util.content(content, format=format, resources=resources)
-        browser = Browser(parent)
+        browser = TextBrowser(parent)
         browser.load_content(content)
         # We can't adjust the default size according to the content size, but since
         browser.SetInitialSize(char2px(browser, width or 90, height or 30))

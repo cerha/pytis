@@ -401,6 +401,42 @@ class TestBrowser:
         assert not navigate(webview.uri.replace('field-b', 'field-c'))
         assert not pages and 'field-c' in webview.scripts.pop()
 
+    def test_text_browser_help_link(self, monkeypatch):
+        # Links to help within a dialog open the help browser and the content
+        # of the dialog stays displayed.
+        import pytis.form.screen as screen
+
+        class Event:
+            vetoed = False
+
+            def GetURL(self):
+                return 'help:spec/misc.Invoices#field-a'
+
+            def Veto(self):
+                self.vetoed = True
+
+        class WebView:
+            def GetCurrentURL(self):
+                return 'about:blank'
+
+        class App:
+            def help(self, uri):
+                opened.append(uri)
+
+        opened = []
+        monkeypatch.setattr(pf, 'app', App())
+        monkeypatch.setattr(screen.wx, 'CallAfter', lambda function, *args: function(*args))
+        browser = screen.TextBrowser.__new__(screen.TextBrowser)
+        browser._webview = WebView()
+        browser._loading = False
+        browser._requested_uri = browser._document_uri = None
+        browser._navigation_timeout = 0
+        browser._custom_scheme_handlers = {'help': browser._help_handler}
+        event = Event()
+        browser._on_navigating(event)
+        assert event.vetoed
+        assert opened == ['help:spec/misc.Invoices#field-a']
+
 
 class TestIndependentFrame:
 
@@ -524,22 +560,14 @@ class TestFieldHelp:
             def __getattr__(self, name):
                 return lambda *args, **kwargs: None
 
-        class Browser(Widget):
-            def load_content(self, content, **kwargs):
-                displayed.append(content)
-
         class FieldHelp(dialog.FieldHelp):
-            _Browser = Browser
-
             def _buttons(self):
                 return ()
 
         displayed = []
         monkeypatch.setattr(dialog.wx, 'Dialog', Widget)
         monkeypatch.setattr(dialog.wx, 'BoxSizer', Widget)
-        monkeypatch.setattr(dialog, 'char2px', lambda *args: None)
         monkeypatch.setattr(dialog, 'wx_callback', lambda *args: None)
-        # The base class displays its own content below the main content.
         monkeypatch.setattr(dialog, 'wx_text_view',
                             lambda parent, content, **kwargs: displayed.append(content))
         content = lcg.p("Description")
@@ -548,56 +576,48 @@ class TestFieldHelp:
         field_help._create_dialog()
         assert displayed == [content]
 
-    @pytest.mark.parametrize(('result', 'link', 'uri'), (
-        ('help', None, 'help:spec/misc.Invoices#field-date'),
-        (None, 'help:spec/misc.Customers', 'help:spec/misc.Customers'),
-        (None, None, None),
-    ))
-    def test_open_help(self, monkeypatch, result, link, uri):
+    def test_buttons(self):
+        import lcg
+        import pytis.form.dialog as dialog
+        content = lcg.p("Description")
+        for uri, values in (('help:spec/misc.Invoices#field-date', ['help', None]),
+                            (None, [None])):
+            field_help = dialog.FieldHelp(None, 'Date', content, uri=uri)
+            assert [b.value for b in field_help._buttons()] == values
+
+    @pytest.mark.parametrize('result', ('help', None))
+    def test_open_help(self, monkeypatch, result):
         import lcg
         import pytis.form.dialog as dialog
 
         class App(object):
-            def run_dialog(self, cls, *args, **kwargs):
-                field_help = cls(None, *args, **kwargs)
-                field_help._dialog = Window()
-                dialog_result = field_help.run()
+            def run_dialog(self, cls, title, content, uri=None):
+                assert [r.filename() for r in content.resources()] == ['pytis-help.css']
                 # The real method processes the pending events (including
                 # timers) and then passes the focus to the current form.
                 process_timers()
                 events.append('focus')
-                return dialog_result
+                return result
 
             def help(self, uri='help:pytis'):
                 # The same condition as in 'Application.help()'.
                 assert uri.startswith('help:'), uri
                 events.append(uri)
 
-        def run(self):
-            if link:
-                self._on_help(link)
-            return result
-
         def process_timers():
             while timers:
                 function, args = timers.pop(0)
                 function(*args)
 
-        class Window(object):
-            def EndModal(self, wxid):
-                pass
-
         events, timers = [], []
+        uri = 'help:spec/misc.Invoices#field-date'
         monkeypatch.setattr(pf, 'app', App())
-        monkeypatch.setattr(dialog.GenericDialog, 'run', run)
-        monkeypatch.setattr(dialog.wx, 'CallAfter', lambda function, *args: function(*args))
         monkeypatch.setattr(dialog.wx, 'CallLater',
                             lambda ms, function, *args: timers.append((function, args)))
-        dialog.show_field_help('Date', lcg.p("Description"),
-                               uri='help:spec/misc.Invoices#field-date')
+        dialog.show_field_help('Date', lcg.p("Description"), uri=uri)
         process_timers()
         # The help is opened last, otherwise the form would cover it.
-        assert events == ['focus'] + ([uri] if uri else [])
+        assert events == ['focus'] + ([uri] if result else [])
 
 
 class TestDualFormAPI:
