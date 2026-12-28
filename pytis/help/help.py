@@ -587,8 +587,8 @@ class HelpGenerator(object):
           anchor (str): Identifier of the section (to refer to the item).
           title (str): The title of the item.
           content: The description of the item (anything accepted by `lcg.coerce()`).
-          properties (Sequence[Union[str, lcg.Content]]): Labels of the properties of the item
-            displayed after the title (see `field_properties()`).
+          properties (Sequence[PropertyLabel]): Labels of the properties of
+            the item displayed after the title (see `field_properties()`).
           spec_name (Optional[str]): Name of the specification of a related view
             (such as of a side form) linked from the title.
 

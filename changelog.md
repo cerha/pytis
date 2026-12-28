@@ -177,7 +177,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   their properties (mandatory, read-only, codebook etc., see
   [`field_properties()`](pytis/presentation/descriptions.py)) instead of the
   sentences in the description and the navigation menu is a light panel
-  along the left side of the window.  The
+  along the left side of the window.  The labels are distinguished by
+  icons and colors (the kinds of the value share one color).  The
   page of a view starts by the topics describing it and the table of
   contents, followed by the description of the view (without a heading)
   with its own chapters and by the generated chapters at the same level.

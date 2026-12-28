@@ -129,6 +129,109 @@
     border: 1px solid #ddd;
     border-radius: 3px;
 }
+/* The labels of properties of fields.  Each property has its own icon and the
+   properties saying how the field behaves also have their own color.  The labels
+   of the kind of the value (text, number, date etc.) share one color, as there
+   are too many of them.  The colors keep the contrast at least 4.5:1. */
+.property-label {
+    background-color: #def3f3;
+    border-color: #a5d8d8;
+    color: #0b5559;
+}
+.property-label::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: .35em;
+    vertical-align: -.12em;
+    background-color: currentColor;
+    -webkit-mask: var(--property-icon) center / contain no-repeat;
+    mask: var(--property-icon) center / contain no-repeat;
+}
+.property-text {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3.5 4.5V3h9v1.5M8 3v10M6 13h4'/></svg>");
+}
+.property-number {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6.5 2.5l-1.5 11M11 2.5l-1.5 11M3 6h10.5M2.5 10H13'/></svg>");
+}
+.property-amount {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='1.5' y='3.5' width='13' height='9' rx='1.5'/><circle cx='8' cy='8' r='1.8'/></svg>");
+}
+.property-date,
+.property-datetime {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='3' width='12' height='11' rx='1.5'/><path d='M2 7h12M5.5 1.5v3M10.5 1.5v3'/></svg>");
+}
+.property-time {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='8' cy='8' r='6'/><path d='M8 4.5V8l2.5 1.5'/></svg>");
+}
+.property-duration {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2h8M4 14h8M5 2c0 4 6 4.5 6 12M11 2c0 4-6 4.5-6 12'/></svg>");
+}
+.property-range,
+.property-period {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 8h12M4.5 5.5L2 8l2.5 2.5M11.5 5.5L14 8l-2.5 2.5'/></svg>");
+}
+.property-boolean {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='2' width='12' height='12' rx='2'/><path d='M5 8l2.2 2.2L11 6'/></svg>");
+}
+.property-selection {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 4h8M6 8h8M6 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01'/></svg>");
+}
+.property-iban {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 6l6-4 6 4zM4 6.5v5M8 6.5v5M12 6.5v5M2 14h12'/></svg>");
+}
+.property-email {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='1.5' y='3' width='13' height='10' rx='1.5'/><path d='M2 4.5l6 4.5 6-4.5'/></svg>");
+}
+.property-color {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M8 2c2.5 3 4.5 5 4.5 7.5a4.5 4.5 0 0 1-9 0C3.5 7 5.5 5 8 2z'/></svg>");
+}
+.property-password {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='5' cy='11' r='3'/><path d='M7.2 8.8L13.5 2.5M11 5l2 2'/></svg>");
+}
+.property-image {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='2.5' width='12' height='11' rx='1.5'/><circle cx='5.5' cy='6' r='.8'/><path d='M2.5 12l3.5-3.5 2 2 2.5-3 3.5 3.5'/></svg>");
+}
+.property-file {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M9 1.5H4v13h8v-10zM9 1.5v3h3'/></svg>");
+}
+.property-codebook {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 3.5h11M2 7.5h4M2 11.5h3'/><circle cx='10' cy='9.5' r='2.8'/><path d='M12.2 11.7l2 2'/></svg>");
+    background-color: #e6f1fb;
+    border-color: #b5d4f4;
+    color: #0c4f8a;
+}
+.property-mandatory {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M8 2.5v11M3.2 5.2l9.6 5.6M12.8 5.2l-9.6 5.6' stroke-width='2'/></svg>");
+    background-color: #fdeceb;
+    border-color: #f5c0be;
+    color: #9c231c;
+}
+.property-read-only {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M9.3 4.4l1.9-1.9 2.3 2.3-1.9 1.9M6.4 7.3l-3.3 3.3-.6 2.9 2.9-.6 3.3-3.3M2.5 2.5l11 11'/></svg>");
+    background-color: #e8e8e8;
+    border-color: #cfcfcf;
+    color: #444;
+}
+.property-insert-only {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='2' width='12' height='12' rx='2'/><path d='M8 5v6M5 8h6'/></svg>");
+    background-color: #fbf0d5;
+    border-color: #ecd08c;
+    color: #70480a;
+}
+.property-computed {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='1.5' width='10' height='13' rx='1.5'/><path d='M5.5 5h5M5.5 8.5h.01M8 8.5h.01M10.5 8.5h.01M5.5 11.5h.01M8 11.5h.01M10.5 11.5h.01'/></svg>");
+    background-color: #efedfe;
+    border-color: #cecbf6;
+    color: #4b41a8;
+}
+.property-encrypted {
+    --property-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='7' width='10' height='7' rx='1.5'/><path d='M5 7V5a3 3 0 0 1 6 0v2'/></svg>");
+    background-color: #e4f4e2;
+    border-color: #b4dcae;
+    color: #26600f;
+}
 /* A link to the help of a related view displayed as an icon after the title
    (such as of a side form). */
 a .open-link-icon {

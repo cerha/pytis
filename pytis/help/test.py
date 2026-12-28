@@ -17,6 +17,8 @@
 
 from __future__ import unicode_literals
 
+import io
+import os
 import pytest
 import re
 import sys
@@ -823,24 +825,31 @@ class TestReferences(object):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
         from pytis.presentation.descriptions import field_properties
-        assert field_properties(pp.Field('a')) == []
-        assert field_properties(pp.Field('a', type=pd.String(not_null=True))) == [
+
+        def labels(*args):
+            return [plain_text(label) for label in field_properties(*args)]
+
+        assert labels(pp.Field('a')) == []
+        assert labels(pp.Field('a', type=pd.String(not_null=True))) == [
             'text', 'mandatory'
         ]
-        assert field_properties(pp.Field('a', type=pd.Boolean(not_null=True))) == ['yes/no']
+        assert labels(pp.Field('a', type=pd.Boolean(not_null=True))) == ['yes/no']
         # The type of the data column is used when the specification gives none.
-        assert field_properties(pp.Field('a'), pd.Date(not_null=True)) == ['date', 'mandatory']
-        assert field_properties(pp.Field('a', not_null=False), pd.Date(not_null=True)) == [
+        assert labels(pp.Field('a'), pd.Date(not_null=True)) == ['date', 'mandatory']
+        assert labels(pp.Field('a', not_null=False), pd.Date(not_null=True)) == [
             'date'
         ]
-        assert field_properties(pp.Field('a', type=pd.Integer), pd.String()) == ['number']
-        assert field_properties(pp.Field('a', editable=False)) == ['read-only']
-        assert field_properties(pp.Field('a', editable=pp.once)) == ['insert only']
-        assert field_properties(pp.Field('a', type=pd.String(not_null=True),
-                                         codebook='misc.Customers')) == ['codebook', 'mandatory']
-        assert field_properties(pp.Field('a', computer=lambda row: 1, editable=False)) == [
+        assert labels(pp.Field('a', type=pd.Integer), pd.String()) == ['number']
+        assert labels(pp.Field('a', editable=False)) == ['read-only']
+        assert labels(pp.Field('a', editable=pp.once)) == ['insert only']
+        assert labels(pp.Field('a', type=pd.String(not_null=True),
+                               codebook='misc.Customers')) == ['codebook', 'mandatory']
+        assert labels(pp.Field('a', computer=lambda row: 1, editable=False)) == [
             'read-only', 'computed'
         ]
+        assert [label.property_name() for label in field_properties(
+            pp.Field('a', type=pd.String(not_null=True), editable=pp.once)
+        )] == ['text', 'mandatory', 'insert-only']
 
     @pytest.mark.parametrize(('areas', 'tooltip', 'area'), (
         ({'access': 'Access data'}, 'Access data (access)', '“Access data” (access)'),
@@ -859,7 +868,8 @@ class TestReferences(object):
         exporter = lcg.HtmlExporter()
         context = exporter.context(lcg.ContentNode('test', content=label), 'en')
         assert sorted_attributes(label.export(context)) == (
-            '<span class="section-label" title="Encryption area: %s">encrypted</span>' % tooltip
+            '<span class="section-label property-label property-encrypted" '
+            'title="Encryption area: %s">encrypted</span>' % tooltip
         )
         for editable, text in ((None, 'display and edit it'), (False, 'display it')):
             field = pp.Field('a', crypto_name='access', editable=editable)
@@ -903,6 +913,39 @@ class TestReferences(object):
         from pytis.presentation.descriptions import field_type_label
         assert field_type_label(pp.Field('a', type=getattr(pd, ftype))) == label
         assert field_type_label(pp.Field('a'), getattr(pd, ftype)()) == label
+
+    def test_property_label(self):
+        from pytis.presentation.descriptions import PropertyLabel
+        label = PropertyLabel('mandatory', 'povinné')
+        exporter = lcg.HtmlExporter()
+        context = exporter.context(lcg.ContentNode('test', content=label), 'en')
+        assert label.export(context) == (
+            '<span class="section-label property-label property-mandatory">povinné</span>'
+        )
+
+    def test_property_icons(self):
+        # Each property has an icon in the style sheet.
+        pp = pytest.importorskip('pytis.presentation')
+        pd = pytest.importorskip('pytis.data')
+        from pytis.presentation.descriptions import field_properties
+        fields = [pp.Field('a', type=getattr(pd, name)) for name in (
+            'Boolean', 'DateRange', 'IntegerRange', 'Monetary', 'Integer', 'Date', 'Time',
+            'DateTime', 'TimeInterval', 'Iban', 'Email', 'Color', 'Password', 'Image',
+            'Binary', 'String',
+        )] + [
+            pp.Field('a', type=pd.String, enumerator=pd.FixedEnumerator(('x', 'y'))),
+            pp.Field('a', type=pd.String(not_null=True), codebook='misc.Customers',
+                     editable=pp.once, crypto_name='access'),
+            pp.Field('a', computer=lambda row: 1, editable=False),
+        ]
+        names = set(label.property_name() for field in fields for label in field_properties(field))
+        assert len(names) == 23
+        filename = os.path.join(os.path.dirname(help.__file__), '..', '..', 'resources', 'css',
+                                'pytis-help.css')
+        with io.open(filename, encoding='utf-8') as f:
+            styles = f.read()
+        rules = re.findall(r'((?:\.property-[a-z-]+,?\s+)+)\{\s+--property-icon: url\(', styles)
+        assert names == set(re.findall(r'\.property-([a-z-]+)', ' '.join(rules)))
 
     def test_field_type_label_special(self, references):
         pp = pytest.importorskip('pytis.presentation')

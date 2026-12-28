@@ -240,24 +240,41 @@ class StyleSample(lcg.Container):
 
 
 class PropertyLabel(lcg.Container):
-    """Label of a property (see `field_properties()`) with a tooltip in HTML."""
+    """Label of a property (see `field_properties()`).
 
-    def __init__(self, label, tooltip):
+    The label is distinguished by a color and an icon in HTML.  They are
+    assigned by the style sheet of the help ('pytis-help.css') according to the
+    CSS class 'property-<property_name>', so the same property always looks
+    the same.
+
+    """
+
+    def __init__(self, property_name, label, tooltip=None):
         """Arguments:
 
+          property_name (str): Identifier of the property, such as
+            'mandatory'.  Unlike the label, it doesn't depend on the language.
           label (str): The displayed text.
-          tooltip (str): The text of the tooltip.  It is not accessible from
-            the keyboard, so it must not be the only place with the information.
+          tooltip (Optional[str]): The text of the tooltip in HTML.  It is not
+            accessible from the keyboard, so it must not be the only place with
+            the information.
 
         """
+        self._property_name = property_name
         self._tooltip = tooltip
         super(PropertyLabel, self).__init__(lcg.TextContent(label))
+
+    def property_name(self):
+        """Return the identifier of the property."""
+        return self._property_name
 
     def export(self, context):
         exported = super(PropertyLabel, self).export(context)
         if isinstance(context.exporter(), lcg.HtmlExporter):
-            exported = context.generator().span(exported, cls='section-label',
-                                                title=context.localize(self._tooltip))
+            exported = context.generator().span(
+                exported, cls='section-label property-label property-' + self._property_name,
+                title=context.localize(self._tooltip) if self._tooltip else None,
+            )
         return exported
 
 
@@ -479,6 +496,45 @@ def style_look(style, color_codes=False):
     return lcg.concat(*parts, separator=', ') if parts else None
 
 
+def _value_kind(field, data_type=None):
+    # Return the kind of the value of a field as a pair (name, label) or None,
+    # see 'field_type_label()'.  The name is used to choose the icon of the label.
+    if field.codebook() is not None:
+        return None
+    ftype = _field_type(field, data_type)[0]
+    if ftype is None:
+        return None
+    if not issubclass(ftype, pytis.data.Boolean):
+        spec_type = field.type()
+        enumerator = field.type_kwargs().get('enumerator')
+        if enumerator is None and isinstance(spec_type, pytis.data.Type):
+            enumerator = spec_type.enumerator()
+        if enumerator is not None:
+            return 'selection', _("selection")
+    for cls, name, label in (
+            (pytis.data.Boolean, 'boolean', _("yes/no")),
+            (pytis.data.DateRange, 'period', _("period")),
+            (pytis.data.DateTimeRange, 'period', _("period")),
+            (pytis.data.Range, 'range', _("range")),
+            (pytis.data.Monetary, 'amount', _("amount")),
+            (pytis.data.Number, 'number', _("number")),
+            (pytis.data.Date, 'date', _("date")),
+            (pytis.data.Time, 'time', _("time")),
+            (pytis.data.DateTime, 'datetime', _("date and time")),
+            (pytis.data.TimeInterval, 'duration', _("duration")),
+            (pytis.data.Iban, 'iban', _("IBAN")),
+            (pytis.data.Email, 'email', _("e-mail")),
+            (pytis.data.Color, 'color', _("color")),
+            (pytis.data.Password, 'password', _("password")),
+            (pytis.data.Image, 'image', _("image")),
+            (pytis.data.Binary, 'file', _("file")),
+            (pytis.data.String, 'text', _("text")),
+    ):
+        if issubclass(ftype, cls):
+            return name, label
+    return None
+
+
 def field_type_label(field, data_type=None):
     """Return a brief label of the kind of the value of a field for the user.
 
@@ -495,40 +551,8 @@ def field_type_label(field, data_type=None):
         no type.
 
     """
-    if field.codebook() is not None:
-        return None
-    ftype = _field_type(field, data_type)[0]
-    if ftype is None:
-        return None
-    if not issubclass(ftype, pytis.data.Boolean):
-        spec_type = field.type()
-        enumerator = field.type_kwargs().get('enumerator')
-        if enumerator is None and isinstance(spec_type, pytis.data.Type):
-            enumerator = spec_type.enumerator()
-        if enumerator is not None:
-            return _("selection")
-    for cls, label in (
-            (pytis.data.Boolean, _("yes/no")),
-            (pytis.data.DateRange, _("period")),
-            (pytis.data.DateTimeRange, _("period")),
-            (pytis.data.Range, _("range")),
-            (pytis.data.Monetary, _("amount")),
-            (pytis.data.Number, _("number")),
-            (pytis.data.Date, _("date")),
-            (pytis.data.Time, _("time")),
-            (pytis.data.DateTime, _("date and time")),
-            (pytis.data.TimeInterval, _("duration")),
-            (pytis.data.Iban, _("IBAN")),
-            (pytis.data.Email, _("e-mail")),
-            (pytis.data.Color, _("color")),
-            (pytis.data.Password, _("password")),
-            (pytis.data.Image, _("image")),
-            (pytis.data.Binary, _("file")),
-            (pytis.data.String, _("text")),
-    ):
-        if issubclass(ftype, cls):
-            return label
-    return None
+    kind = _value_kind(field, data_type)
+    return kind and kind[1]
 
 
 def _insert_only(field):
@@ -541,14 +565,14 @@ def _insert_only(field):
 def field_properties(field, data_type=None):
     """Return brief labels of the basic properties of a field for the user.
 
-    Returns a list of labels (translated strings or `PropertyLabel` instances)
-    of the properties which apply to the field: the kind of the value (see
-    `field_type_label()`) or codebook (the value is selected from a codebook,
-    in place of the kind of the value), mandatory, read-only (can not be edited
-    at all), insert only (can only be edited when inserting a record), computed
-    (the value is computed) and encrypted (with the encryption area in the
-    tooltip).  The help page displays them next to the field label (see the
-    argument 'properties' of `Descriptions.field()`).
+    Returns a list of `PropertyLabel` instances for the properties which apply
+    to the field: the kind of the value (see `field_type_label()`) or codebook
+    (the value is selected from a codebook, in place of the kind of the value),
+    mandatory, read-only (can not be edited at all), insert only (can only be
+    edited when inserting a record), computed (the value is computed) and
+    encrypted (with the encryption area in the tooltip).  The help page
+    displays them next to the field label (see the argument 'properties' of
+    `Descriptions.field()`).
 
     Arguments:
       field (pytis.presentation.Field): The field specification.
@@ -556,17 +580,19 @@ def field_properties(field, data_type=None):
         the field, see `field_type_label()`.
 
     """
-    type_label = field_type_label(field, data_type)
+    kind = _value_kind(field, data_type)
     area = field.crypto_name()
-    return [label for label, condition in (
-        (type_label, type_label is not None),
-        (_("codebook"), field.codebook() is not None),
-        (_("mandatory"), _mandatory(field, data_type)),
-        (_("read-only"), field.editable() is False),
-        (_("insert only"), _insert_only(field)),
-        (_("computed"), field.computer() is not None),
-    ) if condition] + ([
-        PropertyLabel(_("encrypted"), _("Encryption area: %s", _crypto_areas.title(area)))
+    return ([PropertyLabel(*kind)] if kind else []) + [
+        PropertyLabel(name, label) for name, label, condition in (
+            ('codebook', _("codebook"), field.codebook() is not None),
+            ('mandatory', _("mandatory"), _mandatory(field, data_type)),
+            ('read-only', _("read-only"), field.editable() is False),
+            ('insert-only', _("insert only"), _insert_only(field)),
+            ('computed', _("computed"), field.computer() is not None),
+        ) if condition
+    ] + ([
+        PropertyLabel('encrypted', _("encrypted"),
+                      _("Encryption area: %s", _crypto_areas.title(area)))
     ] if area else [])
 
 
