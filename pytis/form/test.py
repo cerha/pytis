@@ -500,6 +500,145 @@ class TestBrowser:
         assert event.vetoed
         assert opened == ['help:spec/misc.Invoices#field-a']
 
+    @pytest.fixture
+    def help_browser(self, monkeypatch):
+        """Browser with an editable location field recording the loaded pages."""
+        import pytis.form.screen as screen
+
+        class LocationBar:
+            def SetFocus(self):
+                browser.focused.append('location')
+
+            def SelectAll(self):
+                browser.focused.append('all')
+
+        class WebView:
+            def SetFocus(self):
+                browser.focused.append('page')
+
+        class App:
+            def run_dialog(self, dialog):
+                browser.errors.append(dialog._message)
+
+        monkeypatch.setattr(pf, 'app', App())
+        monkeypatch.setattr(screen.Browser, 'GetTopLevelParent', lambda self: None)
+        monkeypatch.setattr(screen.Browser, 'load_content',
+                            lambda self, content, base_uri, **kwargs:
+                            self.pages.append((content, base_uri)))
+        monkeypatch.setattr('pytis.help.help_page', lambda uri: uri)
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        browser._history, browser._history_position = [], -1
+        browser._requested_uri = None
+        browser._editable_location = True
+        browser._location_bar = LocationBar()
+        browser.pages, browser.errors, browser.focused = [], [], []
+        return browser
+
+    @pytest.mark.parametrize('text, uri', (
+        ('help:topic/bankovni-vypisy', 'help:topic/bankovni-vypisy'),
+        (' \t\nhelp:pytis \r\n', 'help:pytis'),
+        ('help:topic/x#anchor', 'help:topic/x#anchor'),
+        # As escaped by the web view on macOS.
+        ('help:topic/x%23anchor', 'help:topic/x#anchor'),
+        ('help:search?q=a%20b', 'help:search?q=a%20b'),
+        # Escaped the same way as by the web view.
+        (u'help:v\xfdpis x#\xfa', 'help:v%C3%BDpis%20x#%C3%BA'),
+        ('help:100%#a#b', 'help:100%25#a%23b'),
+    ))
+    def test_enter_uri(self, help_browser, text, uri):
+        help_browser.enter_uri(text)
+        assert help_browser.pages == [(uri, uri)]
+        assert help_browser._history == [uri]
+        assert help_browser.focused == ['page']
+        assert not help_browser.errors
+        # The entered address must not be trusted as an argument of 'load_uri()'.
+        assert help_browser._requested_uri is None
+
+    @pytest.mark.parametrize('text', (
+        '', 'topic/x', 'call:os.getcwd', 'form:misc.Invoices', ' call:help:x',
+        'call:os.getcwd\nhelp:x', 'http://localhost/help:x', 'file:///etc/passwd',
+        "javascript:alert('help:')",
+    ))
+    def test_enter_uri_refused(self, monkeypatch, help_browser, text):
+        def load_uri(self, uri):
+            raise AssertionError(uri)
+
+        monkeypatch.setattr(type(help_browser), 'load_uri', load_uri)
+        help_browser.enter_uri(text)
+        assert not help_browser.pages and not help_browser._history
+        assert len(help_browser.errors) == 1 and 'help:' in help_browser.errors[0]
+        # The user may correct the address.
+        assert help_browser.focused == ['location']
+
+    def test_focus_location(self, help_browser):
+        assert help_browser._can_focus_location() and help_browser._can_enter_uri()
+        help_browser.focus_location()
+        assert help_browser.focused == ['location', 'all']
+        # Not available in other browsers.
+        help_browser._location_bar = None
+        help_browser._editable_location = False
+        assert not help_browser._can_focus_location() and not help_browser._can_enter_uri()
+
+    def test_displayed_uri(self, monkeypatch):
+        # The displayed address may be copied, even when the '#' was escaped.
+        import pytis.form.screen as screen
+
+        class Event:
+            def GetURL(self):
+                return 'help:topic/x%23anchor'
+
+        uris = []
+        monkeypatch.setattr(screen.Browser, '_run_callback',
+                            lambda self, kind, uri: uris.append((kind, uri)))
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._custom_scheme_handlers = {'help': None}
+        browser._on_navigated(Event())
+        assert uris == [(browser.CALL_URI_CHANGED, 'help:topic/x#anchor')]
+
+    def test_scroll_to_anchor(self):
+        import pytis.form.screen as screen
+
+        class WebView:
+            def RunScript(self, script):
+                scripts.append(script)
+
+        scripts = []
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        # The anchor must not break out of the JavaScript string.
+        browser._scroll_to_anchor("a');alert(\"x\")//")
+        assert 'getElementById("a\');alert(\\"x\\")//")' in scripts.pop()
+        browser._scroll_to_anchor('a%20b')
+        assert 'getElementById("a b")' in scripts.pop()
+
+    def test_help_uri_query(self, monkeypatch):
+        # The query must not get mixed up with the arguments of the handler.
+        import pytis.form.screen as screen
+
+        class Event:
+            def GetURL(self):
+                return uri
+
+            def Veto(self):
+                pass
+
+        class WebView:
+            def GetCurrentURL(self):
+                return 'help:pytis'
+
+        uri = 'help:x?path=1&uri=2'
+        pages = []
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        browser._loading = True
+        browser._requested_uri = uri
+        browser._document_uri = None
+        browser._navigation_timeout = 0
+        browser._custom_scheme_handlers = {'help': lambda uri, path, **kwargs: pages.append(uri)}
+        browser._on_navigating(Event())
+        assert pages == [uri]
+
     @pytest.mark.parametrize('result, expected', (
         ((True, '3/12'), (3, 12)),
         ('0/0', (0, 0)),
@@ -527,6 +666,7 @@ class TestBrowser:
         ('previous', ('find_next', {'back': True})),
         # Not available when the panel is not displayed.
         ('close', None),
+        ('location', ('focus_location', {})),
         ('go_back', None),
     ))
     def test_script_message(self, monkeypatch, message, command):
@@ -546,10 +686,12 @@ class TestBrowser:
         browser = cls.__new__(cls)
         browser._searchable = True
         browser._find_panel = None
+        browser._location_bar = True
         browser._on_script_message(Event())
         assert invoked == ([command] if command else [])
         # Pages of other browsers (such as web forms) can't invoke anything.
         browser._searchable = False
+        browser._location_bar = None
         browser._on_script_message(Event())
         assert len(invoked) == (1 if command else 0)
 
@@ -627,6 +769,27 @@ class TestBrowser:
         assert 1190 < max(rect.right for rect in wide.values()) < 1200
         if search:
             assert wide[location].right < wide[screen.SearchBar].left
+        frame.Destroy()
+        del wx_app
+
+    @pytest.mark.interactive
+    @pytest.mark.parametrize('editable', (False, True))
+    def test_editable_location(self, monkeypatch, editable):
+        import wx
+        import pytis.form.screen as screen
+
+        class App:
+            keymap = screen.Keymap()
+
+        monkeypatch.setattr(pf, 'app', App())
+        monkeypatch.setattr(screen, 'wx_toolbar', lambda parent, items: wx.Panel(parent))
+        wx_app = wx.App()
+        frame = wx.Frame(None)
+        browser = screen.Browser(frame, editable_location=editable)
+        location, = [child for child in browser.toolbar(frame).GetChildren()
+                     if isinstance(child, screen.LocationBar)]
+        assert location.IsEditable() == editable
+        assert browser._can_focus_location() == editable
         frame.Destroy()
         del wx_app
 

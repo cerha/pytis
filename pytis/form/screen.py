@@ -30,6 +30,7 @@ import copy
 import ctypes
 import json
 import os
+import re
 import string
 import types
 import http.server
@@ -1597,7 +1598,11 @@ class KeyboardSwitcher(wx.BitmapButton, CommandHandler):
 
 
 class LocationBar(wx.TextCtrl):
-    """Toolbar control for browser location display and entry."""
+    """Toolbar control for browser location display and entry.
+
+    The text entered into an editable control is passed to `Browser.enter_uri()`.
+
+    """
 
     def __init__(self, parent, command, editable=True, size=None):
         self._toolbar = parent
@@ -1606,20 +1611,23 @@ class LocationBar(wx.TextCtrl):
                              style=wx.TE_PROCESS_ENTER, name='location-bar')
         self.SetEditable(editable)
         wx_callback(wx.EVT_UPDATE_UI, self, self._on_update_ui)
+        browser = command.handler
         if editable:
             wx_callback(wx.EVT_TEXT_ENTER, self, self._on_enter)
+            wx_callback(wx.EVT_KEY_DOWN, self, browser.on_key_down)
+            wx_accessible_name(self, _("Address of the help page"))
+            browser.set_location_bar(self)
         else:
             from .inputfield import InputField
             self.SetOwnBackgroundColour(InputField.DISABLED_FIELD_BACKGROUND_COLOR)
             self.Refresh()
-        browser = command.handler
         browser.set_callback(browser.CALL_URI_CHANGED, self.SetValue)
 
     def _on_update_ui(self, event):
         event.Enable(self._command.enabled)
 
     def _on_enter(self, event):
-        self._command.handler.load_uri(self.GetValue())
+        self._command.handler.enter_uri(self.GetValue())
 
 
 class SearchBar(wx.TextCtrl):
@@ -1777,7 +1785,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             return resource.uri() or self._resource_base_uri + resource.filename()
 
     def __init__(self, parent, guardian=None, searchable=False, search_uri=None,
-                 track_history=False):
+                 track_history=False, editable_location=False):
         """Arguments:
 
           parent (wx.Window): Parent window.
@@ -1793,6 +1801,9 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             of using the history of the web view.  The web view doesn't include
             the pages of the scheme 'help:' in its history, as it gets them as
             HTML strings.  Only useful when all displayed pages have an URI.
+          editable_location (bool): If true, the user may enter the address of
+            a help page into the location field of the toolbar.  Only the
+            scheme 'help:' is accepted, see 'enter_uri()'.
 
         """
         wx.Panel.__init__(self, parent)
@@ -1800,6 +1811,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         self._searchable = searchable
         self._search_uri = search_uri
         self._search_bar = None
+        self._editable_location = editable_location
+        self._location_bar = None
         self._history = [] if track_history else None
         self._history_position = -1
         self._find_panel = None
@@ -1841,6 +1854,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             self.define_key('Shift-F3', Command(self.find_next, back=True))
             self.define_key('Escape', Command(self.close_find))
             self.define_key('Ctrl-Shift-f', Command(self.focus_search))
+        if editable_location:
+            self.define_key('Ctrl-l', Command(self.focus_location))
         self._resource_server = server = self.ResourceServer()
         # TODO NOPY2: Pass daemon=True as Thread constructor argument.
         thread = threading.Thread(target=server.serve_forever)
@@ -1888,7 +1903,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
 
     def _on_navigated(self, event):
         uri = event.GetURL()
-        self._run_callback(self.CALL_URI_CHANGED, uri)
+        self._run_callback(self.CALL_URI_CHANGED, self._unescape_anchor(uri))
         if uri.split(':')[0] not in self._custom_scheme_handlers:
             self._add_to_history(uri)
 
@@ -1937,6 +1952,9 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             if scheme in self._custom_scheme_handlers:
                 if self._custom_scheme_allowed(uri):
                     handler = self._custom_scheme_handlers[scheme]
+                    if scheme == 'help':
+                        # The query is a part of the page identification.
+                        kwargs = {}
                     handler(uri, path, **kwargs)
                     self._navigation_timeout = time.time() + 0.1
                 else:
@@ -2036,8 +2054,12 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             top_level_exception()
 
     def _scroll_to_anchor(self, anchor):
-        self._webview.RunScript("var x = document.getElementById('%s'); "
-                                "if (x) { x.scrollIntoView() };" % anchor)
+        # The anchor may come from the user or a remote page, so it must not
+        # break out of the JavaScript string.
+        import urllib.parse
+        self._webview.RunScript("var x = document.getElementById(%s); "
+                                "if (x) { x.scrollIntoView() };" %
+                                json.dumps(urllib.parse.unquote(anchor)))
 
     def _unescape_anchor(self, uri):
         # Some browser backends (macOS) escape the '#' in URIs of custom schemes.
@@ -2086,13 +2108,14 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
 
     def _on_script_message(self, event):
         # The user pressed a key in the page.  The message may come from any
-        # displayed page, so it may only invoke the commands for searching.
+        # displayed page, so it may only invoke commands which are harmless.
         command = {
             'find': Command(self.find),
             'next': Command(self.find_next),
             'previous': Command(self.find_next, back=True),
             'close': Command(self.close_find),
             'search': Command(self.focus_search),
+            'location': Command(self.focus_location),
         }.get(event.GetString())
         if command and command.enabled:
             # Not from within the event handler of the browser.
@@ -2185,6 +2208,56 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
     def set_search_bar(self, search_bar):
         """Set the toolbar field focused by the command 'focus_search()'."""
         self._search_bar = search_bar
+
+    @Command.define
+    def enter_uri(self, uri):
+        """Display the help page of an address entered by the user.
+
+        Only the scheme 'help:' is accepted.  The input is not trusted, unlike
+        the argument of 'load_uri()', which may also run application actions
+        through the schemes 'form:' and 'call:'.  Another address is refused by
+        an error message and the displayed page doesn't change.
+
+        """
+        uri = uri.strip()
+        if not uri.startswith('help:'):
+            from .dialog import Error
+            log(OPERATIONAL, "Entered address refused:", uri)
+            pytis.form.app.run_dialog(Error(self.GetTopLevelParent(), _(
+                "This is not an address of a help page.\n"
+                "The address must begin with \"help:\", such as \"help:pytis\"."
+            )))
+            # The application moves the focus to its main window.
+            self._location_bar.SetFocus()
+            return
+        # Escape the address the same way as the web view does, so that it is
+        # recognized when the web view returns it.
+        import urllib.parse
+        page, separator, anchor = self._unescape_anchor(uri).partition('#')
+        uri = separator.join(
+            re.sub('%(?![0-9A-Fa-f]{2})', '%25',
+                   urllib.parse.quote(part.encode('utf-8'), safe="%/:?@!$&'()*+,;=~"))
+            for part in ((page, anchor) if separator else (page,))
+        )
+        # Not through 'load_uri()', which makes the address trusted.
+        self._help_handler(uri, uri.split(':', 1)[1])
+        self._webview.SetFocus()
+
+    def _can_enter_uri(self, uri=None):
+        return self._editable_location
+
+    @Command.define
+    def focus_location(self):
+        """Move the focus to the location field and select the whole address."""
+        self._location_bar.SetFocus()
+        self._location_bar.SelectAll()
+
+    def _can_focus_location(self):
+        return bool(self._location_bar)
+
+    def set_location_bar(self, location_bar):
+        """Set the toolbar field focused by the command 'focus_location()'."""
+        self._location_bar = location_bar
 
     @Command.define
     def go_forward(self):
@@ -2311,8 +2384,13 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             )
         # The controls are not a part of the 'wx.ToolBar', as it can't stretch them.
         panel = wx.Panel(parent)
-        location = LocationBar(panel, Command(self.load_uri), editable=False, size=(100, -1))
-        location.SetToolTip(_("Current browser URI."))
+        if self._editable_location:
+            location = LocationBar(panel, Command(self.enter_uri), size=(100, -1))
+            location.SetToolTip(_("Address of the displayed help page.  Enter another "
+                                  "address and press Enter to open it."))
+        else:
+            location = LocationBar(panel, Command(self.load_uri), editable=False, size=(100, -1))
+            location.SetToolTip(_("Current browser URI."))
         sizer = wx.BoxSizer()
         sizer.Add(wx_toolbar(panel, commands), 0, wx.ALIGN_CENTER_VERTICAL)
         sizer.Add(location, 1, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
@@ -3291,6 +3369,30 @@ def wx_text_ctrl(parent, value=None, tooltip=None, on_key_down=None, on_text=Non
             width += 60  # Add space for the spin buttons...
     _init_wx_ctrl(ctrl, tooltip=tooltip, enabled=enabled, width=width, height=height)
     return ctrl
+
+
+def wx_accessible_name(ctrl, name):
+    """Set the name of given control announced by a screen reader.
+
+    Only has effect on macOS, where wx doesn't support it, so Cocoa is called
+    directly.  Only needed for controls without a visible label.
+
+    """
+    if 'wxOSX-cocoa' not in wx.PlatformInfo:
+        return
+    # The library is already loaded by wx.
+    objc = ctypes.CDLL('/usr/lib/libobjc.dylib')
+    objc.objc_getClass.restype = objc.sel_registerName.restype = ctypes.c_void_p
+    objc.objc_getClass.argtypes = objc.sel_registerName.argtypes = (ctypes.c_char_p,)
+
+    def send(target, selector, argument, argument_type):
+        function = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                                    argument_type)(('objc_msgSend', objc))
+        return function(target, objc.sel_registerName(selector), argument)
+
+    string = send(objc.objc_getClass(b'NSString'), b'stringWithUTF8String:',
+                  unistr(name).encode('utf-8'), ctypes.c_char_p)
+    send(int(ctrl.GetHandle()), b'setAccessibilityLabel:', string, ctypes.c_void_p)
 
 
 def wx_spin_ctrl(parent, value=None, **kwargs):

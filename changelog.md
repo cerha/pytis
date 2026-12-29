@@ -73,6 +73,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   an index created by the new command `index` of `python -m pytis.help`,
   which must be run on each deployment of the application or Pytis
   ([`search.py`](pytis/help/search.py)).
+- The address of a help page (such as `help:topic/NAME`) can be entered or
+  pasted into the location field of the help browser and opened by Enter.
+  Ctrl-L moves the focus to the field and selects the displayed address, so
+  that it can be copied.  Only the scheme `help:` is accepted.  Other
+  browsers may allow it by the new argument `editable_location` of
+  [`Browser`](pytis/form/screen.py).
 - Fixed a traceback in the help browser when displaying the address of a
   view with an invalid name ([`help.py`](pytis/help/help.py)).
 - The help exported by `python -m pytis.help html` contains a field for

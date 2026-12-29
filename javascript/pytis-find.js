@@ -223,6 +223,9 @@ window.pytis_find = window.pytis_find || (function () {
         } else if ((event.ctrlKey || event.metaKey) && !event.altKey
                    && event.key.toLowerCase() === 'f') {
             command = event.shiftKey ? 'search' : 'find'
+        } else if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
+                   && event.key.toLowerCase() === 'l') {
+            command = 'location'
         }
         // Defined by 'wx.html2.WebView.AddScriptMessageHandler()'.
         if (command && window.pytis_find_command) {

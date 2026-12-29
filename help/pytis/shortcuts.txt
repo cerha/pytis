@@ -111,3 +111,4 @@ Obsah: @TOC@
 | =F3=, =Shift-F3= | následující a předchozí nalezené místo |
 | =Escape= | ukončení hledání na stránce |
 | =Ctrl-Shift-f= | hledání v celé nápovědě |
+| =Ctrl-l= | označení adresy stránky pro zkopírování nebo zadání jiné |

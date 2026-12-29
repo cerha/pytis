@@ -31,6 +31,17 @@ Nápověda se otevírá v samostatném okně.  Vlevo je obsah, vpravo vybraná
 stránka.  Tlačítka „Zpět“ a „Vpřed“ v horní liště slouží k pohybu
 v historii prohlížených stránek.
 
+Mezi tlačítky a políčkem pro hledání je adresa zobrazené stránky, například
+=help:pytis/filtering=.  Slouží k odkazování na nápovědu z jiných dokumentů:
+
+ * Adresu zobrazené stránky zkopírujete klávesami =Ctrl-l= (přejde do řádku
+   s adresou a celou ji označí) a =Ctrl-c=.
+ * Stránku podle adresy otevřete tak, že po stisku =Ctrl-l= adresu vložíte
+   klávesou =Ctrl-v= nebo napíšete a potvrdíte klávesou =Enter=.
+
+Adresa musí začínat =help:=, jinou prohlížeč odmítne.  Část za znakem =#=,
+pokud ji adresa obsahuje, označuje místo na stránce.
+
 Text na zobrazené stránce najdete klávesou =Ctrl-f= nebo tlačítkem „Najít na
 stránce“.  Nad stránkou se zobrazí políčko pro hledaný text a počet nalezených
 míst.  Další místo zobrazí =Enter= nebo =F3=, předchozí =Shift-Enter= nebo
