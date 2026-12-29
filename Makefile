@@ -14,6 +14,12 @@ update: check-build-deps clean-obsolete translations assets
 # tell whether the right virtual environment is active).
 check-build-deps:
 	@tools/dependency-group.py --check build
+	@for tool in rsync msgfmt msggrep; do \
+		command -v $$tool >/dev/null || \
+			{ echo "Missing program: $$tool (install 'rsync' and 'gettext')" >&2; exit 1; }; \
+	done
+	@rsync --info=help >/dev/null 2>&1 || \
+		{ echo "rsync >= 3.1 is needed (on macOS install it from Homebrew)" >&2; exit 1; }
 
 # The generated data directories moved under 'assets'.  Working copies created
 # before that still contain them in their former locations, where they are no
@@ -88,13 +94,13 @@ fi
 @echo "$(help_output)/$(2): done"
 endef
 
-help:
+help: check-build-deps
 	@$(MAKE) -j4 help-zip help-index help-diff
 
-help-html: assets translations
+help-html: check-build-deps assets translations
 	$(call help_export,html,html,--all)
 
-help-md: assets translations
+help-md: check-build-deps assets translations
 	$(call help_export,markdown,md,)
 
 help-zip: help-html help-md
@@ -103,7 +109,7 @@ help-zip: help-html help-md
 	done
 	@echo "$(help_output)/*.zip: done"
 
-help-index: assets translations
+help-index: check-build-deps assets translations
 	@mkdir -p $(help_output)
 	@$(run_help) index --lang $(HELP_LANG) > $(help_output)/index.log 2>&1 || \
 		{ echo "The help index failed, see $(help_output)/index.log" >&2; exit 1; }
@@ -112,7 +118,7 @@ help-index: assets translations
 # The dumps must be made by the same version of the generator, so the original
 # specifications and topics are combined with the current code of Pytis.  They
 # are put into a system temporary directory (cleaned up by the system).
-help-diff: assets translations
+help-diff: check-build-deps assets translations
 	@mkdir -p $(help_output)
 	@old=$$(mktemp -d) && \
 	{ rsync -a --exclude=/pytis/demo --exclude=/pytis/defs \

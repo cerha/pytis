@@ -27,7 +27,12 @@ import sys
 try:
     import tomllib
 except ImportError:
-    import tomli as tomllib  # Python < 3.11
+    try:
+        import tomli as tomllib  # Python < 3.11
+    except ImportError:
+        raise SystemExit("Missing dependencies: tomli\n"
+                         "Activate the virtual environment and install it using:\n"
+                         "    pip install tomli")
 
 
 def requirements(groups, name, seen=None):
@@ -104,7 +109,8 @@ def main(argv):
                              "Activate the virtual environment and install them using:\n"
                              "    pip install %s" %
                              (', '.join(names),
-                              ' '.join('--group ' + name for name in argv[1:])))
+                              # With the path to work also outside the Pytis directory.
+                              ' '.join('--group %s:%s' % (path, name) for name in argv[1:])))
     else:
         print('\n'.join(result))
 

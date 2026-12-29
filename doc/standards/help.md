@@ -376,7 +376,8 @@ and `PYTIS_TRANSLATION_PATH`), as it runs the application without showing
 any windows and connects to its database.  The export into Markdown
 requires Python 3.  For Pytis Demo, `make help` in the Pytis directory runs
 all the exports with the proper environment (see `Makefile` for the
-particular targets).  The language of the output is given by `--lang`, the
+particular targets).  It needs the build tools of Pytis in the current
+environment and reports those missing.  The language of the output is given by `--lang`, the
 language of the environment is used by default.
 
     python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME] [--lang LANG]
