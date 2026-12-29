@@ -51,7 +51,9 @@ def test_installed_package(tmp_path):
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(
         [str(tmp_path)] + [x for x in [os.environ.get('PYTHONPATH')] if x]))
     output = subprocess.check_output(
-        [sys.executable, '-c', 'import pytis.dbdefs.demo as demo; print(demo.__file__)'],
+        # The path is relative under Python 2.
+        [sys.executable, '-c',
+         'import os, pytis.dbdefs.demo as demo; print(os.path.abspath(demo.__file__))'],
         cwd=str(tmp_path), env=env, stderr=subprocess.STDOUT,
     )
     assert str(tmp_path) in output.decode('utf-8')
