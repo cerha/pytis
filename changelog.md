@@ -67,7 +67,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Browser`](pytis/form/screen.py).
 - The help browser can search in the whole help (Ctrl-Shift-F or a new
   toolbar field): the views, their fields, profiles, actions and side
-  forms, the topics and the user guide.  It is only offered when there is
+  forms, the topics and the user guide.  The exact matches are followed by
+  other forms of the searched words and words derived from them (the words
+  with the same beginning).  The search is only offered when there is
   an index created by the new command `index` of `python -m pytis.help`,
   which must be run on each deployment of the application or Pytis
   ([`search.py`](pytis/help/search.py)).

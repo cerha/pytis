@@ -1830,7 +1830,13 @@ class TestSearch(object):
         ('invoice', ['Invoices', 'Pay invoice', 'Invoicing']),
         ('invoice customer', ['Invoicing']),
         ('date', ['Date']),
-        ('invoices', ['Invoices']),
+        # The words with the same beginning follow the exact matches.
+        ('invoices', ['Invoices', 'Invoicing', 'Pay invoice']),
+        ('invoiced', ['Invoicing', 'Invoices', 'Pay invoice']),
+        ('payment invoiced', []),
+        ('customers created', ['Invoicing']),
+        ('dates', ['Date']),
+        ('dating', []),
         # The title of the field and the title of its view.
         ('date order', ['Date']),
         ('kod', []),
@@ -1874,7 +1880,16 @@ class TestSearch(object):
         assert ('needle', True) in parts
         assert len(''.join(x for x, found in parts)) <= 65
 
+    def test_excerpt_prefixes(self):
+        # The whole word is marked when only its beginning matches.
+        result, = self._search('customers created')
+        assert [text for text, found in result.excerpt() if found] == ['create', 'customer']
+        result, = self._search('customer')
+        assert [text for text, found in result.excerpt() if found] == ['customer']
+
     @pytest.mark.parametrize('query', (
+        'invoices', 'invoiced', 'customers created', 'dates orders', 'needles', 'word needling',
+        'p\u0159\xedjemc\u016f k\xf3dy', '(a+b)*c [x',
         'INVOIC', 'invoice', 'invoice customer', 'date', 'date order', 'k\xd3d', 'needle', '(a+b',
         'pay  pay', 'unknown', 'e', '',
     ))
@@ -1907,7 +1922,7 @@ class TestSearch(object):
             let search = window.pytis_help_search
             console.log(JSON.stringify(search.search(index, query, 50).map(x => [
                 search.uri(index, x.item, x.specs[0]), x.item.title, x.specs, x.more,
-                search.excerpt(x.item.text, query, 200),
+                search.excerpt(x.item.text, query, 200, x.prefixes),
             ])))
         """ % json.dumps([index, query])])
         assert json.loads(output.decode('utf-8')) == [

@@ -199,10 +199,22 @@ def _sources():
                     yield os.path.join(path, name)
 
 
+def _word_patterns(words, prefixes):
+    # Return the regular expressions matching the searched words (returned by
+    # 'fold()').  The words match also inside other words.  If 'prefixes' is
+    # true, a word also matches whole words with the same beginning (two
+    # thirds of its length, at least 4 characters), such as other forms of the
+    # word and words derived from it.
+    if not prefixes:
+        return [re.escape(word) for word in words]
+    return ['(?<![a-z0-9])%s[a-z0-9]*|%s' % (
+        re.escape(word[:max((2 * len(word) + 2) // 3, 4)]), re.escape(word)) for word in words]
+
+
 class HelpResult(object):
     """Help item found by `HelpIndex.search()`."""
 
-    def __init__(self, item, words, specs=(), more=False):
+    def __init__(self, item, words, specs=(), more=False, prefixes=False):
         """Arguments:
 
           item (dict): The found item, see `index_items()`.
@@ -211,6 +223,8 @@ class HelpResult(object):
             containing the item (empty for the items which are not part of a
             view).
           more (bool): True when the item is contained in other views too.
+          prefixes (bool): True when the item only contains words beginning
+            the same way as the searched words, see `HelpIndex.search()`.
 
         """
         self.kind = item['kind']
@@ -219,6 +233,7 @@ class HelpResult(object):
         self.more = more
         self._item = item
         self._words = words
+        self._prefixes = prefixes
 
     def uri(self, spec_name=None):
         """Return the URI of the item within given view (the first one by default)."""
@@ -243,8 +258,10 @@ class HelpResult(object):
                 folded.append(c)
                 positions.append(i)
         folded = ''.join(folded)
-        matches = [(positions[m.start()], positions[m.end() - 1] + 1) for m in re.finditer(
-            '|'.join(re.escape(w) for w in sorted(self._words, key=len, reverse=True)), folded)]
+        pattern = '|'.join(_word_patterns(sorted(self._words, key=len, reverse=True),
+                                          self._prefixes))
+        matches = [(positions[m.start()], positions[m.end() - 1] + 1)
+                   for m in re.finditer(pattern, folded)]
         start = max(matches[0][0] - length // 3, 0) if matches else 0
         if start:
             # Start by a whole word.
@@ -343,12 +360,33 @@ class HelpIndex(object):
         os.rename(filename + '.tmp', filename)
         return filename
 
+    def _match(self, item, title, text, patterns):
+        # Return the pair (rank, names of the views) of an item matching all
+        # patterns or (None, ()).  See 'search()' for the order of the ranks.
+        specs = item.get('specs', ())
+        others = [pattern for pattern in patterns if not pattern.search(title)]
+        if not others:
+            return 0, specs
+        if len(others) < len(patterns) and item['kind'] != 'view':
+            # Words such as "invoice date" may mean the field of a view.
+            matching = [name for name in specs if all(
+                pattern.search(self._views.get(name, ('', ''))[1]) for pattern in others)]
+            if matching:
+                return 1, matching
+        if all(pattern.search(text) for pattern in others):
+            return 2, specs
+        return None, ()
+
     def search(self, query, has_access, preferred=(), limit=RESULT_LIMIT):
         """Return the items containing all words of the query.
 
         The case and diacritics are ignored and the words may be parts of
         longer words.  An item of a view is also found when some of the words
-        are in its title and the others in the title of the view.
+        are in its title and the others in the title of the view.  These items
+        are followed by the items containing only words with the same
+        beginning (two thirds of the searched word, at least 4 characters) in
+        place of some of the words, which covers most of the inflected and
+        derived words regardless of the language.
 
         Arguments:
           query (str): The searched words.
@@ -364,7 +402,8 @@ class HelpIndex(object):
         Returns a list of `HelpResult` instances: first the items with all
         words in the title, then in the title and the title of the view and
         finally in the text.  The pages precede the parts of the views within
-        each of these groups.
+        each of these groups.  The items containing only words with the same
+        beginning follow in the same order.
 
         """
         words = fold(query).split()
@@ -376,27 +415,18 @@ class HelpIndex(object):
                                for item, (title, text) in zip(self._items, self._folded)
                                if item['kind'] == 'view' for name in item['specs'])
         phrase = ' '.join(words)
+        patterns = [(prefixes, [re.compile(pattern) for pattern in _word_patterns(words, prefixes)])
+                    for prefixes in (False, True)]
         found = []
         for item, (title, text) in zip(self._items, self._folded):
-            specs = item.get('specs', ())
-            in_title = [word for word in words if word in title]
-            if len(in_title) == len(words):
-                rank = 0
-            else:
-                rank = 2
-                missing = [word for word in words if word not in title and word not in text]
-                if in_title and item['kind'] != 'view':
-                    # Words such as "invoice date" may mean the field of a view.
-                    matching = [name for name in specs if all(
-                        word in in_title or word in self._views.get(name, ('', ''))[1]
-                        for word in words)]
-                    if matching:
-                        rank, specs, missing = 1, matching, ()
-                if missing:
-                    continue
-            specs = sorted(specs, key=lambda name: name not in preferred)
-            found.append(((rank, item['kind'] not in ('topic', 'guide', 'view'),
-                           title != phrase, bool(specs) and specs[0] not in preferred, title), item, specs))
+            for prefixes, words_ in patterns:
+                rank, specs = self._match(item, title, text, words_)
+                if rank is not None:
+                    specs = sorted(specs, key=lambda name: name not in preferred)
+                    found.append(((prefixes, rank, item['kind'] not in ('topic', 'guide', 'view'),
+                                   title != phrase, bool(specs) and specs[0] not in preferred,
+                                   title), item, specs))
+                    break
         result = []
         for key, item, specs in sorted(found, key=lambda x: x[0]):
             if 'specs' in item:
@@ -408,9 +438,10 @@ class HelpIndex(object):
                             break
                 if not accessible:
                     continue
-                result.append(HelpResult(item, words, accessible[:3], more=len(accessible) > 3))
+                result.append(HelpResult(item, words, accessible[:3], more=len(accessible) > 3,
+                                         prefixes=key[0]))
             else:
-                result.append(HelpResult(item, words))
+                result.append(HelpResult(item, words, prefixes=key[0]))
             if len(result) == limit:
                 break
         return result

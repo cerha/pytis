@@ -39,7 +39,9 @@ i sbalené části stránky.  =Escape= hledání ukončí.
 
 V celé nápovědě hledá políčko „Hledat v nápovědě“ vpravo v horní liště
 (=Ctrl-Shift-f=).  Najde formuláře, jejich políčka, profily, akce a vedlejší
-formuláře i stránky této příručky, které obsahují všechna zadaná slova.
+formuláře i stránky této příručky, které obsahují všechna zadaná slova.  Za
+nimi následují místa, kde některá slova jen stejně začínají, takže na jejich
+tvaru většinou nezáleží (například „nová faktura“ najde i „nové faktury“).
 Zpřesnit hledání můžete slovem z názvu formuláře, například „datum faktury“.
 Políčko se zobrazí, jen když správce aplikace hledání připravil.
 

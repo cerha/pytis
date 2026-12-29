@@ -51,9 +51,41 @@ window.pytis_help_search = (function () {
         return 0
     }
 
+    function word_patterns(words, prefixes) {
+        // See '_word_patterns()' in 'pytis/help/search.py'.
+        let escape = string => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        return words.map(function (word) {
+            // The words are cut by characters (not UTF-16 units) as in Python.
+            let chars = Array.from(word)
+            let length = Math.max(Math.floor((2 * chars.length + 2) / 3), 4)
+            let prefix = escape(chars.slice(0, length).join(''))
+            return (prefixes ? '(?<![a-z0-9])' + prefix + '[a-z0-9]*|' : '') + escape(word)
+        })
+    }
+
+    function match_item(item, title, text, views, patterns) {
+        // Return the rank and the names of the views of an item matching all
+        // patterns (or null).
+        let specs = item.specs || []
+        let others = patterns.filter(pattern => !pattern.test(title))
+        if (!others.length) {
+            return [0, specs]
+        }
+        if (others.length < patterns.length && item.kind !== 'view') {
+            // Words such as "invoice date" may mean the field of a view.
+            let matching = specs.filter(
+                name => others.every(pattern => pattern.test(views.get(name) || '')))
+            if (matching.length) {
+                return [1, matching]
+            }
+        }
+        return others.every(pattern => pattern.test(text)) ? [2, specs] : null
+    }
+
     function search(index, query, limit) {
         // Return the found items as objects with the attributes 'item',
-        // 'specs' (names of the views) and 'more'.
+        // 'specs' (names of the views), 'more' and 'prefixes' (true when the
+        // item only contains words beginning the same way as the searched ones).
         let words = fold(query).split(' ').filter(x => x)
         if (!words.length) {
             return []
@@ -67,40 +99,29 @@ window.pytis_help_search = (function () {
             }
         })
         let phrase = words.join(' ')
+        let [exact, similar] = [false, true].map(
+            prefixes => word_patterns(words, prefixes).map(pattern => new RegExp(pattern)))
         let found = []
         index.items.forEach(function (item, i) {
             let [title, text] = folded[i]
-            let specs = item.specs || []
-            let in_title = words.filter(word => title.includes(word))
-            let rank = 0
-            if (in_title.length !== words.length) {
-                rank = 2
-                let missing = words.some(word => !title.includes(word) && !text.includes(word))
-                if (in_title.length && item.kind !== 'view') {
-                    // Words such as "invoice date" may mean the field of a view.
-                    let matching = specs.filter(name => words.every(
-                        word => in_title.includes(word) || (views.get(name) || '').includes(word)))
-                    if (matching.length) {
-                        rank = 1
-                        specs = matching
-                        missing = false
-                    }
-                }
-                if (missing) {
-                    return
-                }
+            let match = match_item(item, title, text, views, exact)
+            let prefixes = !match
+            match = match || match_item(item, title, text, views, similar)
+            if (!match) {
+                return
             }
+            let [rank, specs] = match
             specs = specs.filter(name => menu.has(name)).concat(specs.filter(name => !menu.has(name)))
             found.push({
-                key: [rank, !PAGES.includes(item.kind), title !== phrase,
+                key: [prefixes, rank, !PAGES.includes(item.kind), title !== phrase,
                       specs.length > 0 && !menu.has(specs[0]), title],
-                item: item, specs: specs.slice(0, 3), more: specs.length > 3,
+                item: item, specs: specs.slice(0, 3), more: specs.length > 3, prefixes: prefixes,
             })
         })
         return found.sort((a, b) => compare(a.key, b.key)).slice(0, limit)
     }
 
-    function excerpt(text, query, length) {
+    function excerpt(text, query, length, prefixes) {
         // Return the part of the text around the first of the searched words
         // as an array of pairs [text, found].
         let folded = ''
@@ -113,8 +134,7 @@ window.pytis_help_search = (function () {
             }
         }
         let words = fold(query).split(' ').sort((a, b) => b.length - a.length)
-        let regexp = new RegExp(
-            words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
+        let regexp = new RegExp(word_patterns(words, prefixes).join('|'), 'g')
         let matches = []
         for (let match = regexp.exec(folded); match && match[0]; match = regexp.exec(folded)) {
             matches.push([positions[match.index],
@@ -169,7 +189,7 @@ window.pytis_help_search = (function () {
         return result
     }
 
-    function render(index, query, {item, specs, more}) {
+    function render(index, query, {item, specs, more, prefixes}) {
         let location = [index.texts[item.kind]]
         if (!PAGES.includes(item.kind)) {
             specs.forEach(function (name, i) {
@@ -183,7 +203,7 @@ window.pytis_help_search = (function () {
             'div',
             element('h2', link(uri(index, item, specs[0]), item.title || index.texts.untitled)),
             element('p', ...location),
-            element('p', ...excerpt(item.text, query, 200).map(
+            element('p', ...excerpt(item.text, query, 200, prefixes).map(
                 ([text, found]) => found ? element('strong', text) : text))
         )
         result.className = 'search-result'
