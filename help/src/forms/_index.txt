@@ -1,9 +1,0 @@
-BrowseForm
-ShowForm
-DualForm
-MultiBrowseDualForm
-DescriptiveDualForm
-PopupEditForm
-CodebookForm
-WebForm
-FileViewerForm

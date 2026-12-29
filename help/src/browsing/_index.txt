@@ -1,6 +1,0 @@
-current-record
-selection
-columns
-context-menu
-folding
-query-fields

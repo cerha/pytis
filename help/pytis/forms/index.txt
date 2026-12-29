@@ -11,7 +11,15 @@ zobrazuje záznamy jednoho náhledu (například „Faktury“), ale tytéž zá
 mohou být zobrazeny různými typy formulářů podle toho, co s nimi právě
 děláme:
 
-@NodeIndex(1)@
+  * `BrowseForm`
+  * `ShowForm`
+  * `DualForm`
+  * `MultiBrowseDualForm`
+  * `DescriptiveDualForm`
+  * `PopupEditForm`
+  * `CodebookForm`
+  * `WebForm`
+  * `FileViewerForm`
 
 Formuláře se otevírají z menu aplikace, z jiných formulářů (například
 z kontextového menu řádku nebo z číselníkového políčka) nebo spuštěním akce.

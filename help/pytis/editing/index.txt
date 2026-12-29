@@ -31,6 +31,15 @@ Smazání záznamu nelze vrátit zpět.  Podle povahy dat mohou být spolu se
 záznamem smazány i související záznamy (například položky faktury).
 <<
 
+Podrobnosti popisují kapitoly:
+
+  * `field`
+  * `codebook`
+  * `codebook-field`
+  * `computed-field`
+  * `validation`
+  * `import`
+
 == Uložení záznamu ==
 
 Záznam se uloží tlačítkem „Ok“ (=Ctrl-Enter=).  Při vkládání více

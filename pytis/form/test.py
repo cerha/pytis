@@ -761,12 +761,12 @@ class TestDialogHelp:
         # The help pages of dialogs must exist in the Pytis user guide.
         import pytis.form.search as search
         import pytis.form.dialog as dialog
+        import pytis.help.help
         srcdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-            os.path.abspath(__file__)))), 'help', 'src')
+            os.path.abspath(__file__)))), 'help', 'pytis')
         if not os.path.isdir(srcdir):
             pytest.skip("Help sources not available.")
-        pages = set(os.path.splitext(f)[0] for d, subdirs, files in os.walk(srcdir)
-                    for f in files if f.endswith('.txt'))
+        pages = pytis.help.help.HelpTopics(srcdir).names()
         for module in (dialog, search):
             for cls in vars(module).values():
                 if isinstance(cls, type) and issubclass(cls, pf.Dialog):

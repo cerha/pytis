@@ -95,8 +95,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
 - Fixed Pytis Demo failing to start with Pytis installed from a package
   ([`demo.py`](pytis/dbdefs/demo.py)).
 - New option `--screenshots=all` of `pytis.run` takes the screenshots of
-  the help by performing the recipes from `help/screenshots.py` next to the
-  configuration file and exits ([`screenshots.py`](pytis/help/screenshots.py)).
+  the help by performing the recipes from `screenshots.py` in the application
+  help directory and exits ([`screenshots.py`](pytis/help/screenshots.py)).
   It is meant for a virtual X server (Xvfb) on Linux.
 - New command line interface `python -m pytis.help` generating the help
   without the user interface ([`__main__.py`](pytis/help/__main__.py)).  The
@@ -136,10 +136,22 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   docstring or `help()`), instead of the internal form of the command.
 - The new command `coverage` of `python -m pytis.help` reports the views,
   fields, profiles, actions and side forms without a description.
-- Rewritten Pytis user guide ([`help/src`](help/src)) covering all general
+- **Incompatible:** The configuration option `help_dir` is the directory of
+  the application help (`help/` next to the configuration file by default)
+  instead of the Pytis user guide, which is always read from the Pytis
+  package.  Settings pointing to Pytis must be removed, otherwise the topics
+  of the application help are not found.  The environment variables
+  `PYTIS_HELP_DIR` and `PYTISHELPDIR` are no longer supported
+  ([`configuration.py`](pytis/util/configuration.py)).
+- The topics of Pytis Demo moved to [`help/demo`](help/demo), its `config.py`
+  must set `help_dir` to find them.
+- The topics of the application help may be divided into subtopics in
+  subdirectories.  The Pytis user guide is read the same way
+  ([`HelpTopics`](pytis/help/help.py)).
+- Rewritten Pytis user guide ([`help/pytis`](help/pytis)) covering all general
   functions of the user interface, with corrected keyboard shortcuts and
   without the removed inline editing and print preview.  The screenshots are
-  taken in Pytis Demo ([`help/screenshots.py`](help/screenshots.py)).
+  taken in Pytis Demo ([`screenshots.py`](help/pytis/screenshots.py)).
 - References to views, fields, actions, profiles and side forms in the help
   texts written in backticks (`` `Module.Name` ``, `` `field_id` ``,
   `` `actions.action_id` `` etc., the identifiers may contain hyphens) are

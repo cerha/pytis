@@ -179,10 +179,11 @@ def html(args):
 def index(args):
     """Create the index used by the help browser for searching in the help.
 
-    The index is saved to the application help directory (the directory 'help'
-    next to the configuration file).  It must be created again after each
-    change of the application or Pytis (typically during the deployment),
-    as the searching is not offered without an up to date index.
+    The index is saved to the application help directory (the configuration
+    option 'help_dir', the directory 'help' next to the configuration file by
+    default).  It must be created again after each change of the application
+    or Pytis (typically during the deployment), as the searching is not offered
+    without an up to date index.
 
     """
     directory = application_help_dir()
@@ -190,7 +191,7 @@ def index(args):
         spec_names = [spec._spec_name() for name, spec in pytis.config.resolver.walk()
                       if spec.public]
         items = index_items(spec_names, HelpTopics(directory),
-                            CompleteHelpGenerator().help_page('help:pytis'), lang=args.lang)
+                            CompleteHelpGenerator().user_guide(), lang=args.lang)
         filename = HelpIndex(items).save(directory, lang=args.lang)
     print("%s: %d items" % (filename, len(items)))
     return 0

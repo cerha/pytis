@@ -51,7 +51,7 @@
   etc.) follow [doc/standards/help.md](doc/standards/help.md).
 - A change of the look of the user interface (forms, dialogs, toolbars,
   icons, the help browser) is checked against the screenshots of the user
-  guide (`help/img`, recipes in `help/screenshots.py`).  The screenshots
+  guide (`help/pytis/img`, recipes in `help/pytis/screenshots.py`).  The screenshots
   showing the change are regenerated in the same commit (see Screenshots in
   [doc/standards/help.md](doc/standards/help.md)).
 

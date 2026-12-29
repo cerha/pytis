@@ -11,7 +11,15 @@ ve všech [help:pytis/BrowseForm řádkových formulářích], včetně
 [help:pytis/CodebookForm číselníků] a řádkových formulářů uvnitř
 [help:pytis/DualForm duálních formulářů].
 
-@NodeIndex(1)@
+  * `searching-incremental`
+  * `searching`
+  * `jumping`
+  * `filtering`
+  * `sorting`
+  * `grouping`
+  * `aggregation-function`
+  * `aggregation-view`
+  * `profiles`
 
 >> .tip
 Nastavení filtru, řazení, sloupců a dalších parametrů lze uložit jako

@@ -12,8 +12,19 @@
 # You should have received a copy of the GNU Free Documentation License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-@parameter foldable true
-
 = Příručka uživatele systému Pytis =
 
-Obsah: @NodeIndex@
+Příručka má tyto kapitoly:
+
+  * `intro`
+  * `window`
+  * `using-help`
+  * `forms`
+  * `browsing`
+  * `features`
+  * `editing`
+  * `output`
+  * `settings`
+  * `shortcuts`
+  * `terms`
+  * `faq`

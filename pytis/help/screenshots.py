@@ -30,9 +30,10 @@ so that they don't depend on the desktop environment of the person taking
 them.  The windows have no title bar there (there is no window manager).
 
 The recipes are functions decorated by `screenshot` in the file
-`help/screenshots.py` in the directory of the application's configuration
-file (the recipes of the Pytis user guide use the Pytis Demo application).
-The images are saved to the directory `help/img` next to it.  Each function
+`screenshots.py` in the application help directory (see
+`pytis.help.help.application_help_dir()`).  The images are saved to its
+subdirectory `img`.  The recipes of the Pytis user guide (`help/pytis`) use
+the Pytis Demo application run with `--help-dir=help/pytis`.  Each function
 receives a `Camera` instance, opens the forms and dialogs through the
 application API (`pytis.api.app`) and the camera and finally calls
 `Camera.capture()` or `Camera.dialog()`:
@@ -299,10 +300,9 @@ def take(names):
       names (str): 'all' or comma separated file names of the screenshots to
         take.
 
-    The recipes are read from 'help/screenshots.py' in the directory of the
-    configuration file and the images are saved to the directory 'img' next to
-    it.  The saved file names and the failed recipes are printed to the
-    standard output.
+    The recipes are read from the file 'screenshots.py' in the application help
+    directory and the images are saved to the directory 'img' next to it.  The
+    saved file names and the failed recipes are printed to the standard output.
 
     """
     directory = application_help_dir()

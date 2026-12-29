@@ -1,9 +1,0 @@
-searching-incremental
-searching
-jumping
-filtering
-sorting
-grouping
-aggregation-function
-aggregation-view
-profiles

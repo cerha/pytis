@@ -20,7 +20,7 @@
 Regenerate them on Linux in a virtual X server by:
 
     xvfb-run -a -s '-screen 0 1600x1200x24' \
-        python -m pytis.run --config=config.py --screenshots=all
+        python -m pytis.run --config=config.py --help-dir=help/pytis --screenshots=all
 
 with the light GTK theme (GTK_THEME=Adwaita:light).
 

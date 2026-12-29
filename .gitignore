@@ -3,9 +3,14 @@
 *~
 *_flymake.py
 /config.py
-/help/search-index.*.json
+/help/*/search-index.*.json
 /TAGS
-/doc/help/
+/help/html/
+/help/md/
+/help/*.new/
+/help/*.zip
+/help/*.log
+/help/diff.html
 /doc/html/
 /dist/
 /pytis/assets/

@@ -254,7 +254,7 @@ class MarkdownHelpGenerator(CompleteHelpGenerator):
                 dump(child)
         if spec_names is None and topic_names is None:
             content = self._menu_content(self._menu())
-            topics = self._topic_nodes()
+            topics = self._topic_nodes(self._topics())
             styles = self._styles_node()
             if topics or styles:
                 # The introduction (or the list of the topics) and the link to
@@ -270,14 +270,16 @@ class MarkdownHelpGenerator(CompleteHelpGenerator):
                 content=content, resource_provider=self._resource_provider,
             ), lang)
             for node in topics + [x for x in (styles,) if x]:
-                self._dump(exporter, directory, node, lang)
-            dump(self._pytis_help_nodes())
+                dump(node)
+            dump(self.user_guide())
             pages = self._spec_pages()
         else:
             if topic_names:
-                for node in self._topic_nodes():
-                    if node.id()[len('help:topic/'):] in topic_names:
-                        self._dump(exporter, directory, node, lang)
+                uris = [self._topics().uri(name) for name in topic_names]
+                for topic in self._topic_nodes(self._topics()):
+                    for node in topic.linear():
+                        if node.id() in uris:
+                            self._dump(exporter, directory, node, lang)
             pages = self._spec_pages(self._selected_spec_names(spec_names, topic_names))
         for spec_name, title, content in pages:
             self._dump(exporter, directory, self.ContentNode(

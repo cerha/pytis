@@ -3,13 +3,14 @@
 Nápověda aplikace se generuje z jejích specifikací modulem 'pytis.help'.
 Zobrazuje ji prohlížeč nápovědy v aplikaci a příkazem 'python -m pytis.help'
 ji lze exportovat do Markdownu a HTML.  Texty se píší přímo do specifikací
-(docstringy, 'descr' apod.) a do souborů témat 'help/*.txt'.
+(docstringy, 'descr' apod.) a do souborů témat v adresáři nápovědy
+aplikace ('help/*.txt', jiný adresář určuje konfigurační volba 'help_dir').
 
 Pravidla psaní nápovědy, přehled všech míst, kam se texty píší, ukázka
 a popis exportu jsou v dokumentu 'doc/standards/help.md'.
 
-Obecná uživatelská příručka Pytisu je v adresáři 'help/src' (konfigurační
-volba 'help_dir').
+Obecná uživatelská příručka Pytisu je v adresáři 'help/pytis' a je součástí
+jeho balíku.
 
 
 == Texty nápovědy v databázi ==

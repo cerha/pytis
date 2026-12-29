@@ -72,11 +72,15 @@ unistr = type(u'')  # Python 2/3 transition hack.
 def application_help_dir():
     """Return the directory of the application help files (or None).
 
-    It is the directory 'help' next to the configuration file.  It contains the
-    topics (see `HelpTopics`) and the screenshots of the application (the
-    recipes in 'screenshots.py' and the images in 'img').
+    It is given by the configuration option 'help_dir', the directory 'help'
+    next to the configuration file by default.  It contains the topics (see
+    `HelpTopics`), the screenshots of the application (the recipes in
+    'screenshots.py' and the images in 'img') and the index for searching (see
+    `HelpIndex`).
 
     """
+    if pytis.config.help_dir:
+        return pytis.config.help_dir
     config_file = pytis.config.config_file
     if not config_file:
         return None
@@ -84,7 +88,7 @@ def application_help_dir():
 
 
 class HelpTopics(object):
-    """The topics of the application help.
+    """The topics of the application help or of the Pytis user guide.
 
     A topic is a general chapter of the application help, typically
     describing an agenda (the work with several views forming a whole), but
@@ -102,63 +106,129 @@ class HelpTopics(object):
     referred from the index follow in alphabetical order (all of them when
     there is no index).  Topics may refer to each other the same way.
 
-    """
-    _HEADING = re.compile(r'\A\s*(=+) +(.+?) +\1[ \t]*(?:\n|\Z)')
+    A topic may be divided into subtopics.  It is then a subdirectory 'NAME'
+    and its file 'index.txt' is the text of the topic, which determines the
+    order of the subtopics.  Other subdirectories (without 'index.txt') and
+    other files (such as images) are ignored.  The names must be unique in the
+    whole help.
 
-    def __init__(self, directory):
+    The Pytis user guide is read the same way (see
+    `pytis.util.user_guide_dir()`), its index starts by a heading.
+
+    """
+    # The heading may be preceded by comments.
+    _HEADING = re.compile(r'\A(?:[ \t]*\n|#.*\n)*(=+) +(.+?) +\1[ \t]*(?:\n|\Z)')
+
+    def __init__(self, directory, uri='help:topic/'):
         """Arguments:
 
           directory (Optional[str]): The application help directory.  There are
             no topics when it is None or doesn't exist.
+          uri (str): Prefix of the help URIs of the topics.
 
         """
-        pages = {}
+        self._uri = uri
+        self._pages = {}
+        self._filenames = {}
+        self._children = {}
+        self._index = None
         if directory and os.path.isdir(directory):
-            for filename in os.listdir(directory):
-                name, ext = os.path.splitext(filename)
-                if ext == '.txt' and not name.startswith(('_', '.')):
-                    with io.open(os.path.join(directory, filename), encoding='utf-8') as f:
-                        pages[name] = self._split_title(f.read(), name)
-        self._index = pages.pop('index', None)
-        self._pages = pages
-        self._titles = dict((name, title) for name, (title, text) in pages.items())
-        if self._index:
-            indexed = [r.identifier for r in self._references(self._index[1])
-                       if r.kind == Reference.TOPIC]
-            indexed = [name for i, name in enumerate(indexed) if name not in indexed[:i]]
-        else:
-            indexed = []
-        self._indexed = indexed
-        self._names = indexed + sorted(name for name in pages if name not in indexed)
+            if os.path.isfile(os.path.join(directory, 'index.txt')):
+                self._index = self._read_page(directory, 'index.txt', None)
+            self._read_directory(directory)
+        self._titles = dict((name, title) for name, (title, text) in self._pages.items())
+        self._unindexed = []
+        for parent, names in self._children.items():
+            page = self._pages[parent] if parent else self._index
+            referred = [r.identifier for r in self._references(page[1])
+                        if r.kind == Reference.TOPIC] if page else []
+            indexed = [name for i, name in enumerate(referred)
+                       if name in names and name not in referred[:i]]
+            others = sorted(name for name in names if name not in indexed)
+            self._children[parent] = indexed + others
+            if page:
+                self._unindexed.extend(others)
+        self._names = self._linear()
         self._spec_names = dict(
-            (name, [r.spec_name for r in self._references(pages[name][1])
+            (name, [r.spec_name for r in self._references(self._pages[name][1])
                     if r.kind == Reference.VIEW])
             for name in self._names
         )
 
-    def _split_title(self, text, name):
-        # Return the title and the text without the heading.
+    def _read_directory(self, directory, parent=None):
+        # Read the topics from given directory.  'parent' is the name of the
+        # topic to which the directory belongs.
+        path = parent and os.path.dirname(self._filenames[parent]) + '/' or ''
+        names = self._children[parent] = []
+        for item in sorted(os.listdir(os.path.join(directory, path))):
+            name, ext = os.path.splitext(item)
+            filename = path + item
+            subdirectory = os.path.isfile(os.path.join(directory, filename, 'index.txt'))
+            if subdirectory:
+                name = item
+                filename += '/index.txt'
+            if item.startswith(('_', '.')) or not subdirectory and (
+                    ext != '.txt' or name == 'index'):
+                continue
+            if name in self._pages:
+                log(OPERATIONAL, "Duplicate name of a help topic:", filename)
+                continue
+            self._pages[name] = self._read_page(directory, filename, name)
+            self._filenames[name] = filename
+            names.append(name)
+            if subdirectory:
+                self._read_directory(directory, name)
+
+    def _read_page(self, directory, filename, name):
+        # Return the title (the name by default) and the text without the heading.
+        with io.open(os.path.join(directory, filename), encoding='utf-8') as f:
+            text = f.read()
         match = self._HEADING.match(text)
         if match:
             return match.group(2), text[match.end():]
         return name, text
 
+    def _linear(self, parent=None):
+        result = []
+        for name in self.children(parent):
+            result.append(name)
+            result.extend(self._linear(name))
+        return result
+
     def _references(self, text):
-        return [x for x in References(self._titles).split(text) if isinstance(x, Reference)]
+        return [x for x in References(self._titles, topic_uri=self._uri).split(text)
+                if isinstance(x, Reference)]
 
     def names(self):
-        """Return the names of the topics in their order."""
+        """Return the names of the topics in their order, each followed by its subtopics."""
         return self._names
 
-    def title(self, name):
-        """Return the title of given topic."""
+    def children(self, name=None):
+        """Return the names of the subtopics of given topic (the main topics when None)."""
+        return self._children.get(name, [])
+
+    def uri(self, name):
+        """Return the help URI of given topic."""
+        return self._uri + name
+
+    def filename(self, name):
+        """Return the file name of given topic relative to the help directory."""
+        return self._filenames[name]
+
+    def title(self, name=None):
+        """Return the title of given topic.
+
+        Returns the title of the index when 'name' is None (None when there is
+        no index or it has no heading).
+
+        """
+        if name is None:
+            return self._index and self._index[0]
         return self._titles[name]
 
     def unindexed(self):
-        """Return the names of the topics not referred from the index (if any)."""
-        if self._index:
-            return [name for name in self._names if name not in self._indexed]
-        return []
+        """Return the names of the topics not referred from the index of their directory."""
+        return [name for name in self._names if name in self._unindexed]
 
     def spec_names(self, name):
         """Return the names of the specifications of the views of given topic."""
@@ -180,7 +250,8 @@ class HelpTopics(object):
         return self._pages[name][1]
 
     def _content(self, text):
-        return lcg.Container(HelpText(text, references=References(self._titles)).content())
+        references = References(self._titles, topic_uri=self._uri)
+        return lcg.Container(HelpText(text, references=references).content())
 
     def content(self, name):
         """Return the content of given topic as 'lcg.Content'."""
@@ -202,11 +273,12 @@ class HelpTopics(object):
         directory (such as 'help/statements.txt').
 
         """
-        pages = [(name, self._pages[name][1])
+        pages = [(self._filenames[name], self._pages[name][1])
                  for name in (self._names if names is None else names)]
         if self._index and names is None:
-            pages.insert(0, ('index', self._index[1]))
-        return [('help/%s.txt' % name, r) for name, text in pages for r in self._references(text)]
+            pages.insert(0, ('index.txt', self._index[1]))
+        return [('help/' + filename, r) for filename, text in pages
+                for r in self._references(text)]
 
 
 def related_spec_names(spec_name):
@@ -555,46 +627,40 @@ class HelpGenerator(object):
             styles,
         )), resource_provider=self._resource_provider)
 
-    def _topic_nodes(self):
-        # Return the help nodes of the topics.
-        topics = self._topics()
-        return [self.ContentNode('help:topic/' + name, title=topics.title(name),
+    def _topic_nodes(self, topics, parent=None):
+        # Return the help nodes of the subtopics of given topic (the main
+        # topics by default).
+        return [self.ContentNode(topics.uri(name), title=topics.title(name),
                                  content=topics.content(name),
-                                 resource_provider=self._resource_provider)
-                for name in topics.names()]
+                                 children=self._topic_nodes(topics, name),
+                                 resource_provider=self._resource_provider,
+                                 foldable=True)
+                for name in topics.children(parent)]
 
-    def _pytis_help_nodes(self):
-        def clone(node, id):
-            children = [clone(n, 'help:pytis/' + n.id()) for n in node.children()]
-            if id == 'help:pytis/using-help':
-                children.append(legend)
-            return self.ContentNode(
-                id=id,
-                title=node.title(),
-                descr=node.descr(),
-                content=node.content(),
-                hidden=node.hidden(),
-                children=children,
-                resource_provider=self._resource_provider,
-                foldable=True,
-            )
-        # Generated to have the same look and texts as the labels themselves.
-        legend = self.ContentNode('help:pytis/field-labels', title=_("Field Labels"),
-                                  content=property_legend(),
-                                  resource_provider=self._resource_provider)
-        directory = os.path.join(pytis.config.help_dir, 'src')
-        reader = lcg.reader(directory, 'pytis', ext='txt',
-                            resource_provider=self._resource_provider)
-        try:
-            node = reader.build()
-        except IOError as e:
-            log(OPERATIONAL, "Unable to read Pytis help files from '%s':" % directory, e)
-            node = self.ContentNode('help:pytis', title=_("Pytis User Guide"),
+    def user_guide(self):
+        """Return the root help node of the Pytis user guide.
+
+        Unlike the help of the application, it doesn't need a running
+        application.
+
+        """
+        directory = pytis.util.user_guide_dir()
+        topics = HelpTopics(directory, uri='help:pytis/')
+        content = topics.index_content()
+        if not content:
+            log(OPERATIONAL, "Pytis help files not found:", directory)
+            return self.ContentNode('help:pytis', title=_("Pytis User Guide"),
                                     content=lcg.p(_("Help files not found!")),
                                     hidden=True, resource_provider=self._resource_provider)
-        else:
-            node = clone(node, 'help:pytis')
-        return node
+        root = self.ContentNode('help:pytis', title=topics.title(), content=content,
+                                children=self._topic_nodes(topics), foldable=True,
+                                resource_provider=self._resource_provider)
+        # Generated to have the same look and texts as the labels themselves.
+        root.find_node('help:pytis/using-help').append_child(
+            self.ContentNode('help:pytis/field-labels', title=_("Field Labels"),
+                             content=property_legend(),
+                             resource_provider=self._resource_provider))
+        return root
 
     def _spec_title(self, spec_name):
         resolver = pytis.config.resolver
@@ -728,7 +794,7 @@ class HelpGenerator(object):
             content = []
             for name in topics.topics(spec_name):
                 content.extend((', ' if content else ' ',
-                                lcg.link('help:topic/' + name, topics.title(name))))
+                                lcg.link(topics.uri(name), topics.title(name))))
             return lcg.p(_("Related topics:"), *content) if content else None
 
         content = lcg.Container(
@@ -796,7 +862,7 @@ class HelpGenerator(object):
                                  foldable=True,
                                  resource_provider=self._resource_provider,
                                  children=self._application_help_nodes()),
-                self._pytis_help_nodes(),
+                self.user_guide(),
             ))
             self._root_node = node
         return node
@@ -1026,7 +1092,7 @@ class SpecHelpGenerator(HelpGenerator):
                 resource_provider=self._resource_provider,
             )
         # The topics and the styles (if any) precede the application menu.
-        return self._topic_nodes() + [x for x in (self._styles_node(),) if x] + [
+        return self._topic_nodes(self._topics()) + [x for x in (self._styles_node(),) if x] + [
             self.ContentNode('help:application/menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
                              children=[node(item) for item in self._menu()],

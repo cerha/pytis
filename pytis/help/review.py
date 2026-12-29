@@ -169,7 +169,7 @@ def help_texts(spec_names=None, topic_names=None, lang=None):
     else:
         topic_names = topic_names or ()
         result = []
-    result.extend(dict(source='help/%s.txt' % name, kind='topic', id=None,
+    result.extend(dict(source='help/' + topics.filename(name), kind='topic', id=None,
                        title=topics.title(name), text=topics.text(name))
                   for name in topic_names)
     for spec_name in selected:

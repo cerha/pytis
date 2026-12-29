@@ -8,4 +8,5 @@
 Data z formulářů lze uložit do souboru pro další zpracování v tabulkovém
 editoru nebo vytisknout pomocí tiskových sestav.
 
-@NodeIndex(1)@
+  * `export`
+  * `printing`

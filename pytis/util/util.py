@@ -1908,9 +1908,20 @@ def resource_dirs():
     if application:
         dirs.extend(application.resource_path())
     dirs.append(os.path.join(os.path.dirname(pytis.__file__), 'assets', 'resources'))
-    if pytis.config.help_dir:
-        dirs.append(os.path.join(pytis.config.help_dir, 'img'))
+    dirs.append(os.path.join(user_guide_dir(), 'img'))
     return dirs
+
+
+def user_guide_dir():
+    """Return the name of the directory of the Pytis user guide.
+
+    It contains the texts read by 'pytis.help.help.HelpTopics' and the images
+    in the subdirectory 'img'.
+
+    """
+    import pytis
+    return os.path.join(os.path.dirname(os.path.abspath(pytis.__file__)),
+                        'assets', 'help', 'pytis')
 
 
 def default_stylesheets():

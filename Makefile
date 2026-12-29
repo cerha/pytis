@@ -31,7 +31,14 @@ clean-obsolete:
 assets: sync-assets javascript
 
 sync-assets:
-	git ls-files resources icons help | grep -v '^icons/src/' | rsync -a --info=name --delete --files-from=- ./ pytis/assets/
+	git ls-files resources icons | grep -v '^icons/src/' | rsync -a --info=name --delete --files-from=- ./ pytis/assets/
+	mkdir -p pytis/assets/help
+	# The files are only updated (not created again), as the running
+	# applications and exports may be using them.
+	rsync -a --info=name --delete --delete-excluded \
+		--exclude='.*' --exclude='*~' --exclude='search-index.*' \
+		--exclude=/pytis/screenshots.py --include=/pytis --include=/demo --exclude='/*' \
+		help/ pytis/assets/help/
 
 javascript: $(js_out)
 
@@ -49,20 +56,21 @@ doc:
 	python -m lcg.make doc/tutorials/Fields.txt doc/html
 
 # The help of Pytis Demo, see "Export" in doc/standards/help.md.  The exports
-# connect to the database according to config.py.
+# connect to the database according to config.py (or make help CONFIG=<file>).
 #
 #   make help        all of the following (run in parallel)
-#   make help-html   doc/help/html          the complete help in HTML
-#   make help-md     doc/help/md            the complete help in Markdown
-#   make help-zip    doc/help/*.zip         archives of both exports
-#   make help-index  help/search-index.*.json  the index for searching in the
-#                    application (the HTML export has its own data)
-#   make help-diff   doc/help/diff.html     changes of the texts since
+#   make help-html   help/html              the complete help in HTML
+#   make help-md     help/md                the complete help in Markdown
+#   make help-zip    help/*.zip             archives of both exports
+#   make help-index  help/demo/search-index.*.json  the index for searching in
+#                    the application (the HTML export has its own data)
+#   make help-diff   help/diff.html         changes of the texts since
 #                    origin/master (or make help-diff BASE=<commit>)
 
-help_output := doc/help
+help_output := help
 HELP_LANG ?= cs
 BASE ?= origin/master
+CONFIG ?= config.py
 # The interpreter itself, not the pyenv script, which would lose the variable
 # DYLD_FALLBACK_LIBRARY_PATH on macOS.
 PYTHON ?= $(shell pyenv which python 2>/dev/null || command -v python3)
@@ -72,7 +80,7 @@ ifeq ($(shell uname),Darwin)
 # Homebrew libraries (libmagic) would not be found on macOS otherwise.
 run_help += DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib:/usr/local/lib:/usr/lib
 endif
-run_help += $(PYTHON) -m pytis.help --config=config.py
+run_help += $(PYTHON) -m pytis.help
 
 # Export by the command $(1) with the arguments $(3) into $(help_output)/$(2),
 # logged to $(help_output)/$(2).log.  The previous export is only replaced when
@@ -82,7 +90,7 @@ define help_export
 @echo "$(help_output)/$(2): exporting..."
 @mkdir -p $(help_output)
 @rm -rf $(help_output)/$(2).new
-@$(run_help) $(1) $(help_output)/$(2).new $(3) --lang $(HELP_LANG) > $(help_output)/$(2).log 2>&1; status=$$?; \
+@$(run_help) --config=$(CONFIG) $(1) $(help_output)/$(2).new $(3) --lang $(HELP_LANG) > $(help_output)/$(2).log 2>&1; status=$$?; \
 if [ $$status -ne 0 ]; then \
 	if [ $$status -ne 1 ] || grep -q '^Traceback' $(help_output)/$(2).log; then \
 		echo "$(help_output)/$(2): failed, see $(help_output)/$(2).log" >&2; exit 1; \
@@ -111,9 +119,9 @@ help-zip: help-html help-md
 
 help-index: check-build-deps assets translations
 	@mkdir -p $(help_output)
-	@$(run_help) index --lang $(HELP_LANG) > $(help_output)/index.log 2>&1 || \
+	@$(run_help) --config=$(CONFIG) index --lang $(HELP_LANG) > $(help_output)/index.log 2>&1 || \
 		{ echo "The help index failed, see $(help_output)/index.log" >&2; exit 1; }
-	@echo "help/search-index.*.json: done"
+	@echo "help/demo/search-index.*.json: done"
 
 # The dumps must be made by the same version of the generator, so the original
 # specifications and topics are combined with the current code of Pytis.  They
@@ -124,10 +132,10 @@ help-diff: check-build-deps assets translations
 	{ rsync -a --exclude=/pytis/demo --exclude=/pytis/defs \
 	        pytis "$$old/" && \
 	  git archive -o "$$old/src.tar" $(BASE) pytis/demo pytis/defs help && \
-	  tar -x -f "$$old/src.tar" -C "$$old" && cp config.py "$$old/" && \
-	  (cd "$$old" && $(run_help) dump "$$old/old.json" --lang $(HELP_LANG)) && \
-	  $(run_help) dump "$$old/new.json" --lang $(HELP_LANG) && \
-	  $(run_help) diff "$$old/old.json" "$$old/new.json" $(help_output)/diff.html \
+	  tar -x -f "$$old/src.tar" -C "$$old" && cp $(CONFIG) "$$old/config.py" && \
+	  (cd "$$old" && $(run_help) --config=config.py dump "$$old/old.json" --lang $(HELP_LANG)) && \
+	  $(run_help) --config=$(CONFIG) dump "$$old/new.json" --lang $(HELP_LANG) && \
+	  $(run_help) --config=$(CONFIG) diff "$$old/old.json" "$$old/new.json" $(help_output)/diff.html \
 	              --lang $(HELP_LANG); \
 	} > $(help_output)/diff.log 2>&1 || \
 		{ echo "$(help_output)/diff.html: failed, see $(help_output)/diff.log" >&2; exit 1; }
@@ -150,7 +158,8 @@ install:
 	flit install --symlink
 
 clean: clean-obsolete
-	rm -rf dist pytis/assets doc/html $(help_output)
+	rm -rf dist pytis/assets doc/html
+	cd $(help_output) && rm -rf html md *.new *.zip *.log diff.html
 	make -C translations clean
 
 coverage:

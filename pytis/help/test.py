@@ -248,13 +248,55 @@ def test_dmp_help_texts(monkeypatch):
     ]
 
 
+def test_application_help_dir(monkeypatch, tmp_path):
+    import pytis
+    from pytis.help.help import application_help_dir
+    monkeypatch.setattr(pytis.config, 'config_file', None)
+    monkeypatch.setattr(pytis.config, 'help_dir', None)
+    assert application_help_dir() is None
+    monkeypatch.setattr(pytis.config, 'config_file', str(tmp_path / 'config.py'))
+    assert application_help_dir() == str(tmp_path / 'help')
+    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path / 'demo'))
+    assert application_help_dir() == str(tmp_path / 'demo')
+
+
+def test_user_guide_dir(monkeypatch, tmp_path):
+    import pytis.util
+    # The user guide doesn't depend on the help directory of the application.
+    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path))
+    directory = pytis.util.user_guide_dir()
+    assert os.path.join(directory, 'img') in pytis.util.resource_dirs()
+    if not os.path.isdir(directory):
+        pytest.skip("Pytis assets not available.")
+    assert 'intro' in help.HelpTopics(directory).children()
+    assert os.path.isfile(os.path.join(directory, 'img', 'main-window.png'))
+
+
+def test_guide_topics():
+    directory = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), 'help', 'pytis')
+    if not os.path.isdir(directory):
+        pytest.skip("Help sources not available.")
+    topics = help.HelpTopics(directory, uri='help:pytis/')
+    # Each page has a title and is referred from the index of its directory.
+    assert topics.title()
+    assert [name for name in topics.names() if topics.title(name) == name] == []
+    assert topics.unindexed() == []
+    assert [r.source for filename, r in topics.references() if r.error] == []
+    uris = ['help:pytis', 'help:pytis/field-labels'] + [topics.uri(n) for n in topics.names()]
+    links = set()
+    for name in topics.names():
+        links.update(re.findall(r'\[(help:pytis[^\]\s#]*)', topics.text(name)))
+    assert links and sorted(links - set(uris)) == []
+
+
 def test_guide_section_anchors():
     # Section anchors equal to the ids of the parts of the help page (such as
     # 'menu') break its layout and the links to the section.
     import io
     import os
     srcdir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__)))), 'help', 'src')
+        os.path.abspath(__file__)))), 'help', 'pytis')
     if not os.path.isdir(srcdir):
         pytest.skip("Help sources not available.")
 
@@ -492,6 +534,39 @@ class TestReferences(object):
         node = lcg.ContentNode('test', content=topics.index_content())
         html = exporter.export(exporter.context(node, 'en'))
         assert '<a href="help:topic/bank-statements">statements</a>' in html
+
+    def test_subtopics(self, references, tmp_path):
+        def write(filename, text):
+            path = tmp_path.joinpath(*filename.split('/'))
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text, encoding='utf-8')
+        write('index.txt', '# Copyright\n\n= Guide =\n\n  * `forms`\n  * `intro`\n')
+        write('intro.txt', '= Introduction =\n\nSee `edit`.\n')
+        write('forms/index.txt', '# Comment\n= Forms =\n\n  * `edit`\n  * `browse`\n')
+        write('forms/browse.txt', '= Browse form =\n')
+        write('forms/edit.txt', '= Edit form =\n\nSee `misc.Invoices`.\n')
+        write('forms/other.txt', '= Other form =\n')
+        # Other files and directories are ignored.
+        write('README', 'x')
+        write('img/notes.txt', 'x')
+        write('_draft.txt', 'x')
+        topics = help.HelpTopics(str(tmp_path), uri='help:x/')
+        assert topics.title() == 'Guide'
+        assert topics.names() == ['forms', 'edit', 'browse', 'other', 'intro']
+        assert topics.children() == ['forms', 'intro']
+        assert topics.children('forms') == ['edit', 'browse', 'other']
+        assert topics.children('intro') == []
+        assert topics.unindexed() == ['other']
+        assert topics.title('forms') == 'Forms'
+        assert topics.filename('forms') == 'forms/index.txt'
+        assert topics.filename('edit') == 'forms/edit.txt'
+        assert topics.spec_names('edit') == ['misc.Invoices']
+        assert ('help/intro.txt', 'help:x/edit') in [
+            (filename, r.uri()) for filename, r in topics.references() if r.kind == 'topic']
+        exporter = lcg.HtmlExporter()
+        node = lcg.ContentNode('test', content=topics.content('forms'))
+        html = exporter.export(exporter.context(node, 'en'))
+        assert '<a href="help:x/edit">Edit form</a>' in html
 
     def test_topics_without_index(self, references, tmp_path):
         tmp_path.joinpath('b.txt').write_text('B', encoding='utf-8')
@@ -1753,7 +1828,7 @@ class TestReferences(object):
         assert 'Zákazníci' in items[0]['text']
         generator = help.CompleteHelpGenerator(lang='cs')
         monkeypatch.setattr(generator, '_application_help_nodes', lambda: ())
-        monkeypatch.setattr(generator, '_pytis_help_nodes', lambda: lcg.ContentNode(
+        monkeypatch.setattr(generator, 'user_guide', lambda: lcg.ContentNode(
             'help:pytis', content=lcg.Content()))
         assert isinstance(generator.help_page('help:application').title(), lcg.TranslatableText)
 
@@ -1957,7 +2032,7 @@ class TestSearch(object):
             def _topics(self):
                 return Topics()
 
-            def _pytis_help_nodes(self):
+            def user_guide(self):
                 return self.ContentNode('help:pytis', title='Guide', content=lcg.p('Guide'))
 
         class Topics(object):

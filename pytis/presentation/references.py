@@ -77,7 +77,7 @@ class Reference(object):
     TOPIC = 'topic'
 
     def __init__(self, source, target, text, spec_name=None, kind=None, identifier=None,
-                 title=None, error=None):
+                 title=None, error=None, topic_uri='help:topic/'):
         """Arguments:
 
           source (str): The whole reference as written in the text (without
@@ -96,6 +96,7 @@ class Reference(object):
           error (Optional[str]): Error message when the reference can not be
             resolved (other attributes except for 'source', 'target' and
             'text' are None in this case).
+          topic_uri (str): Prefix of the help URI of a topic, see `References`.
 
         """
         self.source = source
@@ -106,6 +107,7 @@ class Reference(object):
         self.identifier = identifier
         self.title = title
         self.error = error
+        self._topic_uri = topic_uri
 
     def __repr__(self):
         return '<Reference `%s`>' % self.source
@@ -119,7 +121,7 @@ class Reference(object):
     def uri(self):
         """Return the help URI of the referred view, its part or topic."""
         if self.kind == self.TOPIC:
-            return 'help:topic/' + self.identifier
+            return self._topic_uri + self.identifier
         uri = 'help:spec/' + self.spec_name
         if self.identifier:
             uri += '#' + self.anchor()
@@ -163,15 +165,18 @@ class References(object):
         'bindings': Reference.BINDING,
     }
 
-    def __init__(self, topics=None):
+    def __init__(self, topics=None, topic_uri='help:topic/'):
         """Arguments:
 
           topics (Optional[Dict[str, str]]): The titles of the topics of the
             application help by their names.  A reference to a single name in
             a text outside specifications refers to the topic of that name.
+          topic_uri (str): Prefix of the help URIs of the topics (followed by
+            their names).
 
         """
         self._topics = topics or {}
+        self._topic_uri = topic_uri
         self._view_specs = {}
         self._references = []
 
@@ -264,7 +269,8 @@ class References(object):
             else:
                 name, (kind, identifier, title) = resolutions[0]
                 reference = Reference(source, target, text, spec_name=name, kind=kind,
-                                      identifier=identifier, title=title)
+                                      identifier=identifier, title=title,
+                                      topic_uri=self._topic_uri)
         self._references.append((spec_name, reference))
         return reference
 

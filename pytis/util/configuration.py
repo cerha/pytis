@@ -510,9 +510,9 @@ class Configuration(object):
         u"""Take the screenshots of the user interface for the help and exit.
 
         The value is 'all' or comma separated file names of the screenshots
-        to take.  The recipes are read from 'help/screenshots.py' in the
-        directory of the configuration file and the images are saved to the
-        directory 'help/img' next to it, see 'pytis.help.screenshots'.
+        to take.  The recipes are read from the file 'screenshots.py' in the
+        application help directory (see 'help_dir') and the images are saved
+        to its subdirectory 'img', see 'pytis.help.screenshots'.
 
         """
         _DEFAULT = None
@@ -554,17 +554,14 @@ class Configuration(object):
             return Resolver(search=self._configuration.search_modules)
 
     class _Option_help_dir(FileOption, CommandlineOption):
-        u"""Directory containing Pytis help files.
+        u"""Directory containing the help files of the application.
 
-        Full path to the directory 'help' found in the root of the pytis
-        package.
+        The directory 'help' next to the configuration file is used by default.
+        See 'pytis.help.help.application_help_dir()' for its contents.  The
+        Pytis user guide is a part of Pytis and needs no configuration.
 
         """
-        _ENVIRONMENT = ('PYTIS_HELP_DIR', 'PYTISHELPDIR',)
-
-        def _search_default(self):
-            return [os.path.join(d, 'help')
-                    for d in (os.path.join(os.path.dirname(pytis.__file__), 'assets'), os.getcwd())]
+        _DEFAULT = None
 
     class _Option_resource_path(PathOption):
         """Sequence of application specific directories containing browser resources.

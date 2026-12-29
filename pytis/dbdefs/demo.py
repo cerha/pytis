@@ -774,8 +774,8 @@ class BinaryData(sql.SQLTable):
 
     init_columns = ('data', 'descr', 'filename')
     init_values = (
-        (_file('help', 'README'), 'Readme of the Pytis user guide (plain text)', 'README'),
-        (_file('help', 'LICENSE'), 'GNU Free Documentation License (plain text)', 'LICENSE'),
+        (_file('help', 'pytis', 'README'), 'Readme of the Pytis user guide (plain text)', 'README'),
+        (_file('help', 'pytis', 'LICENSE'), 'GNU Free Documentation License (plain text)', 'LICENSE'),
         (_file('icons', 'pytis.png'), 'Pytis logo (PNG image)', 'pytis.png'),
     )
 

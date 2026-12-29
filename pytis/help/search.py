@@ -148,7 +148,7 @@ def index_items(spec_names, topics, guide, lang=None):
         page('topic', 'help:application',
              _("%s application help", pytis.config.application_name), topics.index_content())
     for name in topics.names():
-        page('topic', 'help:topic/' + name, topics.title(name), topics.content(name))
+        page('topic', topics.uri(name), topics.title(name), topics.content(name))
     for node in guide.linear():
         page('guide', node.id(), node.title(), node.content())
     for name in spec_names:
@@ -187,8 +187,7 @@ def _sources():
     packages = ['pytis'] + [name.split('.')[0] for name in pytis.config.search_modules or ()]
     directories = [(os.path.dirname(os.path.abspath(__import__(name).__file__)), '.py')
                    for name in sorted(set(packages))]
-    if pytis.config.help_dir:
-        directories.append((os.path.join(pytis.config.help_dir, 'src'), '.txt'))
+    directories.append((pytis.util.user_guide_dir(), '.txt'))
     for directory, extension in directories:
         for path, subdirs, files in os.walk(directory):
             subdirs[:] = [name for name in sorted(subdirs) if not tests.match(name)
