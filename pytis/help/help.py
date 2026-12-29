@@ -180,7 +180,7 @@ class HelpTopics(object):
         return self._pages[name][1]
 
     def _content(self, text):
-        return lcg.Container(lcg.Parser().parse(References(self._titles).lcg_text(text)))
+        return lcg.Container(HelpText(text, references=References(self._titles)).content())
 
     def content(self, name):
         """Return the content of given topic as 'lcg.Content'."""
@@ -442,23 +442,28 @@ class HelpUpdater(object):
                 self._update_menu_item_help(row['fullname'].value(), row['spec_name'].value())
 
 
-generator = None
+_generators = {}
 
 
-def help_generator():
-    """Return the `HelpGenerator` instance generating the help of the current application."""
-    global generator
-    if not generator:
+def help_generator(lang=None):
+    """Return the `HelpGenerator` instance generating the help of the current application.
+
+    Arguments:
+      lang (Optional[str]): Language of the help, the current environment
+        language by default, see `HelpGenerator`.
+
+    """
+    if lang not in _generators:
         # TODO: decide which one to use without trying...
         for cls in (DmpHelpGenerator, SpecHelpGenerator):
             try:
-                generator = cls()
+                _generators[lang] = cls(lang=lang)
                 break
             except HelpGenerator.NotAvailable:
                 continue
         else:
             raise ProgramError("No usable help generator available.")
-    return generator
+    return _generators[lang]
 
 
 def help_page(uri):
@@ -497,7 +502,17 @@ class HelpGenerator(object):
     class EmptyContent(lcg.Content):
         pass
 
-    def __init__(self):
+    def __init__(self, lang=None):
+        """Arguments:
+
+          lang (Optional[str]): The language in which the help will be
+            displayed or exported, the current environment language by
+            default.  The texts are translated by the exporters, here it
+            only determines the order of the items sorted by their titles.
+
+        """
+        self._localizer = lcg.Localizer(lang or pytis.util.environment_language(),
+                                        translation_path=pytis.util.translation_path())
         dirs = pytis.util.resource_dirs()
         help_dir = application_help_dir()
         if help_dir:
@@ -623,7 +638,7 @@ class HelpGenerator(object):
             labels.insert(0, lcg.link(
                 'help:spec/%s' % spec_name,
                 lcg.HtmlContent('<span class="icon open-link-icon"></span>'),
-                descr=_("Help of the view %s") % self._spec_title(spec_name),
+                descr=_("Help of the view %s", self._spec_title(spec_name)),
             ))
         return lcg.Section(title, lcg.coerce(content), id=anchor, labels=labels)
 
@@ -659,7 +674,7 @@ class HelpGenerator(object):
     def _spec_help_content(self, spec_name):
         if not self._has_access(spec_name):
             return (_("Access Denied"),
-                    lcg.p(_("You don't have permissions for specification '%s'.") % spec_name))
+                    lcg.p(_("You don't have permissions for specification '%s'.", spec_name)))
         resolver = pytis.config.resolver
         try:
             view_spec = resolver.get(spec_name, 'view_spec')
@@ -686,7 +701,8 @@ class HelpGenerator(object):
             type_label = field_type_label(f, None)
             if not properties and type_label:
                 content = (lcg.p(_("Value type: %s.", type_label)), content)
-            return self._item('query-field-' + f.id(), field_label(f), content, properties)
+            return self._item('query-field-' + f.id(), field_label(f, self._localizer.localize),
+                              content, properties)
 
         def description(kind, identifier, descr, details):
             # Return the description of an item given by its default
@@ -737,8 +753,9 @@ class HelpGenerator(object):
                     (_("Form fields"), lambda x: x,
                      [self._item('field-' + f.id(), label, field_description(f),
                                  self._field_properties(f, column_types.get(f.id())))
-                      for label, f in sorted([(field_label(f), f) for f in view_spec.fields()],
-                                             key=lambda x: x[0])]),
+                      for label, f in sorted([(field_label(f, self._localizer.localize), f)
+                                              for f in view_spec.fields()],
+                                             key=lambda x: self._localizer.localize(x[0]))]),
                     (_("Record checks"), lcg.ul,
                      self._descriptions.record_checks(view_spec, spec_name)),
                     (_("Profiles"), lambda x: x,
@@ -774,7 +791,7 @@ class HelpGenerator(object):
         else:
             node = self.ContentNode('help:', content=lcg.Content(), hidden=True, children=(
                 self.ContentNode('help:application',
-                                 title=_("%s application help") % pytis.config.application_name,
+                                 title=_("%s application help", pytis.config.application_name),
                                  content=self._topics().index_content() or lcg.NodeIndex(),
                                  foldable=True,
                                  resource_provider=self._resource_provider,
@@ -1062,7 +1079,8 @@ class SpecHelpGenerator(HelpGenerator):
                     content.extend((
                         lcg.p(_("Column restrictions:")),
                         lcg.ul((
-                            lcg.strong(', '.join(f.label() or f.id() for f in fields)), lcg.br(),
+                            lcg.strong(lcg.concat([f.label() or f.id() for f in fields],
+                                                  separator=', ')), lcg.br(),
                             ', '.join(groups) or lcg.em(_("no access"))
                         ) for groups, fields in field_access.items()),
                     ))
@@ -1086,8 +1104,8 @@ class CompleteHelpGenerator(SpecHelpGenerator):
 
     """
 
-    def __init__(self):
-        super(CompleteHelpGenerator, self).__init__()
+    def __init__(self, lang=None):
+        super(CompleteHelpGenerator, self).__init__(lang=lang)
         self._data_object_errors = {}
 
     def _data_object_error(self, spec_name, error):
@@ -1113,7 +1131,7 @@ class CompleteHelpGenerator(SpecHelpGenerator):
 class DmpHelpGenerator(HelpGenerator):
     """Generate help page contents according to the texts in DMP database."""
 
-    def __init__(self):
+    def __init__(self, lang=None):
         try:
             data = pytis.data.dbtable('ev_pytis_user_help',
                                       ('help_id', 'fullname', 'spec_name', 'page_id', 'position',
@@ -1128,7 +1146,7 @@ class DmpHelpGenerator(HelpGenerator):
             raise self.NotAvailable()
         self._data = data
         self._cached_descriptions = {}
-        super(DmpHelpGenerator, self).__init__()
+        super(DmpHelpGenerator, self).__init__(lang=lang)
 
     def _load_descriptions(self, spec_name):
         data = pytis.data.dbtable('e_pytis_help_spec_items',

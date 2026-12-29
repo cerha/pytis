@@ -72,7 +72,7 @@ def markdown(args):
     if MarkdownHelpGenerator is None:  # TODO NOPY2
         sys.exit("The Markdown export requires Python 3.")
     with application():
-        generator = MarkdownHelpGenerator()
+        generator = MarkdownHelpGenerator(lang=args.lang)
         check_topics(generator, args.topic_names)
         generator.export(args.directory, spec_names=args.spec_names,
                          topic_names=args.topic_names, lang=args.lang)
@@ -165,7 +165,7 @@ def html(args):
 
     """
     with application():
-        generator = CompleteHelpGenerator() if args.all else None
+        generator = CompleteHelpGenerator(lang=args.lang) if args.all else None
         missing = export_html(args.directory, lang=args.lang, generator=generator)
     for source, uri in missing:
         print("%s: Page not found: %s" % (source, uri), file=sys.stderr)

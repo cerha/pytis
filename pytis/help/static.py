@@ -213,7 +213,7 @@ def export_html(directory, lang=None, generator=None):
     if lang is None:
         lang = pytis.util.environment_language()
     if generator is None:
-        generator = help_generator()
+        generator = help_generator(lang)
     exporter = StaticHelpExporter(generator.page_uri,
                                   translations=pytis.util.translation_path())
     root = generator.help_page('help:application').root()

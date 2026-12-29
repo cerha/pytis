@@ -1594,7 +1594,7 @@ class TestReferences(object):
     def test_complete_generator_data_object_errors(self, monkeypatch):
         import pytis.util
         # Skip the initialization of the base class needing the application specification.
-        monkeypatch.setattr(help.HelpGenerator, '__init__', lambda self: None)
+        monkeypatch.setattr(help.HelpGenerator, '__init__', lambda self, lang=None: None)
         generator = help.CompleteHelpGenerator()
 
         def data_object(spec_name, quiet=False):
@@ -1659,6 +1659,103 @@ class TestReferences(object):
         assert plain_text(Descriptions().field(pp.Field('a', editable=False)))[1] == (
             'Dostupnost: Hodnotu nelze měnit.'
         )
+
+    @pytest.fixture
+    def translated(self, references, monkeypatch):
+        """Specification with titles translated to Czech in an English environment."""
+        import pytis.util
+        import pytis.presentation as pp
+        from pytis.presentation.references import References
+
+        def _(text, translation):
+            return lcg.SelfTranslatableText(text, translations={'cs': translation})
+        spec = pp.ViewSpec(_('Customers', 'Zákazníci'), (
+            pp.Field('city', _('City', 'Obec'), descr="See `name` and `misc.Customers`."),
+            pp.Field('name', _('Name', 'Jméno'), column_label=_('N.', 'J.')),
+        ), help="See `name`, `misc.Customers` and `name the custom text`.")
+
+        class Resolver(object):
+            def get(self, name, method):
+                if name != 'misc.Customers':
+                    raise pytis.util.ResolverError(name)
+                return () if method == 'binding_spec' else spec
+
+            def specification(self, name):
+                raise pytis.util.ResolverError(name)
+        monkeypatch.setattr(pytis.util, 'environment_language', lambda *args, **kwargs: 'en')
+        # The fixture 'references' restores the original resolver.
+        pytis.config.resolver = Resolver()
+        return References()
+
+    @pytest.mark.parametrize(('lang', 'title', 'name'), (
+        ('en', 'Customers', 'Name'),
+        ('cs', 'Zákazníci', 'Jméno'),
+    ))
+    def test_reference_titles_language(self, translated, lang, title, name):
+        """The titles in links are translated to the output language."""
+        from pytis.presentation.descriptions import HelpText, formatted_text
+        exporter = lcg.HtmlExporter()
+        content = HelpText("See `name`, `misc.Customers` and `name my text`.",
+                           'misc.Customers', translated)
+        context = exporter.context(lcg.ContentNode('test', content=lcg.Content()), lang)
+        html = context.localize(content.export(context))
+        assert [re.sub('<[^>]*>', '', x) for x in re.findall('<a .*?</a>', html)] == [
+            name, title, 'my text',
+        ]
+        assert re.sub('[„“”]', '"', formatted_text(content, lang=lang)[0]) == (
+            'See "%s", "%s" and my text.' % (name, title)
+        )
+
+    @pytest.mark.parametrize(('lang', 'fields'), (
+        (None, ['city', 'name']),  # City, N. (Name)
+        ('en', ['city', 'name']),
+        ('cs', ['name', 'city']),  # J. (Jméno), Obec
+    ))
+    def test_field_order_language(self, translated, monkeypatch, lang, fields):
+        """The fields are sorted by their labels in the output language."""
+        help = pytest.importorskip('pytis.help.help')
+        generator = help.CompleteHelpGenerator(lang=lang)
+        monkeypatch.setattr(generator, '_column_types', lambda spec_name: {})
+        monkeypatch.setattr(generator, '_access_rights', lambda spec_name, view_spec: None)
+        title, content = generator._spec_help_content('misc.Customers')
+        exporter = lcg.HtmlExporter()
+        context = exporter.context(lcg.ContentNode('test', content=content), lang)
+        html = context.localize(content.export(context))
+        assert re.findall('id="field-([a-z]+)"', html) == fields
+
+    def test_field_label_language(self, translated):
+        """The label and the column label are compared in the output language."""
+        import pytis.presentation as pp
+        from pytis.presentation.descriptions import field_label
+        field = pp.Field('max', lcg.SelfTranslatableText('Max', translations={'cs': 'Nejvýše'}),
+                         column_label=lcg.SelfTranslatableText('Max', translations={'cs': 'Max'}))
+        for lang, label in (('en', 'Max'), ('cs', 'Max (Nejvýše)')):
+            localize = lcg.Localizer(lang).localize
+            assert localize(field_label(field, localize)) == label
+
+    def test_encryption_area_language(self, translated, monkeypatch):
+        """The quotation marks of the encryption area remain translatable."""
+        from pytis.presentation import descriptions
+        monkeypatch.setattr(descriptions, '_', lambda text, *args: lcg.SelfTranslatableText(
+            text, *args, translations={'cs': text.replace('“%s”', '„%s“')}))
+        areas = descriptions._CryptoAreas()
+        monkeypatch.setattr(areas, '_read', lambda: {'a': 'Area'})
+        assert [lcg.Localizer(lang).localize(areas.title('a', quote=True))
+                for lang in ('en', 'cs')] == ['“Area” (a)', '„Area“ (a)']
+
+    def test_application_title_language(self, translated, tmp_path, monkeypatch):
+        """The title containing the name of the application remains translatable."""
+        help = pytest.importorskip('pytis.help.help')
+        (tmp_path / 'index.txt').write_text(u'= Index =\n\nSee `misc.Customers`.')
+        from pytis.help.search import index_items
+        items = index_items([], help.HelpTopics(str(tmp_path)),
+                            lcg.ContentNode('guide', content=lcg.Content()), lang='cs')
+        assert 'Zákazníci' in items[0]['text']
+        generator = help.CompleteHelpGenerator(lang='cs')
+        monkeypatch.setattr(generator, '_application_help_nodes', lambda: ())
+        monkeypatch.setattr(generator, '_pytis_help_nodes', lambda: lcg.ContentNode(
+            'help:pytis', content=lcg.Content()))
+        assert isinstance(generator.help_page('help:application').title(), lcg.TranslatableText)
 
     def test_help_text(self, references):
         """The text is parsed, the references are links and the prefix is in the paragraph."""

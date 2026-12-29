@@ -91,7 +91,8 @@ def _spec_texts(spec_name, lang, localize):
         [item('view', None, view_spec.title(),
               HelpText(view_spec.help(), spec_name) if view_spec.help() else None)] +
         [item('field', f.id(), f.label(), *descriptions.field(f, spec_name, properties=False),
-              column_label=f.column_label() if f.column_label() != f.label() else None)
+              column_label=(f.column_label() if localize(f.column_label() or '') !=
+                            localize(f.label() or '') else None))
          for f in view_spec.fields()] +
         [item('query-field', f.id(), f.label(),
               *descriptions.field(f, spec_name, properties=False, query=True))

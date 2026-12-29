@@ -374,9 +374,10 @@ The help is exported by `python -m pytis.help`, run in the same
 environment and the same way as the application (with its `PYTHONPATH`
 and `PYTIS_TRANSLATION_PATH`), as it runs the application without showing
 any windows and connects to its database.  The export into Markdown
-requires Python 3.
+requires Python 3.  The language of the output is given by `--lang`, the
+language of the environment is used by default.
 
-    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME]
+    python -m pytis.help --config=config.py markdown DIRECTORY [--spec NAME] [--topic NAME] [--lang LANG]
     python -m pytis.help --config=config.py references [--spec NAME] [--topic NAME] [--all]
     python -m pytis.help --config=config.py html DIRECTORY [--all] [--lang LANG]
     python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
@@ -433,7 +434,7 @@ requires Python 3.
   current sources of the application and Pytis (except for tests and the
   user interface in `pytis/form`), so the command belongs to their
   deployment.  The language must be the one in which the application
-  runs, `--lang` overrides the language of the environment.
+  runs.
 
 `dump` and `diff` are the recommended way of reviewing the help texts
 written or completed by AI.  The texts are spread over many
@@ -451,7 +452,7 @@ the commit preceding the changes (exported by `git archive COMMIT | tar
     cp config.py /tmp/old/
     (cd /tmp/old && python -m pytis.help --config=config.py dump /tmp/old.json)
     python -m pytis.help --config=config.py dump /tmp/new.json
-    python -m pytis.help --config=config.py diff /tmp/old.json /tmp/new.json /tmp/changes.html
+    python -m pytis.help --config=config.py diff /tmp/old.json /tmp/new.json /tmp/diff.html
 
 Both dumps must be made by the same version of Pytis, otherwise the
 changes of the generated texts appear as changes too.  Dumping the

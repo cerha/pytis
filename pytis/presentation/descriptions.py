@@ -42,10 +42,24 @@ import pytis.data
 import pytis.presentation
 import pytis.util
 
-from .references import References, displayed_query_fields
+from .references import Reference, References, displayed_query_fields
 from .spec import function_help
 
 _ = pytis.util.translations('pytis-data')
+
+
+class _HelpTextParser(lcg.Parser):
+    # Parser of help texts keeping the titles in the links translatable (they
+    # would be translated to the environment language as a part of the text).
+
+    def __init__(self, labels):
+        # 'labels' is a dictionary of the link labels by the source text of the link.
+        super(_HelpTextParser, self).__init__()
+        self._labels = labels
+
+    def _link_markup_handler(self, link, label=None, **kwargs):
+        return super(_HelpTextParser, self)._link_markup_handler(
+            link, label=self._labels.get(link, label), **kwargs)
 
 
 class HelpText(lcg.Container):
@@ -76,8 +90,12 @@ class HelpText(lcg.Container):
         self._spec_name = spec_name
         self._prefix = tuple(prefix)
         self._inline = inline
-        references = references or References()
-        super(HelpText, self).__init__(self.parse(references.lcg_text(text, spec_name)))
+        parts = (references or References()).split(text, spec_name)
+        links = [part for part in parts if isinstance(part, Reference)]
+        super(HelpText, self).__init__(self.parse(
+            ''.join(part.lcg_text() if isinstance(part, Reference) else part for part in parts),
+            labels={link.lcg_text(): link.label() for link in links if not link.error},
+        ))
 
     def text(self):
         """Return the source text."""
@@ -95,11 +113,19 @@ class HelpText(lcg.Container):
         """Return true if the text is a part of a paragraph."""
         return self._inline
 
-    def parse(self, text):
-        """Return the content of given variant of the source text including the prefix."""
+    def parse(self, text, labels=None):
+        """Return the content of given variant of the source text including the prefix.
+
+        Arguments:
+          text (str): LCG structured text.
+          labels (Optional[Dict[str, str]]): The (translatable) labels of the
+            links by the source texts of the links.
+
+        """
+        parser = _HelpTextParser(labels or {})
         if self._inline:
-            return self._prefix + (lcg.Parser().parse_inline_markup(text),)
-        blocks = tuple(lcg.Parser().parse(text))
+            return self._prefix + (parser.parse_inline_markup(text),)
+        blocks = tuple(parser.parse(text))
         if self._prefix and blocks and isinstance(blocks[0], lcg.Paragraph):
             blocks = (lcg.Paragraph(self._prefix + tuple(blocks[0].content())),) + blocks[1:]
         elif self._prefix:
@@ -298,7 +324,7 @@ class _CryptoAreas(object):
                            "Descriptions of encryption areas not available:", e)
             return {}
 
-    def title(self, name, template='%s'):
+    def title(self, name, quote=False):
         """Return the description of the area followed by its name in parentheses.
 
         The name is included, as it appears in the messages of the application.
@@ -306,14 +332,15 @@ class _CryptoAreas(object):
 
         Arguments:
           name (str): The name of the area ('crypto_name' of a field).
-          template (str): Template to format the description (or the name
-            when used in its place), such as to put it in quotation marks.
+          quote (bool): Put the description (or the name when used in its
+            place) in quotation marks.
 
         """
         if self._descriptions is None:
             self._descriptions = self._read()
         description = self._descriptions.get(name)
-        return lcg.concat(lcg.format(template, description or name),
+        title = description or name
+        return lcg.concat(_("“%s”", title) if quote else title,
                           ' (%s)' % name if description else '')
 
 
@@ -635,18 +662,24 @@ def field_type_label(field, data_type=None):
     return {name: label for name, label, explanation in _VALUE_KINDS}.get(kind)
 
 
-def field_label(field):
+def field_label(field, localize=lambda text: text):
     """Return the label identifying a field in the help.
 
     It is the column label followed by the label (if different) in
     parentheses, as the user may know the field from both the table and the
     form.
 
+    Arguments:
+      field (Field): The field specification.
+      localize (Callable): Function translating the labels to the output
+        language, in which they are compared.  They are compared in the
+        language of the environment by default.
+
     """
     label = field.column_label()
     if not label:
         label = field.label() or field.id()
-    elif field.label() and field.label() != label:
+    elif field.label() and localize(field.label()) != localize(label):
         label += ' (' + field.label() + ')'
     return label
 
@@ -1161,7 +1194,7 @@ class Descriptions(object):
                   "this area can display it.") if field.editable() is False else
                 _("The value is stored encrypted in the area %s. Only users with access to "
                   "this area can display and edit it."),
-                _crypto_areas.title(name, _("“%s”")))
+                _crypto_areas.title(name, quote=True))
 
         descriptions = []
         if field.descr():
@@ -1349,7 +1382,8 @@ class _PlainTextExporter(_TextExporter):
     def _export_help_text(self, context, element):
         # The titles of the references are displayed in quotation marks.
         references = References()
-        content = element.parse(references.plain_text(element.text(), element.spec_name()))
+        content = element.parse(context.localize(
+            references.plain_text(element.text(), element.spec_name())))
         if any(not reference.error for spec_name, reference in references.references()):
             self.complete = False
         return self._export_container(context, lcg.Container(content))

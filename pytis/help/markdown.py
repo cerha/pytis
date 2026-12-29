@@ -266,7 +266,7 @@ class MarkdownHelpGenerator(CompleteHelpGenerator):
                     lcg.Section(_("Application menu"), content),
                 ) if x]
             self._dump(exporter, directory, self.ContentNode(
-                'help:application', title=_("%s application help") % pytis.config.application_name,
+                'help:application', title=_("%s application help", pytis.config.application_name),
                 content=content, resource_provider=self._resource_provider,
             ), lang)
             for node in topics + [x for x in (styles,) if x]:

@@ -129,6 +129,18 @@ class Reference(object):
         """Return the displayed text: the custom text or the current title."""
         return self.text or self.title
 
+    def lcg_text(self):
+        """Return the LCG structured text link replacing the reference in the text.
+
+        An unresolved reference is replaced by its text (or the target when
+        the text is not given) to keep the text readable.
+
+        """
+        if self.error:
+            return self.text or self.target
+        # The label of an LCG link can't contain brackets nor the pipe.
+        return '[%s %s]' % (self.uri(), re.sub(r'[\[\]|]', '', self.label()))
+
 
 class References(object):
     """Resolve references in help texts.
@@ -279,17 +291,12 @@ class References(object):
     def lcg_text(self, text, spec_name=None):
         """Return the text with references replaced by LCG structured text links.
 
-        Unresolved references are replaced by their text (or the target
-        when the text is not given) to keep the text readable.
+        See `Reference.lcg_text()`.  The titles in the result are not
+        translatable any more, `pytis.presentation.descriptions.HelpText`
+        keeps them translatable.
 
         """
-        def link(reference):
-            if reference.error:
-                return reference.text or reference.target
-            # The label of an LCG link can't contain brackets nor the pipe.
-            label = re.sub(r'[\[\]|]', '', reference.label())
-            return '[%s %s]' % (reference.uri(), label)
-        return ''.join(link(part) if isinstance(part, Reference) else part
+        return ''.join(part.lcg_text() if isinstance(part, Reference) else part
                        for part in self.split(text, spec_name))
 
     def plain_text(self, text, spec_name=None):

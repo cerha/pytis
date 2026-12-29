@@ -146,7 +146,7 @@ def index_items(spec_names, topics, guide, lang=None):
 
     if topics.index_content():
         page('topic', 'help:application',
-             _("%s application help") % pytis.config.application_name, topics.index_content())
+             _("%s application help", pytis.config.application_name), topics.index_content())
     for name in topics.names():
         page('topic', 'help:topic/' + name, topics.title(name), topics.content(name))
     for node in guide.linear():
@@ -166,7 +166,7 @@ def index_items(spec_names, topics, guide, lang=None):
             for f in fields:
                 # The label defaults to the identifier in fields not displayed to the user.
                 if any(label and label != f.id() for label in (f.label(), f.column_label())):
-                    item(name, kind, f.id(), field_label(f), *descriptions.field(
+                    item(name, kind, f.id(), field_label(f, localize), *descriptions.field(
                         f, name, properties=False, query=(kind == 'query-field')))
         for p in view_spec.profiles().unnest():
             item(name, 'profile', p.id(), p.title(), *descriptions.profile(p, name))
