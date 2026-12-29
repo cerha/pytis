@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:37+0100\n"
+"POT-Creation-Date: 2026-12-29 18:17+0100\n"
 "PO-Revision-Date: 2026-02-13 16:23+0100\n"
 "Last-Translator: Tomáš Cerha <t.cerha@gmail.com>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 
 #: ../pytis/dbdefs/demo.py:394 ../pytis/dbdefs/demo.py:503
 #: ../pytis/dbdefs/demo.py:552 ../pytis/dbdefs/demo.py:603
-#: ../pytis/dbdefs/demo.py:722 ../pytis/dbdefs/demo.py:858
+#: ../pytis/dbdefs/demo.py:722 ../pytis/dbdefs/demo.py:859
 #: ../pytis/demo/misc.py:892 ../pytis/demo/misc.py:919
 msgid "ID"
 msgstr "ID"
@@ -97,8 +97,8 @@ msgstr "Faktura"
 msgid "Position"
 msgstr "Pořadí"
 
-#: ../pytis/dbdefs/demo.py:607 ../pytis/dbdefs/demo.py:768
-#: ../pytis/dbdefs/demo.py:789 ../pytis/demo/misc.py:243
+#: ../pytis/dbdefs/demo.py:607 ../pytis/dbdefs/demo.py:769
+#: ../pytis/dbdefs/demo.py:790 ../pytis/demo/misc.py:243
 #: ../pytis/demo/misc.py:705 ../pytis/demo/misc.py:896
 #: ../pytis/demo/misc.py:920 ../pytis/demo/output/Invoices.py:63
 msgid "Description"
@@ -139,41 +139,41 @@ msgstr "Celé číslo"
 msgid "Password"
 msgstr "Heslo"
 
-#: ../pytis/dbdefs/demo.py:766 ../pytis/dbdefs/demo.py:785
-#: ../pytis/dbdefs/demo.py:874
+#: ../pytis/dbdefs/demo.py:767 ../pytis/dbdefs/demo.py:786
+#: ../pytis/dbdefs/demo.py:875
 msgid "Id"
 msgstr "Id"
 
-#: ../pytis/dbdefs/demo.py:767 ../pytis/dbdefs/demo.py:859
+#: ../pytis/dbdefs/demo.py:768 ../pytis/dbdefs/demo.py:860
 #: ../pytis/demo/application.py:257 ../pytis/demo/misc.py:169
 msgid "File"
 msgstr "Soubor"
 
-#: ../pytis/dbdefs/demo.py:769
+#: ../pytis/dbdefs/demo.py:770
 msgid "File name"
 msgstr "Název souboru"
 
-#: ../pytis/dbdefs/demo.py:786 ../pytis/demo/misc.py:171
+#: ../pytis/dbdefs/demo.py:787 ../pytis/demo/misc.py:171
 msgid "Image"
 msgstr "Obrázek"
 
-#: ../pytis/dbdefs/demo.py:787
+#: ../pytis/dbdefs/demo.py:788
 msgid "Filename"
 msgstr "Název souboru"
 
-#: ../pytis/dbdefs/demo.py:788 ../pytis/demo/cb.py:195
+#: ../pytis/dbdefs/demo.py:789 ../pytis/demo/cb.py:195
 msgid "Title"
 msgstr "Název"
 
-#: ../pytis/dbdefs/demo.py:790
+#: ../pytis/dbdefs/demo.py:791
 msgid "Size"
 msgstr "Velikost"
 
-#: ../pytis/dbdefs/demo.py:860
+#: ../pytis/dbdefs/demo.py:861
 msgid "URL"
 msgstr "URL"
 
-#: ../pytis/dbdefs/demo.py:875
+#: ../pytis/dbdefs/demo.py:876
 msgid "Random Number"
 msgstr "Náhodné číslo"
 

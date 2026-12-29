@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pytis 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 23:57+0100\n"
+"POT-Creation-Date: 2026-12-29 18:17+0100\n"
 "PO-Revision-Date: 2026-06-25 13:14+0200\n"
 "Language-Team: Czech <wiking@lists.freebsoft.org>\n"
 "Language: cs\n"
@@ -1391,7 +1391,7 @@ msgid "Abort insertion without saving the current record."
 msgstr "Ukončit vkládání bez uložení aktuálního záznamu."
 
 #: ../pytis/form/form.py:3463 ../pytis/form/form.py:3472
-#: ../pytis/form/screen.py:2294
+#: ../pytis/form/screen.py:2367
 msgid "Back"
 msgstr "Zpět"
 
@@ -2164,11 +2164,11 @@ msgstr ""
 msgid "Enter the text search for."
 msgstr "Zadejte hledaný text."
 
-#: ../pytis/form/list.py:712 ../pytis/form/screen.py:2441
+#: ../pytis/form/list.py:712 ../pytis/form/screen.py:2519
 msgid "Find previous"
 msgstr "Najít předchozí"
 
-#: ../pytis/form/list.py:714 ../pytis/form/screen.py:2442
+#: ../pytis/form/list.py:714 ../pytis/form/screen.py:2520
 msgid "Find next"
 msgstr "Najít následující"
 
@@ -2193,7 +2193,7 @@ msgid "Check if you want to distinguish lower and upper case letters."
 msgstr ""
 "Zaškrtněnte, pokud chcete aby vyhledávání rozlišovalo malá a velká písmena."
 
-#: ../pytis/form/list.py:726 ../pytis/form/screen.py:2450
+#: ../pytis/form/list.py:726 ../pytis/form/screen.py:2528
 msgid "Hide the search panel"
 msgstr "Skrýt vyhledávací panel"
 
@@ -2689,253 +2689,273 @@ msgstr "Profily nejsou kompatibilní s aktuálním formulářem."
 msgid "Empty profiles list."
 msgstr "Prázdný seznam profilů."
 
-#: ../pytis/form/screen.py:269
+#: ../pytis/form/screen.py:270
 msgid "Space"
 msgstr "Mezerník"
 
-#: ../pytis/form/screen.py:317
+#: ../pytis/form/screen.py:318
 #, python-format
 msgid "Open file \"%s\""
 msgstr "Otevřít soubor „%s“"
 
-#: ../pytis/form/screen.py:319
+#: ../pytis/form/screen.py:320
 #, python-format
 msgid "Open the value of field \"%s\" as a file."
 msgstr "Otevřít hodnotu políčka „%s“ jako soubor."
 
-#: ../pytis/form/screen.py:730
+#: ../pytis/form/screen.py:731
 #, python-format
 msgid "Prefix key: %s"
 msgstr "Prefixová klávesa: %s"
 
-#: ../pytis/form/screen.py:1223
+#: ../pytis/form/screen.py:1224
 msgid "(invalid)"
 msgstr "(neplatný)"
 
-#: ../pytis/form/screen.py:1270
+#: ../pytis/form/screen.py:1271
 msgid "System Profiles"
 msgstr "Systémové profily"
 
-#: ../pytis/form/screen.py:1274
+#: ../pytis/form/screen.py:1275
 msgid "User Profiles"
 msgstr "Uživatelské profily"
 
-#: ../pytis/form/screen.py:1366
+#: ../pytis/form/screen.py:1367
 msgid "Save current profile settings"
 msgstr "Uložit aktuální nastavení profilu"
 
-#: ../pytis/form/screen.py:1368
+#: ../pytis/form/screen.py:1369
 msgid "Update the saved profile according to the current form setup."
 msgstr "Aktualizovat uložený profil podle současného nastavení formuláře."
 
-#: ../pytis/form/screen.py:1369
+#: ../pytis/form/screen.py:1370
 msgid "Duplicate current profile"
 msgstr "Duplikovat aktuální profil"
 
-#: ../pytis/form/screen.py:1371
+#: ../pytis/form/screen.py:1372
 msgid "Create a new profile according to the current form setup."
 msgstr "Vytvořit nový profil podle současného nastavení formuláře."
 
-#: ../pytis/form/screen.py:1372
+#: ../pytis/form/screen.py:1373
 msgid "Rename current profile"
 msgstr "Přejmenovat aktuální profil"
 
-#: ../pytis/form/screen.py:1374
+#: ../pytis/form/screen.py:1375
 msgid "Change the name of the current profile and save it."
 msgstr "Upravit a uložit název aktuálního profilu."
 
-#: ../pytis/form/screen.py:1375
+#: ../pytis/form/screen.py:1376
 msgid "Delete current profile"
 msgstr "Smazat aktuální profil"
 
-#: ../pytis/form/screen.py:1377
+#: ../pytis/form/screen.py:1378
 msgid "Delete the selected saved profile."
 msgstr "Smazat zvolený uložený profil."
 
-#: ../pytis/form/screen.py:1378
+#: ../pytis/form/screen.py:1379
 msgid "Use this profile automatically on form startup"
 msgstr "Použít tento profil automaticky při startu formuláře"
 
-#: ../pytis/form/screen.py:1380
+#: ../pytis/form/screen.py:1381
 msgid ""
 "Automatically switch to this profile when this form is opened next time."
 msgstr ""
 "Automaticky přepnout na současný profil při příštím otevření formuláře."
 
-#: ../pytis/form/screen.py:1383
+#: ../pytis/form/screen.py:1384
 msgid "Restore to previously saved form settings"
 msgstr "Vrátit poslední uložené nastavení formuláře"
 
-#: ../pytis/form/screen.py:1385
+#: ../pytis/form/screen.py:1386
 msgid "Discard changes in form settings since the profile was last saved."
 msgstr ""
 "Zahodit změny nastavení formuláře provedené od posledního uložení profilu."
 
-#: ../pytis/form/screen.py:1386
+#: ../pytis/form/screen.py:1387
 msgid "Restore to default form settings"
 msgstr "Vrátit výchozí nastavení formuláře"
 
-#: ../pytis/form/screen.py:1388
+#: ../pytis/form/screen.py:1389
 msgid "Discard all user changes in form settings."
 msgstr "Zahodit všechny uložené uživatelské změny nastavení formuláře."
 
-#: ../pytis/form/screen.py:1389
+#: ../pytis/form/screen.py:1390
 msgid "Export user profiles to file"
 msgstr "Exportovat uživatelské profily do souboru"
 
-#: ../pytis/form/screen.py:1391
+#: ../pytis/form/screen.py:1392
 msgid "Export user defined form profiles to a file."
 msgstr "Exportovat uživatelem definovné profily do souboru."
 
-#: ../pytis/form/screen.py:1392
+#: ../pytis/form/screen.py:1393
 msgid "Import profiles from file"
 msgstr "Importovat profily ze souboru"
 
-#: ../pytis/form/screen.py:1394
+#: ../pytis/form/screen.py:1395
 msgid "Import form profiles from a file."
 msgstr "Importovat profily formuláře ze souboru."
 
-#: ../pytis/form/screen.py:1408
+#: ../pytis/form/screen.py:1409
 msgid "Enter the profile name and press ENTER when done."
 msgstr "Zadejte název profilu a potvrďte stiskem ENTER."
 
-#: ../pytis/form/screen.py:1465
+#: ../pytis/form/screen.py:1466
 msgid "Regular text"
 msgstr "Běžný text"
 
-#: ../pytis/form/screen.py:1465
+#: ../pytis/form/screen.py:1466
 msgid "Heading level {}"
 msgstr "Nadpis úrovně {}"
 
-#: ../pytis/form/screen.py:1632
+#: ../pytis/form/screen.py:1618
+msgid "Address of the help page"
+msgstr "Adresa stránky nápovědy"
+
+#: ../pytis/form/screen.py:1640
 msgid "Search in help"
 msgstr "Hledat v nápovědě"
 
-#: ../pytis/form/screen.py:1879
+#: ../pytis/form/screen.py:1894
 msgid "Document loaded."
 msgstr "Dokument byl načten."
 
-#: ../pytis/form/screen.py:1884
+#: ../pytis/form/screen.py:1899
 msgid "Loading document failed."
 msgstr "Načtení dokumentu se nezdařilo."
 
-#: ../pytis/form/screen.py:1947
+#: ../pytis/form/screen.py:1965
 #, python-format
 msgid "Application URI denied in remote content: %s"
 msgstr "Odkaz do aplikace ve vzdáleném obsahu byl zamítnut: %s"
 
-#: ../pytis/form/screen.py:1974
+#: ../pytis/form/screen.py:1992
 #, python-format
 msgid "External URL navigation denied: %s"
 msgstr "Přechod na externí URL zamítnut: %s"
 
-#: ../pytis/form/screen.py:2295
+#: ../pytis/form/screen.py:2226
+msgid ""
+"This is not an address of a help page.\n"
+"The address must begin with \"help:\", such as \"help:pytis\"."
+msgstr ""
+"Toto není adresa stránky nápovědy.\n"
+"Adresa musí začínat „help:“, například „help:pytis“."
+
+#: ../pytis/form/screen.py:2368
 msgid "Go back to the previous location in browser history."
 msgstr "Zobrazit předchozí položku historie prohlížení."
 
-#: ../pytis/form/screen.py:2297
+#: ../pytis/form/screen.py:2370
 msgid "Forward"
 msgstr "Vpřed"
 
-#: ../pytis/form/screen.py:2298
+#: ../pytis/form/screen.py:2371
 msgid "Go forward to the following location in browser history."
 msgstr "Zobrazit následující položku historie prohlížení."
 
-#: ../pytis/form/screen.py:2300
+#: ../pytis/form/screen.py:2373
 msgid "Reload"
 msgstr "Obnovit"
 
-#: ../pytis/form/screen.py:2301
+#: ../pytis/form/screen.py:2374
 msgid "Reload the current document."
 msgstr "Načíst aktuální dokument znovu."
 
-#: ../pytis/form/screen.py:2303
+#: ../pytis/form/screen.py:2376
 msgid "Stop"
 msgstr "Zastavit"
 
-#: ../pytis/form/screen.py:2304
+#: ../pytis/form/screen.py:2377
 msgid "Stop loading the document."
 msgstr "Zastavit načítání dokumentu."
 
-#: ../pytis/form/screen.py:2309 ../pytis/form/screen.py:2436
+#: ../pytis/form/screen.py:2382 ../pytis/form/screen.py:2514
 msgid "Find in page"
 msgstr "Najít na stránce"
 
-#: ../pytis/form/screen.py:2310
+#: ../pytis/form/screen.py:2383
 msgid "Search for text in the displayed page."
 msgstr "Hledat text na zobrazené stránce."
 
-#: ../pytis/form/screen.py:2315
+#: ../pytis/form/screen.py:2389
+msgid ""
+"Address of the displayed help page.  Enter another address and press Enter "
+"to open it."
+msgstr ""
+"Adresa zobrazené stránky nápovědy.  Zadejte jinou adresu a otevřete ji "
+"klávesou Enter."
+
+#: ../pytis/form/screen.py:2393
 msgid "Current browser URI."
 msgstr "Aktuální adresa prohlížeče."
 
-#: ../pytis/form/screen.py:2321
+#: ../pytis/form/screen.py:2399
 msgid "Search for text in the whole help."
 msgstr "Hledat text v celé nápovědě."
 
-#: ../pytis/form/screen.py:2502
+#: ../pytis/form/screen.py:2580
 #, python-format
 msgid "%(current)d of %(count)d"
 msgstr "%(current)d z %(count)d"
 
-#: ../pytis/form/screen.py:2504
+#: ../pytis/form/screen.py:2582
 msgid "Not found"
 msgstr "Nenalezeno"
 
-#: ../pytis/form/screen.py:2598
+#: ../pytis/form/screen.py:2676
 msgid "Page"
 msgstr "Stránka"
 
-#: ../pytis/form/screen.py:2608
+#: ../pytis/form/screen.py:2686
 msgid "Actual size"
 msgstr "Skutečná velikost"
 
-#: ../pytis/form/screen.py:2608
+#: ../pytis/form/screen.py:2686
 msgid "Fit width"
 msgstr "Na šířku"
 
-#: ../pytis/form/screen.py:2608
+#: ../pytis/form/screen.py:2686
 msgid "Fit page"
 msgstr "Celá stránka"
 
-#: ../pytis/form/screen.py:2617
+#: ../pytis/form/screen.py:2695
 msgid "First page"
 msgstr "První stránka"
 
-#: ../pytis/form/screen.py:2618
+#: ../pytis/form/screen.py:2696
 msgid "Previous page"
 msgstr "Předchozí stránka"
 
-#: ../pytis/form/screen.py:2619
+#: ../pytis/form/screen.py:2697
 msgid "Next page"
 msgstr "Následující stránka"
 
-#: ../pytis/form/screen.py:2620
+#: ../pytis/form/screen.py:2698
 msgid "Last page"
 msgstr "Poslední stránka"
 
-#: ../pytis/form/screen.py:2625
+#: ../pytis/form/screen.py:2703
 msgid "Zoom out"
 msgstr "Zmenšit"
 
-#: ../pytis/form/screen.py:2626
+#: ../pytis/form/screen.py:2704
 msgid "Zoom in"
 msgstr "Zvětšit"
 
-#: ../pytis/form/screen.py:2628
+#: ../pytis/form/screen.py:2706
 msgid "Fit page width"
 msgstr "Přizpůsobit šířce stránky"
 
-#: ../pytis/form/screen.py:2629
+#: ../pytis/form/screen.py:2707
 msgid "Fit page height"
 msgstr "Přizpůsobit výšce stránky"
 
-#: ../pytis/form/screen.py:2725
+#: ../pytis/form/screen.py:2803
 #, python-format
 msgid "Unsupported file type: %s"
 msgstr "Nepodporovaný typ souboru: %s"
 
-#: ../pytis/form/screen.py:2731
+#: ../pytis/form/screen.py:2809
 #, python-format
 msgid "Loading document failed: %s"
 msgstr "Načtení dokumentu se nezdařilo: %s"
@@ -3255,61 +3275,61 @@ msgstr "Výběr souburu"
 msgid "Failed selecting file: %s"
 msgstr "Nepodařilo se vybrat soubor: %s"
 
-#: ../pytis/util/configuration.py:893
+#: ../pytis/util/configuration.py:890
 msgid "For internal use only."
 msgstr "Pouze pro interní použití."
 
-#: ../pytis/util/configuration.py:969
+#: ../pytis/util/configuration.py:966
 msgid "Exported data encoding."
 msgstr "Kódování exportovaných dat."
 
-#: ../pytis/util/configuration.py:970
+#: ../pytis/util/configuration.py:967
 msgid "Must be one of Python supported encodings."
 msgstr "Hodnota musí být jedním z podporovaných kódování v Pythonu."
 
-#: ../pytis/util/configuration.py:987
+#: ../pytis/util/configuration.py:984
 msgid "Value of the 'author' property in XLSX meta information of export files"
 msgstr ""
 "Hodnota parametru 'autor' v XLSX meta informacích exportovaného souboru"
 
-#: ../pytis/util/configuration.py:1062
+#: ../pytis/util/configuration.py:1059
 msgid "Maximum time in seconds to leave an open transaction untouched."
 msgstr ""
 "Maximální doba v sekundách, po kterou je otevřená transakce ponechána bez "
 "povšimnutí."
 
-#: ../pytis/util/configuration.py:1071
+#: ../pytis/util/configuration.py:1068
 msgid "Maximum time in seconds to leave an idle transaction untouched."
 msgstr ""
 "Maximální doba v sekundách, po kterou je nečinná transakce ponechána bez "
 "povšimnutí."
 
-#: ../pytis/util/configuration.py:1089
+#: ../pytis/util/configuration.py:1086
 msgid "Show tooltips."
 msgstr "Zobrazovat bublinovou nápovědu."
 
-#: ../pytis/util/configuration.py:1094
+#: ../pytis/util/configuration.py:1091
 msgid "Stretch table columns to fit full window width."
 msgstr "Roztahovat sloupce tabulek, aby využily celou šířku okna."
 
-#: ../pytis/util/configuration.py:1104
+#: ../pytis/util/configuration.py:1101
 msgid "Show the initial splash screen."
 msgstr "Zobrazovat úvodní uvítací dialog."
 
-#: ../pytis/util/configuration.py:1116
+#: ../pytis/util/configuration.py:1113
 msgid "Enable automatic keyboard shortcut accelerators in menu items."
 msgstr "Automaticky doplnit položky menu prefixy akcelerátorových kláves."
 
-#: ../pytis/util/configuration.py:1117
+#: ../pytis/util/configuration.py:1114
 msgid "Change requires the application to be restarted."
 msgstr "Změna vyžaduje restart aplikace."
 
-#: ../pytis/util/configuration.py:1128
+#: ../pytis/util/configuration.py:1125
 msgid "Start forms saved on last exit without asking."
 msgstr ""
 "Znovu otevřít formuláře uložené při posledním ukončení aplikace bez ptaní."
 
-#: ../pytis/util/configuration.py:1129
+#: ../pytis/util/configuration.py:1126
 msgid ""
 "If true, the forms saved on last exit will be automatically loaded on "
 "application startup without asking.  If False (the default), a dialog asking "
@@ -3320,36 +3340,36 @@ msgstr ""
 "(výchozí nastavení) bude zobrazen dialog umožňující potvrzení znovuotevření "
 "jednotlivých uložených formulářů."
 
-#: ../pytis/util/configuration.py:1174
+#: ../pytis/util/configuration.py:1171
 msgid "Current cell highlight color in table forms."
 msgstr "Barva zvýraznění aktivní buňky tabulkového formuláře."
 
-#: ../pytis/util/configuration.py:1183
+#: ../pytis/util/configuration.py:1180
 msgid "Current row highlight color in table forms."
 msgstr "Barva zvýraznění aktivního řádku tabulkového formuláře."
 
-#: ../pytis/util/configuration.py:1192
+#: ../pytis/util/configuration.py:1189
 msgid "Current row highlight color in table forms during inline editing."
 msgstr ""
 "Barva zvýraznění aktivního řádku tabulkového formuláře během inline editace."
 
-#: ../pytis/util/configuration.py:1202
+#: ../pytis/util/configuration.py:1199
 msgid "Current row highlight color in unfocussed table forms."
 msgstr "Barva zvýraznění aktivního řádku neaktivního tabulkového formuláře."
 
-#: ../pytis/util/configuration.py:1211
+#: ../pytis/util/configuration.py:1208
 msgid "Current table row highlight border width in pixels."
 msgstr "Šířka rámečku zvýraznění aktivního řádku tabulkového formuláře v px."
 
-#: ../pytis/util/configuration.py:1224
+#: ../pytis/util/configuration.py:1221
 msgid "Grid line color in table forms."
 msgstr "Barva mřížky tabulkového formuláře."
 
-#: ../pytis/util/configuration.py:1240
+#: ../pytis/util/configuration.py:1237
 msgid "Grouping background downgrade."
 msgstr "Ztmavení barvy skupiny při seskupování řádků."
 
-#: ../pytis/util/configuration.py:1241
+#: ../pytis/util/configuration.py:1238
 msgid ""
 "Grouping may be used to visually distinguish table rows that belong to the "
 "same group.  Table background color is changing between the groups of rows, "
@@ -3368,23 +3388,23 @@ msgstr ""
 "tmavší než bílá, o tolik bude výsledná barva skupiny tmavší, než výchozí "
 "barva.  Barva je reprezentována řetězcem '#RRGGBB'."
 
-#: ../pytis/util/util.py:2125
+#: ../pytis/util/util.py:2136
 msgid "Colors"
 msgstr "Barvy"
 
-#: ../pytis/util/util.py:2126
+#: ../pytis/util/util.py:2137
 msgid "Legends"
 msgstr "Legenda"
 
-#: ../pytis/util/util.py:2127
+#: ../pytis/util/util.py:2138
 msgid "Added"
 msgstr "Přidáno"
 
-#: ../pytis/util/util.py:2128
+#: ../pytis/util/util.py:2139
 msgid "Changed"
 msgstr "Změněno"
 
-#: ../pytis/util/util.py:2129
+#: ../pytis/util/util.py:2140
 msgid "Deleted"
 msgstr "Smazáno"
 
