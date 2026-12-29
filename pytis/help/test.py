@@ -128,6 +128,29 @@ def test_static_links(tmp_path):
     assert '_resources/images/filter-dialog.png' in dict(exporter.resources())
 
 
+@pytest.mark.skipif(sys.version_info[0] < 3, reason="Not supported by LCG for Python 2")
+def test_section_links():
+    import pytis.help.static
+
+    def uris(exporter):
+        html = context_html(exporter)
+        return re.findall('<button[^>]* data-uri="([^"]+)"', html)
+
+    def context_html(exporter):
+        node = lcg.ContentNode('help:topic/x', title='X', content=lcg.Container((
+            lcg.Section('First', lcg.p('x')),
+            lcg.Section('Second', lcg.p('x'), id='second'),
+        )), resource_provider=lcg.ResourceProvider())
+        context = exporter.context(node, 'en')
+        return context.localize(exporter.export(context))
+    # The help browser copies the addresses of the help pages, the exported
+    # files are referred to relatively to the current page.
+    assert uris(help.HelpExporter(resource_base_uri='')) == [
+        'help:topic/x#sec-first', 'help:topic/x#second']
+    assert uris(pytis.help.static.StaticHelpExporter(lambda uri: uri.split('#')[0])) == [
+        'x.html#sec-first', 'x.html#second']
+
+
 def test_spec_page_not_duplicated(monkeypatch):
     # A page outside the menu is only created once when displayed repeatedly.
     generated = []

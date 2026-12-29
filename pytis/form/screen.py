@@ -1662,6 +1662,23 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
     CALL_URI_CHANGED = 'CALL_URI_CHANGED'
     """Callback called when the current URI changes (called with the uri as the argument)."""
 
+    _COPY_LINK_SCRIPT = """(function () {
+        if (window.lcg && lcg.copy_to_clipboard && window.pytis_copy_link) {
+            const copy_to_clipboard = lcg.copy_to_clipboard
+            lcg.copy_to_clipboard = function (text) {
+                if (!text.startsWith('help:')) {
+                    return copy_to_clipboard(text)
+                }
+                window.pytis_copy_link.postMessage(text)
+                return Promise.resolve()
+            }
+        }
+    })()"""
+    # Make the buttons copying links to help sections (see the argument
+    # 'section_links' of 'lcg.HtmlExporter') use 'copy_to_clipboard()'.  The
+    # web view may not have access to the clipboard of the user, such as when
+    # the application runs remotely.
+
     class ResourceServer(socketserver.TCPServer):
         """HTTP server to handle external resources for the current browser document.
 
@@ -1840,9 +1857,12 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         wx_callback(wx.html2.EVT_WEBVIEW_TITLE_CHANGED, webview, self._on_title_changed)
         # TODO NOPY2: Older wxPython doesn't support messages from scripts.  The
         # shortcuts only work there when the web view passes the keys to wx.
-        if searchable and hasattr(webview, 'AddScriptMessageHandler'):
-            # See 'pytis-find.js'.
-            webview.AddScriptMessageHandler('pytis_find_command')
+        if hasattr(webview, 'AddScriptMessageHandler'):
+            if searchable:
+                # See 'pytis-find.js'.
+                webview.AddScriptMessageHandler('pytis_find_command')
+            # See '_COPY_LINK_SCRIPT'.
+            webview.AddScriptMessageHandler('pytis_copy_link')
             wx_callback(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, webview,
                         self._on_script_message)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
@@ -1888,6 +1908,8 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
         if self._searchable:
             self._load_find_script()
         uri = event.GetURL()
+        if uri.startswith('help:'):
+            self._webview.RunScript(self._COPY_LINK_SCRIPT)
         if self._unescape_anchor(uri) != uri:
             # The browser doesn't recognize an escaped anchor itself.
             self._scroll_to_anchor(self._unescape_anchor(uri).split('#')[1])
@@ -2107,8 +2129,13 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             self._find_panel.reset()
 
     def _on_script_message(self, event):
-        # The user pressed a key in the page.  The message may come from any
-        # displayed page, so it may only invoke commands which are harmless.
+        # The user pressed a key or a button in the page.  The message may come
+        # from any displayed page, so it may only invoke commands which are
+        # harmless and copy nothing but an address of a help page.
+        message = event.GetString()
+        if re.match(r'help:\S+\Z', message):
+            wx.CallAfter(copy_to_clipboard, message)
+            return
         command = {
             'find': Command(self.find),
             'next': Command(self.find_next),
@@ -2116,7 +2143,7 @@ class Browser(wx.Panel, CommandHandler, CallbackHandler, KeyHandler, pytis.api.A
             'close': Command(self.close_find),
             'search': Command(self.focus_search),
             'location': Command(self.focus_location),
-        }.get(event.GetString())
+        }.get(message)
         if command and command.enabled:
             # Not from within the event handler of the browser.
             wx.CallAfter(command.invoke)

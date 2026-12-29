@@ -1357,6 +1357,12 @@ class HelpExporter(pytis.form.Browser.Exporter):
         pytis.form.Browser.Exporter.Part('content'),
     )
 
+    def __init__(self, *args, **kwargs):
+        if sys.version_info[0] > 2:
+            # TODO NOPY2: LCG for Python 2 doesn't support links to sections.
+            kwargs.setdefault('section_links', True)
+        super(HelpExporter, self).__init__(*args, **kwargs)
+
     def _menu(self, context):
         g = self._generator
         tree = lcg.FoldableTree(tooltip=_("Expand/collapse complete menu hierarchy"))

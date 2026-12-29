@@ -79,6 +79,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   that it can be copied.  Only the scheme `help:` is accepted.  Other
   browsers may allow it by the new argument `editable_location` of
   [`Browser`](pytis/form/screen.py).
+- The headings of the chapters in the help browser and in the help exported
+  by `python -m pytis.help html` have a button copying the address of the
+  chapter, displayed on mouse hover (LCG).
+- The addresses of the chapters are derived from their titles, such as
+  `help:topic/NAME#sec-getting-started`, so they don't change when other
+  chapters are added.  The former numbered ones (`#sec4.1`) work too (LCG).
 - The help pages of the application menu have stable addresses, the same for
   all users: `help:spec/NAME` for the items opening a view and the path of
   the untranslated titles, such as `help:menu/demo/dialogs`, for other items
@@ -335,7 +341,7 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   [`Descriptions.record_checks()`](pytis/presentation/descriptions.py).
 
 ### Common
-- Requires LCG 0.9.8 under Python 3.
+- Requires LCG 0.9.9 under Python 3.
 - New decorator [`help()`](pytis/presentation/spec.py) defines the user
   help of a function (a computer, an action handler, a binding function)
   or a specification class instead of its docstring (where the text must be

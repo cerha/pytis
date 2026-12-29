@@ -695,6 +695,56 @@ class TestBrowser:
         browser._on_script_message(Event())
         assert len(invoked) == (1 if command else 0)
 
+    @pytest.mark.parametrize('message, copied', (
+        ('help:topic/x#sec-a', True),
+        ('help:', False),
+        ('help:x y', False),
+        ('help:x\nrm', False),
+        ('help:x\n', False),
+        ('http://www.example.com', False),
+        ('rm help:x', False),
+    ))
+    def test_copy_link(self, monkeypatch, message, copied):
+        import pytis.form.screen as screen
+
+        class Event:
+            def GetString(self):
+                return message
+
+        texts = []
+        monkeypatch.setattr(screen.wx, 'CallAfter', lambda function, *args: function(*args))
+        monkeypatch.setattr(screen, 'copy_to_clipboard', texts.append)
+        screen.Browser.__new__(screen.Browser)._on_script_message(Event())
+        assert texts == ([message] if copied else [])
+
+    @pytest.mark.parametrize('uri, loaded', (
+        ('help:topic/x', True),
+        ('http://www.example.com', False),
+    ))
+    def test_copy_link_script(self, monkeypatch, uri, loaded):
+        import pytis.form.screen as screen
+
+        class App:
+            def echo(self, message):
+                pass
+
+        class Event:
+            def GetURL(self):
+                return uri
+
+        class WebView:
+            def RunScript(self, script):
+                scripts.append(script)
+
+        scripts = []
+        monkeypatch.setattr(screen, 'app', App())
+        monkeypatch.setattr(screen, 'busy_cursor', lambda enable: None)
+        browser = screen.Browser.__new__(screen.Browser)
+        browser._webview = WebView()
+        browser._searchable = False
+        browser._on_loaded(Event())
+        assert scripts == ([browser._COPY_LINK_SCRIPT] if loaded else [])
+
     def test_find_panel(self, monkeypatch):
         import pytis.form.screen as screen
 
