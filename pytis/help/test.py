@@ -439,7 +439,7 @@ class TestIndexCommand:
         def create_index(lang):
             assert config.resolver.get('misc.Customers', 'view_spec').title()
             return ('%s %s %s' % (config.application_name, config.help_dir, lang),
-                    len(config.search_modules))
+                    len(config.search_modules), {})
 
         def application():
             raise AssertionError("The application must not run.")
@@ -464,6 +464,26 @@ class TestIndexCommand:
             main.cli.main(args)
         assert '--config' in info.value.code
 
+    @pytest.mark.parametrize('allowed, status, errors', (
+        ((), 1, ["a.A: Specification not available: LookupError: x",
+                 "b.B: Specification not available: ValueError: y"]),
+        (('a.A',), 1, ["b.B: Specification not available: ValueError: y"]),
+        (('a.A', 'b.B'), 0, []),
+        # The list must not contain specifications which are not missing.
+        (('a.A', 'b.B', 'c.C'), 1, ["c.C: Unused --allow-missing, the specification is "
+                                    "available or doesn't exist"]),
+    ))
+    def test_missing_specifications(self, main, monkeypatch, capsys, allowed, status, errors):
+        monkeypatch.setattr(main, 'create_index', lambda lang: (
+            'index.json', 3, {'b.B': ValueError('y'), 'a.A': LookupError('x')}))
+        args = ['index', '--module', 'pytis.demo', '--help-dir', 'help']
+        for name in allowed:
+            args.extend(('--allow-missing', name))
+        assert main.cli.main(args) == status
+        out, err = capsys.readouterr()
+        assert out == 'index.json: 3 items\n'
+        assert err.splitlines() == errors
+
     def test_config_required(self, main, capsys):
         with pytest.raises(SystemExit):
             main.cli.main(['dump', 'x.json'])
@@ -480,11 +500,43 @@ def test_create_index(config, monkeypatch, tmp_path):
     config.resolver = pytis.util.Resolver()
     monkeypatch.setattr(help.HelpGenerator, 'user_guide', lambda self: lcg.ContentNode(
         'help:pytis', title='Guide', content=lcg.p('Guide text.')))
-    filename, count = help.create_index('en')
-    assert (os.path.dirname(filename), count) == (str(tmp_path), 2)
+    filename, count, errors = help.create_index('en')
+    assert (os.path.dirname(filename), count, errors) == (str(tmp_path), 2, {})
     index = HelpIndex.load(str(tmp_path), lang='en')
     assert sorted(r.title for r in index.search('text', lambda name: True)) == [
         'Guide', 'Payments']
+
+
+def test_create_index_missing_specifications(config, monkeypatch, tmp_path):
+    # The specifications which can't be loaded are returned and the others are indexed.
+    import pytis
+    import pytis.presentation as pp
+    from pytis.help.search import HelpIndex
+
+    def spec(name, **kwargs):
+        return type(str(name), (pp.Specification,), dict(
+            dict(public=True, _spec_name=classmethod(lambda cls: 'app.' + name)), **kwargs))
+
+    class Resolver(pytis.util.Resolver):
+        def walk(self, cls=None):
+            return [('defs.app.' + cls.__name__, cls) for cls in (
+                spec('Valid'), spec('Broken'), spec('_Private'), spec('Internal', public=False))]
+
+        def get(self, name, method_name, **kwargs):
+            if name != 'app.Valid':
+                raise KeyError(name)
+            return pp.ViewSpec('Valid view', (pp.Field('name', 'Name'),))
+
+    config.help_dir = str(tmp_path)
+    config.search_modules = ()
+    config.resolver = Resolver()
+    monkeypatch.setattr(help.HelpGenerator, 'user_guide', lambda self: lcg.ContentNode(
+        'help:pytis', title='Guide', content=lcg.p('Guide text.')))
+    filename, count, errors = help.create_index('en')
+    assert [(name, repr(e)) for name, e in errors.items()] == [
+        ('app.Broken', repr(KeyError('app.Broken')))]
+    assert [r.title for r in HelpIndex.load(str(tmp_path), lang='en').search(
+        'valid', lambda name: True)] == ['Valid view']
 
 
 def test_guide_topics():

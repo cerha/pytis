@@ -420,7 +420,7 @@ default.
     python -m pytis.help --config=config.py dump FILE [--spec NAME] [--topic NAME] [--lang LANG]
     python -m pytis.help --config=config.py diff OLD NEW OUTPUT [--lang LANG]
     python -m pytis.help --config=config.py coverage [--spec NAME] [--topic NAME] [--list]
-    python -m pytis.help --config=config.py index [--lang LANG]
+    python -m pytis.help --config=config.py index [--lang LANG] [--allow-missing NAME]
 
 - `markdown` exports the help into Markdown files in the given directory.
   `--spec` exports only the pages of given specifications, `--topic` only
@@ -475,7 +475,12 @@ default.
   they are loaded may create the index without `--config`, giving the
   specifications by `--module` and the application help directory by
   `--help-dir` (see `make demo-help-index` creating the index of Pytis Demo
-  for the package).
+  for the package).  The specifications which can not be loaded are
+  reported and the exit status is nonzero, but the index of the others is
+  saved.  Known errors waiting for a fix may be allowed by
+  `--allow-missing` (preferably in a versioned file, such as `Makefile`,
+  with a reference to the description of the problem).  The option must be
+  removed when the specification is fixed, the command fails otherwise.
 
 `dump` and `diff` are the recommended way of reviewing the help texts
 written or completed by AI.  The texts are spread over many

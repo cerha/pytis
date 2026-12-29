@@ -310,16 +310,22 @@ def create_index(lang=None):
     `application_help_dir()`).  Only the specifications and the help files are
     read.  No running application nor database access is needed, unless the
     specifications themselves need it.  Those which can not be loaded are left
-    out (and logged).
+    out.  The classes with a name starting with an underscore are considered
+    private even when they don't set the attribute `public` (as in
+    `pytis.specifications`).
 
-    Returns a pair (filename, number of items).
+    Returns a tuple (filename, number of items, errors), where errors is a
+    dictionary of the exceptions of the specifications which could not be
+    loaded, by specification name.
 
     """
     directory = application_help_dir()
+    errors = {}
     items = index_items([spec._spec_name() for name, spec in pytis.config.resolver.walk()
-                         if spec.public],
-                        HelpTopics(directory), HelpGenerator().user_guide(), lang=lang)
-    return HelpIndex(items).save(directory, lang=lang), len(items)
+                         if spec.public and not name.split('.')[-1].startswith('_')],
+                        HelpTopics(directory), HelpGenerator().user_guide(), lang=lang,
+                        errors=errors)
+    return HelpIndex(items).save(directory, lang=lang), len(items), errors
 
 
 class HelpUpdater(object):

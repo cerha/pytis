@@ -72,7 +72,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   with the same beginning).  The search is only offered when there is
   an index created by the new command `index` of `python -m pytis.help`,
   which must be run on each deployment of the application or Pytis
-  ([`search.py`](pytis/help/search.py)).
+  ([`search.py`](pytis/help/search.py)).  The command fails when some
+  specifications can not be loaded (they are missing in the index), unless
+  they are allowed by `--allow-missing`.
 - The address of a help page (such as `help:topic/NAME`) can be entered or
   pasted into the location field of the help browser and opened by Enter.
   Ctrl-L moves the focus to the field and selects the displayed address, so

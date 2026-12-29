@@ -187,6 +187,29 @@ def html(args):
                report_data_object_errors(generator) if generator else 0)
 
 
+def report_missing_specifications(errors, allowed):
+    """Report the specifications missing in the index to stderr.
+
+    Arguments:
+      errors (Dict[str, Exception]): The errors returned by `create_index()`.
+      allowed (Sequence[str]): Names of the specifications expected to be
+        missing.  Those which are not missing are reported too, so that the
+        list doesn't become obsolete.
+
+    Returns the exit status.
+
+    """
+    missing = sorted(set(errors) - set(allowed))
+    unused = sorted(set(allowed) - set(errors))
+    for name in missing:
+        print("%s: Specification not available: %s: %s" %
+              (name, errors[name].__class__.__name__, errors[name]), file=sys.stderr)
+    for name in unused:
+        print("%s: Unused --allow-missing, the specification is available or doesn't exist" % name,
+              file=sys.stderr)
+    return 1 if missing or unused else 0
+
+
 @cli.command("Create the index for searching in the help.", (
     cli.arg('--module', action='append', dest='modules', metavar='NAME',
             help="Python module containing the specifications (may be repeated), "
@@ -195,6 +218,8 @@ def html(args):
             help="Application help directory, only without --config"),
     cli.arg('--title', help="Application name, only without --config"),
     cli.arg('--lang', help="Language of the index (the environment language by default)"),
+    cli.arg('--allow-missing', action='append', default=[], metavar='NAME',
+            help="Don't fail when given specification can not be loaded (may be repeated)"),
 ))
 def index(args):
     """Create the index used by the help browser for searching in the help.
@@ -207,7 +232,13 @@ def index(args):
 
     With the configuration file, the application is run and must be able to
     connect to its database, as some specifications may read it when they are
-    loaded (they would be silently missing in the index otherwise).
+    loaded.
+
+    The specifications which can not be loaded are missing in the index.
+    They are reported to stderr and nonzero exit status is returned, but the
+    index is saved anyway.  Known errors are allowed by '--allow-missing'.
+    When such a specification is not missing anymore, it is an error too, so
+    that the option gets removed.
 
     Applications whose specifications don't read the database may create the
     index without the configuration file and the database, such as when
@@ -221,7 +252,7 @@ def index(args):
             sys.exit("--module, --help-dir and --title can not be used with --config.")
         pytis.config.add_command_line_options(('pytis', '--config', args.config))
         with application():
-            result = create_index(args.lang)
+            filename, count, errors = create_index(args.lang)
     else:
         if not args.modules or not args.help_dir:
             sys.exit("Either --config or both --module and --help-dir are required.")
@@ -231,9 +262,9 @@ def index(args):
         pytis.config.help_dir = args.help_dir
         if args.title:
             pytis.config.application_name = args.title
-        result = create_index(args.lang)
-    print("%s: %d items" % result)
-    return 0
+        filename, count, errors = create_index(args.lang)
+    print("%s: %d items" % (filename, count))
+    return report_missing_specifications(errors, args.allow_missing)
 
 
 @cli.command("Dump the help texts to a JSON file.", (

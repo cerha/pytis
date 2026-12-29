@@ -102,7 +102,7 @@ def _fold_char(char):
                    if not unicodedata.combining(c)).lower()
 
 
-def index_items(spec_names, topics, guide, lang=None):
+def index_items(spec_names, topics, guide, lang=None, errors=None):
     """Return the searched items of the help as a list of dictionaries.
 
     Arguments:
@@ -111,6 +111,10 @@ def index_items(spec_names, topics, guide, lang=None):
       guide (lcg.ContentNode): The root node of the Pytis user guide.
       lang (str): Language of the translatable texts, the current environment
         language by default.
+      errors (Optional[Dict[str, Exception]]): Dictionary to be filled by the
+        exceptions of the specifications which can not be loaded, by
+        specification name.  Such specifications are always left out (and
+        logged).
 
     The items have the keys 'kind' ('topic', 'guide', 'view', 'field',
     'query-field', 'profile', 'action' or 'binding'), 'title' and 'text' (plain
@@ -157,6 +161,8 @@ def index_items(spec_names, topics, guide, lang=None):
         except Exception as e:
             # Any error of an application specification must not stop the indexing.
             log(OPERATIONAL, "Specification %s not available:" % name, e)
+            if errors is not None:
+                errors[name] = e
             continue
         item(name, 'view', None, view_spec.title(),
              HelpText(view_spec.help(), name) if view_spec.help() else None,
