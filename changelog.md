@@ -144,7 +144,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   `PYTIS_HELP_DIR` and `PYTISHELPDIR` are no longer supported
   ([`configuration.py`](pytis/util/configuration.py)).
 - The topics of Pytis Demo moved to [`help/demo`](help/demo), its `config.py`
-  must set `help_dir` to find them.
+  must set `help_dir` to find them.  They are a part of the Pytis package
+  (in `assets/help/demo`) together with the index for searching in the help.
+- The roles in the access rights in the help are sorted.  Their order was
+  random, so the exports differed each time and the fields with the same
+  rights as the view might be listed as restricted
+  ([`help.py`](pytis/help/help.py)).
 - The topics of the application help may be divided into subtopics in
   subdirectories.  The Pytis user guide is read the same way
   ([`HelpTopics`](pytis/help/help.py)).

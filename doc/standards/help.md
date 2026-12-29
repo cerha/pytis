@@ -218,7 +218,8 @@ The directory `help/` of Pytis itself contains:
 
       help_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'help', 'demo')
 
-  When Pytis is installed from a package, the directory is a part of it:
+  When Pytis is installed from a package, the directory is a part of it,
+  including the index for searching (created by `make build`):
 
       help_dir = os.path.join(os.path.dirname(pytis.__file__), 'assets', 'help', 'demo')
 
@@ -458,7 +459,11 @@ default.
   current sources of the application and Pytis (except for tests and the
   user interface in `pytis/form`), so the command belongs to their
   deployment.  The language must be the one in which the application
-  runs.
+  runs.  Applications whose specifications don't read the database when
+  they are loaded may create the index without `--config`, giving the
+  specifications by `--module` and the application help directory by
+  `--help-dir` (see `make demo-help-index` creating the index of Pytis Demo
+  for the package).
 
 `dump` and `diff` are the recommended way of reviewing the help texts
 written or completed by AI.  The texts are spread over many

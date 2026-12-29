@@ -272,6 +272,109 @@ def test_user_guide_dir(monkeypatch, tmp_path):
     assert os.path.isfile(os.path.join(directory, 'img', 'main-window.png'))
 
 
+def test_access_rights_order(monkeypatch):
+    # The order of the roles is random, but it must not matter.
+    import pytis
+    import pytis.data as pd
+    import pytis.presentation as pp
+
+    class Resolver(object):
+        def get(self, name, method):
+            assert (name, method) == ('misc.Customers', 'access_spec')
+            return pd.AccessRights(
+                (None, (list('hgfedcba'), pd.Permission.VIEW)),
+                ('name', (list('abcdefgh'), pd.Permission.VIEW)),
+            )
+
+    generator = help.SpecHelpGenerator()
+    monkeypatch.setattr(pytis.config, 'resolver', Resolver())
+    spec = pp.ViewSpec('Customers', (pp.Field('name', 'Name'),))
+    (label, content), = generator._access_rights('misc.Customers', spec)
+    # The field has the same rights as the view, so there are no column restrictions.
+    assert content == ['a, b, c, d, e, f, g, h']
+
+
+def test_command_without_database(monkeypatch):
+    # The command must not wait for an answer in a dialog of the application.
+    import pytis.data as pd
+    import pytis.help.__main__ as main
+
+    def transaction(**kwargs):
+        raise pd.DBSystemException("Can't connect", Exception('Connection refused'))
+
+    monkeypatch.setattr(pd, 'transaction', transaction)
+    with pytest.raises(SystemExit) as info:
+        with main.application():
+            pass
+    assert info.value.code == 'Database not available: Connection refused'
+
+
+class TestIndexCommand:
+
+    @pytest.fixture
+    def main(self, monkeypatch):
+        import pytis
+        import pytis.help.__main__ as main
+        for option in ('search_modules', 'resolver', 'help_dir', 'application_name'):
+            # Restore the original value after the test.
+            monkeypatch.setattr(pytis.config, option, getattr(pytis.config, option))
+        return main
+
+    def test_without_config(self, main, monkeypatch, tmp_path):
+        import pytis
+
+        def create_index(lang):
+            config = pytis.config
+            assert config.resolver.get('misc.Customers', 'view_spec').title()
+            return ('%s %s %s' % (config.application_name, config.help_dir, lang),
+                    len(config.search_modules))
+
+        def application():
+            raise AssertionError("The application must not run.")
+
+        monkeypatch.setattr(main, 'create_index', create_index)
+        monkeypatch.setattr(main, 'application', application)
+        output = []
+        monkeypatch.setattr(main, 'print', output.append, raising=False)
+        assert main.cli.main(['index', '--module', 'pytis.demo', '--module', 'pytis.defs',
+                              '--help-dir', str(tmp_path), '--title', 'Demo',
+                              '--lang', 'cs']) == 0
+        assert output == ['Demo %s cs: 2 items' % tmp_path]
+
+    @pytest.mark.parametrize('args', (
+        ['index'],
+        ['index', '--module', 'pytis.demo'],
+        ['index', '--help-dir', 'help'],
+        ['--config', 'config.py', 'index', '--module', 'pytis.demo'],
+    ))
+    def test_invalid_arguments(self, main, args):
+        with pytest.raises(SystemExit) as info:
+            main.cli.main(args)
+        assert '--config' in info.value.code
+
+    def test_config_required(self, main, capsys):
+        with pytest.raises(SystemExit):
+            main.cli.main(['dump', 'x.json'])
+        assert '--config is required' in capsys.readouterr().err
+
+
+def test_create_index(monkeypatch, tmp_path):
+    # The index is created without a running application and a database.
+    import pytis
+    from pytis.help.search import HelpIndex
+    tmp_path.joinpath('payments.txt').write_text('= Payments =\n\nText.\n', encoding='utf-8')
+    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path))
+    monkeypatch.setattr(pytis.config, 'search_modules', ())
+    monkeypatch.setattr(pytis.config, 'resolver', pytis.util.Resolver())
+    monkeypatch.setattr(help.HelpGenerator, 'user_guide', lambda self: lcg.ContentNode(
+        'help:pytis', title='Guide', content=lcg.p('Guide text.')))
+    filename, count = help.create_index('en')
+    assert (os.path.dirname(filename), count) == (str(tmp_path), 2)
+    index = HelpIndex.load(str(tmp_path), lang='en')
+    assert sorted(r.title for r in index.search('text', lambda name: True)) == [
+        'Guide', 'Payments']
+
+
 def test_guide_topics():
     directory = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))), 'help', 'pytis')

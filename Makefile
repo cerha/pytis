@@ -1,4 +1,4 @@
-.PHONY: all update check-build-deps assets sync-assets clean-obsolete javascript translations extract doc test build install clean coverage \
+.PHONY: all update check-build-deps assets sync-assets clean-obsolete javascript translations extract doc test build demo-help-index install clean coverage \
 	help help-html help-md help-zip help-index help-diff
 
 js_src := $(wildcard javascript/*.js)
@@ -150,8 +150,18 @@ test:
 check-api:
 	tools/check-api.py $(if $(REV),--against $(REV))
 
-build: update
+build: update demo-help-index
 	flit build
+
+# The index for searching in the help of Pytis Demo installed from the package.
+# It needs no configuration file nor database, but unlike the other targets
+# needed by 'build', it reads the specifications, so Pytis must be able to run
+# in the current environment.
+demo-help-index: update
+	for lang in cs en; do \
+		PYTHONPATH=. $(run_help) index --module pytis.demo --module pytis.defs \
+			--help-dir pytis/assets/help/demo --title 'Pytis Demo' --lang $$lang || exit 1; \
+	done
 
 install:
 	# Only for development installs.  Use pip for production/user installs.

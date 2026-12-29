@@ -51,7 +51,7 @@ import pytis.util
 import pytis.presentation
 from pytis.api import app
 
-from pytis.util import find, log, OPERATIONAL, translations, ProgramError
+from pytis.util import find, log, OPERATIONAL, translations, xtuple, ProgramError
 
 from pytis.presentation.descriptions import (
     Descriptions, HelpText, field_label, field_properties, field_type_label, property_legend,
@@ -297,6 +297,29 @@ def related_spec_names(spec_name):
         names.append(f.codebook())
         names.extend(link.name() for link in f.links())
     return [name for name in names if name]
+
+
+def create_index(lang=None):
+    """Create the index for searching in the help of the application.
+
+    Arguments:
+      lang (Optional[str]): Language of the index, the environment language by
+        default.
+
+    The index is saved to the application help directory (see
+    `application_help_dir()`).  Only the specifications and the help files are
+    read.  No running application nor database access is needed, unless the
+    specifications themselves need it.  Those which can not be loaded are left
+    out (and logged).
+
+    Returns a pair (filename, number of items).
+
+    """
+    directory = application_help_dir()
+    items = index_items([spec._spec_name() for name, spec in pytis.config.resolver.walk()
+                         if spec.public],
+                        HelpTopics(directory), HelpGenerator().user_guide(), lang=lang)
+    return HelpIndex(items).save(directory, lang=lang), len(items)
 
 
 class HelpUpdater(object):
@@ -832,7 +855,8 @@ class HelpGenerator(object):
                      [self._item('action-' + a.id(), a.title(), (
                          description('action', a.id(),
                                      *self._descriptions.action(a, spec_name)),
-                         lcg.p(_("Access Rights"), ': ', ', '.join(a.access_groups()))
+                         lcg.p(_("Access Rights"), ': ',
+                               ', '.join(sorted(xtuple(a.access_groups()))))
                          if a.access_groups() else None,
                      )) for a in view_spec.actions(unnest=True)]),
                     (_("Side forms"), lambda x: x,
@@ -1130,15 +1154,21 @@ class SpecHelpGenerator(HelpGenerator):
             (_("Export"), pd.Permission.EXPORT),
             (_("Print"), pd.Permission.PRINT),
         )
+
+        def permitted_groups(permission, column):
+            # Sorted, as the returned order is random and may differ between
+            # the view and its fields.
+            return tuple(sorted(access_rights.permitted_groups(permission, column)))
+
         result = []
         for label, permission in permissions:
-            groups = tuple(access_rights.permitted_groups(permission, None))
+            groups = permitted_groups(permission, None)
             if groups:
                 content = [', '.join(groups)]
                 field_access = {}
                 for field in view_spec.fields():
                     if not field.virtual():
-                        field_groups = tuple(access_rights.permitted_groups(permission, field.id()))
+                        field_groups = permitted_groups(permission, field.id())
                         if field_groups != groups:
                             field_access.setdefault(field_groups, []).append(field)
                 if field_access:

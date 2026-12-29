@@ -19,6 +19,8 @@
 
 Usage: python -m pytis.help --config CONFIG COMMAND ...
 
+Only the command 'index' may be used without a configuration file.
+
 """
 
 from __future__ import print_function
@@ -30,12 +32,12 @@ import json
 import sys
 
 import pytis
+import pytis.data as pd
 import pytis.form
 import pytis.util
 
-from .help import CompleteHelpGenerator, HelpTopics, application_help_dir
+from .help import CompleteHelpGenerator, create_index
 from .review import coverage_report, described_items, diff_html, help_texts
-from .search import HelpIndex, index_items
 from .static import export_html
 
 if sys.version_info[0] > 2:
@@ -45,12 +47,24 @@ else:
     # export, the commands using it are not available there.
     MarkdownHelpGenerator = None
 
-cli = pytis.util.CLI(__doc__.splitlines()[0], config=True)
+cli = pytis.util.CLI(__doc__.splitlines()[0])
 
 
 @contextlib.contextmanager
 def application():
-    """Run the code in a headless application (needed to access the menu and the database)."""
+    """Run the code in a headless application (needed to access the menu and the database).
+
+    Exits with an error message when the database is not available.
+
+    """
+    try:
+        pd.transaction(read_only=True).rollback()
+    except pd.DBLoginException:
+        # The application asks for the password.
+        pass
+    except pd.DBException as e:
+        # The application would wait for an answer in a dialog.
+        sys.exit("Database not available: %s" % (e.exception() or e))
     pytis.form.Application(headless=True)
     try:
         yield
@@ -67,7 +81,7 @@ def application():
             help="Export only given topic of the application help and the help pages "
             "of its views (may be repeated)"),
     cli.arg('--lang', help="Output language (the environment language by default)"),
-))
+), config=True)
 def markdown(args):
     if MarkdownHelpGenerator is None:  # TODO NOPY2
         sys.exit("The Markdown export requires Python 3.")
@@ -110,7 +124,7 @@ def report_data_object_errors(generator):
             help="Check only given topic and the help texts of its views (may be repeated)"),
     cli.arg('--all', action='store_true',
             help="List all references, not only those with a custom text"),
-))
+), config=True)
 def references(args):
     """Print the invalid references to stderr and the references with custom texts to stdout.
 
@@ -150,7 +164,7 @@ def references(args):
     cli.arg('--all', action='store_true',
             help="Export all pages as the command 'markdown' (regardless of "
             "the current user)"),
-))
+), config=True)
 def html(args):
     """Export the whole help as it is displayed by the help browser of the application.
 
@@ -174,6 +188,12 @@ def html(args):
 
 
 @cli.command("Create the index for searching in the help.", (
+    cli.arg('--module', action='append', dest='modules', metavar='NAME',
+            help="Python module containing the specifications (may be repeated), "
+            "only without --config"),
+    cli.arg('--help-dir', metavar='DIRECTORY',
+            help="Application help directory, only without --config"),
+    cli.arg('--title', help="Application name, only without --config"),
     cli.arg('--lang', help="Language of the index (the environment language by default)"),
 ))
 def index(args):
@@ -185,15 +205,34 @@ def index(args):
     or Pytis (typically during the deployment), as the searching is not offered
     without an up to date index.
 
+    With the configuration file, the application is run and must be able to
+    connect to its database, as some specifications may read it when they are
+    loaded (they would be silently missing in the index otherwise).
+
+    Applications whose specifications don't read the database may create the
+    index without the configuration file and the database, such as when
+    building a package.  The specifications are then given by '--module' (see
+    the configuration option 'search_modules') and the application help
+    directory by '--help-dir'.
+
     """
-    directory = application_help_dir()
-    with application():
-        spec_names = [spec._spec_name() for name, spec in pytis.config.resolver.walk()
-                      if spec.public]
-        items = index_items(spec_names, HelpTopics(directory),
-                            CompleteHelpGenerator().user_guide(), lang=args.lang)
-        filename = HelpIndex(items).save(directory, lang=args.lang)
-    print("%s: %d items" % (filename, len(items)))
+    if args.config:
+        if args.modules or args.help_dir or args.title:
+            sys.exit("--module, --help-dir and --title can not be used with --config.")
+        pytis.config.add_command_line_options(('pytis', '--config', args.config))
+        with application():
+            result = create_index(args.lang)
+    else:
+        if not args.modules or not args.help_dir:
+            sys.exit("Either --config or both --module and --help-dir are required.")
+        pytis.config.search_modules = tuple(args.modules)
+        # The default resolver was created before the modules were set.
+        pytis.config.resolver = pytis.util.Resolver(search=pytis.config.search_modules)
+        pytis.config.help_dir = args.help_dir
+        if args.title:
+            pytis.config.application_name = args.title
+        result = create_index(args.lang)
+    print("%s: %d items" % result)
     return 0
 
 
@@ -205,7 +244,7 @@ def index(args):
             help="Dump only given topic and the help texts of its views (may be repeated)"),
     cli.arg('--lang', help="Language of the translatable texts "
             "(the environment language by default)"),
-))
+), config=True)
 def dump(args):
     """Dump the help texts written in the specifications and topics.
 
@@ -229,7 +268,7 @@ def dump(args):
             help="Check only the views of given topic (may be repeated)"),
     cli.arg('--list', action='store_true', dest='details',
             help="List the particular fields, actions etc. without a description"),
-))
+), config=True)
 def coverage(args):
     """Print the numbers of the views, fields, actions etc. without a description.
 
@@ -250,7 +289,7 @@ def coverage(args):
     cli.arg('new', help="The dump of the new texts"),
     cli.arg('output', help="Output HTML file"),
     cli.arg('--lang', help="Language of the page (the environment language by default)"),
-))
+), config=True)
 def diff(args):
     """Write a table of the changed help texts with the changes marked by color."""
     def load(filename):

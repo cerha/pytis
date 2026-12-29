@@ -206,8 +206,12 @@ jobs:
           pip install --upgrade pip
           pip install ~/wheels/*.whl
           pip install --group build --group test --group lint --group rest
+          # Creating the help index of Pytis Demo ('make build') needs the
+          # dependencies of Pytis, so they are installed first.
+          make update
+          pip install .[wx,rest]
           make build
-          pip install $(echo dist/pytis-*-any.whl)[wx,rest]
+          pip install --force-reinstall --no-deps dist/pytis-*-any.whl
 
       - name: Setup database
         run: |
