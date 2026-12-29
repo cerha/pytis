@@ -65,6 +65,18 @@ is not modified):
                                pd.EQ('cancelled', pd.dval(None))),
     style=pp.help(_("Negative amounts are red."), self._style),
 
+Conditions described automatically contain the values known when the
+specification is loaded.  A value which depends on the user or on the
+current time would be misleading ("has the value TCE"), so it is described
+by `help()` too.  The rest of the condition is still described
+automatically:
+
+    filter=pd.EQ('author', pp.help(_("the current user"), pd.sval(user))),
+
+The text becomes a part of the sentence ("the field Author has the value
+*the current user*"), so it starts with a lowercase letter and has no final
+period.
+
 The style of a row or a field is preferably given by a sequence of style
 rules (`StyleRule`, typically created by `Style.when()`) rather than by a
 function, as the help lists all the variants of the style with their

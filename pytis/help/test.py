@@ -1384,6 +1384,16 @@ class TestReferences(object):
             'Paid invoices.', pd.NE('date', pd.dval(None))))) == (
             None, 'Filter: Paid invoices.'
         )
+        # The description of a value is used instead of the value.
+        for value in (pd.ival(3), pd.ival(None)):
+            assert text(pp.Profile('a', 'A', filter=pd.AND(
+                pd.EQ('customer', pp.help('the current user', value)),
+                pd.NE('date', pp.help('the current date', pd.dval(None))),
+            ))) == (None, (
+                'Filter: Shows the records where the field “Customer” has the value '
+                'the current user and the field “Date” doesn\'t have the value '
+                'the current date.'
+            ))
         # More than two operands and nested AND/OR operators are listed.
         assert text(pp.Profile('a', 'A', filter=pd.AND(
             pd.EQ('date', pd.dval(None)),

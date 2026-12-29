@@ -3152,7 +3152,7 @@ class Computer(object):
 
 
 def help(text, obj=None):
-    """Define the user help of a function, a condition or a specification class.
+    """Define the user help of a function, condition, value or specification class.
 
     The help of functions and classes is normally taken from their
     docstring.  Use this decorator when the help must be translatable
@@ -3173,6 +3173,17 @@ def help(text, obj=None):
       validity_condition=pp.help(_("Only active persons are offered."))(
           pd.EQ('cancelled', pd.dval(None)))
 
+    Values (`pytis.data.Value` instances) used in conditions may be described
+    too.  The rest of the condition is still described automatically, but the
+    given text is used instead of the value.  Use it for values which depend
+    on the user or on the current time:
+
+      filter=pd.EQ('author', pp.help(_("the current user"), pd.sval(user)))
+
+    The text becomes a part of the sentence ("the field Author has the value
+    the current user"), so it is a short plain text starting with a lowercase
+    letter and without the final period.
+
     The second argument also allows to describe a function in the place
     where it is used rather than where it is defined, such as a method shared
     by several fields:
@@ -3180,8 +3191,8 @@ def help(text, obj=None):
       Field('price', style=pp.help(_("Negative prices are red."), self._style))
 
     Arguments:
-      text (str): The help text as LCG structured text.
-      obj: The function, condition or class to describe.  If None, the
+      text (str): The help text as LCG structured text (plain text for values).
+      obj: The function, condition, value or class to describe.  If None, the
         decorator is returned.
 
     Applies to the functions of the specification (such as computers, see
@@ -3191,15 +3202,15 @@ def help(text, obj=None):
     the help of a class is not inherited by derived classes.
 
     The decorator sets the help of a function or a class defined in place
-    (the function itself is returned).  Conditions and functions passed as
-    the second argument or bound methods are not modified, as they may be
-    shared by other parts of the specification.  A copy of a condition is
-    returned and a function is wrapped by a function with the same name and
+    (the function itself is returned).  Conditions, values and functions
+    passed as the second argument or bound methods are not modified, as they
+    may be shared by other parts of the specification.  A copy of a condition
+    or a value is returned and a function is wrapped by a function with the same name and
     arguments.
 
     """
     def decorator(obj, wrap=False):
-        if isinstance(obj, pytis.data.Operator):
+        if isinstance(obj, (pytis.data.Operator, pytis.data.Value)):
             obj = copy.copy(obj)
         elif inspect.ismethod(obj) or wrap and inspect.isfunction(obj):
             function = obj
@@ -3217,7 +3228,7 @@ def help(text, obj=None):
 
 
 def function_help(function):
-    """Return the user help of a function or a condition or None.
+    """Return the user help of a function, a condition or a value or None.
 
     The help is defined by `help()` or by the docstring of a function.  Other
     callable objects (such as instances with '__call__') have none.  The
@@ -3226,7 +3237,7 @@ def function_help(function):
     documentation.
 
     """
-    if isinstance(function, pytis.data.Operator):
+    if isinstance(function, (pytis.data.Operator, pytis.data.Value)):
         return getattr(function, '_pytis_help', None)
     if not (inspect.isfunction(function) or inspect.ismethod(function)):
         return None

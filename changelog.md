@@ -321,6 +321,10 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   as the second argument, so a shared function may be described where it
   is used without modifying it
   ([`help()`](pytis/presentation/spec.py)).
+- `help()` describes also values (`pytis.data.Value`) used in conditions.
+  The automatic description of the condition contains the given text (such
+  as "the current user") instead of the value known when the help was
+  generated ([`help()`](pytis/presentation/spec.py)).
 - The help of a field describes the constraints of its value given by its
   data type (the length of a text, the range and the decimal places of a
   number, a unique value) under "Constraints:", see

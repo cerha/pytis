@@ -855,14 +855,16 @@ class Descriptions(object):
                 if not field:
                     raise ValueError(args[0])
                 value = args[1].value()
+                # The described value is not important, even when it is empty.
+                descr = function_help(args[1])
                 link = self._link('%s.%s' % (spec_name, args[0]))
-                if name in ('EQ', 'NE') and value is None:
+                if not descr and name in ('EQ', 'NE') and value is None:
                     return Sentence(_("the field %s is empty") if name == 'EQ' else
                                     _("the field %s is not empty"), link)
-                elif name in ('EQ', 'NE') and isinstance(value, bool):
+                elif not descr and name in ('EQ', 'NE') and isinstance(value, bool):
                     return Sentence(_("the field %s is checked") if (name == 'EQ') == value else
                                     _("the field %s is not checked"), link)
-                elif value is not None:
+                elif descr or value is not None:
                     return Sentence({
                         'EQ': _("the field %(field)s has the value %(value)s"),
                         'NE': _("the field %(field)s doesn't have the value %(value)s"),
@@ -870,7 +872,8 @@ class Descriptions(object):
                         'LE': _("the field %(field)s is at most %(value)s"),
                         'GT': _("the field %(field)s is greater than %(value)s"),
                         'GE': _("the field %(field)s is at least %(value)s"),
-                    }[name], field=link, value=value_text(field, args[1]))
+                    }[name], field=link,
+                                    value=lcg.em(descr) if descr else value_text(field, args[1]))
             raise ValueError(operator)
         try:
             return describe(condition)

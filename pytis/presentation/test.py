@@ -1585,6 +1585,19 @@ class TestHelp:
         assert function_help(pp.help('Decorated.')(condition)) == 'Decorated.'
         assert function_help(condition) is None
 
+    def test_help_of_values(self):
+        from pytis.presentation.spec import function_help
+        for value in (pd.sval('x'), pd.sval(None), pd.ival(1), pd.dtval(pd.DateTime.now().value())):
+            described = pp.help('the value', value)
+            assert described is not value and described == value
+            assert hash(described) == hash(value)
+            assert described.value() == value.value()
+            assert described.export() == value.export()
+            assert pd.EQ('a', described) == pd.EQ('a', value)
+            assert function_help(described) == 'the value'
+            assert function_help(value) is None
+        assert function_help(pp.help('the value')(pd.ival(1))) == 'the value'
+
     def test_field_wraps_functions(self):
         def f(row, b):
             """Help."""
