@@ -92,16 +92,8 @@ class Resolver(object):
 
 
 @pytest.fixture
-def resolver():
-    # The command line sets also other options than the resolver.  They can't be
-    # restored by 'monkeypatch', as it deletes the attributes not present in the
-    # '__dict__' of the object (depending on the version of pytest).
-    options = [(option, getattr(pytis.config, option))
-               for option in ('resolver', 'dblisten', 'log_exclude')]
-    pytis.config.resolver = Resolver()
-    yield
-    for option, value in options:
-        setattr(pytis.config, option, value)
+def resolver(config):
+    config.resolver = Resolver()
 
 
 def test_names(resolver):

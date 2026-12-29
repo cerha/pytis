@@ -17,6 +17,24 @@ if sys.version_info[0] < 3:
                            'pytis/help/markdown.py']
 
 
+@pytest.fixture
+def config():
+    """The configuration (`pytis.config`) with options restored after the test.
+
+    The options can't be changed by 'monkeypatch', as recent versions of pytest
+    delete the attributes not present in the '__dict__' of the object instead
+    of restoring their values.  All options are restored, including those
+    changed by the tested code.
+
+    """
+    import pytis
+    values = [(option, option.value()) for option in pytis.config.options()]
+    yield pytis.config
+    for option, value in values:
+        if option.value() is not value:
+            option.set_value(value)
+
+
 def pytest_addoption(parser):
     parser.addoption(
         '--interactive', action='store_true', default=False,

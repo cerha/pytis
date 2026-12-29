@@ -28,3 +28,11 @@ configuration and the integration of the parts below.
   additionally check the integration there, but not the logic of the lower
   level.
 - Each new feature adds tests of its behavior at its level.
+
+**Changing the configuration**
+
+- Tests change the options of `pytis.config` through the fixture `config`
+  ([`conftest.py`](../../conftest.py)), which restores them after the test:
+  `config.help_dir = str(tmp_path)`.  Don't use `monkeypatch` for them, it
+  fails when restoring them with recent versions of pytest (CI uses the
+  latest one).

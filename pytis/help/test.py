@@ -368,22 +368,21 @@ def test_dmp_help_texts(monkeypatch):
     ]
 
 
-def test_application_help_dir(monkeypatch, tmp_path):
-    import pytis
+def test_application_help_dir(config, tmp_path):
     from pytis.help.help import application_help_dir
-    monkeypatch.setattr(pytis.config, 'config_file', None)
-    monkeypatch.setattr(pytis.config, 'help_dir', None)
+    config.config_file = None
+    config.help_dir = None
     assert application_help_dir() is None
-    monkeypatch.setattr(pytis.config, 'config_file', str(tmp_path / 'config.py'))
+    config.config_file = str(tmp_path / 'config.py')
     assert application_help_dir() == str(tmp_path / 'help')
-    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path / 'demo'))
+    config.help_dir = str(tmp_path / 'demo')
     assert application_help_dir() == str(tmp_path / 'demo')
 
 
-def test_user_guide_dir(monkeypatch, tmp_path):
+def test_user_guide_dir(config, tmp_path):
     import pytis.util
     # The user guide doesn't depend on the help directory of the application.
-    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path))
+    config.help_dir = str(tmp_path)
     directory = pytis.util.user_guide_dir()
     assert os.path.join(directory, 'img') in pytis.util.resource_dirs()
     if not os.path.isdir(directory):
@@ -392,9 +391,8 @@ def test_user_guide_dir(monkeypatch, tmp_path):
     assert os.path.isfile(os.path.join(directory, 'img', 'main-window.png'))
 
 
-def test_access_rights_order(monkeypatch):
+def test_access_rights_order(config):
     # The order of the roles is random, but it must not matter.
-    import pytis
     import pytis.data as pd
     import pytis.presentation as pp
 
@@ -407,7 +405,7 @@ def test_access_rights_order(monkeypatch):
             )
 
     generator = help.SpecHelpGenerator()
-    monkeypatch.setattr(pytis.config, 'resolver', Resolver())
+    config.resolver = Resolver()
     spec = pp.ViewSpec('Customers', (pp.Field('name', 'Name'),))
     (label, content), = generator._access_rights('misc.Customers', spec)
     # The field has the same rights as the view, so there are no column restrictions.
@@ -432,19 +430,13 @@ def test_command_without_database(monkeypatch):
 class TestIndexCommand:
 
     @pytest.fixture
-    def main(self, monkeypatch):
-        import pytis
+    def main(self, config):
+        # The command sets the configuration options.
         import pytis.help.__main__ as main
-        for option in ('search_modules', 'resolver', 'help_dir', 'application_name'):
-            # Restore the original value after the test.
-            monkeypatch.setattr(pytis.config, option, getattr(pytis.config, option))
         return main
 
-    def test_without_config(self, main, monkeypatch, tmp_path):
-        import pytis
-
+    def test_without_config(self, main, config, monkeypatch, tmp_path):
         def create_index(lang):
-            config = pytis.config
             assert config.resolver.get('misc.Customers', 'view_spec').title()
             return ('%s %s %s' % (config.application_name, config.help_dir, lang),
                     len(config.search_modules))
@@ -478,14 +470,14 @@ class TestIndexCommand:
         assert '--config is required' in capsys.readouterr().err
 
 
-def test_create_index(monkeypatch, tmp_path):
+def test_create_index(config, monkeypatch, tmp_path):
     # The index is created without a running application and a database.
     import pytis
     from pytis.help.search import HelpIndex
     tmp_path.joinpath('payments.txt').write_text('= Payments =\n\nText.\n', encoding='utf-8')
-    monkeypatch.setattr(pytis.config, 'help_dir', str(tmp_path))
-    monkeypatch.setattr(pytis.config, 'search_modules', ())
-    monkeypatch.setattr(pytis.config, 'resolver', pytis.util.Resolver())
+    config.help_dir = str(tmp_path)
+    config.search_modules = ()
+    config.resolver = pytis.util.Resolver()
     monkeypatch.setattr(help.HelpGenerator, 'user_guide', lambda self: lcg.ContentNode(
         'help:pytis', title='Guide', content=lcg.p('Guide text.')))
     filename, count = help.create_index('en')
@@ -582,7 +574,7 @@ def sorted_attributes(html):
 class TestReferences(object):
 
     @pytest.fixture
-    def references(self):
+    def references(self, config):
         pp = pytest.importorskip('pytis.presentation')
         pd = pytest.importorskip('pytis.data')
         import pytis.util
@@ -626,12 +618,8 @@ class TestReferences(object):
 
             def walk(self):
                 return []
-        # Not by monkeypatch, which in recent pytest versions deletes the
-        # attribute on undo, as it is not in the instance's __dict__.
-        resolver = pytis.config.resolver
-        pytis.config.resolver = Resolver()
-        yield References()
-        pytis.config.resolver = resolver
+        config.resolver = Resolver()
+        return References()
 
     @pytest.mark.parametrize(('source', 'spec_name', 'result'), (
         ('misc.Invoices', None, ('misc.Invoices', 'view', None, 'Invoices')),
@@ -1969,7 +1957,7 @@ class TestReferences(object):
         )
 
     @pytest.fixture
-    def translated(self, references, monkeypatch):
+    def translated(self, references, config, monkeypatch):
         """Specification with titles translated to Czech in an English environment."""
         import pytis.util
         import pytis.presentation as pp
@@ -1991,8 +1979,7 @@ class TestReferences(object):
             def specification(self, name):
                 raise pytis.util.ResolverError(name)
         monkeypatch.setattr(pytis.util, 'environment_language', lambda *args, **kwargs: 'en')
-        # The fixture 'references' restores the original resolver.
-        pytis.config.resolver = Resolver()
+        config.resolver = Resolver()
         return References()
 
     @pytest.mark.parametrize(('lang', 'title', 'name'), (
