@@ -60,6 +60,9 @@ class StaticHelpExporter(HelpExporter):
     SEARCH_INDEX = RESOURCE_DIR + '/scripts/search-index.js'
     """Path of the script with the searched data relative to the output directory."""
 
+    # The address of the search page doesn't include the searched text.
+    _PAGES_WITHOUT_ADDRESS = HelpExporter._PAGES_WITHOUT_ADDRESS + (SEARCH_URI,)
+
     def __init__(self, page_uri, **kwargs):
         """Arguments:
 
@@ -116,7 +119,8 @@ class StaticHelpExporter(HelpExporter):
 
     def _help_uri(self, context, uri):
         page = self._page_uri(uri)
-        self._targets.append(page)
+        if page != context.node().id():
+            self._targets.append(page)
         fragment = uri.split('#', 1)[1:]
         return '#'.join([self._relative_uri(context, self.filename(page))] + fragment)
 
@@ -144,7 +148,7 @@ class StaticHelpExporter(HelpExporter):
         return self._relative_uri(context, path)
 
     def targets(self):
-        """Return the page URIs linked since the last call and forget them."""
+        """Return the URIs of other pages linked since the last call and forget them."""
         targets, self._targets = self._targets, []
         return targets
 

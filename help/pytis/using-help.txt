@@ -36,8 +36,8 @@ Mezi tlačítky a políčkem pro hledání je adresa zobrazené stránky, např�
 
  * Adresu zobrazené stránky zkopírujete klávesami =Ctrl-l= (přejde do řádku
    s adresou a celou ji označí) a =Ctrl-c=.
- * Adresu konkrétní kapitoly zkopírujete tlačítkem „Kopírovat odkaz“, které
-   se zobrazí vedle jejího nadpisu po najetí myší.
+ * Adresu stránky nebo její konkrétní kapitoly zkopírujete také tlačítkem
+   „Kopírovat odkaz“, které se zobrazí vedle nadpisu po najetí myší.
  * Stránku podle adresy otevřete tak, že po stisku =Ctrl-l= adresu vložíte
    klávesou =Ctrl-v= nebo napíšete a potvrdíte klávesou =Enter=.
 

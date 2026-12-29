@@ -1356,12 +1356,20 @@ class HelpExporter(pytis.form.Browser.Exporter):
         pytis.form.Browser.Exporter.Part('heading'),
         pytis.form.Browser.Exporter.Part('content'),
     )
+    _PAGES_WITHOUT_ADDRESS = ('NotFound',)
+    """Ids of the pages which can't be referred to by their address."""
 
     def __init__(self, *args, **kwargs):
         if sys.version_info[0] > 2:
             # TODO NOPY2: LCG for Python 2 doesn't support links to sections.
             kwargs.setdefault('section_links', True)
         super(HelpExporter, self).__init__(*args, **kwargs)
+
+    def _heading(self, context):
+        if context.node().id() in self._PAGES_WITHOUT_ADDRESS:
+            # Leave out the button copying the address.
+            return self._generator.h1(context.node().title())
+        return super(HelpExporter, self)._heading(context)
 
     def _menu(self, context):
         g = self._generator

@@ -132,23 +132,26 @@ def test_static_links(tmp_path):
 def test_section_links():
     import pytis.help.static
 
-    def uris(exporter):
-        html = context_html(exporter)
-        return re.findall('<button[^>]* data-uri="([^"]+)"', html)
-
-    def context_html(exporter):
-        node = lcg.ContentNode('help:topic/x', title='X', content=lcg.Container((
+    def uris(exporter, uri='help:topic/x'):
+        node = lcg.ContentNode(uri, title='X', content=lcg.Container((
             lcg.Section('First', lcg.p('x')),
             lcg.Section('Second', lcg.p('x'), id='second'),
-        )), resource_provider=lcg.ResourceProvider())
+        ) if uri == 'help:topic/x' else ()), resource_provider=lcg.ResourceProvider())
         context = exporter.context(node, 'en')
-        return context.localize(exporter.export(context))
+        html = context.localize(exporter.export(context))
+        assert '>X</h1>' in html
+        return re.findall('<button[^>]* data-uri="([^"]+)"', html)
     # The help browser copies the addresses of the help pages, the exported
     # files are referred to relatively to the current page.
-    assert uris(help.HelpExporter(resource_base_uri='')) == [
-        'help:topic/x#sec-first', 'help:topic/x#second']
-    assert uris(pytis.help.static.StaticHelpExporter(lambda uri: uri.split('#')[0])) == [
-        'x.html#sec-first', 'x.html#second']
+    exporter = help.HelpExporter(resource_base_uri='')
+    assert uris(exporter) == ['help:topic/x', 'help:topic/x#sec-first', 'help:topic/x#second']
+    assert uris(exporter, 'help:search?q=a') == ['help:search?q=a']
+    assert uris(exporter, 'NotFound') == []
+    static_exporter = pytis.help.static.StaticHelpExporter(lambda uri: uri.split('#')[0])
+    assert uris(static_exporter) == ['x.html', 'x.html#sec-first', 'x.html#second']
+    # The exported pages don't include themselves among the linked pages.
+    assert static_exporter.targets() == []
+    assert uris(static_exporter, static_exporter.SEARCH_URI) == []
 
 
 def test_spec_page_not_duplicated(monkeypatch):

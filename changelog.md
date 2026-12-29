@@ -79,9 +79,9 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   that it can be copied.  Only the scheme `help:` is accepted.  Other
   browsers may allow it by the new argument `editable_location` of
   [`Browser`](pytis/form/screen.py).
-- The headings of the chapters in the help browser and in the help exported
-  by `python -m pytis.help html` have a button copying the address of the
-  chapter, displayed on mouse hover (LCG).
+- The headings of the pages and their chapters in the help browser and in
+  the help exported by `python -m pytis.help html` have a button copying
+  the address of the page or chapter, displayed on mouse hover (LCG).
 - The addresses of the chapters are derived from their titles, such as
   `help:topic/NAME#sec-getting-started`, so they don't change when other
   chapters are added.  The former numbered ones (`#sec4.1`) work too (LCG).
