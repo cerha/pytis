@@ -24,7 +24,12 @@ from __future__ import unicode_literals
 from __future__ import print_function
 
 import copy
+import os
 import psycopg2 as dbapi
+import pytest
+import shutil
+import subprocess
+import sys
 
 import pytis
 import pytis.data
@@ -33,6 +38,23 @@ import pytis.presentation
 import pytis.util
 from pytis.api import app
 from pytis.data.test import plpython_test
+
+
+def test_installed_package(tmp_path):
+    # Pytis Demo must work when only the package is installed, without the
+    # other files of the source tree (such as 'icons' or 'readme.md').
+    package = os.path.dirname(os.path.abspath(pytis.__file__))
+    if not os.path.isdir(os.path.join(package, 'assets', 'icons')):
+        pytest.skip("Pytis assets not available.")
+    shutil.copytree(package, str(tmp_path / 'pytis'),
+                    ignore=shutil.ignore_patterns('*.pyc', '__pycache__'))
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+        [str(tmp_path)] + [x for x in [os.environ.get('PYTHONPATH')] if x]))
+    output = subprocess.check_output(
+        [sys.executable, '-c', 'import pytis.dbdefs.demo as demo; print(demo.__file__)'],
+        cwd=str(tmp_path), env=env, stderr=subprocess.STDOUT,
+    )
+    assert str(tmp_path) in output.decode('utf-8')
 
 
 @plpython_test

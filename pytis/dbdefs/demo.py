@@ -754,8 +754,9 @@ class Passwords(sql.SQLTable):
 
 
 def _file(*path):
-    # Return the content of given file of the Pytis source tree as bytes.
-    directory = os.path.join(os.path.dirname(__file__), '..', '..')
+    # Return the content of given file of the Pytis assets as bytes.  Only the
+    # assets are available when Pytis is installed from a package.
+    directory = os.path.join(os.path.dirname(os.path.abspath(pytis.__file__)), 'assets')
     with open(os.path.join(directory, *path), 'rb') as f:
         return f.read()
 
@@ -773,8 +774,8 @@ class BinaryData(sql.SQLTable):
 
     init_columns = ('data', 'descr', 'filename')
     init_values = (
-        (_file('readme.md'), 'Pytis readme (Markdown text)', 'readme.md'),
-        (_file('COPYING'), 'GNU General Public License (plain text)', 'COPYING'),
+        (_file('help', 'README'), 'Readme of the Pytis user guide (plain text)', 'README'),
+        (_file('help', 'LICENSE'), 'GNU Free Documentation License (plain text)', 'LICENSE'),
         (_file('icons', 'pytis.png'), 'Pytis logo (PNG image)', 'pytis.png'),
     )
 

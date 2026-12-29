@@ -92,6 +92,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   artificial side form of countries of the same continent.  Invoices
   demonstrate a record check (the due date must not precede the date of
   issue).
+- Fixed Pytis Demo failing to start with Pytis installed from a package
+  ([`demo.py`](pytis/dbdefs/demo.py)).
 - New option `--screenshots=all` of `pytis.run` takes the screenshots of
   the help by performing the recipes from `help/screenshots.py` next to the
   configuration file and exits ([`screenshots.py`](pytis/help/screenshots.py)).

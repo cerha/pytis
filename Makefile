@@ -110,14 +110,13 @@ help-index: assets translations
 	@echo "help/search-index.*.json: done"
 
 # The dumps must be made by the same version of the generator, so the original
-# specifications and topics are combined with the current code of Pytis (and
-# the files used by 'pytis.dbdefs.demo').  They are put into a system temporary
-# directory (cleaned up by the system).
+# specifications and topics are combined with the current code of Pytis.  They
+# are put into a system temporary directory (cleaned up by the system).
 help-diff: assets translations
 	@mkdir -p $(help_output)
 	@old=$$(mktemp -d) && \
 	{ rsync -a --exclude=/pytis/demo --exclude=/pytis/defs \
-	        pytis icons readme.md COPYING "$$old/" && \
+	        pytis "$$old/" && \
 	  git archive -o "$$old/src.tar" $(BASE) pytis/demo pytis/defs help && \
 	  tar -x -f "$$old/src.tar" -C "$$old" && cp config.py "$$old/" && \
 	  (cd "$$old" && $(run_help) dump "$$old/old.json" --lang $(HELP_LANG)) && \
