@@ -5,6 +5,7 @@
 /config.py
 /help/search-index.*.json
 /TAGS
+/doc/help/
 /doc/html/
 /dist/
 /pytis/assets/

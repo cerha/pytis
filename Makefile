@@ -1,4 +1,5 @@
-.PHONY: all update check-build-deps assets sync-assets clean-obsolete javascript translations extract doc test build install clean coverage
+.PHONY: all update check-build-deps assets sync-assets clean-obsolete javascript translations extract doc test build install clean coverage \
+	help help-html help-md help-zip help-index help-diff
 
 js_src := $(wildcard javascript/*.js)
 js_out := $(js_src:javascript/%.js=pytis/assets/resources/scripts/%.js)
@@ -41,6 +42,92 @@ extract:
 doc:
 	python -m lcg.make doc/tutorials/Fields.txt doc/html
 
+# The help of Pytis Demo, see "Export" in doc/standards/help.md.  The exports
+# connect to the database according to config.py.
+#
+#   make help        all of the following (run in parallel)
+#   make help-html   doc/help/html          the complete help in HTML
+#   make help-md     doc/help/md            the complete help in Markdown
+#   make help-zip    doc/help/*.zip         archives of both exports
+#   make help-index  help/search-index.*.json  the index for searching in the
+#                    application (the HTML export has its own data)
+#   make help-diff   doc/help/diff.html     changes of the texts since
+#                    origin/master (or make help-diff BASE=<commit>)
+
+help_output := doc/help
+HELP_LANG ?= cs
+BASE ?= origin/master
+# The interpreter itself, not the pyenv script, which would lose the variable
+# DYLD_FALLBACK_LIBRARY_PATH on macOS.
+PYTHON ?= $(shell pyenv which python 2>/dev/null || command -v python3)
+
+run_help :=
+ifeq ($(shell uname),Darwin)
+# Homebrew libraries (libmagic) would not be found on macOS otherwise.
+run_help += DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib:/usr/local/lib:/usr/lib
+endif
+run_help += $(PYTHON) -m pytis.help --config=config.py
+
+# Export by the command $(1) with the arguments $(3) into $(help_output)/$(2),
+# logged to $(help_output)/$(2).log.  The previous export is only replaced when
+# the new one is finished.  The exit status 1 without an exception only means
+# reported problems (such as invalid references), the export is complete.
+define help_export
+@echo "$(help_output)/$(2): exporting..."
+@mkdir -p $(help_output)
+@rm -rf $(help_output)/$(2).new
+@$(run_help) $(1) $(help_output)/$(2).new $(3) --lang $(HELP_LANG) > $(help_output)/$(2).log 2>&1; status=$$?; \
+if [ $$status -ne 0 ]; then \
+	if [ $$status -ne 1 ] || grep -q '^Traceback' $(help_output)/$(2).log; then \
+		echo "$(help_output)/$(2): failed, see $(help_output)/$(2).log" >&2; exit 1; \
+	fi; \
+	echo "$(help_output)/$(2): problems reported at the end of $(help_output)/$(2).log" >&2; \
+fi
+@rm -rf $(help_output)/$(2)
+@mv $(help_output)/$(2).new $(help_output)/$(2)
+@echo "$(help_output)/$(2): done"
+endef
+
+help:
+	@$(MAKE) -j4 help-zip help-index help-diff
+
+help-html: assets translations
+	$(call help_export,html,html,--all)
+
+help-md: assets translations
+	$(call help_export,markdown,md,)
+
+help-zip: help-html help-md
+	@cd $(help_output) && for name in html md; do \
+		rm -f $$name.zip && zip -qr $$name.zip $$name || exit 1; \
+	done
+	@echo "$(help_output)/*.zip: done"
+
+help-index: assets translations
+	@mkdir -p $(help_output)
+	@$(run_help) index --lang $(HELP_LANG) > $(help_output)/index.log 2>&1 || \
+		{ echo "The help index failed, see $(help_output)/index.log" >&2; exit 1; }
+	@echo "help/search-index.*.json: done"
+
+# The dumps must be made by the same version of the generator, so the original
+# specifications and topics are combined with the current code of Pytis (and
+# the files used by 'pytis.dbdefs.demo').  They are put into a system temporary
+# directory (cleaned up by the system).
+help-diff: assets translations
+	@mkdir -p $(help_output)
+	@old=$$(mktemp -d) && \
+	{ rsync -a --exclude=/pytis/demo --exclude=/pytis/defs \
+	        pytis icons readme.md COPYING "$$old/" && \
+	  git archive -o "$$old/src.tar" $(BASE) pytis/demo pytis/defs help && \
+	  tar -x -f "$$old/src.tar" -C "$$old" && cp config.py "$$old/" && \
+	  (cd "$$old" && $(run_help) dump "$$old/old.json" --lang $(HELP_LANG)) && \
+	  $(run_help) dump "$$old/new.json" --lang $(HELP_LANG) && \
+	  $(run_help) diff "$$old/old.json" "$$old/new.json" $(help_output)/diff.html \
+	              --lang $(HELP_LANG); \
+	} > $(help_output)/diff.log 2>&1 || \
+		{ echo "$(help_output)/diff.html: failed, see $(help_output)/diff.log" >&2; exit 1; }
+	@echo "$(help_output)/diff.html: done (since $(BASE))"
+
 test:
 	python -m pytest doc pytis -v
 
@@ -58,7 +145,7 @@ install:
 	flit install --symlink
 
 clean: clean-obsolete
-	rm -rf dist pytis/assets doc/html
+	rm -rf dist pytis/assets doc/html $(help_output)
 	make -C translations clean
 
 coverage:
