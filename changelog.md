@@ -73,6 +73,8 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   an index created by the new command `index` of `python -m pytis.help`,
   which must be run on each deployment of the application or Pytis
   ([`search.py`](pytis/help/search.py)).
+- Fixed a traceback in the help browser when displaying the address of a
+  view with an invalid name ([`help.py`](pytis/help/help.py)).
 - The help exported by `python -m pytis.help html` contains a field for
   searching in the whole export.  It works by the same rules as in the
   help browser, also in files opened from a local disk, and needs no index

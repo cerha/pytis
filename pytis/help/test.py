@@ -150,6 +150,30 @@ def test_spec_page_not_duplicated(monkeypatch):
     assert generated == ['misc.Invoices', 'misc.Customers']
 
 
+@pytest.mark.parametrize('uri', (
+    'help:x', 'help:topic/x', 'help:pytis/x#y', 'help:spec/', 'help:spec/misc.X',
+    # Not names of specifications, loading them would raise an exception.
+    'help:spec/misc..Invoices', 'help:spec/.Invoices', 'help:spec/a/../b', 'help:spec/a%20b.C',
+    'help:spec/misc.Invoices?x=1',
+))
+def test_unknown_page(uri):
+    # The address may be entered by the user.
+
+    class Generator(help.HelpGenerator):
+
+        def _application_help_nodes(self):
+            return []
+
+        def _spec_help_content(self, spec_name):
+            if spec_name != 'misc.X':
+                raise ImportError(spec_name)
+            return None, None
+
+    page = Generator().help_page(uri)
+    assert page.id() == 'NotFound'
+    assert uri.split('#')[0] in plain_text(page.content())
+
+
 def test_menu_item_help(monkeypatch):
     pp = pytest.importorskip('pytis.presentation')
     form = pytest.importorskip('pytis.form')
