@@ -55,7 +55,7 @@ class MarkdownExporter(lcg.MarkdownExporter):
         path = uri.split('#')[0]
         if path.startswith('help:'):
             path = path[5:]
-        if path in ('', 'application') or path.startswith('application/'):
+        if path in ('', 'application', 'menu') or path.startswith('menu/'):
             return 'index.md'
         elif path == 'pytis':
             return 'pytis/index.md'

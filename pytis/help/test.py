@@ -41,7 +41,8 @@ def markdown_exporter():
 
 @pytest.mark.parametrize(('uri', 'filename'), (
     ('help:application', 'index.md'),
-    ('help:application/menu', 'index.md'),
+    ('help:menu', 'index.md'),
+    ('help:menu/demo/dialogs', 'index.md'),
     ('help:pytis', 'pytis/index.md'),
     ('help:pytis/filtering', 'pytis/filtering.md'),
     ('help:spec/cb.Countries', 'spec/cb.Countries.md'),
@@ -84,8 +85,8 @@ def test_markdown_images(tmp_path):
 
 @pytest.mark.parametrize(('uri', 'filename'), (
     ('help:application', 'index.html'),
-    ('help:application/menu', 'application/menu.html'),
-    ('help:application/3', 'application/3.html'),
+    ('help:menu', 'menu.html'),
+    ('help:menu/demo/dialogs', 'menu/demo/dialogs.html'),
     ('help:pytis', 'pytis.html'),
     ('help:pytis/filtering', 'pytis/filtering.html'),
     ('help:spec/cb.Countries#fields', 'spec/cb.Countries.html'),
@@ -212,7 +213,7 @@ def test_menu_item_help(monkeypatch):
     generator = Generator()
     root = generator.help_page('help:application').root()
     assert [plain_text(generator.help_page(node.id()).content())
-            for node in root.find_node('help:application/menu').children()] == [
+            for node in root.find_node('help:menu').children()] == [
         'The help of the item.',
         'Closes the accounting period.',
         'Description not available.',
@@ -220,6 +221,75 @@ def test_menu_item_help(monkeypatch):
         'Description not available.',
         'Exits the application.',
     ]
+
+
+def test_menu_uris(monkeypatch):
+    pp = pytest.importorskip('pytis.presentation')
+    form = pytest.importorskip('pytis.form')
+    # Already translated, as in the wx application.
+    translated = lcg.TranslatableText(u'V\xfdstupy', _orig_text='&Outputs', _domain='test')
+
+    def view(title, name):
+        return pp.MenuItem(title, pp.Command(form.Application.run_form, form.BrowseForm, name))
+
+    def item(title):
+        return pp.MenuItem(title, pp.Command(form.Application.exit))
+
+    class Generator(help.SpecHelpGenerator):
+
+        def _menu(self):
+            return menu
+
+        def _styles(self):
+            return ()
+
+        def _spec_help_content(self, spec_name):
+            return spec_name, lcg.p('Help of ' + spec_name)
+
+    menu = [
+        pp.Menu(u'&\xda\u010dty / banka', [
+            view('Invoices', 'misc.Invoices'), pp.MenuSeparator(),
+            item('E&xit'), item('Exit...'), item('?'),
+            pp.Menu(translated, [item('Print - all')]),
+        ]),
+        view('Unpaid invoices', 'misc.Invoices'),
+        item('Exit'),
+    ]
+    generator = Generator()
+    node = generator.help_page('help:menu')
+    assert [n.id() for n in node.linear()] == [
+        'help:menu', 'help:menu/ucty-banka', 'help:spec/misc.Invoices',
+        'help:menu/ucty-banka/exit', 'help:menu/ucty-banka/exit-2', 'help:menu/ucty-banka/item',
+        'help:menu/ucty-banka/outputs', 'help:menu/ucty-banka/outputs/print-all',
+        'help:spec/misc.Invoices', 'help:menu/exit',
+    ]
+    page = generator.help_page('help:spec/misc.Invoices#field-x')
+    assert page is node.children()[0].children()[0]
+    assert plain_text(page.content()) == 'Help of misc.Invoices'
+    # Other items don't change the URIs of the remaining ones (access rights).
+    del menu[0]
+    assert [n.id() for n in Generator().help_page('help:menu').children()] == [
+        'help:spec/misc.Invoices', 'help:menu/exit']
+
+
+def test_search_data_menu(monkeypatch):
+    # The views contained in the menu are only searched once.
+    requested = []
+    monkeypatch.setattr(help, 'index_items',
+                        lambda names, *args, **kwargs: requested.extend(names) or [])
+
+    class Generator(help.HelpGenerator):
+
+        def _application_help_nodes(self):
+            return [self.ContentNode('help:spec/' + name, title=name, content=lcg.p(name),
+                                     globals=dict(spec_name=name)) for name in ('A', 'B', 'A')]
+
+        def _has_access(self, spec_name):
+            return True
+
+    items, menu = Generator().search_data(['help:spec/A', 'help:spec/B', 'help:spec/C'])
+    assert menu == ['A', 'B']
+    assert requested == ['A', 'B', 'C']
 
 
 def test_dmp_help_texts(monkeypatch):

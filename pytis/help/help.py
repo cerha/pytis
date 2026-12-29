@@ -992,7 +992,8 @@ class HelpGenerator(object):
             spec_name = node.globals().get('spec_name')
             if spec_name and node.id() in pages and spec_name not in menu:
                 menu.append(spec_name)
-        spec_names = menu + [uri[10:] for uri in uris if uri.startswith('help:spec/')]
+        spec_names = menu + [uri[10:] for uri in uris
+                             if uri.startswith('help:spec/') and uri[10:] not in menu]
         items = index_items([name for name in spec_names if self._has_access(name)],
                             self._topics(), self.help_page('help:pytis'), lang=lang)
         return [item for item in items if 'uri' not in item or item['uri'] in pages], menu
@@ -1102,29 +1103,46 @@ class SpecHelpGenerator(HelpGenerator):
         return HelpTopics(application_help_dir())
 
     def _application_help_nodes(self):
-        counter = pytis.util.Counter()
+        # The URIs are used by links from other documents, so they must be the
+        # same for all users, regardless of their menu, rights and language.
+        # The views have the URI of the specification, also when contained in
+        # the menu repeatedly (the page belongs to the first item then).  Other
+        # items have the path of the original titles in the menu.
+        localize = lcg.Localizer(None).localize
+        uris = set()
 
-        def node(item):
+        def menu_uri(parent, item):
+            title = re.sub(r'\W+', ' ', localize(item.title).replace('&', ''), flags=re.UNICODE)
+            base = uri = parent + '/' + (lcg.text_to_id(title.strip()) or 'item')
+            counter = pytis.util.Counter(1)
+            while uri in uris:
+                uri = '%s-%d' % (base, counter.next())
+            uris.add(uri)
+            return uri
+
+        def node(item, parent):
             if isinstance(item, pytis.presentation.Menu):
+                uri = menu_uri(parent, item)
                 content = lcg.NodeIndex()
-                children = [node(i) for i in item.items
+                children = [node(i, uri) for i in item.items
                             if not isinstance(i, pytis.presentation.MenuSeparator)]
                 globs = {}
             else:
                 content = self.EmptyContent()
                 children = ()
-                globs = dict(command=item.command, help=item.help,
-                             spec_name=self._command_spec_name(item.command))
+                spec_name = self._command_spec_name(item.command)
+                globs = dict(command=item.command, help=item.help, spec_name=spec_name)
+                uri = 'help:spec/' + spec_name if spec_name else menu_uri(parent, item)
             return self.ContentNode(
-                'help:application/%d' % counter.next(), title=item.title.replace('&', ''),
+                uri, title=item.title.replace('&', ''),
                 content=content, children=children, foldable=True, globals=globs,
                 resource_provider=self._resource_provider,
             )
         # The topics and the styles (if any) precede the application menu.
         return self._topic_nodes(self._topics()) + [x for x in (self._styles_node(),) if x] + [
-            self.ContentNode('help:application/menu', title=_("Application menu"),
+            self.ContentNode('help:menu', title=_("Application menu"),
                              content=lcg.NodeIndex(), foldable=True,
-                             children=[node(item) for item in self._menu()],
+                             children=[node(item, 'help:menu') for item in self._menu()],
                              resource_provider=self._resource_provider),
         ]
 

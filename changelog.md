@@ -79,6 +79,12 @@ file are described in [doc/standards/changelog.md](doc/standards/changelog.md).
   that it can be copied.  Only the scheme `help:` is accepted.  Other
   browsers may allow it by the new argument `editable_location` of
   [`Browser`](pytis/form/screen.py).
+- The help pages of the application menu have stable addresses, the same for
+  all users: `help:spec/NAME` for the items opening a view and the path of
+  the untranslated titles, such as `help:menu/demo/dialogs`, for other items
+  and submenus.  They were numbered (`help:application/19`) by the menu of
+  the current user.  The files exported by `python -m pytis.help html` are
+  named accordingly ([`help.py`](pytis/help/help.py)).
 - Fixed a traceback in the help browser when displaying the address of a
   view with an invalid name ([`help.py`](pytis/help/help.py)).
 - The help exported by `python -m pytis.help html` contains a field for
